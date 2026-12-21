@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mini-game lab</title>
+<meta name="claude:search" content="A design review of the mini-games in a voiced pixel-art Regency horror adaptation. Shows screenshots of the six mini-games built so far with notes on each, the rules for making games that people who don't play games will enjoy, and new game options for every chapter with a recommended pick. Candlelit dark styling with period serif type.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120e0b;--panel:#1c1611;--line:#3a2e22;--ink:#efe4cc;--dim:#b3a385;--gold:#d4ad6c;--red:#d07a5c;--green:#9fb08a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IM Fell English",Georgia,serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:0 18px 80px}
+a{color:var(--gold)}
+header{padding:48px 0 28px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:400}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:400;margin:56px 0 8px}
+h3{font-size:22px;line-height:1.2;font-weight:400;margin:0 0 4px}
+.sc{font-family:"IM Fell English SC",Georgia,serif}
+.lede{color:var(--dim);font-size:18px;max-width:62ch;margin:0}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.strip img{width:100%;display:block;border:1px solid var(--line)}
+.sub{color:var(--dim);margin:0 0 22px;max-width:70ch}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0;margin:0;list-style:none}
+.rules li{background:var(--panel);border-top:2px solid var(--gold);padding:16px 18px}
+.rules b{display:block;font-weight:400;font-size:19px;color:var(--gold);margin-bottom:4px}
+.rules span{color:var(--dim);font-size:16px}
+.built{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.game{background:var(--panel);display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:14px}
+.game img{width:120px;border:1px solid var(--line);display:block}
+.game p{margin:6px 0 0;font-size:15.5px;color:var(--dim)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border:1px solid var(--line);margin:6px 6px 0 0;color:var(--dim)}
+.tag.bad{border-color:#6a3a2a;color:var(--red)}.tag.good{border-color:#4a5a3a;color:var(--green)}
+.verdict{color:var(--ink)!important}
+.chapter{margin-top:44px;border-top:1px solid var(--line);padding-top:22px}
+.chapter .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:6px}
+.chapter .num{color:var(--gold);font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:14px}
+.opt{background:var(--panel);padding:18px;border:1px solid var(--line);position:relative}
+.opt.pick{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.opt .like{color:var(--gold);font-size:14px;margin:2px 0 10px}
+.opt ol{margin:8px 0 10px;padding-left:20px}
+.opt li{margin:3px 0}
+.opt .pic,.opt .why{font-size:15px;color:var(--dim);margin:6px 0 0}
+.opt .pic b,.opt .why b{font-weight:400;color:var(--ink)}
+.flag{position:absolute;top:-11px;right:14px;background:var(--gold);color:#1a120a;font-size:13px;padding:2px 10px}
+.summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}
+.summary div{background:var(--panel);padding:14px;border-top:2px solid var(--gold)}
+.summary small{color:var(--dim);display:block;font-size:13px}
+.summary strong{font-weight:400;font-size:19px;display:block;margin-top:4px}
+.summary span{color:var(--dim);font-size:14px}
+.note{color:var(--dim);font-size:15px;margin-top:22px;max-width:75ch}
+@media(max-width:900px){header{grid-template-columns:1fr}.built{grid-template-columns:repeat(2,minmax(0,1fr))}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.built,.rules{grid-template-columns:1fr}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}body{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div>
+    <h1>The mini-games: what we have, and what they could be</h1>
+    <p class="lede">Six games are built for chapters one to five. Tea or Coffee works. The rest mostly put a control on top of a picture you've already seen in the cutscene. Below: each built game with an honest note, the rules for games that people who don't play games will enjoy, and new options for every chapter, with my pick marked.</p>
+  </div>
+  <div class="strip" aria-label="Screenshots of the six built games">
+    <img src="img/teacoffee.jpg" alt="Tea or Coffee"><img src="img/carpet.jpg" alt="Keep Your Seat"><img src="img/parlour.jpg" alt="The Repeating Rooms">
+    <img src="img/meadow.jpg" alt="The Lower Meadows"><img src="img/sash.jpg" alt="The Sash"><img src="img/devotions.jpg" alt="Original Readings">
+  </div>
+</header>
+
+<h2>What's built now</h2>
+<p class="sub">Screenshots from the current build. The tags say whether the game has a picture of its own or reuses the cutscene's backdrop.</p>
+<div class="built">
+  <div class="game"><img src="img/teacoffee.jpg" alt="">
+    <div><h3>Tea or Coffee</h3><span class="sc" style="color:var(--gold);font-size:14px">Chapter I</span>
+      <p>Hand the family what they ask for from the tray. When the knocking starts, ask “tea or coffee?” Never look under the table.</p>
+      <span class="tag">Tap</span><span class="tag">Backdrop reused</span><span class="tag good">You liked it</span>
+      <p class="verdict">Keep it. It's a real-life task, and the scare comes from the story.</p></div></div>
+  <div class="game"><img src="img/carpet.jpg" alt="">
+    <div><h3>Keep Your Seat</h3><span class="sc" style="color:var(--gold);font-size:14px">Chapter II</span>
+      <p>Hold the screen when the carpet ripples. Tap LAUGH when Sir William is too civil.</p>
+      <span class="tag">Hold + tap</span><span class="tag bad">Same scene as the cutscene</span>
+      <p class="verdict">Stodgy. You just sit and wait in a room you've already seen. Replace it.</p></div></div>
+  <div class="game"><img src="img/parlour.jpg" alt="">
+    <div><h3>The Repeating Rooms</h3><span class="sc" style="color:var(--gold);font-size:14px">Chapter III</span>
+      <p>Find the room that differs from the others before the stooping shape reaches the door.</p>
+      <span class="tag">Tap</span><span class="tag bad">Same scene as the cutscene</span>
+      <p class="verdict">Good idea, too small. The far rooms are tiny and hard to read on a phone.</p></div></div>
+  <div class="game"><img src="img/meadow.jpg" alt="">
+    <div><h3>The Lower Meadows</h3><span class="sc" style="color:var(--gold);font-size:14px">Chapter IV</span>
+      <p>Steer Elizabeth across wet ground and avoid the dry patches. Don't answer the ditch or the voice at the gate.</p>
+      <span class="tag">Drag to steer</span><span class="tag good">Its own picture</span>
+      <p class="verdict">Too “gamer”. Steering under time pressure is a reflex skill.</p></div></div>
+  <div class="game"><img src="img/sash.jpg" alt="">
+    <div><h3>The Sash</h3><span class="sc" style="color:var(--gold);font-size:14px">Chapter IV</span>
+      <p>Hold to raise the window. When it sticks, let go and take hold again, before the lawn reaches the top of the window.</p>
+      <span class="tag">Hold</span><span class="tag bad">Same scene as the cutscene</span>
+      <p class="verdict">Short and fine, but it needs a close-up of its own.</p></div></div>
+  <div class="game"><img src="img/devotions.jpg" alt="">
+    <div><h3>Original Readings</h3><span class="sc" style="color:var(--gold);font-size:14px">Chapter V</span>
+      <p>Drag a candle over the page to read the print under the ink, then tap each altered direction to copy it.</p>
+      <span class="tag">Drag + tap</span><span class="tag">Own page, reused backdrop</span>
+      <p class="verdict">Clever, but fiddly. It's dark, and there are two steps per line.</p></div></div>
+</div>
+
+<h2>Rules for games anyone can play</h2>
+<p class="sub">Most of the audience are story readers, not gamers. Every new game follows these rules.</p>
+<ul class="rules">
+  <li><b>A toy from real life</b><span>Spot-the-difference, a scratch card, setting a table, tidying a room, tracing a map. Things everyone has already done.</span></li>
+  <li><b>One gesture</b><span>Tap, drag or rub, never two at once. The first five seconds teach it without a page of instructions.</span></li>
+  <li><b>No reflex tests</b><span>Pressure comes from the story (a footstep, a voice, a creak), never from needing quick fingers.</span></li>
+  <li><b>A picture of its own</b><span>A new angle the cutscene hasn't shown: a close-up, a plan from above, a map, a hand, a page.</span></li>
+  <li><b>Fail softly</b><span>A mistake costs a moment or changes the scene. No game-over screens; the story always goes on.</span></li>
+  <li><b>60 to 90 seconds</b><span>Each game ends on a story moment, not on a score.</span></li>
+</ul>
+
+<h2>New options, chapter by chapter</h2>
+<p class="sub">Each option names the everyday thing it borrows from, how it plays, and what you see. Marked options are my recommendation.</p>
+
+<section class="chapter">
+  <div class="head"><span class="num sc">Chapter I</span><h3>Three Little Strokes</h3></div>
+  <div class="opts">
+    <div class="opt pick"><span class="flag">Keep</span>
+      <h3>Tea or Coffee, with its own picture</h3>
+      <p class="like">Like: passing dishes at a family dinner</p>
+      <ol><li>The same game, seen from Elizabeth's seat: a close-up of the tabletop with hands reaching in.</li><li>Jane's chair sits at the edge of the frame. The knocks shake the cups.</li><li>A wrong item gets a sigh from the family instead of a failure.</li></ol>
+      <p class="why"><b>Why:</b> you liked it. This only gives it its own view and softer mistakes.</p></div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="head"><span class="num sc">Chapter II</span><h3>Tolerable: the assembly, the carpet, Sir William, “not handsome enough”</h3></div>
+  <div class="opts">
+    <div class="opt pick"><span class="flag">My pick</span>
+      <h3>Weigh Down the Carpet</h3>
+      <p class="like">Like: tidying a room, rearranging furniture</p>
+      <ol><li>Seen from the musicians' gallery: a plan of the ballroom with the too-narrow carpet across the hole in the floor.</li><li>A lump creeps under the carpet, feeling for a loose edge. Drag card-tables, chairs, the punch bowl and Mrs. Long onto the edges to pin them.</li><li>Move Mrs. Long and she complains: “I had very good cards where I sat before.” One corner is still loose when Sir William says “only till we can get a weight”. The last weight is Elizabeth's own chair.</li></ol>
+      <p class="pic"><b>The picture:</b> a top-down ballroom with little figures in pixel art. Nothing like the cutscene.</p>
+      <p class="why"><b>Why:</b> it's the novella's own scene (“it was necessary to move the card-tables”). It's a calm puzzle with no reflexes, and it's funny.</p></div>
+    <div class="opt">
+      <h3>Sir William's Civilities</h3>
+      <p class="like">Like: choosing replies in a conversation</p>
+      <ol><li>A close-up of Sir William bowing over you. At the bottom of the frame, knuckles move under the carpet edge.</li><li>He makes a speech. You pick one of three replies: thank him politely, laugh, or answer sincerely.</li><li>Laughing at his absurdities drives the hand back. Laughing at poor Mr. Harrington chills the room.</li></ol>
+      <p class="pic"><b>The picture:</b> a large animated portrait of Sir William with the carpet's edge below.</p>
+      <p class="why"><b>Why:</b> reading and choosing, which suits story lovers. It could also be the finale of the pick.</p></div>
+    <div class="opt">
+      <h3>Overheard</h3>
+      <p class="like">Like: eavesdropping at a party, tuning a radio</p>
+      <ol><li>The whole assembly from above, with groups of guests chattering.</li><li>Drag your attention around the room, and each group's voices fade up as you near it: Bingley's five thousand a year, the broken floor, a knocking from below.</li><li>Find Darcy and Bingley in time to hear “tolerable, but not handsome enough to tempt me”.</li></ol>
+      <p class="pic"><b>The picture:</b> a busy crowd scene in pixel art. Uses the voices we already have plus a few new lines.</p>
+      <p class="why"><b>Why:</b> you just move a finger and listen. It turns the famous insult into something you find yourself.</p></div>
+    <div class="opt">
+      <h3>The Second Set</h3>
+      <p class="like">Like: following dance steps</p>
+      <ol><li>Couples in two lines on the dance floor.</li><li>The caller names a figure, and you tap the dancers in order to keep the set going.</li><li>The board under Mr. Harrington gives way, and the set has to close the gap.</li></ol>
+      <p class="pic"><b>The picture:</b> the dance floor from above.</p>
+      <p class="why"><b>Why not first:</b> it's the most “gamey” of the four, closer to a memory test.</p></div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="head"><span class="num sc">Chapter III</span><h3>The North Parlour: the repeating rooms</h3></div>
+  <div class="opts">
+    <div class="opt pick"><span class="flag">My pick</span>
+      <h3>Spot the Difference, then Shut the Door</h3>
+      <p class="like">Like: the newspaper spot-the-difference, and easing a door shut</p>
+      <ol><li>Two big pictures, one above the other: “this room” and “the room beyond”. Same candles, same Lady Lucas dealing, same Charlotte.</li><li>Tap the differences: a chair turned, a candle out, Charlotte gone. Each round the lower picture is one room deeper, and the stooping shadow is one door closer.</li><li>Finale: a close-up of Sir William's hand on the door. Drag it shut slowly. Too fast and it bangs; stop and the shadow comes on.</li></ol>
+      <p class="pic"><b>The picture:</b> two large framed rooms and a close-up of a doorknob.</p>
+      <p class="why"><b>Why:</b> everyone has done a spot-the-difference. It fixes the tiny-rooms problem and ends on a feeling rather than a score.</p></div>
+    <div class="opt">
+      <h3>Charlotte's Seating Plan</h3>
+      <p class="like">Like: a dinner-party logic puzzle</p>
+      <ol><li>A plan of the card-tables with guest cards to place.</li><li>Clues: “Lady Lucas deals at the head”, “No one sits with their back to the north door”.</li><li>Each placement changes what you glimpse in the rooms beyond.</li></ol>
+      <p class="pic"><b>The picture:</b> an inked floor plan with name cards.</p>
+      <p class="why"><b>Why:</b> gentle and clever. It's slower and quieter, good for puzzle lovers.</p></div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="head"><span class="num sc">Chapter IV</span><h3>The Lower Meadows and the Sash</h3></div>
+  <div class="opts">
+    <div class="opt pick"><span class="flag">My pick</span>
+      <h3>Stepping Stones</h3>
+      <p class="like">Like: hopscotch, or crossing a stream on stones</p>
+      <ol><li>Elizabeth walks the soaked meadow seen from above. You tap the next wet tuft and she steps onto it, one tap at a time.</li><li>Wet ground shines. Dry ground looks pleasant and firm, and is not. Tap a tuft to see it before you step.</li><li>When the ditch asks for help and the gate calls her name, a card offers “Keep walking”. You choose not to stop.</li></ol>
+      <p class="pic"><b>The picture:</b> the meadow we have, plus a top-down Elizabeth walking.</p>
+      <p class="why"><b>Why:</b> the same scene without steering or speed. Any reader can play it.</p></div>
+    <div class="opt">
+      <h3>Draw the Path</h3>
+      <p class="like">Like: tracing a route on a map with a pencil</p>
+      <ol><li>An inked estate map showing Longbourn, the lower meadows, the ditch, the gate and Netherfield.</li><li>Draw her route with your finger, keeping off the fields marked dry.</li><li>Watch her walk it while the voices call. Then the path bends past the gate...</li></ol>
+      <p class="pic"><b>The picture:</b> a hand-drawn period map.</p>
+      <p class="why"><b>Why:</b> plan first, then watch. There's no pressure while you draw.</p></div>
+    <div class="opt pick"><span class="flag">My pick</span>
+      <h3>The Sash, close up</h3>
+      <p class="like">Like: opening a stiff old window</p>
+      <ol><li>A close-up of two hands, the brass catch and the sash lift. The rising lawn is seen only in the glass.</li><li>Turn the catch, then pull the sash up. When it sticks, ease it and pull again.</li><li>Mr. Darcy's breath fogs the pane. When it opens, the lawn sinks.</li></ol>
+      <p class="pic"><b>The picture:</b> a new close-up. The cutscene showed the wide view.</p>
+      <p class="why"><b>Why:</b> the same short beat with its own picture and a more physical feel.</p></div>
+  </div>
+</section>
+
+<section class="chapter">
+  <div class="head"><span class="num sc">Chapter V</span><h3>The Patron's Place</h3></div>
+  <div class="opts">
+    <div class="opt pick"><span class="flag">My pick</span>
+      <h3>The Breadcrumb Eraser</h3>
+      <p class="like">Like: a scratch card</p>
+      <ol><li>An extreme close-up of one page of the Devotions, with Mary's hand holding a crust of bread (the eraser of the day).</li><li>Rub over the inked-in words and the ink lifts, showing the print underneath. Mary copies it out as you go.</li><li>Rub a line that was never altered and you smudge it. Mr. Collins's footsteps come down the stairs.</li></ol>
+      <p class="pic"><b>The picture:</b> a big, readable page with a hand. No darkness to squint through.</p>
+      <p class="why"><b>Why:</b> scratching is the most universal gesture there is, and it's very satisfying.</p></div>
+    <div class="opt">
+      <h3>Lay the Patron's Place</h3>
+      <p class="like">Like: setting the table</p>
+      <ol><li>The Longbourn dinner table seen from above, with an empty place at the head.</li><li>Mr. Collins dictates her ladyship's rules: the place laid first, a little soup, a little fish, “a small dish of something raw”. Drag each piece into place.</li><li>While you work, the napkin at the empty place moves by itself.</li></ol>
+      <p class="pic"><b>The picture:</b> a top-down table with cutlery and dishes.</p>
+      <p class="why"><b>Why:</b> comedy and dread together. It could be a second, optional game at dinner.</p></div>
+  </div>
+</section>
+
+<h2>My recommended set</h2>
+<div class="summary">
+  <div><small>I</small><strong>Tea or Coffee</strong><span>Keep, with its own close-up</span></div>
+  <div><small>II</small><strong>Weigh Down the Carpet</strong><span>Replaces Keep Your Seat</span></div>
+  <div><small>III</small><strong>Spot the Difference</strong><span>Then shut the door</span></div>
+  <div><small>IV</small><strong>Stepping Stones</strong><span>Then the Sash, close up</span></div>
+  <div><small>V</small><strong>The Breadcrumb Eraser</strong><span>Replaces candle reading</span></div>
+</div>
+<p class="note">New art for these is small: a few top-down sprites, two close-ups and a page. That's an estimated 150–300 PixelLab generations, or 2–3% of this month's allowance. Voice lines we already have cover most of it; Overheard or Sir William's Civilities would need roughly 15–25 new short lines.</p>
+
+</main>
+</body>
+</html>
