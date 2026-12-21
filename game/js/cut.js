@@ -1,0 +1,124 @@
+// cut.js: voiced cutscenes with lip-synced portraits and synced subtitles
+'use strict';
+const LOC = {
+  longbourn_ext: 'Longbourn, Hertfordshire', longbourn_drawing: 'The drawing-room at Longbourn', longbourn_breakfast: 'Breakfast at Longbourn',
+  assembly: 'The assembly rooms, Meryton', assembly_carpet: 'The assembly rooms, Meryton', lucas_room: 'Lucas Lodge',
+  lucas_party: 'An evening at Lucas Lodge', north_parlour: 'The north parlour', netherfield_drawing: 'The drawing-room at Netherfield',
+  netherfield_window: 'The stairs at Netherfield, night', moon_window: 'The long window on the stairs', longbourn_dining: 'Dinner at Longbourn',
+  mary_desk: "Mary's room, late",
+};
+const NAMES = Object.assign({}, ...Object.entries(DATA.script.voices).map(([k, v]) => ({ [k]: v.name })), { JANE: 'Jane', LYDIA: 'Lydia', LONG: 'Mrs. Long', VOICE: '' });
+let AUTO = STORE.getItem('tnso_auto') !== '0';
+
+function cutAudioUrls(id) {
+  const u = [];
+  for (const p of DATA.script.cuts[id]) for (const l of p.lines) u.push(AU.voUrl(l[0]));
+  return u;
+}
+
+function Cut(id, onDone) {
+  const panels = DATA.script.cuts[id];
+  let pi = -1, li = -1, pt = 0, lt = 0, line = null, voice = null, bg = null, prevBg = null, bgFade = 1, ready = false;
+  let revealAll = false, doneT = 0, locT = 0, locText = '', exiting = false;
+  let shown = {}; // side -> who
+  const S = { t: 0 };
+  AU.preload(cutAudioUrls(id)).then(() => { ready = true; });
+  setTimeout(() => { ready = true; }, 5000);
+
+  function setBg(b) { if (b === bg) return; prevBg = bg; bg = b; bgFade = prevBg ? 0 : 1; if (LOC[b] && LOC[b] !== locText) { locText = LOC[b]; locT = 0; } }
+  function startPanel(i) {
+    pi = i; li = -1; pt = 0; const p = panels[pi]; shown = {};
+    setBg(p.bg);
+    if (p.mus) AU.music(p.mus); if (p.amb !== undefined) AU.ambience(p.amb || 'none');
+    nextLine();
+  }
+  function nextLine() {
+    const p = panels[pi];
+    li++;
+    if (li >= p.lines.length) { if (pi + 1 < panels.length) startPanel(pi + 1); else finish(); return; }
+    line = p.lines[li]; lt = 0; revealAll = false; doneT = 0;
+    const ex = line[4] || {};
+    if (ex.bg) setBg(ex.bg);
+    if (ex.mus) AU.music(ex.mus);
+    if (ex.fx) { if (ex.fx === 'knock3') { AU.sfx('knock3', 1); setTimeout(() => shake(1, .3), 900); } else { AU.sfx(ex.fx, 1); if (ex.fx === 'crack') shake(2.5, .4); } }
+    voice = AU.say(line[0]);
+    const who = line[1];
+    if (who !== 'N' && who !== 'VOICE') shown[sideOf(who)] = who;
+  }
+  function sideOf(who) {
+    const cast = panels[pi].cast || [];
+    const i = cast.indexOf(who);
+    if (i === 0) return 'L'; if (i > 0) return 'R';
+    return who === 'ELIZ' ? 'L' : 'R';
+  }
+  function finish() {
+    if (exiting) return; exiting = true; AU.stopVoice(); onDone && onDone();
+  }
+  function revealedWords(words) {
+    if (revealAll || !voice) return words.length;
+    const v = DATA.vo[line[0]]; if (!v) return Math.ceil(words.length * clamp(lt / 3, 0, 1));
+    const t = voice.time(); let n = 0; for (const w of v.w) if (w[1] <= t + .05) n++;
+    return Math.min(words.length, Math.round(n * words.length / Math.max(1, v.w.length)));
+  }
+
+  S.update = dt => {
+    S.t += dt; pt += dt; lt += dt; locT += dt;
+    if (bgFade < 1) bgFade = Math.min(1, bgFade + dt * 1.4);
+    if (!ready) return;
+    if (pi < 0) { startPanel(0); return; }
+    if (exiting) return;
+    // top buttons handled in draw (need layout), but taps here:
+    const words = line[2].split(' ');
+    const fully = revealedWords(words) >= words.length;
+    const vdone = !voice || voice.done();
+    if (fully && vdone) doneT += dt;
+    if (tapped() && !inRect(inp.x, inp.y, BTN_SKIP) && !inRect(inp.x, inp.y, BTN_AUTO)) {
+      if (!fully) revealAll = true;
+      else { AU.stopVoice(); nextLine(); }
+    } else if (AUTO && fully && vdone && doneT > .9) nextLine();
+  };
+
+  S.draw = () => {
+    const t = S.t;
+    if (prevBg && bgFade < 1) { drawScene(prevBg, t); ctx.save(); ctx.globalAlpha = ease(bgFade); drawScene(bg, t); ctx.restore(); }
+    else if (bg) drawScene(bg, t, { lt });
+    drawPost();
+    if (locText && locT < 4.5) txt(locText, 8, 16, { size: 8, italic: true, color: INK, a: clamp(Math.min(locT * 1.5, (4.5 - locT) * 1.2), 0, .9) });
+    if (!ready || pi < 0 || !line) { txt('...', W / 2, H - 40, { align: 'center', size: 10, a: .6 }); return; }
+    const who = line[1], narr = who === 'N' || who === 'VOICE';
+    const BY = 280;
+    // portraits
+    const vt = voice ? voice.time() : 0;
+    for (const side of ['L', 'R']) {
+      const ch = shown[side]; if (!ch) continue;
+      const active = ch === who && !narr;
+      const talking = active && voice && !voice.done();
+      const vis = talking ? visemeAt(line[0], vt) : 'rest';
+      const x = side === 'L' ? -6 : W - 90;
+      portrait(ch, x, BY - 92, { s: .75, flip: side === 'L', vis, dim: !active, talking, a: active ? 1 : .85 });
+    }
+    // dialogue box
+    box(4, BY, W - 8, H - BY - 6, { fill: 'rgba(12,9,7,.9)' });
+    const style = narr ? { size: 9, italic: true } : { size: 9.5 };
+    let lines = wrap(line[2], W - 26, style);
+    if (lines.length > 7) { style.size = 8.2; lines = wrap(line[2], W - 26, style); }
+    const words = line[2].split(' ');
+    let n = revealedWords(words);
+    let y = BY + (narr ? 15 : 22);
+    if (!narr) txt(NAMES[who] || who, 12, BY + 12, { size: 8.5, sc: true, color: GOLD });
+    const lh = style.size * 1.22;
+    for (const l of lines) {
+      const lw = l.split(' ');
+      const vis = lw.slice(0, Math.max(0, n)).join(' ');
+      txt(vis, 13, y, Object.assign({ color: narr ? '#e6dcc4' : INK }, style));
+      n -= lw.length; y += lh; if (n <= 0) break;
+    }
+    const fully = revealedWords(words) >= words.length;
+    if (fully && (!voice || voice.done())) txt('\u25B8', W - 14, H - 12, { size: 9, color: GOLD, a: .5 + .5 * Math.sin(TIME * 5) });
+    // top buttons
+    if (smallButton(BTN_SKIP, 'SKIP')) finish();
+    if (smallButton(BTN_AUTO, AUTO ? 'AUTO \u2713' : 'AUTO')) { AUTO = !AUTO; STORE.setItem('tnso_auto', AUTO ? '1' : '0'); }
+  };
+  return S;
+}
+const BTN_SKIP = { x: W - 40, y: 6, w: 34, h: 13 }, BTN_AUTO = { x: W - 80, y: 6, w: 36, h: 13 };

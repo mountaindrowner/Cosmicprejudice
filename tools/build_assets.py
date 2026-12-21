@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Pack raw assets into game/assets and write game/js/data.js."""
+import json, os, shutil, subprocess, glob
+from PIL import Image
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+A = os.path.join(R, "assets/raw"); G = os.path.join(R, "game/assets")
+for d in ("img", "port", "vo", "music", "sfx"): os.makedirs(os.path.join(G, d), exist_ok=True)
+S = json.load(open(os.path.join(R, "design/script.json")))
+picks = json.load(open(os.path.join(R, "assets/picks.json")))
+
+def cp(src, dst):
+    if not os.path.exists(dst) or os.path.getmtime(src) > os.path.getmtime(dst): shutil.copy(src, dst)
+
+# scenes (single images)
+scenes = ["title", "longbourn_ext", "longbourn_drawing", "longbourn_breakfast", "assembly", "assembly_carpet",
+          "lucas_room", "lucas_party", "north_parlour2", "netherfield_drawing", "netherfield_window", "moon_lawn",
+          "lawn_piece", "longbourn_dining", "mary_desk", "meadow", "netherfield_gate"]
+for s in scenes:
+    src = os.path.join(A, "art", s + ".png") if s != "longbourn_breakfast" else os.path.join(A, "style_anchor.png")
+    cp(src, os.path.join(G, "img", s + ".png"))
+# sprites: name -> raw file
+sprites = {"eliz_seated": "eliz_seated_3", "lady_lucas": "lady_lucas_0", "charlotte_seated": "charlotte_seated_7",
+           "chair_empty": "chair_empty_2", "chair_over": "chair_over_1", "teapot": "props_tea_0", "coffeepot": "props_tea_1",
+           "creamjug": "props_tea_2", "sugarbowl": "props_tea_3", "gate": "meadow_gate_3", "ditch": "meadow_ditch_3",
+           "stile": "meadow_stile_1", "candle": "candle_3"}
+for i in range(8): sprites[f"dry{i}"] = f"meadow_dry_{i}"
+for k, v in sprites.items(): cp(os.path.join(A, "art", v + ".png"), os.path.join(G, "img", k + ".png"))
+# walker frames (if present)
+wk = sorted(glob.glob(os.path.join(A, "art/walker/*.png")))[8:]
+for i, f in enumerate(wk): cp(f, os.path.join(G, "img", f"walk{i:02d}.png"))
+# portraits + visemes
+ports = []
+for key, idx in picks.items():
+    ch = key[2:]; ports.append(ch)
+    cp(os.path.join(A, "art", f"{key}_{idx}.png"), os.path.join(G, "port", f"{ch}.png"))
+    for v in ("rest", "open", "round", "teeth", "smile"):
+        f = os.path.join(A, "art", f"v_{ch}_{v}.png")
+        if os.path.exists(f): cp(f, os.path.join(G, "port", f"{ch}_{v}.png"))
+# audio
+def enc(src, dst, args):
+    if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(src): return
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src] + args + [dst], check=True)
+vo = {}
+for f in sorted(glob.glob(os.path.join(A, "vo/*.json"))):
+    j = json.load(open(f)); i = j["id"]
+    if not os.path.exists(os.path.join(A, "vo", i + ".mp3")): continue
+    enc(os.path.join(A, "vo", i + ".mp3"), os.path.join(G, "vo", i + ".mp3"), ["-ac", "1", "-b:a", "64k"])
+    vo[i] = {"d": round(j["dur"], 2), "w": [[w[0], round(w[1], 2), round(w[2], 2)] for w in j["words"]]}
+music = [os.path.basename(f)[:-7] for f in glob.glob(os.path.join(A, "music/*_t1.mp3"))]
+for m in music:
+    enc(os.path.join(A, "music", m + "_t1.mp3"), os.path.join(G, "music", m + ".mp3"),
+        ["-af", "loudnorm=I=-20:TP=-2", "-ac", "2", "-b:a", "96k"])
+sfx = [os.path.basename(f)[:-4] for f in glob.glob(os.path.join(A, "sfx/*.wav"))]
+for s in sfx:
+    enc(os.path.join(A, "sfx", s + ".wav"), os.path.join(G, "sfx", s + ".mp3"), ["-ac", "1", "-b:a", "80k"])
+data = {"script": S, "vo": vo, "scenes": scenes, "sprites": list(sprites) + [f"walk{i:02d}" for i in range(len(wk))],
+        "ports": ports, "music": sorted(music), "sfx": sorted(sfx)}
+open(os.path.join(R, "game/js/data.js"), "w").write("window.DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
+print("vo", len(vo), "music", len(music), "sfx", len(sfx), "walk", len(wk))

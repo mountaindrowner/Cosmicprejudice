@@ -1,0 +1,101 @@
+# Things Not Spoken Of — game design
+
+*A portrait-mode, voiced, pixel-art game made from Mark Abrego's novella
+"Pride and Prejudice and Things Not Spoken Of" (after Jane Austen).*
+
+## The idea in one line
+
+Manners are wards. Everything frightening in this story is beaten by
+civility, composure and **not acknowledging it**. So the game's verbs are
+social verbs: keep your seat, keep your eyes on your partner, pass the salt,
+curtsey to the lake, decline to introduce a stranger. The horror never jumps
+out. It waits politely at the edge of the frame.
+
+## Tone rules (different from the earlier blueprint)
+
+- **No jump scares, no gore.** The story never shows the thing. Neither do
+  we. We show its effects: a bulge under a carpet, a chair moving an inch, a
+  crack running down a pane, water standing against glass.
+- **Restraint is the scare.** Long holds, quiet rooms, one wrong detail.
+  The music stops instead of stinging.
+- **Comedy stays.** Mr. Collins, Mrs. Bennet and Sir William are funny.
+  The jokes make the dread land.
+- **The narrator is the star.** The prose's dry, exact voice is read aloud
+  by a narrator over the scenes, like a beautifully illustrated audiobook
+  that you sometimes have to play.
+
+## Look and sound
+
+| Item | Choice |
+|---|---|
+| Canvas | 216×384 logical pixels (9:16), scaled with crisp pixels; text drawn sharp on top |
+| Scenes | PixelLab Pro, one style anchor image (`assets/raw/style_anchor.png`) so every room matches: muted Regency greens, browns and candle gold |
+| Characters | PixelLab bust portraits (talking, lip-synced from word timings) for dialogue; small full-body sprites in mini-games |
+| Voices | ElevenLabs: one narrator plus a voice for each speaking character |
+| Music | ElevenLabs music: chamber pieces, an eerie Northern Reel, an old country dance |
+| SFX | ElevenLabs sound effects: knocks, glass, water, chandeliers, clocks |
+| Text | A period serif for dialogue and narration, on a paper-coloured box |
+
+## Structure: 3 volumes, 19 chapters, 13 mini-games
+
+Each chapter: title card → voiced cutscene → (mini-game) → voiced cutscene.
+Checkpoint at every chapter card.
+
+### Volume I — The Neighbourhood
+
+| # | Chapter | Source | Mini-game (one verb) |
+|---|---|---|---|
+| 1 | Three Little Strokes | I | **Tea or Coffee.** Knocking under Jane's chair. Keep your eyes on the table and keep the breakfast pleasant: pour, pass, answer. Never look down. |
+| 2 | Tolerable | II | **Keep Your Seat.** A hand under the carpet tugs your chair. Hold on, and laugh at Sir William's civilities. Laughter drives it back. |
+| 3 | The North Parlour | III | **The Repeating Rooms.** Room after identical room of card-tables. Spot what is different in each before the stooping thing reaches the nearest door. |
+| 4 | The Lower Meadows | IV | **The Lower Meadows.** Walk to Netherfield on wet ground only. A voice at the gate speaks to you. Don't stop. Then: raise the sash while the lawn rises. |
+| 5 | The Patron's Place | V | **Original Readings.** Help Mary copy the Devotions. Find every word someone altered in ink and restore it. (Plants "*by a friend*" for Vol III.) |
+| 6 | Not To-day | VI | **The Watch.** Meryton, the eye over the church, Wickham's heel on the grating. Note the time on his watch. It matters later. |
+| 7 | The Northern Reel | VII | **The Northern Reel.** Dance on the beat. In the great glass a black interval opens. *"Do not look there. Look at me."* Keep your eyes on Darcy. |
+| 8 | The Disposal of the Key | VIII | **Sitting Up.** The night before Charlotte's birthday. The handle turns. Stay perfectly still. |
+
+### Volume II — Rosings
+
+| # | Chapter | Source | Mini-game |
+|---|---|---|---|
+| 9 | A Lamp for Miss de Bourgh | IX–X | (cutscene) |
+| 10 | Two Hundred Feet | XI | **Manners at Rosings.** Lady Catherine watches. Curtsey to the lake, pass the salt, do not read the paper. |
+| 11 | Come Away from the Glass | XII | **The Glass.** The first proposal. Every sharp answer runs the crack further. When he asks, step away in time. |
+| 12 | The Plan of Pemberley | XIII | **The Plan.** Read the letter. Tilt the plan of the ground floor until the lines go down into the paper. Find the wet footprint. |
+| 13 | The Old Family | XIV–XV | **Pemberley.** Tour the house with Mrs. Reynolds. Find the three windows of the room on the plan. Don't open the breakfast-room door twice. |
+
+### Volume III — The Gate
+
+| # | Chapter | Source | Mini-game |
+|---|---|---|---|
+| 14 | A Yellow House | XVI | (cutscene) |
+| 15 | By a Friend | XVII | **The Devotions.** Lydia laughs from the linen-press. Put the evidence together: the stopped watch, the Collector's book, the altered Devotions, the new moon. |
+| 16 | The Vacant Place | XVIII–XIX | (cutscene) |
+| 17 | No Promise of the Kind | XX | **No Promise.** Lady Catherine in the wilderness. Answer civilly and firmly while the long shadow of the house crosses the grass. |
+| 18 | The Bridge | XXI | (cutscene, walk) |
+| 19 | Miss Darcy's Ball | XXII | **The Finale.** The Reel again; the ribbon trailing out onto the lake; the long walk across the room without turning round; ask him to dance; the old country dance, in which the stranger is quite overlooked. |
+| — | Epilogue | XXIII | Darcy listens at the floor. |
+
+## Systems
+
+- **Composure.** A shared idea across games: acknowledging the unspoken
+  (looking, stopping, answering) costs composure. Lose it all and the
+  chapter ends with a quiet line ("She looked.") and an instant retry.
+- **Callbacks.** What the player notices is remembered (`localStorage`): the
+  time on Wickham's watch, the words in the Devotions. They come back as
+  answers in Vol III.
+- **Voiced cutscenes.** Each line plays its recording; the portrait's mouth
+  follows the word timings; subtitles stay on; music ducks under speech;
+  tap to finish a line, tap again to go on; SKIP skips the scene.
+- **Layered scenes.** Background art, then figures, then light, dust and
+  candle flicker, then a slow camera drift so no panel is ever still.
+
+## Production pipeline
+
+1. `assets/manifest.json` lists every asset: prompt, size, seed.
+2. `tools/pl.py` (PixelLab) and the ElevenLabs connector generate them into
+   `assets/raw/`; `tools/build_assets.py` crops, palettes and packs them into
+   `game/assets/`.
+3. `game/` is the playable build: `index.html`, `js/`, `assets/`.
+4. Headless Chromium sweeps every chapter after each change. Zero console
+   errors before anything ships.

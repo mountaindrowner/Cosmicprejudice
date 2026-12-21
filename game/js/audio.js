@@ -1,0 +1,76 @@
+// audio.js: Web Audio for voice, music, ambience and sfx
+'use strict';
+const AU = (() => {
+  const AC = new (window.AudioContext || window.webkitAudioContext)();
+  const master = AC.createGain(); master.connect(AC.destination);
+  const musicBus = AC.createGain(); musicBus.gain.value = .55; musicBus.connect(master);
+  const sfxBus = AC.createGain(); sfxBus.gain.value = .9; sfxBus.connect(master);
+  const voiceBus = AC.createGain(); voiceBus.gain.value = 1; voiceBus.connect(master);
+  const ambBus = AC.createGain(); ambBus.gain.value = .45; ambBus.connect(master);
+  const duck = AC.createGain(); duck.connect(musicBus);
+  const cache = {};
+  let muted = STORE.getItem('tnso_mute') === '1';
+  master.gain.value = muted ? 0 : 1;
+  let cur = null, curName = 'none', amb = null, ambName = 'none', voice = null;
+
+  function load(url) {
+    if (!cache[url]) cache[url] = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((res) => AC.decodeAudioData(b, res, () => res(null)))).catch(() => null);
+    return cache[url];
+  }
+  const got = {}; // url -> buffer when ready
+  function preload(urls) { return Promise.all(urls.map(u => load(u).then(b => { got[u] = b; return b; }))); }
+  const sfxUrl = n => `assets/sfx/${n}.mp3`, musUrl = n => `assets/music/${n}.mp3`, voUrl = n => `assets/vo/${n}.mp3`;
+
+  function unlock() { if (AC.state !== 'running') AC.resume(); }
+  function sfx(n, vol = 1, rate = 1) {
+    const b = got[sfxUrl(n)]; if (!b) { load(sfxUrl(n)).then(x => got[sfxUrl(n)] = x); return; }
+    const s = AC.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
+    const g = AC.createGain(); g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start(); return s;
+  }
+  function music(n, fade = 1.5) {
+    if (n === curName) return; curName = n;
+    const t = AC.currentTime;
+    if (cur) { const c = cur; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + fade); setTimeout(() => { try { c.s.stop(); } catch (e) { } }, fade * 1000 + 100); cur = null; }
+    if (!n || n === 'none') return;
+    load(musUrl(n)).then(b => {
+      if (!b || curName !== n) return;
+      const s = AC.createBufferSource(); s.buffer = b; s.loop = true;
+      const g = AC.createGain(); g.gain.value = 0; s.connect(g); g.connect(duck);
+      const t2 = AC.currentTime; g.gain.linearRampToValueAtTime(1, t2 + fade); s.start();
+      cur = { s, g };
+    });
+  }
+  function ambience(n, vol = 1) {
+    if (n === ambName) return; ambName = n; const t = AC.currentTime;
+    if (amb) { const a = amb; a.g.gain.setValueAtTime(a.g.gain.value, t); a.g.gain.linearRampToValueAtTime(0, t + 1); setTimeout(() => { try { a.s.stop(); } catch (e) { } }, 1100); amb = null; }
+    if (!n || n === 'none') return;
+    load(sfxUrl(n)).then(b => {
+      if (!b || ambName !== n) return;
+      const s = AC.createBufferSource(); s.buffer = b; s.loop = true;
+      const g = AC.createGain(); g.gain.value = 0; s.connect(g); g.connect(ambBus);
+      g.gain.linearRampToValueAtTime(vol, AC.currentTime + 1); s.start(); amb = { s, g };
+    });
+  }
+  function setDuck(on) {
+    const t = AC.currentTime; duck.gain.cancelScheduledValues(t); duck.gain.setValueAtTime(duck.gain.value, t);
+    duck.gain.linearRampToValueAtTime(on ? .32 : 1, t + (on ? .25 : .8));
+  }
+  // voice: returns a handle with time() in seconds since start
+  function say(id) {
+    stopVoice();
+    const u = voUrl(id), b = got[u];
+    const h = { id, t0: AC.currentTime, dur: (DATA.vo[id] || {}).d || 2, ended: false, src: null };
+    if (b) {
+      const s = AC.createBufferSource(); s.buffer = b; s.connect(voiceBus); s.start();
+      h.src = s; h.dur = b.duration; s.onended = () => { h.ended = true; if (voice === h) setDuck(false); };
+      setDuck(true);
+    } else { load(u).then(x => got[u] = x); h.silent = true; h.t0 = AC.currentTime; }
+    h.time = () => AC.currentTime - h.t0;
+    h.done = () => h.ended || (h.silent && h.time() > h.dur) || (!h.src && !h.silent);
+    voice = h; return h;
+  }
+  function stopVoice() { if (voice && voice.src) { try { voice.src.onended = null; voice.src.stop(); } catch (e) { } } if (voice) { voice.ended = true; setDuck(false); } voice = null; }
+  function setMuted(m) { muted = m; STORE.setItem('tnso_mute', m ? '1' : '0'); master.gain.setValueAtTime(m ? 0 : 1, AC.currentTime); }
+  return { AC, load, preload, unlock, sfx, music, ambience, say, stopVoice, setMuted, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
+})();
+window.AU = AU;

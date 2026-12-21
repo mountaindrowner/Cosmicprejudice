@@ -1,0 +1,205 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art, Regency England 1810s, muted dusty colours, soft natural light, detailed interior pixel art,",
+ "items": [
+  {
+   "id": "title",
+   "w": 216,
+   "h": 384,
+   "desc": "a handsome Georgian country house at dusk seen across a lawn, warm candle-lit windows, tall dark trees, mist low on the grass, one upstairs window lit, a faint wrongness: the lawn looks very slightly raised near the house, deep blue and gold evening sky, portrait composition, quiet and beautiful and uneasy"
+  },
+  {
+   "id": "longbourn_ext",
+   "w": 216,
+   "h": 384,
+   "desc": "exterior of a modest red-brick Georgian country house, Longbourn, Hertfordshire, early morning sunlight, gravel drive, garden, hedges, elm trees, soft mist, portrait composition, no people"
+  },
+  {
+   "id": "longbourn_drawing",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, a comfortable Regency drawing room at Longbourn, sofa, armchairs, small round table with workbasket, fireplace with fire, pianoforte in corner, tall sash windows with morning light, portrait composition, no people"
+  },
+  {
+   "id": "assembly",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, the Meryton public assembly room, a country ballroom with chandeliers of candles, wooden floor, musicians on a small gallery, couples in Regency dress dancing a country dance in rows, card tables along the wall, warm candlelight, portrait composition"
+  },
+  {
+   "id": "assembly_carpet",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, corner of a candlelit country ballroom, close view of the wooden floor, a long patterned carpet laid over the floorboards with its corner in the foreground, the corner of the carpet slightly lifted, dancers blurred in the background, chairs along the wall, nobody sitting in the foreground, portrait composition, slightly uneasy"
+  },
+  {
+   "id": "lucas_room",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, a modest sitting room at Lucas Lodge, afternoon light, a sewing table with gowns, ribbons and a workbasket, chairs by the window, plain wallpaper, portrait composition, no people"
+  },
+  {
+   "id": "lucas_party",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, an evening party at Lucas Lodge, a crowded candlelit drawing room, guests in Regency dress talking, card tables, a closed panelled door in the background wall, warm light, portrait composition"
+  },
+  {
+   "id": "north_parlour",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, looking straight through an open doorway into a candlelit parlour, a green baize card table in the middle with four chairs, two candles on the table, playing cards, and in the exact centre of the far wall another open doorway the same shape leading into darkness, symmetrical one-point perspective, portrait composition, no people, eerie"
+  },
+  {
+   "id": "netherfield_drawing",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, the elegant drawing room at Netherfield Park in the evening, silk sofas, gilt mirror, candelabra, a bookcase, tea things on a table, rich blue and cream colours, portrait composition, no people"
+  },
+  {
+   "id": "netherfield_window",
+   "w": 216,
+   "h": 384,
+   "desc": "interior at night, a staircase landing in a grand house, a very tall long sash window with many panes in the centre, through the glass only a dark moonlit night sky, cold blue moonlight falling across the stairs and floor, banister, portrait composition, no people"
+  },
+  {
+   "id": "moon_lawn",
+   "w": 216,
+   "h": 384,
+   "desc": "exterior at night, a moonlit lawn seen from an upstairs window, a large elm tree, a wooden garden seat on the grass, full moon, silver light, dark trees at the edges, the ground slightly raised and swollen, portrait composition"
+  },
+  {
+   "id": "longbourn_dining",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, the dining room at Longbourn in the evening, a long table laid for dinner with candles, soup tureen, fish, plates, and at the head of the table one extra place laid with nobody's chair pulled out, portrait composition, no people"
+  },
+  {
+   "id": "mary_desk",
+   "w": 216,
+   "h": 384,
+   "desc": "interior at night, a small writing desk in a bedroom by candlelight, an open old leather-bound book, a quill and inkstand, a sheet of paper half copied, a single candle, deep shadows, portrait composition, no people"
+  },
+  {
+   "id": "meadow",
+   "w": 216,
+   "h": 384,
+   "pre": "pixel art, top-down view,",
+   "desc": "seen directly from above, a wet green water-meadow after rain, muddy grass with many small puddles and rivulets, darker wet earth, tufts of rushes, seamless natural texture with no path and no objects, even lighting"
+  },
+  {
+   "id": "meadow_dry",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "pre": "pixel art, top-down view,",
+   "desc": "seen directly from above, a single patch of pale dry cracked earth and dead yellow grass, irregular round shape, isolated"
+  },
+  {
+   "id": "meadow_gate",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "pixel art, top-down view,",
+   "desc": "seen from above, an old wooden field gate in a short stretch of hawthorn hedge, slightly open, isolated"
+  },
+  {
+   "id": "meadow_ditch",
+   "w": 96,
+   "h": 64,
+   "nobg": true,
+   "pre": "pixel art, top-down view,",
+   "desc": "seen from above, a narrow muddy ditch full of dark water with reeds at the edges, isolated"
+  },
+  {
+   "id": "meadow_stile",
+   "w": 96,
+   "h": 64,
+   "nobg": true,
+   "pre": "pixel art, top-down view,",
+   "desc": "seen from above, a wooden stile set in a hawthorn hedge, isolated"
+  },
+  {
+   "id": "netherfield_gate",
+   "w": 216,
+   "h": 128,
+   "pre": "pixel art, top-down view,",
+   "desc": "seen from above, the end of a meadow at the edge of a park, a gravel drive with stone gateposts leading to a grand white house roof at the top, lawns, trees"
+  },
+  {
+   "id": "eliz_seated",
+   "w": 64,
+   "h": 96,
+   "nobg": true,
+   "pre": "pixel art, Regency 1810s,",
+   "desc": "side view, a young woman with dark curled hair in a pale white high-waisted Regency gown sitting upright on a wooden chair with her hands in her lap, full figure with chair, isolated"
+  },
+  {
+   "id": "lady_lucas",
+   "w": 64,
+   "h": 80,
+   "nobg": true,
+   "pre": "pixel art, Regency 1810s,",
+   "desc": "front view, an older lady in a lace cap and grey silk gown seated at a card table dealing cards, only her seated figure, isolated"
+  },
+  {
+   "id": "charlotte_seated",
+   "w": 48,
+   "h": 80,
+   "nobg": true,
+   "pre": "pixel art, Regency 1810s,",
+   "desc": "front view, a plain sensible young woman of twenty-seven with brown hair, a grey ribbon at her waist, seated very still on a chair, hands in lap, isolated"
+  },
+  {
+   "id": "chair_empty",
+   "w": 48,
+   "h": 80,
+   "nobg": true,
+   "pre": "pixel art, Regency 1810s,",
+   "desc": "front view, an empty wooden dining chair, isolated"
+  },
+  {
+   "id": "chair_over",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "pre": "pixel art, Regency 1810s,",
+   "desc": "a wooden dining chair lying overturned on its side on the floor, isolated"
+  },
+  {
+   "id": "props_tea",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "pre": "pixel art, Regency 1810s,",
+   "desc": "four separate items in a 2x2 grid with space between them: a white china teapot with blue sprig pattern, a tall silver coffee pot, a small china cream jug, a sugar bowl, isolated"
+  },
+  {
+   "id": "candle",
+   "w": 32,
+   "h": 64,
+   "nobg": true,
+   "pre": "pixel art,",
+   "desc": "a single lit wax candle in a brass chamberstick, warm flame, isolated"
+  },
+  {
+   "id": "lawn_piece",
+   "w": 216,
+   "h": 256,
+   "nobg": true,
+   "desc": "night, moonlit, a large old elm tree standing on a swelling mound of lawn, a wooden garden seat on the grass beside it, silver moonlight, isolated landscape piece with nothing above the trees"
+  },
+  {
+   "id": "night_sky",
+   "w": 216,
+   "h": 384,
+   "desc": "a clear night sky over dark distant woods seen from a window, full moon, silver clouds, deep blue, no buildings, portrait composition"
+  },
+  {
+   "id": "north_parlour2",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, one-point perspective looking down a long enfilade of identical candlelit parlours through a series of open doorways perfectly centred one inside another, each room with a green card table and candles, receding into darkness at the exact centre, symmetrical, eerie, no people"
+  }
+ ]
+}

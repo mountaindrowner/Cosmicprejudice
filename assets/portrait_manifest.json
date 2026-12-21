@@ -1,0 +1,188 @@
+{
+ "style_image": "assets/raw/portrait_anchor.png",
+ "prefix": "pixel art bust portrait, head and shoulders, three-quarter view facing left, soft painterly pixel shading, Regency England 1810s, plain transparent background,",
+ "items": [
+  {
+   "id": "p_JANE",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Jane Bennet, twenty-two, the beautiful eldest sister, serene gentle blue eyes, golden-blonde hair pinned up with soft curls, sweet calm expression, white muslin gown",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_MRSB",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Mrs. Bennet, a plump excitable mother in her late forties, frilled white lace cap over greying brown curls, round anxious face, eager open mouth, lavender silk gown with a shawl",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_MRB",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Mr. Bennet, a thin sardonic gentleman in his fifties, grey hair, long dry clever face, raised eyebrow, spectacles pushed up, dark brown coat, white cravat",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_KITTY",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Kitty Bennet, seventeen, peevish pretty girl, light brown hair in a ribbon, pouting, slightly pink nose from a cold, pink gown",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_MARY",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Mary Bennet, eighteen, serious plain bookish girl, hair scraped back severely, solemn earnest expression, high-necked plain grey-blue gown",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_LYDIA",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Lydia Bennet, fifteen, bold laughing girl, tumbling brown curls, wide grin, bright yellow ribbons, low-necked white gown",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_DARCY",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Mr. Fitzwilliam Darcy, twenty-eight, tall proud handsome gentleman, dark wavy hair, serious brooding dark eyes, strong jaw, unsmiling, dark blue tailcoat, high white collar and cravat",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_BINGLEY",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Mr. Charles Bingley, twenty-three, cheerful open friendly face, tousled reddish-blond hair, broad smile, light brown tailcoat, striped waistcoat, white cravat",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_SIRW",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Sir William Lucas, a portly beaming elderly knight, bald crown with white side whiskers, rosy cheeks, effusive delighted expression, old-fashioned plum coat, ribbon and star on breast",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_CHAR",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Charlotte Lucas, twenty-seven, plain sensible kind woman, smooth brown hair parted in the middle, steady wry eyes, small calm smile, grey gown with a narrow grey ribbon at the waist",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_MISSB",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Caroline Bingley, elegant haughty young lady, auburn hair in an elaborate high style with feathers, cool superior smirk, rich peach silk gown, pearl necklace",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_LOUISA",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Mrs. Louisa Hurst, fashionable gossiping married lady, dark hair with a turban and plume, knowing smile, deep green silk gown",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_COLLINS",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Mr. William Collins, twenty-five, a tall heavy pompous clergyman, round pale face, thin hair combed flat, self-satisfied simpering smile, black clerical coat with white bands",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "p_LONG",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "desc": "Mrs. Long, an elderly gossiping widow, large frilled cap, sharp nose, disapproving pursed lips, dark purple gown",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  }
+ ]
+}

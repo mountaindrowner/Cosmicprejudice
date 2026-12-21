@@ -1,0 +1,8 @@
+# raw generator output (candidates, source audio) stays local; the game ships from game/
+assets/raw/*
+!assets/raw/style_anchor.png
+!assets/raw/portrait_anchor.png
+!assets/raw/vo/
+assets/raw/vo/*.mp3
+dist/
+__pycache__/

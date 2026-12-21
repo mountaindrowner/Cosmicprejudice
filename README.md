@@ -1,1 +1,28 @@
-# Cosmicprejudice
+# Things Not Spoken Of — Part One
+
+A voiced pixel-art gothic adventure after *Pride and Prejudice and Things Not Spoken Of* (after Jane Austen).
+Volume I, chapters 1–5: narrated cutscenes with lip-synced portraits, and one mini-game per chapter.
+
+| Chapter | Mini-game |
+|---|---|
+| I. Three Little Strokes | **Tea or Coffee**: pass the breakfast things; answer every knock with a question; never look under the table |
+| II. Tolerable | **Keep Your Seat**: hold on when the carpet pulls; laugh at Sir William (and nobody else) |
+| III. The North Parlour | **The Repeating Rooms**: find the room that is not like the others before the stooping thing reaches the door |
+| IV. The Lower Meadows | **The Lower Meadows**: wet ground only; do not stop for the ditch or the gate. Then **The Sash** |
+| V. The Patron's Place | **Original Readings**: read the print under the ink by candlelight and copy it for Mary |
+
+## Play
+
+Serve `game/` with any static server (`cd game && python3 -m http.server`) and open it in a browser.
+Portrait layout; touch, mouse or Space/Enter. Debug: `?step=N` jumps to a story step, `?game=parlour` opens a mini-game.
+
+For itch.io: zip the contents of `game/` (index.html at the root) and upload as an HTML game, viewport 432×768 or mobile-friendly.
+
+## Layout
+
+- `game/` — the shipping build (`index.html`, `js/`, `assets/`)
+- `design/` — `DESIGN.md` (whole-novella plan) and `script.json` (chapters 1–5 script and voice casting)
+- `tools/` — asset pipeline: PixelLab art, portraits and visemes, music and sfx; `build_assets.py` assembles `game/assets` and `game/js/data.js`
+- `assets/` — manifests, portrait picks, style anchors, voice timing data
+
+Pixel art: PixelLab. Voices: ElevenLabs. Type: IM Fell by Igino Marini (SIL OFL).

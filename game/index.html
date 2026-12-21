@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0907">
+<title>Things Not Spoken Of</title>
+<meta name="claude:search" content="A voiced pixel-art gothic adventure after Jane Austen, played in portrait on a phone or desktop. Narrated cutscenes with lip-synced character portraits alternate with short mini-games: answering a knock at breakfast, keeping your seat at the assembly, spotting the odd room in an endless parlour, crossing wet meadows, raising a sash, restoring altered print by candlelight. Five chapters, a quiet Regency horror visual novel.">
+<style>
+@font-face{font-family:Fell;src:url(assets/fonts/fell.woff2) format("woff2");font-display:block}
+@font-face{font-family:Fell;font-style:italic;src:url(assets/fonts/fell-italic.woff2) format("woff2");font-display:block}
+@font-face{font-family:FellSC;src:url(assets/fonts/fell-sc.woff2) format("woff2");font-display:block}
+html,body{margin:0;height:100%;background:#0b0907;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
+#fontwarm{position:absolute;left:-999px;font-family:Fell}
+#fontwarm i{font-family:Fell;font-style:italic}#fontwarm b{font-family:FellSC;font-weight:normal}
+</style>
+</head>
+<body>
+<div id="fontwarm">a<i>a</i><b>a</b></div>
+<canvas id="c"></canvas>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/cut.js"></script>
+<script src="js/games/common.js"></script>
+<script src="js/games/teacoffee.js"></script>
+<script src="js/games/carpet.js"></script>
+<script src="js/games/parlour.js"></script>
+<script src="js/games/meadow.js"></script>
+<script src="js/games/sash.js"></script>
+<script src="js/games/devotions.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
