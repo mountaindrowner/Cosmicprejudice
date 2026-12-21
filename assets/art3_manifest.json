@@ -1,0 +1,13 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art, Regency England 1810s, muted dusty colours, soft natural light,",
+ "items": [
+  {
+   "id": "s_stone",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "desc": "a single old weathered upright boundary stone, grey granite with a rounded top, a flat blank smooth face on the front, moss and lichen at the base, tufts of wet grass around its foot, three-quarter top-down view, isolated object"
+  }
+ ]
+}

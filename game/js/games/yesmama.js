@@ -26,12 +26,15 @@ GAMES.yesmama = onWin => {
     ['LYDIA', 'Lydia means to dance every dance, and with officers only.', ['Lydia, really', [0, 0, .1, 0]], ['Why ever not?', [.05, -.05, -.15, 0]]],
     ['N', 'The cream jug, untouched, is found to be empty.', ['Ring for more', [0, 0, 0, .1]], ['Pass the sugar instead', [0, 0, 0, -.1]]],
   ];
+  // Mrs. Long's card always comes up third
+  const LONG = ['LONG', 'The old people never called it Netherfield Park, you know. Only the Nether Field. The low one. They never put cows in it.', ['Not at breakfast, Mrs. Long', [0, .05, .05, -.1]], ['Whyever not?', [.1, -.05, 0, .2]]];
   const FINAL = ['MRB', 'I have called on Mr. Bingley. Now we shall have no peace at all.', ['Oh, Papa!', [0, 0, 0, 0]], ['How good you are!', [0, 0, 0, 0]]];
   const NEED = 10;
   let g = [.5, .5, .5, .5], deck = [], card = null, n = 0, dx = 0, dragging = false, sx0 = 0, fly = 0, flyDir = 0, flash = [0, 0, 0, 0], ended = false;
 
   function deal() {
     if (n >= NEED) card = FINAL;
+    else if (n === 2) card = LONG;
     else { if (!deck.length) deck = DECK.slice().sort(() => Math.random() - .5); card = deck.pop(); }
     dx = 0; fly = 0;
   }

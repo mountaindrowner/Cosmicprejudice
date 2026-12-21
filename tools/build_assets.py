@@ -25,7 +25,7 @@ sprites = {"eliz_seated": "eliz_seated_3", "lady_lucas": "lady_lucas_0", "charlo
            "creamjug": "props_tea_2", "sugarbowl": "props_tea_3", "gate": "meadow_gate_3", "ditch": "meadow_ditch_3",
            "stile": "meadow_stile_1", "candle": "candle_3",
            "s_harrington": "s_harrington_0", "s_partner": "s_partner_1", "s_sirw": "s_sirw_0", "s_darcy": "s_darcy_3",
-           "s_bingley": "s_bingley_0", "s_footmen": "s_footmen_0", "s_mrslong": "s_mrslong_2", "s_bread": "s_bread_3",
+           "s_bingley": "s_bingley_0", "s_footmen": "s_footmen_0", "s_mrslong": "s_mrslong_2", "s_bread": "s_bread_3", "s_stone": "s_stone_4",
            "t_curate": "t_curate_3", "t_officer": "t_officer_0", "t_attorney": "t_attorney_7", "t_squire": "t_squire_1"}
 for i in range(8): sprites[f"dry{i}"] = f"meadow_dry_{i}"
 for k, v in sprites.items(): cp(os.path.join(A, "art", v + ".png"), os.path.join(G, "img", k + ".png"))

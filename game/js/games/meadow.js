@@ -17,7 +17,7 @@ GAMES.meadow = onWin => {
       const row = [0, 1, 2].map(l => (l === must || Math.random() < (r < 6 ? .35 : .22)) ? 'wet' : 'dry');
       // and no dead ends: every wet tuft behind has a wet tuft within one step ahead
       for (const l of wet) { const nb = [l - 1, l, l + 1].filter(x => x >= 0 && x < 3); if (!nb.some(x => row[x] === 'wet')) row[pick(nb)] = 'wet'; }
-      if (r === STILE) { const s = rint(0, 2); for (let l = 0; l < 3; l++) row[l] = l === s ? 'stile' : 'hedge'; }
+      if (r === STILE) { const s = rint(1, 2); /* never the left lane: the stone stands there */ for (let l = 0; l < 3; l++) row[l] = l === s ? 'stile' : 'hedge'; }
       if (r === STILE - 1 || r === STILE + 1) for (let l = 0; l < 3; l++) row[l] = 'wet';
       if (r === ROWS) for (let l = 0; l < 3; l++) row[l] = 'wet';
       rows.push(row);
@@ -131,6 +131,16 @@ GAMES.meadow = onWin => {
             ctx.beginPath(); ctx.ellipse(x, y, 20, 10, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
           }
         }
+      }
+      { // an old boundary stone set in the hedge. Nobody remarks on it.
+          const by = sy(STILE) - 44, cx = 31;
+          img('s_stone', -6, by, { s: .95 });
+          rect(cx - 12, by + 16, 24, 30, 'rgba(170,166,150,.28)');
+          const cut = (s, yy, o) => { txt(s, cx, yy + .7, { align: 'center', sc: true, shadow: false, ...o, color: 'rgba(230,226,208,.45)' }); txt(s, cx, yy, { align: 'center', sc: true, shadow: false, ...o }); };
+          cut('NETHER', by + 25, { size: 6.4, color: 'rgba(26,24,20,.85)' });
+          cut('FELD', by + 33.5, { size: 7, color: 'rgba(26,24,20,.8)' });
+          rect(cx - 8, by + 37, 16, .5, 'rgba(26,24,20,.45)');
+          cut('PARK', by + 44, { size: 5.5, color: 'rgba(12,10,8,.95)' });
       }
       // Netherfield ahead
       if (!feather && IMG.netherfield_gate) {
