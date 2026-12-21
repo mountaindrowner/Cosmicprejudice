@@ -112,7 +112,7 @@ GAMES.devotions = onWin => {
       }
       if (!said && G.t > COLLINS) { said = true; AU.say('g_collins_coming'); AU.sfx('stairs', .6); }
       if (said) { stepT -= dt; if (stepT <= 0) { AU.sfx('creakstep', .25 + (G.t - COLLINS) / (LEN - COLLINS) * .6, .9); stepT = Math.max(.8, 3 - (G.t - COLLINS) * .08); } }
-      if (G.t >= LEN) G.fail('Mr. Collins came down for his Devotions.');
+      if (G.t >= LEN) G.fail('Mr. Collins came down for his Devotions, and found them very improving.');
     },
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
@@ -139,7 +139,7 @@ GAMES.devotions = onWin => {
         const left = clamp(1 - G.t / LEN, 0, 1);
         meter(8, 14, 80, left, 'Before he comes down', { color: left < .3 ? '#c0503c' : GOLD });
         meter(W - 78, 14, 70, copied / toCopy, 'Copied', { color: GOLD });
-        txt(said ? 'Someone is on the stairs.' : 'Rub the ink away with the bread', W / 2, 52, { align: 'center', size: 9, italic: true, color: said ? '#e0b090' : INK });
+        txt(said ? 'Mr. Collins is on the stairs, humming.' : 'Rub the ink away with the bread', W / 2, 52, { align: 'center', size: 9, italic: true, color: said ? '#e0b090' : INK });
       }
     }
   };

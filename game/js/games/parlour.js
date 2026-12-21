@@ -101,7 +101,7 @@ GAMES.parlour = onWin => {
       if (phase === 'spot') {
         roundT += dt;
         nearT += dt;
-        if (nearT > 9) { nearT = 0; near++; AU.sfx('creakstep', .5 + near * .1, .9); if (near >= 5) { G.fail('Something stooped through the nearest door.'); return; } }
+        if (nearT > 9) { nearT = 0; near++; AU.sfx('creakstep', .5 + near * .1, .9); if (near === 3) pop('Sir William: \u201cA very fine house. Very... deep.\u201d', W / 2, PANE[1].y - 18, INK); if (near >= 5) { G.fail('Something stooped through the nearest door. Sir William, after a moment, asked whether it played.'); return; } }
         if (tapped()) {
           // which pane, and where in it
           const pi = PANE.findIndex(p => inp.y >= p.y && inp.y <= p.y + PH);
@@ -110,7 +110,7 @@ GAMES.parlour = onWin => {
             const hit = diffs.find(d => !found[d] && inRect(lx, ly, { x: KINDS[d].r.x - 4, y: KINDS[d].r.y - 4, w: KINDS[d].r.w + 8, h: KINDS[d].r.h + 8 }));
             if (hit) {
               found[hit] = true; AU.sfx('ui_good', .5); if (hit === 'figure') { AU.sfx('whisper', .8); shake(1, .3); }
-              pop(hit === 'figure' ? 'It was not there before.' : 'Different.', W / 2, PANE[1].y - 6, GOLD);
+              pop(hit === 'figure' ? 'It was not there before. Nor had it been asked.' : 'Different.', W / 2, PANE[1].y - 6, GOLD);
               if (diffs.every(d => found[d])) {
                 round++; AU.sfx('creakstep', .4, 1.2);
                 if (round >= ROUNDS.length) { phase = 'door'; door = .08; AU.sfx('page', .5); }
@@ -128,11 +128,11 @@ GAMES.parlour = onWin => {
           const d = (inp.x - lastX) / 148; lastX = inp.x;
           const v = d / Math.max(dt, .001);
           door = clamp(door + d, .05, 1);
-          if (v > 1.1) { bangT = .8; door = Math.max(.1, door - .3); AU.sfx('doorshut', 1, 1.1); shake(2.5, .4); pop('Gently! Sir William winced.', W / 2, 40, '#d8a080'); }
+          if (v > 1.1) { bangT = .8; door = Math.max(.1, door - .3); AU.sfx('doorshut', 1, 1.1); shake(2.5, .4); pop('Gently! There are ladies present. On both sides.', W / 2, 40, '#d8a080'); }
           if (Math.abs(d) > .0005) still = 0; else still += dt;
         } else still += dt;
         if (still > 1.4 && door < 1) shape += dt * .16; else shape = Math.max(0, shape - dt * .05);
-        if (shape >= 1) { G.fail('It came to the door before it was shut.'); return; }
+        if (shape >= 1) { G.fail('It came to the door before it was shut. Sir William, never at a loss, introduced it to Charlotte.'); return; }
         if (door >= .99) { AU.sfx('doorshut', .45, .8); AU.sfx('candle', .5); G.win(); }
       }
     },

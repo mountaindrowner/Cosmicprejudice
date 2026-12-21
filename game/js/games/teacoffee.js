@@ -19,7 +19,7 @@ GAMES.teacoffee = onWin => {
     tips: ['Keep the breakfast pleasant. When someone asks, tap what they want from the tray.',
       'If you hear knocking under Jane\'s chair, ask at once whether they will take tea or coffee.',
       'Whatever you do, do not look under the table.'],
-    winText: 'The knocking ceased.', composureFail: 'She could not keep her eyes on the table.',
+    winText: 'The knocking ceased. Mr. Bennet asked for the marmalade.', composureFail: 'She could not keep her eyes on the table, and the toast went cold.',
     init(G) { },
     start(G) { AU.music('longbourn'); },
     update(G, dt) {
@@ -37,7 +37,7 @@ GAMES.teacoffee = onWin => {
           if (tapIn(PROMPT)) {
             knock.answered = true; knock.t = 0; AU.say('g_teacoffee');
             setTimeout(() => pop('Mr. Bennet is delighted.', W / 2, 150, GOLD), 1400);
-          } else if (tapIn(UNDER)) { G.fail('She looked under the table.'); return; }
+          } else if (tapIn(UNDER)) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; }
         } else {
           dark = Math.max(0, dark - dt * .8); tilt = Math.max(0, tilt - dt * .8);
           if (knock.t > 2.4) { knock = null; AU.music('longbourn', 1); }
@@ -64,7 +64,7 @@ GAMES.teacoffee = onWin => {
           else { G.composure -= .08; AU.sfx('ui_bad', .5); pop('Not that, Lizzy!', W / 2, 160, '#d08a70'); }
         }
       });
-      if (tapIn(UNDER)) { G.fail('She looked under the table.'); return; }
+      if (tapIn(UNDER)) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; }
       if (t >= LEN && !knock) G.win();
     },
     draw(G) {

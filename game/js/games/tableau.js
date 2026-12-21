@@ -10,7 +10,7 @@ GAMES.tableau = onWin => {
     { id: 'footmen', word: 'carpet', key: true, x: 64, y: 236, w: 60, h: 38, spr: 's_footmen', s: .62, label: 'two footmen' },
     { id: 'long', word: 'card-tables', key: true, x: 14, y: 178, w: 38, h: 46, spr: 's_mrslong', s: .58, label: 'Mrs. Long' },
     { id: 'darcy', word: 'tolerable', key: true, x: 178, y: 104, w: 30, h: 56, spr: 's_darcy', s: .56, label: 'Mr. Darcy' },
-    { id: 'hand', word: 'hand', key: true, x: 128, y: 212, w: 24, h: 16, label: 'something at the edge' },
+    { id: 'hand', word: 'hand', key: true, x: 128, y: 212, w: 24, h: 16, label: 'a hand, uninvited' },
     { id: 'bingley', word: 'twice', key: false, x: 124, y: 96, w: 30, h: 56, spr: 's_bingley', s: .52, label: 'Mr. Bingley' },
     { id: 'eliz', word: 'Elizabeth', key: false, x: 176, y: 196, w: 32, h: 50, spr: 'eliz_seated', s: .5, label: 'herself' },
   ];
@@ -81,7 +81,7 @@ GAMES.tableau = onWin => {
             if (c === want) {
               blanks[cur].filled = true; chips[i] = null; cur++; AU.sfx('quill', .9);
               if (cur >= blanks.length) { AU.sfx('laugh', .5); G.win(); }
-            } else { wrongT = .6; wrongChip = i; AU.sfx('ui_bad', .5); pop('No... that was not quite it.', W / 2, 206, '#d8a080'); }
+            } else { wrongT = .6; wrongChip = i; AU.sfx('ui_bad', .5); pop(['No, that was the cotillion.', 'No, that was Lady Lucas.', 'No... though it was very like.'][Math.floor(Math.random() * 3)], W / 2, 206, '#d8a080'); }
           });
         }
       }

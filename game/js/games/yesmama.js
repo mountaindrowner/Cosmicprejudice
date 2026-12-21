@@ -7,7 +7,7 @@ GAMES.yesmama = onWin => {
     { name: "Mama's nerves", lo: 'Mrs. Bennet grew so calm that everybody was frightened.', hi: 'Mrs. Bennet\'s nerves gave way entirely, and she was obliged to go up stairs and lie down.' },
     { name: "Papa's patience", lo: 'Mr. Bennet retired to his library and locked the door.', hi: 'Mr. Bennet grew so obliging that he agreed to everything, including a ball.' },
     { name: 'Good name', lo: 'Mrs. Long had heard all about it by noon.', hi: 'Longbourn became so very respectable that nobody called at all.' },
-    { name: 'The knocking', lo: 'The house went perfectly silent. Nobody liked it.', hi: 'The knocking came up through the floor and asked to be shown to a chair.' },
+    { name: 'The knocking', lo: 'The house went perfectly silent. Kitty said it gave her a headache.', hi: 'The knocking came up through the floor and asked to be shown to a chair.' },
   ];
   // [who, text, [left label, effects], [right label, effects]]  effects: [nerves, patience, name, floor]
   const DECK = [
@@ -25,6 +25,8 @@ GAMES.yesmama = onWin => {
     ['MRSB', 'We must have Mr. Bingley to dine. Four courses. No, five!', ['Two would do', [.1, .1, 0, 0]], ['Five courses!', [-.1, -.15, .1, 0]]],
     ['LYDIA', 'Lydia means to dance every dance, and with officers only.', ['Lydia, really', [0, 0, .1, 0]], ['Why ever not?', [.05, -.05, -.15, 0]]],
     ['N', 'The cream jug, untouched, is found to be empty.', ['Ring for more', [0, 0, 0, .1]], ['Pass the sugar instead', [0, 0, 0, -.1]]],
+    ['MRB', 'The thing under the floor has knocked every morning since Michaelmas. It is more regular than the post, and far better company.', ['Papa, please!', [.05, -.05, 0, -.05]], ['Shall I answer it?', [.1, .1, 0, .2]]],
+    ['MRSB', 'Kitty\'s door has been breathing again. Tell her to keep it shut, Lizzy; it lets all the warm out.', ['I will tell her', [-.1, 0, 0, -.1]], ['It only breathes a little', [.15, 0, 0, .1]]],
   ];
   // Mrs. Long's card always comes up third
   const LONG = ['LONG', 'The old people never called it Netherfield Park, you know. Only the Nether Field. The low one. They never put cows in it.', ['Not at breakfast, Mrs. Long', [0, .05, .05, -.1]], ['Whyever not?', [.1, -.05, 0, .2]]];
@@ -56,7 +58,7 @@ GAMES.yesmama = onWin => {
     id: 'yesmama', title: 'Yes, Mama', music: 'longbourn', amb: 'clock',
     tips: ['Everybody at Longbourn wants something. Answer each card: SWIPE it left or right, or tap a side.',
       'Keep all four things at the top from running out, or running over, until Mr. Bennet pays his visit.'],
-    winText: 'Mr. Bennet paid his visit.', composureBar: false, winHold: 2.4,
+    winText: 'Mr. Bennet paid his visit. Nothing else of consequence happened, apart from the floor.', composureBar: false, winHold: 2.4,
     init(G) { deal(); G.dbg = () => ({ g, card, n }); },
     update(G, dt) {
       for (let i = 0; i < 4; i++) flash[i] = Math.max(0, flash[i] - dt * 1.5);

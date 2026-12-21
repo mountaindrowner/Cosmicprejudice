@@ -94,7 +94,7 @@ GAMES.matchmaking = onWin => {
       // a stranger taps to go
       let tappedStranger = false;
       if (tapped()) for (const b of balls) if (b.stranger && !b.sink && Math.hypot(inp.x - b.x, inp.y - b.y) < b.r + 6) {
-        b.sink = .01; tappedStranger = true; AU.sfx('whisper', .7); pop('Not introduced.', b.x, b.y - 16, DIM); break;
+        b.sink = .01; tappedStranger = true; AU.sfx('whisper', .7); pop('Not introduced.', b.x, b.y - 16, DIM); if (!said.sunk) { said.sunk = 1; say('Nobody we know. Pass me the lemonade.', 'MRSB'); } break;
       }
       if (inp.down) aimX = clamp(inp.x, BOX.x0 + TIERS[next].r, BOX.x1 - TIERS[next].r);
       if (inp.rel && G.t > .6 && !tappedStranger && cool <= 0 && inp.sy < BOX.floor + 20 && !inRect(inp.sx, inp.sy, { x: 0, y: 0, w: W, h: 40 })) {
@@ -103,7 +103,7 @@ GAMES.matchmaking = onWin => {
           next = after; after = roll(); cool = .45; drops++;
           if (--strangerIn <= 0) {
             strangerIn = rint(5, 8);
-            setTimeout(() => { if (G.state === 'play') { add(0, rnd(BOX.x0 + 20, BOX.x1 - 20), DROP_Y - 10, 0, 0, true); AU.sfx('knock1', .6); } }, 700);
+            setTimeout(() => { if (G.state === 'play') { add(0, rnd(BOX.x0 + 20, BOX.x1 - 20), DROP_Y - 10, 0, 0, true); AU.sfx('knock1', .6); if (!said.stranger) { said.stranger = 1; say('Lizzy, that gentleman has no face. Do not stare; it is not his fault.', 'MRSB'); } } }, 700);
           }
         }
       }

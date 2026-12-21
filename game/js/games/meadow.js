@@ -38,7 +38,7 @@ GAMES.meadow = onWin => {
       'Step only where water shines. Dry ground looks very firm, and is not.',
       'If anybody speaks to you on the way, do not stop.'],
     winText: 'She reached Netherfield with weary ankles, dirty stockings, and a face glowing with the warmth of exercise.',
-    composureFail: 'The dry ground answered her.', winHold: 3.6, composureBar: false,
+    composureFail: 'The dry ground opened and took her in, stockings and all.', winHold: 3.6, composureBar: false,
     init(G) { gen(); G.dbg = () => ({ rows, cur, lane, card: !!card, walk: !!walk, stagger, cam, LANES, PY, GAP }); },
     update(G, dt) {
       cam = lerp(cam, cur + (walk ? walk.k : 0), 1 - Math.pow(.02, dt));
@@ -50,8 +50,8 @@ GAMES.meadow = onWin => {
           const kind = rows[r][l];
           if (kind === 'dry') {
             slips++; AU.sfx('drycrack', .9); AU.sfx('rumble', .6); shake(2, .45); stagger = .9;
-            pop(slips >= 3 ? '' : ['The ground answered her.', 'It is hollow underneath.'][slips - 1], W / 2, PY - 60, '#e8c890');
-            if (slips >= 3) { G.fail('The dry ground answered her.'); return; }
+            pop(slips >= 3 ? '' : ['The ground answered her.', 'Hollow underneath. Very like the drains.'][slips - 1], W / 2, PY - 60, '#e8c890');
+            if (slips >= 3) { G.fail('The dry ground opened and took her in, stockings and all.'); return; }
           } else {
             cur = r; lane = l; AU.sfx('squelch', .5, rnd(.85, 1.15));
             if (cur === STILE) AU.sfx('creakstep', .6);
@@ -62,11 +62,11 @@ GAMES.meadow = onWin => {
       // the voices
       if (!said.ditch && cur >= DITCH - 1) {
         said.ditch = 1;
-        choiceCard(G, 'VOICE', 'g_ditch', 'From the ditch, very faint: \u201cWould you be so kind... as to help me out?\u201d', 'Help them out', 'Keep walking', () => G.fail('She put out her hand.'));
+        choiceCard(G, 'VOICE', 'g_ditch', 'From the ditch, very faint: \u201cWould you be so kind... as to help me out?\u201d', 'Help them out', 'Keep walking', () => G.fail('She put out her hand. It was taken, very civilly, and not given back.'));
       }
       if (!said.gate && cur >= GATE - 1) {
         said.gate = 1;
-        choiceCard(G, 'VOICE', 'g_missbennet', 'At the gate, somebody says her name: \u201cMiss Bennet...\u201d', 'Stop and answer', 'I am exceedingly sorry, but I am in a hurry!', () => G.fail('She stopped at the gate.'));
+        choiceCard(G, 'VOICE', 'g_missbennet', 'At the gate, somebody says her name: \u201cMiss Bennet...\u201d', 'Stop and answer', 'I am exceedingly sorry, but I am in a hurry!', () => G.fail('She stopped at the gate, and was pressed to stay. She is staying still.'));
       }
       if (card) {
         card.t += dt;

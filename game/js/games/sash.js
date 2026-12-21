@@ -26,7 +26,7 @@ GAMES.sash = onWin => {
       rise = Math.min(1, rise + dt / 34);
       shud = Math.max(0, shud - dt);
       if (!said && G.t > 4) { said = true; vh = AU.say('c4b_20'); }
-      if (rise >= 1) { G.fail('The lawn came up to the top of the window.'); return; }
+      if (rise >= 1) { G.fail('The lawn came up to the top of the window. Miss Bingley said it wanted cutting.'); return; }
       if (phase === 'catch') {
         if (inp.tap) dragX = inp.x;
         if (inp.down && inRect(inp.sx, inp.sy, { x: CATCH.x - 20, y: CATCH.y - 20, w: CATCH.w + 40, h: CATCH.h + 40 })) {
@@ -96,6 +96,7 @@ GAMES.sash = onWin => {
         meter(W - 78, 14, 70, rise, 'The lawn', { color: rise > .75 ? '#c0503c' : '#8fa07a' });
         const talking = vh && !vh.done();
         if (talking) txt('\u201cPray make haste.\u201d', W / 2, 46, { align: 'center', size: 9, italic: true, color: INK });
+        else if (rise > .6) { txt('Miss Bingley, from the sofa:', W / 2, 44, { align: 'center', size: 8, italic: true, color: '#d8c8b0' }); txt('\u201cIs somebody letting in a draught?\u201d', W / 2, 55, { align: 'center', size: 9, italic: true, color: INK }); }
         let msg = phase === 'catch' ? 'Swipe across the brass catch to turn it' : stuck ? (inp.down ? 'It sticks! Let go...' : '...and pull again.') : 'Drag the sash upward';
         txt(msg, W / 2, H - 14, { align: 'center', size: stuck ? 10 : 9, sc: stuck, italic: !stuck, color: stuck ? '#e8b080' : INK });
         if (phase === 'catch') { ctx.save(); ctx.strokeStyle = `rgba(239,228,204,${.4 + .3 * Math.sin(t * 5)})`; ctx.lineWidth = .8; ctx.strokeRect(CATCH.x - 3, CATCH.y - 3, CATCH.w + 6, CATCH.h + 6); ctx.restore(); }
