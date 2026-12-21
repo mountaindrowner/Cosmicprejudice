@@ -230,7 +230,9 @@
       "Mr. Darcy was a fine, tall person, with handsome features and a noble mien. For about half an hour Mrs. Bennet was in some doubt which of her two eldest girls ought to have him."
      ]
     ]
-   },
+   }
+  ],
+  "c2m": [
    {
     "bg": "assembly",
     "mus": "none",
@@ -348,7 +350,15 @@
       "c2b_08",
       "N",
       "Elizabeth had heard quite enough. She related the adventure afterwards with great spirit, and was so fortunate in her account of Sir William, that nobody thought of asking what had become of Mr. Harrington."
-     ],
+     ]
+    ]
+   }
+  ],
+  "c2t": [
+   {
+    "bg": "assembly_carpet",
+    "mus": "assembly",
+    "lines": [
      [
       "c2b_09",
       "N",

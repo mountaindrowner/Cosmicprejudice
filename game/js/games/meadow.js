@@ -1,160 +1,172 @@
-// Chapter 4: The Lower Meadows. Wet ground only. Do not stop for the ditch, nor for the gate.
+// Chapter 4: The Lower Meadows, by stepping stones. Tap the next wet tuft and she steps onto it.
+// Step only where water shines. Do not stop for the ditch, nor for the gate.
 'use strict';
 GAMES.meadow = onWin => {
-  const PY = 300;            // Elizabeth's feet on screen
-  const LEN = 1900;          // distance to Netherfield
-  const SPEED = 46;
-  const DITCH = 640, GATE = 1180, STILE = 1640;
-  let dist = 0, ex = W / 2, tx = W / 2, dragX0 = 0, ex0 = 0, dry = 0, dryT = 0, step = 0, speed = 1;
-  let ditch = { said: false, done: false }, gate = { state: 'none', t: 0, x: 168 }, stileX = 0, stuck = false;
-  const patches = [], drops = [];
+  const LANES = [60, 108, 156], GAP = 40, PY = 300, ROWS = 24;
+  const DITCH = 8, GATE = 15, STILE = 21;
+  const rows = [];
+  let feather = null, cur = 0, lane = 1, cam = 0, walk = null, step = 0, slips = 0, card = null, stagger = 0, said = {};
 
-  function genPatches() {
-    for (let wy = 170; wy < STILE - 80; wy += rnd(52, 78)) {
-      // leave the event stretches clearer
-      const nearDitch = Math.abs(wy - DITCH) < 70, nearGate = Math.abs(wy - GATE) < 110;
-      const n = nearGate ? 1 : (wy < 500 ? rint(1, 2) : rint(1, 3));
-      const xs = [];
-      for (let k = 0; k < n; k++) {
-        let x, tries = 0;
-        do { x = rnd(30, W - 30); tries++; } while (tries < 20 && (xs.some(o => Math.abs(o - x) < 70) || (nearDitch && x < 115) || (nearGate && x > 120)));
-        xs.push(x);
-        patches.push({ x, wy: wy + rnd(-10, 10), s: rnd(.55, .85) * (wy > 900 ? 1.1 : 1), f: rint(0, 7), p: rnd(6.28) });
-      }
+  function gen() {
+    let wet = [1];
+    rows.push(['wet', 'wet', 'wet']);
+    for (let r = 1; r <= ROWS; r++) {
+      // a wet tuft must be reachable from some wet tuft in the row before
+      const reach = new Set(); wet.forEach(l => [l - 1, l, l + 1].forEach(x => { if (x >= 0 && x < 3) reach.add(x); }));
+      const opts = [...reach]; const must = pick(opts);
+      const row = [0, 1, 2].map(l => (l === must || Math.random() < (r < 6 ? .35 : .22)) ? 'wet' : 'dry');
+      // and no dead ends: every wet tuft behind has a wet tuft within one step ahead
+      for (const l of wet) { const nb = [l - 1, l, l + 1].filter(x => x >= 0 && x < 3); if (!nb.some(x => row[x] === 'wet')) row[pick(nb)] = 'wet'; }
+      if (r === STILE) { const s = rint(0, 2); for (let l = 0; l < 3; l++) row[l] = l === s ? 'stile' : 'hedge'; }
+      if (r === STILE - 1 || r === STILE + 1) for (let l = 0; l < 3; l++) row[l] = 'wet';
+      if (r === ROWS) for (let l = 0; l < 3; l++) row[l] = 'wet';
+      rows.push(row);
+      wet = [0, 1, 2].filter(l => row[l] === 'wet' || row[l] === 'stile');
     }
   }
-  function sy(wy) { return PY - (wy - dist); }
+  const sy = r => PY - (r - cam) * GAP;
+  function canStep(r, l) { return r === cur + 1 && Math.abs(l - lane) <= 1 && !walk && !card && stagger <= 0; }
+
+  function choiceCard(G, who, vo, text, a, b, onA) {
+    AU.say(vo);
+    card = { who, text, a, b, t: 0, onA };
+  }
 
   const cfg = {
     id: 'meadow', title: 'The Lower Meadows', music: 'meadow', amb: 'wind',
-    tips: ['Walk to Netherfield. DRAG left and right to steer (or use the arrow keys).',
-      'Keep to the wet ground. Do not step on anything dry.',
+    tips: ['Walk to Netherfield. TAP the tuft ahead and she will step onto it.',
+      'Step only where water shines. Dry ground looks very firm, and is not.',
       'If anybody speaks to you on the way, do not stop.'],
-    winText: 'She reached Netherfield with weary ankles, dirty stockings, and a face glowing with exercise.',
-    composureFail: 'The dry ground answered her.',
-    init() { genPatches(); stileX = rnd(50, W - 50); },
+    winText: 'She reached Netherfield with weary ankles, dirty stockings, and a face glowing with the warmth of exercise.',
+    composureFail: 'The dry ground answered her.', winHold: 3.6, composureBar: false,
+    init(G) { gen(); G.dbg = () => ({ rows, cur, lane, card: !!card, walk: !!walk, stagger, cam, LANES, PY, GAP }); },
     update(G, dt) {
-      // steering
-      if (inp.tap) { dragX0 = inp.x; ex0 = tx; }
-      if (inp.down && !inp.kb) tx = ex0 + (inp.x - dragX0) * 1.25;
-      if (inp.keys.ArrowLeft || inp.keys.KeyA) tx -= 95 * dt;
-      if (inp.keys.ArrowRight || inp.keys.KeyD) tx += 95 * dt;
-      tx = clamp(tx, 14, W - 14);
-      // the gate pulls
-      if (gate.state === 'pull') {
-        gate.t += dt;
-        speed = clamp(1 - gate.t / 3.6, 0, 1);
-        tx = lerp(tx, gate.x - 20, dt * .9);
-        if (speed <= 0) { G.fail('She stopped at the gate.'); return; }
-      } else speed = Math.min(1, speed + dt * .8);
-      ex = lerp(ex, tx, 1 - Math.pow(.0005, dt));
-      // the hedge and the stile
-      const hedgeY = STILE;
-      stuck = false;
-      if (dist + 6 >= hedgeY - 4 && dist < hedgeY + 6 && Math.abs(ex - stileX) > 12) { stuck = true; dist = Math.min(dist, hedgeY - 10); }
-      if (!stuck) dist += SPEED * speed * dt;
-      step += dt * speed * (stuck ? 0 : 1);
-      // dry ground
-      let on = false;
-      for (const p of patches) {
-        const y = sy(p.wy), r = 26 * p.s;
-        const dx = ex - p.x, dy = (PY + 2 - y) * 1.7;
-        if (dx * dx + dy * dy < r * r * .8) { on = true; p.hot = 1; }
-        p.hot = Math.max(0, (p.hot || 0) - dt * 2);
+      cam = lerp(cam, cur + (walk ? walk.k : 0), 1 - Math.pow(.02, dt));
+      stagger = Math.max(0, stagger - dt);
+      if (walk) {
+        walk.k = Math.min(1, walk.k + dt / .42); step += dt;
+        if (walk.k >= 1) {
+          const { r, l } = walk; walk = null;
+          const kind = rows[r][l];
+          if (kind === 'dry') {
+            slips++; AU.sfx('drycrack', .9); AU.sfx('rumble', .6); shake(2, .45); stagger = .9;
+            pop(slips >= 3 ? '' : ['The ground answered her.', 'It is hollow underneath.'][slips - 1], W / 2, PY - 60, '#e8c890');
+            if (slips >= 3) { G.fail('The dry ground answered her.'); return; }
+          } else {
+            cur = r; lane = l; AU.sfx('squelch', .5, rnd(.85, 1.15));
+            if (cur === STILE) AU.sfx('creakstep', .6);
+            if (cur >= ROWS) { G.win(); return; }
+          }
+        }
       }
-      if (on) {
-        G.composure -= dt * .62; dry = Math.min(1, dry + dt * 4); shake(.8, .1);
-        dryT -= dt; if (dryT <= 0) { AU.sfx(Math.random() < .5 ? 'drycrack' : 'rumble', .8, rnd(.9, 1.1)); dryT = .35; }
-      } else { dry = Math.max(0, dry - dt * 3); dryT = 0; }
-      // mud
-      if (Math.random() < dt * 6 * speed && !stuck) { drops.push({ x: ex + rnd(-6, 6), y: PY + 2, vx: rnd(-10, 10), vy: rnd(-20, -8), t: 0 }); if (Math.random() < .25) AU.sfx('squelch', .25, rnd(.8, 1.2)); }
-      for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt + SPEED * speed * dt; d.vy += 60 * dt; if (d.t > .5) drops.splice(i, 1); }
-      // the ditch
-      if (!ditch.said && dist > DITCH - 210) { ditch.said = true; AU.say('g_ditch'); }
-      ditch.y = sy(DITCH);
-      if (ditch.said && !ditch.done && ditch.y > H + 10) ditch.done = true;
-      // the gate
-      if (gate.state === 'none' && dist > GATE - 190) { gate.state = 'pull'; gate.t = 0; AU.say('g_missbennet'); }
-      // arrived
-      if (dist >= LEN) G.win();
+      // the voices
+      if (!said.ditch && cur >= DITCH - 1) {
+        said.ditch = 1;
+        choiceCard(G, 'VOICE', 'g_ditch', 'From the ditch, very faint: \u201cWould you be so kind... as to help me out?\u201d', 'Help them out', 'Keep walking', () => G.fail('She put out her hand.'));
+      }
+      if (!said.gate && cur >= GATE - 1) {
+        said.gate = 1;
+        choiceCard(G, 'VOICE', 'g_missbennet', 'At the gate, somebody says her name: \u201cMiss Bennet...\u201d', 'Stop and answer', 'I am exceedingly sorry, but I am in a hurry!', () => G.fail('She stopped at the gate.'));
+      }
+      if (card) {
+        card.t += dt;
+        if (card.t > .6 && tapped()) {
+          if (inRect(inp.x, inp.y, CARD_A)) { const f = card.onA; card = null; f(); return; }
+          if (inRect(inp.x, inp.y, CARD_B)) { if (said.gate && !said.sorry && cur >= GATE - 1) { said.sorry = 1; AU.stopVoice(); AU.say('g_sorry'); } card = null; AU.sfx('ui_good', .4); }
+        }
+        return;
+      }
+      if (tapped() && !walk && stagger <= 0) {
+        for (let l = 0; l < 3; l++) {
+          const r = cur + 1; if (r > ROWS) break;
+          const x = LANES[l], y = sy(r);
+          if (Math.hypot(inp.x - x, (inp.y - y) * 1.3) < 22) {
+            if (!canStep(r, l)) { pop('Too far to step.', x, y - 14, DIM); break; }
+            if (rows[r][l] === 'hedge') { pop('The hedge is thick here.', x, y - 14, DIM); break; }
+            walk = { r, l, k: 0, fromL: lane };
+            break;
+          }
+        }
+      }
     },
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
-      // ground: mirror-tiled meadow so the seams meet
-      const im = IMG.meadow;
-      if (im) {
-        const off = dist % (H * 2);
-        for (let n = -1; n < 2; n++) {
-          const y = off + 2 * H * n;
-          ctx.drawImage(im, 0, y, W, H);
-          ctx.save(); ctx.translate(0, y); ctx.scale(1, -1); ctx.drawImage(im, 0, 0, W, H); ctx.restore();
+      // ground
+      const im = IMG.meadow, off = ((cam * GAP) % (H * 2) + H * 2) % (H * 2);
+      if (im) for (let n = -1; n < 2; n++) {
+        const y = off + 2 * H * n;
+        ctx.drawImage(im, 0, y, W, H);
+        ctx.save(); ctx.translate(0, y); ctx.scale(1, -1); ctx.drawImage(im, 0, 0, W, H); ctx.restore();
+      }
+      rect(0, 0, W, H, '#14201a', .3);
+      // the ditch and the gate beside the path
+      img('ditch', -28, sy(DITCH) - 32, { s: 1 });
+      img('gate', W - 74, sy(GATE) - 60, { s: .9 });
+      // the tufts
+      for (let r = Math.max(0, Math.floor(cam) - 2); r <= Math.min(ROWS, Math.ceil(cam) + 8); r++) {
+        const y = sy(r);
+        if (y < -40 || y > H + 40) continue;
+        if (rows[r][0] === 'hedge' || rows[r][0] === 'stile' || rows[r].includes('stile')) {
+          for (let x = -10; x < W + 10; x += 30) img('stile', x, y - 24, { s: .6, sx: 0, sy: 0, sw: 40, sh: 64, w: 40, h: 64 });
         }
-      } else rect(0, 0, W, H, '#2a3326');
-      rect(0, 0, W, H, '#14201a', .18);
-      // dry patches
-      for (const p of patches) {
-        const y = sy(p.wy); if (y < -60 || y > H + 60) continue;
-        const sz = 64 * p.s, tr = p.hot ? rnd(-1, 1) : Math.sin(t * 2 + p.p) * .3;
-        img('dry' + p.f, p.x - sz / 2 + tr, y - sz / 2, { s: p.s });
-        if (p.hot) { ctx.save(); ctx.globalAlpha = p.hot * .4; ctx.globalCompositeOperation = 'lighter'; img('dry' + p.f, p.x - sz / 2 + tr, y - sz / 2, { s: p.s }); ctx.restore(); }
-      }
-      // the ditch at the left side
-      const dy = sy(DITCH);
-      if (dy > -80 && dy < H + 80) img('ditch', -14, dy - 32, { s: 1 });
-      // the gate at the right side
-      const gy = sy(GATE);
-      if (gy > -110 && gy < H + 110) {
-        img('gate', W - 92, gy - 72, { s: 1 });
-        if (gate.state === 'pull') { const g = ctx.createRadialGradient(gate.x, gy - 30, 0, gate.x, gy - 30, 60); g.addColorStop(0, `rgba(210,220,200,${.12 + .06 * Math.sin(t * 3)})`); g.addColorStop(1, 'rgba(210,220,200,0)'); ctx.fillStyle = g; ctx.fillRect(gate.x - 60, gy - 90, 120, 120); }
-      }
-      // the hedge with its stile
-      const hy = sy(STILE);
-      if (hy > -60 && hy < H + 60) {
-        for (let x = -20; x < W + 20; x += 34) if (Math.abs(x + 17 - stileX) > 26) img('stile', x, hy - 44, { s: .7, sx: 0, sy: 0, sw: 40, sh: 64, w: 40, h: 64 });
-        img('stile', stileX - 34, hy - 46, { s: .7 });
+        for (let l = 0; l < 3; l++) {
+          const x = LANES[l], k = rows[r][l];
+          const reach = canStep(r, l) && k !== 'hedge';
+          if (k === 'wet') {
+            ctx.save(); ctx.fillStyle = '#20301f'; ctx.beginPath(); ctx.ellipse(x, y, 17, 8, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#2f4a30'; ctx.beginPath(); ctx.ellipse(x - 1, y - 1, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(120,150,170,.55)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 1, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
+            // the shine
+            for (let g = 0; g < 3; g++) { const a = .5 + .5 * Math.sin(t * 3 + r * 1.7 + g * 2.1 + l); rect(x - 7 + g * 6, y - 1 + (g % 2), 1.5, 1, `rgba(230,240,255,${a})`); }
+            ctx.restore();
+          } else if (k === 'dry') {
+            const f = (r * 3 + l) % 8, veil = clamp((r - 4) / 14, 0, .7);
+            img('dry' + f, x - 19, y - 17, { s: .6 });
+            if (veil > 0) { ctx.save(); ctx.globalAlpha = veil; ctx.fillStyle = '#3a5434'; ctx.beginPath(); ctx.ellipse(x, y, 17, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+          } else if (k === 'stile') {
+            img('stile', x - 34, y - 34, { s: .7 });
+          }
+          if (reach && G.state === 'play' && !card) {
+            ctx.save(); ctx.strokeStyle = `rgba(239,228,204,${.35 + .25 * Math.sin(t * 4)})`; ctx.lineWidth = .7;
+            ctx.beginPath(); ctx.ellipse(x, y, 20, 10, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          }
+        }
       }
       // Netherfield ahead
-      const ny = sy(LEN + 40);
-      if (ny > -130) img('netherfield_gate', 0, ny - 128);
-      // mud
-      for (const d of drops) rect(d.x, d.y, 1, 1, '#3a2a1c', 1 - d.t * 2);
+      if (!feather && IMG.netherfield_gate) {
+        const im = IMG.netherfield_gate; feather = document.createElement('canvas'); feather.width = im.width; feather.height = im.height;
+        const f = feather.getContext('2d'); f.drawImage(im, 0, 0); f.globalCompositeOperation = 'destination-out';
+        const e = Math.min(28, im.height / 4);
+        let gr = f.createLinearGradient(0, 0, 0, e); gr.addColorStop(0, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = gr; f.fillRect(0, 0, im.width, e);
+        gr = f.createLinearGradient(0, im.height - e, 0, im.height); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, '#000'); f.fillStyle = gr; f.fillRect(0, im.height - e, im.width, e);
+      }
+      if (feather) ctx.drawImage(feather, 0, sy(ROWS + 1) - 110);
       // Elizabeth
-      const fr = Math.floor(step * 9) % 7;
-      ctx.save();
-      if (dry > 0) ctx.filter = `brightness(${1 + dry * .6}) sepia(${dry})`;
-      const ox = dry > 0 ? rnd(-1, 1) * dry : 0;
-      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(ex, PY + 2, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
-      if (IMG['walk00']) img('walk0' + fr, ex - 24 + ox, PY - 40);
-      else { rect(ex - 5, PY - 26, 10, 26, '#e8dfc8'); rect(ex - 4, PY - 34, 8, 8, '#3a2a20'); }
-      ctx.restore();
-      // mist on the meadow
+      let ex = LANES[lane], ey = sy(cur);
+      if (walk) { const k = ease(walk.k); ex = lerp(LANES[walk.fromL], LANES[walk.l], k); ey = lerp(sy(walk.r - 1), sy(walk.r), k) - Math.sin(k * Math.PI) * 6; }
+      if (stagger > 0) ex += Math.sin(stagger * 40) * 2;
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(ex, ey + 2, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
+      const fr = walk ? Math.floor(walk.k * 7) % 7 : 0;
+      img('walk0' + fr, ex - 24, ey - 40);
       drawMist(t);
       if (G.state === 'play') {
-        // progress
-        meter(W - 78, 12, 70, dist / LEN, 'Netherfield', { color: '#8fa07a' });
-        if (dry > .2) txt('Dry ground!', ex, PY - 48, { align: 'center', size: 8, sc: true, color: '#e8c890' });
-        if (stuck) txt('The stile is further along the hedge.', W / 2, PY + 30, { align: 'center', size: 8, italic: true, color: INK });
-        // the ditch asks
-        if (ditch.said && !ditch.done) {
-          const a = clamp((H - Math.max(0, ditch.y)) / 80, 0, 1);
-          box(8, 40, W - 16, 30, { fill: 'rgba(8,10,8,.75)', border: 'rgba(160,170,150,.5)' });
-          txt('"Would you be so kind...', W / 2, 52, { align: 'center', size: 8, italic: true, color: '#c8d0c0' });
-          txt('as to help me out?"', W / 2, 63, { align: 'center', size: 8, italic: true, color: '#c8d0c0' });
-          if (button({ x: 8, y: clamp(ditch.y + 36, 80, 330), w: 70, h: 16 }, 'Help them out', { size: 7, fill: 'rgba(20,24,20,.7)' })) {
-            G.fail('She put out her hand.'); return;
-          }
-        }
-        // the gate asks
-        if (gate.state === 'pull') {
-          txt('"Miss Bennet..."', W / 2, 66, { align: 'center', size: 10, italic: true, color: '#d8e0d0', a: .7 + .3 * Math.sin(t * 4) });
-          const r = { x: 14, y: 334, w: W - 28, h: 30 };
-          rect(r.x, r.y - 4, r.w * speed, 1.5, speed < .4 ? '#c0503c' : GOLD);
-          if (button(r, 'I am exceedingly sorry, but I am in a hurry!', { pulse: true, size: 8, sc: false })) {
-            gate.state = 'done'; AU.stopVoice(); AU.say('g_sorry'); pop('She did not stop.', W / 2, 90, GOLD);
-          }
-        }
+        rect(0, 0, W, 30, '#0b0907', .6);
+        meter(8, 14, 90, cur / ROWS, 'To Netherfield', { color: '#8fa07a' });
+        txt('Slips', W - 52, 12, { size: 6.5, sc: true, color: DIM });
+        for (let i = 0; i < 3; i++) rect(W - 52 + i * 14, 16, 10, 4, i < slips ? '#c0503c' : 'rgba(239,228,204,.25)');
+        if (cur < 2 && !walk) txt('Tap the shining tuft ahead', W / 2, H - 22, { align: 'center', size: 9, italic: true, color: INK });
+      }
+      if (card) {
+        const a = clamp(card.t * 3, 0, 1);
+        rect(0, 0, W, H, '#000', .45 * a);
+        box(14, 120, W - 28, 150, { a });
+        const ls = wrap(card.text, W - 52, { size: 9.5, italic: true });
+        ls.forEach((l, i) => txt(l, W / 2, 146 + i * 13, { align: 'center', size: 9.5, italic: true, color: '#d8e0d0', a }));
+        button(CARD_A, card.a, { size: 8, sc: false, a: a * .9, fill: 'rgba(30,20,14,.8)' });
+        button(CARD_B, card.b, { size: 8, sc: false, a, pulse: true });
       }
     }
   };
+  const CARD_A = { x: 24, y: 208, w: W - 48, h: 20 }, CARD_B = { x: 24, y: 236, w: W - 48, h: 24 };
   return MiniGame(cfg, onWin);
 };

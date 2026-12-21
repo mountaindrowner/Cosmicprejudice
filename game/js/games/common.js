@@ -12,14 +12,14 @@ function MiniGame(cfg, onWin) {
     FAILS[cfg.id] = (FAILS[cfg.id] || 0) + 1; AU.sfx('sting', .8); AU.stopVoice();
     if (cfg.onFail) cfg.onFail(G);
   };
-  cfg.init(G);
+  cfg.init(G); window.__G = G; // for test bots
   if (cfg.music) AU.music(cfg.music);
   if (cfg.amb !== undefined) AU.ambience(cfg.amb);
   const M = {};
   M.update = dt => {
     G.st += dt;
     if (G.state === 'play') { G.t += dt; cfg.update(G, dt); if (G.composure <= 0) G.fail(cfg.composureFail); }
-    else if (G.state === 'win' && G.st > 2.2) { G.state = 'out'; onWin(); }
+    else if (G.state === 'win' && G.st > (cfg.winHold || 2.6)) { G.state = 'out'; onWin(); }
     else if (cfg.idle) cfg.idle(G, dt);
   };
   M.draw = () => {
@@ -41,14 +41,21 @@ function MiniGame(cfg, onWin) {
     } else if (G.state === 'win') {
       const a = clamp(G.st * 2, 0, 1);
       rect(0, 0, W, H, '#000', .5 * a);
-      txt(G.msg, W / 2, H / 2, { align: 'center', size: 12, italic: true, color: INK, a });
+      const wl = wrap(G.msg, 180, { size: 12, italic: true });
+      // a soft dark band, so the line reads over a light page too
+      const bh = wl.length * 15 + 22, by = H / 2 - bh / 2 - 4;
+      const bg = ctx.createLinearGradient(0, by, 0, by + bh); bg.addColorStop(0, 'rgba(8,6,4,0)'); bg.addColorStop(.25, 'rgba(8,6,4,.75)'); bg.addColorStop(.75, 'rgba(8,6,4,.75)'); bg.addColorStop(1, 'rgba(8,6,4,0)');
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = bg; ctx.fillRect(0, by, W, bh); ctx.restore();
+      wl.forEach((l, i) => txt(l, W / 2, H / 2 - (wl.length - 1) * 7.5 + i * 15, { align: 'center', size: 12, italic: true, color: INK, a }));
     } else if (G.state === 'lose') {
       const a = clamp(G.st * 1.2, 0, 1);
       rect(0, 0, W, H, '#060403', .75 * a);
-      txt(G.msg, W / 2, H / 2 - 20, { align: 'center', size: 13, italic: true, color: '#e8d9bd', a });
+      const ml = wrap(G.msg, 180, { size: 12, italic: true });
+      ml.forEach((l, i) => txt(l, W / 2, H / 2 - 14 - (ml.length - 1 - i) * 15, { align: 'center', size: 12, italic: true, color: '#e8d9bd', a }));
       if (G.st > 1.2) {
-        if (button({ x: W / 2 - 40, y: H / 2 + 4, w: 80, h: 20 }, 'TRY AGAIN', { size: 10 })) { setMode(GAMES[cfg.id](onWin)); }
-        if ((FAILS[cfg.id] || 0) >= 3 && button({ x: W / 2 - 60, y: H / 2 + 32, w: 120, h: 16 }, 'CONTINUE THE STORY', { size: 7 })) { onWin(); }
+        // fail softly: the story can always go on
+        if (button({ x: W / 2 - 84, y: H / 2 + 6, w: 80, h: 20 }, 'TRY AGAIN', { size: 9 })) { setMode(GAMES[cfg.id](onWin)); }
+        if (button({ x: W / 2 + 4, y: H / 2 + 6, w: 80, h: 20 }, 'GO ON', { size: 9, pulse: (FAILS[cfg.id] || 0) >= 2 })) { G.state = 'out'; onWin(); }
       }
     }
   };

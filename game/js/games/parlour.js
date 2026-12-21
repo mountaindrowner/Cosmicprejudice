@@ -1,206 +1,162 @@
-// Chapter 3: The Repeating Rooms. Every room beyond the door is the same. Find the one that is not,
-// before what is coming up the rooms reaches the nearest door.
+// Chapter 3: The Repeating Rooms. Spot the difference between this room and the room beyond,
+// three rooms deep. Then help Sir William shut the door: gently.
 'use strict';
 GAMES.parlour = onWin => {
-  // camera: the scene image, pushed in 2x on the enfilade
-  const Z = 2, FX0 = 108, FY0 = 135, SX0 = 108, SY0 = 170;
-  // the three rooms we can see into, nearest first (screen coords of the floor anchor)
-  const ROOMS = [
-    { x: 64, floor: 262, s: .78 },
-    { x: 128, floor: 192, s: .44 },
-    { x: 97, floor: 176, s: .25 },
-  ];
-  // where the stooping thing stands: index 3 = the dark far door, 0 = the nearest room, -1 = our door
-  const SPOTS = [
-    { x: 112, floor: 268, s: 1.0 },
-    { x: 110, floor: 194, s: .55 },
-    { x: 110, floor: 177, s: .33 },
-    { x: 109, floor: 179, s: .2 },
-  ];
-  const NEED = 5;
-  const EASY = ['gone', 'empty', 'over'];
-  const HARD = ['candle', 'flip', 'turned', 'empty', 'over'];
-  let sets, odd, kind, at = 3, pos = 3, moveT = 0, timer = 0, found = 0, lockT = 0, flashRoom = -1, flashOk = false, stoop = 0, hint = 0;
+  const PANE = [{ y: 34, label: 'This room' }, { y: 198, label: 'The room beyond' }];
+  const PH = 158, SY = 9; // pane height, source crop offset in the cardroom image
+  const DEPTH = ['The room beyond', 'The room beyond that', 'And the room beyond that'];
+  // differences, in pane-local coordinates; each knows how to draw itself both ways
+  const KINDS = {
+    candle: { r: { x: 98, y: 88, w: 22, h: 28 } },
+    charlotte: { r: { x: 146, y: 92, w: 42, h: 66 } },
+    over: { r: { x: 146, y: 92, w: 42, h: 66 } },
+    lady: { r: { x: 14, y: 92, w: 52, h: 66 } },
+    frame: { r: { x: 76, y: 22, w: 24, h: 28 } },
+    cards: { r: { x: 70, y: 118, w: 36, h: 16 } },
+    figure: { r: { x: 134, y: 10, w: 38, h: 72 } },
+  };
+  const ROUNDS = [['charlotte', 'candle', 'frame'], ['over', 'lady', 'cards'], ['figure', 'candle', 'lady']];
+  let round = 0, diffs = [], found = {}, near = 0, nearT = 0, flashT = 0, flashR = null, flashOk = false, phase = 'spot', roundT = 0;
+  // door phase
+  let door = 0, lastX = 0, still = 0, bangT = 0, shape = 0, holding = false;
 
-  function newRound(G) {
-    odd = rint(0, 2);
-    kind = found < 2 ? pick(EASY) : pick(HARD);
-    // a base arrangement that every room repeats
-    const base = { flipC: Math.random() < .5, flipL: false, candle: true, c: 'sit', lady: true };
-    sets = ROOMS.map((r, i) => {
-      const s = Object.assign({}, base);
-      if (i === odd) {
-        if (kind === 'gone') s.lady = false;
-        if (kind === 'empty') s.c = 'empty';
-        if (kind === 'over') s.c = 'over';
-        if (kind === 'candle') s.candle = false;
-        if (kind === 'flip') s.flipC = !s.flipC;
-        if (kind === 'turned') s.flipL = true;
-      }
-      s.a = 0; return s;
-    });
-    timer = Math.max(3.4, 7.2 - found * .75);
-    hint = 0;
-  }
-  function advance(G) {
-    at--; moveT = 0; stoop = 1;
-    AU.sfx('creakstep', .9, rnd(.85, 1)); shake(.4, .15);
-    if (at < 0) { G.fail('It reached the nearest door.'); return; }
-    timer = Math.max(3.4, 7.2 - found * .75);
-  }
-  function retreat() {
-    at = Math.min(3, at + 1); moveT = 0;
-  }
-  function roomRect(i) {
-    const r = ROOMS[i], s = r.s;
-    let x0 = r.x - 32 * s, x1 = r.x + 40 * s, y0 = r.floor - 92 * s, y1 = r.floor + 6 * s;
-    const pw = Math.max(0, 28 - (x1 - x0)) / 2, ph = Math.max(0, 32 - (y1 - y0)) / 2;
-    return { x: x0 - pw, y: y0 - ph, w: x1 - x0 + pw * 2, h: y1 - y0 + ph * 2 };
-  }
-
-  function drawSet(i, st, t) {
-    const r = ROOMS[i], s = r.s, a = st.a;
-    if (a <= 0) return;
-    // what darkness the thing brings to the room it stands in
-    const near = clamp(1 - Math.abs(pos - i), 0, 1);
-    ctx.save(); ctx.globalAlpha = a;
-    if (near > .1) ctx.filter = `brightness(${1 - near * .55})`;
-    // Lady Lucas at her table, dealing
-    const lx = r.x - 30 * s, ly = r.floor - 80 * s;
-    if (st.lady) {
-      img('lady_lucas', lx, ly, { s, flip: st.flipL });
-      // her candle on the table
-      const cx = st.flipL ? lx + 40 * s : lx + 2 * s, cy = ly + 30 * s;
-      if (st.candle) {
-        const fl = .8 + .2 * Math.sin(t * 9 + i * 2) * Math.sin(t * 3.7 + i);
-        ctx.save(); ctx.globalCompositeOperation = 'lighter';
-        const g = ctx.createRadialGradient(cx + 8 * s, cy + 6 * s, 0, cx + 8 * s, cy + 6 * s, 26 * s);
-        g.addColorStop(0, `rgba(255,190,110,${.32 * fl})`); g.addColorStop(1, 'rgba(255,190,110,0)');
-        ctx.fillStyle = g; ctx.fillRect(cx - 20 * s, cy - 20 * s, 56 * s, 56 * s); ctx.restore();
-        img('candle', cx, cy - 6 * s, { s: s * .5 });
-      } else {
-        ctx.save(); ctx.filter = 'brightness(.45)'; img('candle', cx, cy - 6 * s, { s: s * .5 }); ctx.restore();
-        ctx.save(); ctx.strokeStyle = 'rgba(200,200,200,.35)'; ctx.lineWidth = .6; ctx.beginPath();
-        const sx = cx + 8 * s, sy = cy - 2 * s;
-        for (let k = 0; k < 8; k++) ctx.lineTo(sx + Math.sin(t * 2 + k * .9) * 2 * s, sy - k * 3 * s);
-        ctx.stroke(); ctx.restore();
+  function startRound() { diffs = ROUNDS[round]; found = {}; near = 0; nearT = 0; roundT = 0; }
+  function drawRoom(py, beyond, t) {
+    const S = beyond ? Object.fromEntries(diffs.map(d => [d, true])) : {};
+    const dark = beyond ? .12 + round * .14 : 0;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, py, W, PH); ctx.clip();
+    if (IMG.cardroom) ctx.drawImage(IMG.cardroom, 0, SY, W, PH, 0, py, W, PH); else rect(0, py, W, PH, '#2a2218');
+    // the stooping thing, deep in the doorway of the room beyond (it comes nearer while you look)
+    if (beyond) {
+      const k = S.figure ? 1 : clamp(near / 4, 0, 1) * .8;
+      if (k > .05) {
+        const fx = 152, fy = py + 80, h = 20 + k * 44;
+        ctx.save(); ctx.globalAlpha = .55 + k * .4; ctx.fillStyle = '#050403';
+        ctx.beginPath(); ctx.moveTo(fx - h * .16, fy); ctx.quadraticCurveTo(fx - h * .2, fy - h * .6, fx - h * .05, fy - h * .9);
+        ctx.quadraticCurveTo(fx + h * .18, fy - h * 1.02, fx + h * .2, fy - h * .78); ctx.quadraticCurveTo(fx + h * .2, fy - h * .4, fx + h * .15, fy); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(fx + h * .12, fy - h * .86, h * .08, h * .1, .5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       }
     }
+    // a little portrait on the wall
+    ctx.save(); ctx.translate(88, py + 36); if (S.frame) ctx.rotate(.2);
+    rect(-9, -11, 18, 22, '#6a4a22'); rect(-7, -9, 14, 18, '#3a4a3a'); rect(-3, -6, 6, 7, '#c8b89a'); ctx.restore();
+    // cards on the table
+    if (!S.cards) for (let i = 0; i < 4; i++) { ctx.save(); ctx.translate(80 + i * 5, py + 126); ctx.rotate(-.3 + i * .2); rect(-2.5, -4, 5, 7, '#efe8d8'); rect(-2, -3, 4, 1, '#a03030'); ctx.restore(); }
+    // Lady Lucas dealing
+    img('lady_lucas', 12, py + 158 - 70, { s: .875, flip: !!S.lady });
     // Charlotte, or her chair
-    const chx = r.x + 2 * s;
-    if (st.c === 'sit') img('charlotte_seated', chx, r.floor - 80 * s, { s, flip: st.flipC });
-    else if (st.c === 'empty') img('chair_empty', chx, r.floor - 80 * s, { s, flip: st.flipC });
-    else img('chair_over', chx - 6 * s, r.floor - 50 * s, { s, flip: st.flipC });
+    if (S.charlotte) img('chair_empty', 150, py + 158 - 72, { s: .9 });
+    else if (S.over) img('chair_over', 144, py + 158 - 46, { s: .8 });
+    else img('charlotte_seated', 150, py + 158 - 72, { s: .9 });
+    // the candle on the table
+    ctx.save(); if (S.candle) ctx.filter = 'brightness(.45)';
+    img('candle', 100, py + 86, { s: .6 }); ctx.restore();
+    if (!S.candle) { const f = .8 + .2 * Math.sin(t * 9); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(109, py + 92, 0, 109, py + 92, 40); g.addColorStop(0, `rgba(255,190,110,${.25 * f})`); g.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = g; ctx.fillRect(60, py + 50, 100, 90); ctx.restore(); }
+    if (dark) rect(0, py, W, PH, '#05070a', dark);
+    // circles where things were found
+    for (const d of diffs) if (found[d]) { const r = KINDS[d].r; ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(r.x + r.w / 2, py + r.y + r.h / 2, r.w / 2 + 3, r.h / 2 + 3, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
     ctx.restore();
+    // frame
+    ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(.5, py + .5, W - 1, PH - 1); ctx.restore();
   }
-  // the thing: a tall, stooping shape, drawn in shadow
-  function drawThing(t) {
-    const p = clamp(pos, 0, 3);
-    const i0 = Math.floor(p), i1 = Math.min(3, i0 + 1), f = p - i0;
-    const A = SPOTS[i0], B = SPOTS[i1];
-    const x = lerp(A.x, B.x, f), fl = lerp(A.floor, B.floor, f), s = lerp(A.s, B.s, f);
-    const h = 120 * s, sw = Math.sin(t * 1.3) * 1.5 * s;
-    const bend = .25 + stoop * .35 + .05 * Math.sin(t * .9);
-    ctx.save();
-    ctx.globalAlpha = .92;
-    ctx.fillStyle = '#050403';
-    ctx.beginPath();
-    ctx.moveTo(x - 12 * s, fl);
-    ctx.quadraticCurveTo(x - 16 * s, fl - h * .5, x - 7 * s + sw, fl - h * .82);
-    ctx.quadraticCurveTo(x + bend * 20 * s, fl - h * 1.02, x + 9 * s + bend * 16 * s, fl - h * .8);
-    ctx.quadraticCurveTo(x + 14 * s, fl - h * .45, x + 12 * s, fl);
-    ctx.closePath(); ctx.fill();
-    // head, bowed under the lintel
-    ctx.beginPath(); ctx.ellipse(x + 6 * s + bend * 22 * s + sw, fl - h * .86 + bend * 10 * s, 6 * s, 7.5 * s, .5, 0, Math.PI * 2); ctx.fill();
-    // long arms
-    ctx.lineWidth = 3 * s; ctx.strokeStyle = '#050403'; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x - 8 * s, fl - h * .72); ctx.quadraticCurveTo(x - 18 * s, fl - h * .4, x - 13 * s + sw, fl - h * .12); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + 10 * s, fl - h * .72); ctx.quadraticCurveTo(x + 22 * s, fl - h * .4, x + 16 * s - sw, fl - h * .1); ctx.stroke();
+  function drawDoor(t) {
+    const F = { x: 34, y: 54, w: 148, h: 268 };
+    rect(0, 0, W, H, '#2a2016');
+    // the rooms through the door
+    ctx.save(); ctx.beginPath(); ctx.rect(F.x, F.y, F.w, F.h); ctx.clip();
+    if (IMG.cardroom) ctx.drawImage(IMG.cardroom, 40, 0, 140, 176, F.x - 40, F.y, F.w + 80, F.h);
+    rect(F.x, F.y, F.w, F.h, '#05070a', .55);
+    // it comes on while the door stands still
+    const k = clamp(shape, 0, 1), fx = F.x + F.w * .55, fy = F.y + F.h - 20, h = 60 + k * 170;
+    ctx.globalAlpha = .5 + k * .45; ctx.fillStyle = '#030202';
+    ctx.beginPath(); ctx.moveTo(fx - h * .16, fy); ctx.quadraticCurveTo(fx - h * .2, fy - h * .6, fx - h * .05, fy - h * .9);
+    ctx.quadraticCurveTo(fx + h * .18, fy - h * 1.02, fx + h * .2, fy - h * .78); ctx.quadraticCurveTo(fx + h * .2, fy - h * .4, fx + h * .15, fy); ctx.fill();
     ctx.restore();
-    // a soft dark halo
-    const g = ctx.createRadialGradient(x, fl - h * .5, 0, x, fl - h * .5, h * .9);
-    g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(x - h, fl - h * 1.4, h * 2, h * 1.8);
+    // door frame
+    rect(F.x - 10, F.y - 10, F.w + 20, 10, '#5a4028'); rect(F.x - 10, F.y, 10, F.h, '#5a4028'); rect(F.x + F.w, F.y, 10, F.h, '#4a3420');
+    // the door leaf, hinged on the left
+    const lw = Math.max(4, F.w * door);
+    const g = ctx.createLinearGradient(F.x, 0, F.x + lw, 0); g.addColorStop(0, '#5e4026'); g.addColorStop(1, '#7a5634');
+    ctx.fillStyle = g; ctx.fillRect(F.x, F.y, lw, F.h);
+    for (const [px, py, pw, ph] of [[.12, .06, .76, .38], [.12, .52, .76, .42]]) {
+      ctx.save(); ctx.strokeStyle = 'rgba(30,18,8,.7)'; ctx.lineWidth = 1.2; ctx.strokeRect(F.x + lw * px, F.y + F.h * py, lw * pw, F.h * ph); ctx.restore();
+    }
+    // brass knob near the free edge
+    ctx.fillStyle = '#d4ad6c'; ctx.beginPath(); ctx.arc(F.x + lw - 10 * door, F.y + F.h * .5, 3.5, 0, Math.PI * 2); ctx.fill();
+    // Sir William's hand on it
+    if (holding) { rect(F.x + lw - 16 * door, F.y + F.h * .5 - 5, 12, 9, '#e6cdb2'); rect(F.x + lw - 16 * door, F.y + F.h * .5 - 5, 12, 2, '#f3e0c8'); }
+    candleLight(t);
   }
 
   const cfg = {
     id: 'parlour', title: 'The Repeating Rooms', music: 'dread', amb: 'clock',
-    tips: ['Every room beyond the door repeats the one before it: Lady Lucas dealing, Charlotte in her chair.',
-      'Something is coming up the rooms. Each time, one room will not be quite the same. TAP THAT ROOM to drive it back.',
-      'A wrong room lets it nearer. Five times, and Sir William may shut the door.'],
-    winText: 'Sir William, with many apologies, shut it.',
-    composureBar: false,
-    init(G) { newRound(G); sets.forEach(s => s.a = 1); },
-    start(G) { newRound(G); },
+    tips: ['Each room beyond the door is the same as this one. Very nearly.',
+      'Tap the THREE things that are different in the room beyond. Then the next room, and the next.',
+      'Do not take too long about it.'],
+    winText: 'Sir William, with many apologies to the company on the other side, shut it.',
+    composureBar: false, winHold: 3.6,
+    init(G) { startRound(); G.dbg = () => ({ round, diffs, found, phase, KINDS, near }); },
     update(G, dt) {
-      // fade the rooms in
-      for (const s of sets) s.a = Math.min(1, s.a + dt * 2.5);
-      pos = lerp(pos, at, 1 - Math.pow(.02, dt));
-      stoop = Math.max(0, stoop - dt * .7);
-      lockT = Math.max(0, lockT - dt);
-      hint += dt;
-      if (lockT <= 0) {
-        timer -= dt;
-        if (timer <= 0) { advance(G); if (G.state !== 'play') return; }
+      flashT = Math.max(0, flashT - dt);
+      if (phase === 'spot') {
+        roundT += dt;
+        nearT += dt;
+        if (nearT > 9) { nearT = 0; near++; AU.sfx('creakstep', .5 + near * .1, .9); if (near >= 5) { G.fail('Something stooped through the nearest door.'); return; } }
         if (tapped()) {
-          for (let i = 0; i < 3; i++) {
-            if (!tapIn(roomRect(i))) continue;
-            flashRoom = i; flashOk = i === odd;
-            if (i === odd) {
-              found++; AU.sfx('ui_good', .6); AU.sfx('candle', .6);
-              retreat(); lockT = .9;
-              pop(found >= NEED ? '' : ['It draws back.', 'It stops at a door.', 'It stoops, and waits.', 'One room further off.'][found % 4], W / 2, 70, GOLD);
-              if (found >= NEED) { AU.sfx('doorshut', 1); flash('#000', .6); G.win(); return; }
-              setTimeout(() => { if (G.state === 'play') newRound(G); }, 700);
-              sets.forEach(s => s.fadeOut = true);
-            } else {
-              AU.sfx('ui_bad', .7); lockT = .5;
-              pop('That room is like the others.', W / 2, 70, '#d08a70');
-              advance(G);
-            }
-            break;
+          // which pane, and where in it
+          const pi = PANE.findIndex(p => inp.y >= p.y && inp.y <= p.y + PH);
+          if (pi >= 0) {
+            const lx = inp.x, ly = inp.y - PANE[pi].y;
+            const hit = diffs.find(d => !found[d] && inRect(lx, ly, { x: KINDS[d].r.x - 4, y: KINDS[d].r.y - 4, w: KINDS[d].r.w + 8, h: KINDS[d].r.h + 8 }));
+            if (hit) {
+              found[hit] = true; AU.sfx('ui_good', .5); if (hit === 'figure') { AU.sfx('whisper', .8); shake(1, .3); }
+              pop(hit === 'figure' ? 'It was not there before.' : 'Different.', W / 2, PANE[1].y - 6, GOLD);
+              if (diffs.every(d => found[d])) {
+                round++; AU.sfx('creakstep', .4, 1.2);
+                if (round >= ROUNDS.length) { phase = 'door'; door = .08; AU.sfx('page', .5); }
+                else setTimeout(() => startRound(), 900);
+              }
+            } else { AU.sfx('ui_bad', .4); nearT += 2.5; flashT = .5; flashR = { x: lx - 8, y: PANE[pi].y + ly - 8 }; pop('That is just as it was.', W / 2, PANE[1].y - 6, '#d8a080'); }
           }
         }
+      } else {
+        // the door: drag it shut, gently, and do not stop
+        holding = inp.down;
+        if (inp.tap) lastX = inp.x;
+        bangT = Math.max(0, bangT - dt);
+        if (inp.down && bangT <= 0) {
+          const d = (inp.x - lastX) / 148; lastX = inp.x;
+          const v = d / Math.max(dt, .001);
+          door = clamp(door + d, .05, 1);
+          if (v > 1.1) { bangT = .8; door = Math.max(.1, door - .3); AU.sfx('doorshut', 1, 1.1); shake(2.5, .4); pop('Gently! Sir William winced.', W / 2, 40, '#d8a080'); }
+          if (Math.abs(d) > .0005) still = 0; else still += dt;
+        } else still += dt;
+        if (still > 1.4 && door < 1) shape += dt * .16; else shape = Math.max(0, shape - dt * .05);
+        if (shape >= 1) { G.fail('It came to the door before it was shut.'); return; }
+        if (door >= .99) { AU.sfx('doorshut', .45, .8); AU.sfx('candle', .5); G.win(); }
       }
-      for (const s of sets) if (s.fadeOut) s.a = Math.max(0, s.a - dt * 4);
     },
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
-      rect(0, 0, W, H, '#0b0907');
-      const im = IMG.north_parlour2;
-      if (im) {
-        const dx = Math.sin(t * .1) * 1.2, dy = Math.cos(t * .08) * 1;
-        ctx.drawImage(im, SX0 - FX0 * Z + dx, SY0 - FY0 * Z + dy, im.width * Z, im.height * Z);
-      }
-      candleLight(t);
-      // deeper rooms, deeper first
-      if (pos > 2.5) drawThing(t);
-      for (let i = 2; i >= 0; i--) {
-        if (pos <= i + .5 && pos > i - .5) drawThing(t);
-        drawSet(i, sets[i], t);
-      }
-      // gloom thickens as it nears
-      const dread = clamp(1 - pos / 3, 0, 1);
-      rect(0, 0, W, H, '#000', dread * .28);
-      // flash the chosen room
-      if (flashRoom >= 0 && lockT > 0) {
-        const r = roomRect(flashRoom);
-        ctx.save(); ctx.strokeStyle = flashOk ? GOLD : '#c0503c'; ctx.globalAlpha = clamp(lockT * 2, 0, 1); ctx.lineWidth = .8;
-        ctx.strokeRect(r.x + .5, r.y + .5, r.w - 1, r.h - 1); ctx.restore();
-      }
-      if (G.state === 'play') {
-        const band = ctx.createLinearGradient(0, 0, 0, 30); band.addColorStop(0, 'rgba(8,6,5,.85)'); band.addColorStop(1, 'rgba(8,6,5,0)');
-        ctx.fillStyle = band; ctx.fillRect(0, 0, W, 30);
-        const band2 = ctx.createLinearGradient(0, H - 50, 0, H); band2.addColorStop(0, 'rgba(8,6,5,0)'); band2.addColorStop(1, 'rgba(8,6,5,.85)');
-        ctx.fillStyle = band2; ctx.fillRect(0, H - 50, W, 50);
-        // how many rooms lie between
-        txt('Rooms between', 8, 12, { size: 6.5, sc: true, color: DIM });
-        for (let k = 0; k < 4; k++) rect(8 + k * 12, 15, 9, 4, k < at + 1 ? '#8fa07a' : 'rgba(0,0,0,.6)');
-        meter(W - 78, 15, 70, found / NEED, 'Found', { color: GOLD });
-        const tl = clamp(timer / Math.max(3.4, 7.2 - found * .75), 0, 1);
-        rect(8, H - 34, (W - 16) * tl, 1.5, tl < .35 ? '#c0503c' : 'rgba(201,164,106,.7)');
-        txt(lockT > 0 ? '' : 'Which room is not like the others?', W / 2, H - 20, { align: 'center', size: 9, italic: true, color: INK });
-        if (at === 0) txt('It is in the next room.', W / 2, H - 42, { align: 'center', size: 8, italic: true, color: '#d8a080', a: .6 + .4 * Math.sin(t * 6) });
+      if (phase === 'spot') {
+        rect(0, 0, W, H, '#0b0907');
+        drawRoom(PANE[0].y, false, t); drawRoom(PANE[1].y, true, t);
+        txt(PANE[0].label, 6, PANE[0].y - 4, { size: 7.5, sc: true, color: DIM });
+        txt(DEPTH[Math.min(round, 2)], 6, PANE[1].y + PH + 10, { size: 7.5, sc: true, color: DIM });
+        if (flashT > 0 && flashR) { ctx.save(); ctx.strokeStyle = '#c0503c'; ctx.globalAlpha = flashT * 2; ctx.strokeRect(flashR.x, flashR.y, 16, 16); ctx.restore(); }
+        if (G.state === 'play') {
+          const n = diffs.filter(d => found[d]).length;
+          txt(`${n} of 3 differences`, W - 6, PANE[1].y + PH + 10, { align: 'right', size: 7.5, sc: true, color: GOLD });
+          txt('Tap what is different in the room beyond', W / 2, 16, { align: 'center', size: 8.5, italic: true, color: INK });
+          for (let i = 0; i < 5; i++) rect(W / 2 - 22 + i * 9, 22, 6, 2, i < near ? '#c0503c' : 'rgba(239,228,204,.25)');
+        }
+      } else {
+        drawDoor(t);
+        if (G.state === 'play') {
+          txt('Drag the door shut. Slowly. Do not stop.', W / 2, 30, { align: 'center', size: 9, italic: true, color: INK });
+          meter(W / 2 - 40, 344, 80, door, 'The door', { color: GOLD });
+          if (still > 1.4 && door < .99) txt('It is coming.', W / 2, 368, { align: 'center', size: 9, sc: true, color: '#e0a080', a: .6 + .4 * Math.sin(t * 6) });
+        }
       }
     }
   };

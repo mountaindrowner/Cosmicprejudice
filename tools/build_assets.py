@@ -14,7 +14,8 @@ def cp(src, dst):
 # scenes (single images)
 scenes = ["title", "longbourn_ext", "longbourn_drawing", "longbourn_breakfast", "assembly", "assembly_carpet",
           "lucas_room", "lucas_party", "north_parlour2", "netherfield_drawing", "netherfield_window", "moon_lawn",
-          "lawn_piece", "longbourn_dining", "mary_desk", "meadow", "netherfield_gate"]
+          "lawn_piece", "longbourn_dining", "mary_desk", "meadow", "netherfield_gate",
+          "ballroom_top", "cardroom", "sash_close", "desk_top", "chaise", "dollhouse"]
 for s in scenes:
     src = os.path.join(A, "art", s + ".png") if s != "longbourn_breakfast" else os.path.join(A, "style_anchor.png")
     cp(src, os.path.join(G, "img", s + ".png"))
@@ -22,7 +23,10 @@ for s in scenes:
 sprites = {"eliz_seated": "eliz_seated_3", "lady_lucas": "lady_lucas_0", "charlotte_seated": "charlotte_seated_7",
            "chair_empty": "chair_empty_2", "chair_over": "chair_over_1", "teapot": "props_tea_0", "coffeepot": "props_tea_1",
            "creamjug": "props_tea_2", "sugarbowl": "props_tea_3", "gate": "meadow_gate_3", "ditch": "meadow_ditch_3",
-           "stile": "meadow_stile_1", "candle": "candle_3"}
+           "stile": "meadow_stile_1", "candle": "candle_3",
+           "s_harrington": "s_harrington_0", "s_partner": "s_partner_1", "s_sirw": "s_sirw_0", "s_darcy": "s_darcy_3",
+           "s_bingley": "s_bingley_0", "s_footmen": "s_footmen_0", "s_mrslong": "s_mrslong_2", "s_bread": "s_bread_3",
+           "t_curate": "t_curate_3", "t_officer": "t_officer_0", "t_attorney": "t_attorney_7", "t_squire": "t_squire_1"}
 for i in range(8): sprites[f"dry{i}"] = f"meadow_dry_{i}"
 for k, v in sprites.items(): cp(os.path.join(A, "art", v + ".png"), os.path.join(G, "img", k + ".png"))
 # walker frames (if present)

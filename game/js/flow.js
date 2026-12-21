@@ -17,8 +17,8 @@ const CHAPTERS = [
   { n: 'Chapter the Fifth', title: "The Patron's Place", line: 'In which a place is laid for one who never comes.' },
 ];
 const FLOW = [
-  { card: 0 }, { cut: 'c1a' }, { game: 'teacoffee' }, { cut: 'c1b' },
-  { card: 1 }, { cut: 'c2a' }, { game: 'carpet' }, { cut: 'c2b' },
+  { card: 0 }, { cut: 'c1a' }, { game: 'teacoffee' }, { cut: 'c1b' }, { game: 'yesmama' },
+  { card: 1 }, { cut: 'c2a' }, { game: 'matchmaking' }, { cut: 'c2m' }, { cut: 'c2b' }, { game: 'tableau' }, { cut: 'c2t' },
   { card: 2 }, { cut: 'c3a' }, { game: 'parlour' }, { cut: 'c3b' },
   { card: 3 }, { cut: 'c4a' }, { game: 'meadow' }, { cut: 'c4b' }, { game: 'sash' }, { cut: 'c4c' },
   { card: 4 }, { cut: 'c5a' }, { game: 'devotions' }, { cut: 'c5b' },
