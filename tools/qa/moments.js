@@ -1,8 +1,10 @@
-// Pictures of the moments the test players hurry past.   node tools/qa/moments.js <shots dir>
+// Pictures of the moments the test players hurry past.   node tools/qa/moments.js <shots dir> [game ids...]
 const { chromium } = require('playwright'); const OUT = process.argv[2]; const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const b = await chromium.launch(); const errs = [];
-  const go = async (id, fn) => {
+  const only = process.argv.slice(3); let open = 0;   // four pages at a time
+  const go = async (id, fn) => { if (only.length && !only.includes(id)) return; while (open > 3) await sleep(100); open++; try { await play(id, fn); } finally { open--; } };
+  const play = async (id, fn) => {
     const p = await b.newPage({ viewport: { width: 432, height: 768 } }); p.on('pageerror', e => errs.push(id + ' ' + e.message));
     await p.goto('http://localhost:8765/?game=' + id); await p.waitForFunction(() => window.__G, null, { timeout: 60000 }); await sleep(600);
     p.tap = async (x, y) => { await p.mouse.move(x * 2, y * 2); await p.mouse.down(); await sleep(50); await p.mouse.up(); await sleep(80); };
@@ -19,7 +21,8 @@ const { chromium } = require('playwright'); const OUT = process.argv[2]; const s
       await sleep(700); await p.shot('1coach'); for (const s of (await p.d()).SPOTS) if (s.key) { await p.tap(s.x + s.w / 2, s.y + s.h / 2); await sleep(100); } await p.tap(177, 12); await sleep(400);
       const d = await p.d(), i = d.chips.findIndex(c => c && c !== d.blanks[0].word); await p.tap(41 + i % 3 * 66, 250 + Math.floor(i / 3) * 26); await sleep(300); await p.shot('2wrong');
     }),
-    go('meadow', async p => { await p.tap(108, 240); await sleep(4300); await p.shot('1sinking'); }),
+    ...[['1pool', .14, 1700], ['2ditch', .385, 2100], ['3flock', .55, 2600], ['4gentleman', .725, 3600], ['5clearing', .85, 4400]].map(([n, f, ms]) => go('meadow', async p => { await p.evaluate(f => { __G.teach = false; __G.warp(f); }, f); await sleep(ms); await p.shot(n); })),
+    go('meadow', async p => { await p.evaluate(() => { __G.teach = false; __G.warp(.3); __G.setDry(.85); }); await sleep(1500); await p.shot('6behind'); }),
     go('lucas', async p => { await sleep(1000); await p.shot('1coach'); }),
     go('matchmaking', async p => { await sleep(900); await p.shot('1coach'); }),
     go('yesmama', async p => { await sleep(1500); await p.mouse.move(110, 620); await p.mouse.down(); await sleep(500); await p.shot('1hold'); await p.mouse.up(); await sleep(900); await p.shot('2came'); }),

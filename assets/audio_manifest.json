@@ -1,45 +1,227 @@
 {
  "music": {
-  "title": {"_ids": ["6ec8c46b-1dba-43b2-93e5-9ec136f14e3f", "ba7bc575-e154-4886-91e1-01c49bc0b6cf"]},
-  "longbourn": {"style": "light graceful Regency chamber music, pianoforte with a string trio, gentle domestic morning mood, warm and slightly playful, steady and unhurried, loops smoothly", "length_s": 90},
-  "assembly": {"style": "an English country dance tune at a Regency assembly ball, fiddle carries a lively 6/8 jig melody, wooden flute answers, cello and pianoforte keep a bouncing bass, cheerful and bright, loops smoothly", "length_s": 80, "bpm": 112},
-  "dread": {"style": "very quiet low sustained strings and a soft slow cello pulse like a heartbeat, distant detuned music box notes now and then, unresolved and uneasy, no melody, polite and suffocating dread, loops smoothly", "length_s": 90},
-  "cards": {"style": "a quiet harpsichord minuet heard at an evening card party, played a little too slowly and very slightly out of tune, faintly eerie under its politeness, with a soft viola, loops smoothly", "length_s": 80},
-  "netherfield": {"style": "an elegant refined Regency string quartet in a fine drawing room, cool and polished, graceful but slightly tense, loops smoothly", "length_s": 80},
-  "moon": {"style": "a slow nocturne for solo pianoforte with soft glass harmonica tones, moonlit, wondering and strange, hushed and tender, loops smoothly", "length_s": 80},
-  "collins": {"style": "a comic pompous slow minuet for bassoon and harpsichord with pizzicato strings, mock-solemn, gently ridiculous and self-important, loops smoothly", "length_s": 70},
-  "night": {"style": "candlelit quiet music for solo viola over a soft chamber organ drone, contemplative and secretive, late at night, loops smoothly", "length_s": 80},
-  "tension": {"style": "light tense pizzicato strings with a ticking pulse and a soft harpsichord figure, polite urgency, Regency style, building slightly, loops smoothly", "length_s": 70, "bpm": 100},
-  "meadow": {"style": "an open pastoral piece for oboe and strings in a minor key, a walk across wet fields under a grey sky, steady walking pace with an undercurrent of unease, loops smoothly", "length_s": 80}
+  "title": {
+   "_ids": [
+    "6ec8c46b-1dba-43b2-93e5-9ec136f14e3f",
+    "ba7bc575-e154-4886-91e1-01c49bc0b6cf"
+   ]
+  },
+  "longbourn": {
+   "style": "light graceful Regency chamber music, pianoforte with a string trio, gentle domestic morning mood, warm and slightly playful, steady and unhurried, loops smoothly",
+   "length_s": 90
+  },
+  "assembly": {
+   "style": "an English country dance tune at a Regency assembly ball, fiddle carries a lively 6/8 jig melody, wooden flute answers, cello and pianoforte keep a bouncing bass, cheerful and bright, loops smoothly",
+   "length_s": 80,
+   "bpm": 112
+  },
+  "dread": {
+   "style": "very quiet low sustained strings and a soft slow cello pulse like a heartbeat, distant detuned music box notes now and then, unresolved and uneasy, no melody, polite and suffocating dread, loops smoothly",
+   "length_s": 90
+  },
+  "cards": {
+   "style": "a quiet harpsichord minuet heard at an evening card party, played a little too slowly and very slightly out of tune, faintly eerie under its politeness, with a soft viola, loops smoothly",
+   "length_s": 80
+  },
+  "netherfield": {
+   "style": "an elegant refined Regency string quartet in a fine drawing room, cool and polished, graceful but slightly tense, loops smoothly",
+   "length_s": 80
+  },
+  "moon": {
+   "style": "a slow nocturne for solo pianoforte with soft glass harmonica tones, moonlit, wondering and strange, hushed and tender, loops smoothly",
+   "length_s": 80
+  },
+  "collins": {
+   "style": "a comic pompous slow minuet for bassoon and harpsichord with pizzicato strings, mock-solemn, gently ridiculous and self-important, loops smoothly",
+   "length_s": 70
+  },
+  "night": {
+   "style": "candlelit quiet music for solo viola over a soft chamber organ drone, contemplative and secretive, late at night, loops smoothly",
+   "length_s": 80
+  },
+  "tension": {
+   "style": "light tense pizzicato strings with a ticking pulse and a soft harpsichord figure, polite urgency, Regency style, building slightly, loops smoothly",
+   "length_s": 70,
+   "bpm": 100
+  },
+  "meadow": {
+   "style": "an open pastoral piece for oboe and strings in a minor key, a walk across wet fields under a grey sky, steady walking pace with an undercurrent of unease, loops smoothly",
+   "length_s": 80
+  },
+  "run": {
+   "style": "a quick English country dance in a minor key at a run: a solo fiddle plays a breathless jig melody, low strings and a hand drum drive a galloping rhythm underneath, a harpsichord answers with short nervous phrases, exhilarating with a thread of dread, steady tempo throughout, ends as it began",
+   "length_s": 90,
+   "bpm": 150
+  }
  },
  "sfx": {
-  "knock3": {"prompt": "three small soft taps from beneath a wooden floor, like a child tapping the handle of a spoon on wood, muffled, then silence", "seconds": 2.5},
-  "knock1": {"prompt": "a single small muffled tap from under a wooden floorboard", "seconds": 0.8},
-  "pour": {"prompt": "tea being poured from a china teapot into a china cup", "seconds": 1.6},
-  "clink": {"prompt": "a delicate china teacup set down on a saucer, small clink", "seconds": 0.8},
-  "crack": {"prompt": "a wooden floorboard suddenly breaking and splintering under a foot, in a large room, short", "seconds": 1.5},
-  "rustle": {"prompt": "something sliding and dragging slowly underneath a heavy carpet on a wooden floor", "seconds": 2.5},
-  "chairscrape": {"prompt": "a wooden chair leg scraping a short distance across floorboards", "seconds": 0.9},
-  "laugh": {"prompt": "a young woman's short bright amused laugh", "seconds": 1.2},
-  "murmur": {"prompt": "a crowded Regency ballroom ambience, many people talking softly, distant music, glasses", "seconds": 10},
-  "cards": {"prompt": "playing cards being shuffled and dealt onto a baize table, quiet room", "seconds": 2.5},
-  "doorshut": {"prompt": "a heavy panelled wooden door closed firmly with a click of the latch, in a quiet house", "seconds": 1.4},
-  "creakstep": {"prompt": "a slow heavy creaking footstep on old floorboards in another room, distant", "seconds": 1.2},
-  "wind": {"prompt": "wind across open wet fields, soft rain, distant rooks, grey day ambience", "seconds": 12},
-  "squelch": {"prompt": "a single footstep on wet muddy grass, soft squelch", "seconds": 0.6},
-  "drycrack": {"prompt": "dry earth cracking and crumbling underfoot with a low hollow rumble beneath", "seconds": 1.5},
-  "sash": {"prompt": "an old wooden sash window being slowly raised, wood sliding and creaking in its frame", "seconds": 2.5},
-  "rumble": {"prompt": "a deep slow low rumble of earth moving far below, felt more than heard", "seconds": 5},
-  "page": {"prompt": "a page of an old book being turned", "seconds": 0.8},
-  "quill": {"prompt": "a quill pen scratching quickly on paper", "seconds": 1.4},
-  "stairs": {"prompt": "slow heavy footsteps coming down a wooden staircase in a quiet house at night", "seconds": 4},
-  "clock": {"prompt": "a slow ticking mantel clock in a quiet room, steady", "seconds": 8},
-  "fire": {"prompt": "a small fire crackling in a fireplace, cosy room ambience", "seconds": 8},
-  "ui_tap": {"prompt": "a soft gentle click like a quill tapping wood, UI", "seconds": 0.5},
-  "ui_good": {"prompt": "a soft pleasant harpsichord pluck chord, success, short", "seconds": 0.8},
-  "ui_bad": {"prompt": "a low muted dissonant pianoforte note, soft failure, short", "seconds": 1.0},
-  "sting": {"prompt": "a sudden soft low string swell then silence, eerie, restrained", "seconds": 2.5},
-  "whisper": {"prompt": "an indistinct faint whisper carried on the wind, eerie", "seconds": 2.0},
-  "candle": {"prompt": "a candle flame fluttering in a draught, very soft", "seconds": 1.5}
+  "knock3": {
+   "prompt": "three small soft taps from beneath a wooden floor, like a child tapping the handle of a spoon on wood, muffled, then silence",
+   "seconds": 2.5
+  },
+  "knock1": {
+   "prompt": "a single small muffled tap from under a wooden floorboard",
+   "seconds": 0.8
+  },
+  "pour": {
+   "prompt": "tea being poured from a china teapot into a china cup",
+   "seconds": 1.6
+  },
+  "clink": {
+   "prompt": "a delicate china teacup set down on a saucer, small clink",
+   "seconds": 0.8
+  },
+  "crack": {
+   "prompt": "a wooden floorboard suddenly breaking and splintering under a foot, in a large room, short",
+   "seconds": 1.5
+  },
+  "rustle": {
+   "prompt": "something sliding and dragging slowly underneath a heavy carpet on a wooden floor",
+   "seconds": 2.5
+  },
+  "chairscrape": {
+   "prompt": "a wooden chair leg scraping a short distance across floorboards",
+   "seconds": 0.9
+  },
+  "laugh": {
+   "prompt": "a young woman's short bright amused laugh",
+   "seconds": 1.2
+  },
+  "murmur": {
+   "prompt": "a crowded Regency ballroom ambience, many people talking softly, distant music, glasses",
+   "seconds": 10
+  },
+  "cards": {
+   "prompt": "playing cards being shuffled and dealt onto a baize table, quiet room",
+   "seconds": 2.5
+  },
+  "doorshut": {
+   "prompt": "a heavy panelled wooden door closed firmly with a click of the latch, in a quiet house",
+   "seconds": 1.4
+  },
+  "creakstep": {
+   "prompt": "a slow heavy creaking footstep on old floorboards in another room, distant",
+   "seconds": 1.2
+  },
+  "wind": {
+   "prompt": "wind across open wet fields, soft rain, distant rooks, grey day ambience",
+   "seconds": 12
+  },
+  "squelch": {
+   "prompt": "a single footstep on wet muddy grass, soft squelch",
+   "seconds": 0.6
+  },
+  "drycrack": {
+   "prompt": "dry earth cracking and crumbling underfoot with a low hollow rumble beneath",
+   "seconds": 1.5
+  },
+  "sash": {
+   "prompt": "an old wooden sash window being slowly raised, wood sliding and creaking in its frame",
+   "seconds": 2.5
+  },
+  "rumble": {
+   "prompt": "a deep slow low rumble of earth moving far below, felt more than heard",
+   "seconds": 5
+  },
+  "page": {
+   "prompt": "a page of an old book being turned",
+   "seconds": 0.8
+  },
+  "quill": {
+   "prompt": "a quill pen scratching quickly on paper",
+   "seconds": 1.4
+  },
+  "stairs": {
+   "prompt": "slow heavy footsteps coming down a wooden staircase in a quiet house at night",
+   "seconds": 4
+  },
+  "clock": {
+   "prompt": "a slow ticking mantel clock in a quiet room, steady",
+   "seconds": 8
+  },
+  "fire": {
+   "prompt": "a small fire crackling in a fireplace, cosy room ambience",
+   "seconds": 8
+  },
+  "ui_tap": {
+   "prompt": "a soft gentle click like a quill tapping wood, UI",
+   "seconds": 0.5
+  },
+  "ui_good": {
+   "prompt": "a soft pleasant harpsichord pluck chord, success, short",
+   "seconds": 0.8
+  },
+  "ui_bad": {
+   "prompt": "a low muted dissonant pianoforte note, soft failure, short",
+   "seconds": 1.0
+  },
+  "sting": {
+   "prompt": "a sudden soft low string swell then silence, eerie, restrained",
+   "seconds": 2.5
+  },
+  "whisper": {
+   "prompt": "an indistinct faint whisper carried on the wind, eerie",
+   "seconds": 2.0
+  },
+  "candle": {
+   "prompt": "a candle flame fluttering in a draught, very soft",
+   "seconds": 1.5
+  },
+  "rain": {
+   "prompt": "steady heavy rain falling on wet grass and mud in open countryside, no thunder, constant",
+   "seconds": 14
+  },
+  "thunder": {
+   "prompt": "one long low roll of distant thunder over hills",
+   "seconds": 5
+  },
+  "splash1": {
+   "prompt": "one foot splashing through a shallow muddy puddle while running, short",
+   "seconds": 0.7
+  },
+  "splash2": {
+   "prompt": "one quick light splash of a boot in shallow water, short",
+   "seconds": 0.6
+  },
+  "run1": {
+   "prompt": "one quick soft footstep on wet mud, running, short",
+   "seconds": 0.5
+  },
+  "leap": {
+   "prompt": "a quick whoosh of a long cotton skirt in the air as someone jumps",
+   "seconds": 0.7
+  },
+  "land": {
+   "prompt": "someone landing on both feet in wet mud, short squelch",
+   "seconds": 0.7
+  },
+  "curtsey": {
+   "prompt": "a quick rustle of cotton skirts as someone ducks low, short",
+   "seconds": 0.7
+  },
+  "stumble": {
+   "prompt": "someone tripping over a wooden rail, a short thud and a gasp of skirts, no voice",
+   "seconds": 0.9
+  },
+  "sheep": {
+   "prompt": "one single sheep bleating once, outdoors",
+   "seconds": 1.2
+  },
+  "sheepwrong": {
+   "prompt": "one sheep bleating slowly and too low, almost like a man saying a word, unsettling, short",
+   "seconds": 1.8
+  },
+  "hush": {
+   "prompt": "all sound of rain being sucked away into sudden dead silence, reverse swell, short",
+   "seconds": 1.6
+  },
+  "drywalk": {
+   "prompt": "something very tall and heavy walking slowly over cracking dry earth, two steps, deep, close",
+   "seconds": 2.4
+  },
+  "deep": {
+   "prompt": "something large turning over slowly under water, one deep muffled bubble",
+   "seconds": 1.5
+  }
  }
 }

@@ -51,6 +51,7 @@ const AU = (() => {
       g.gain.linearRampToValueAtTime(vol, AC.currentTime + 1); s.start(); amb = { s, g };
     });
   }
+  function ambVol(v) { if (amb) amb.g.gain.setTargetAtTime(v, AC.currentTime, .25); } // the rain, when it is not raining here
   function setDuck(on) {
     const t = AC.currentTime; duck.gain.cancelScheduledValues(t); duck.gain.setValueAtTime(duck.gain.value, t);
     duck.gain.linearRampToValueAtTime(on ? .32 : 1, t + (on ? .25 : .8));
@@ -64,13 +65,13 @@ const AU = (() => {
       const s = AC.createBufferSource(); s.buffer = b; s.connect(voiceBus); s.start();
       h.src = s; h.dur = b.duration; s.onended = () => { h.ended = true; if (voice === h) setDuck(false); };
       setDuck(true);
-    } else { load(u).then(x => got[u] = x); h.silent = true; h.t0 = AC.currentTime; }
+    } else { if (DATA.vo[id]) load(u).then(x => got[u] = x); h.silent = true; h.t0 = AC.currentTime; }
     h.time = () => AC.currentTime - h.t0;
     h.done = () => h.ended || (h.silent && h.time() > h.dur) || (!h.src && !h.silent);
     voice = h; return h;
   }
   function stopVoice() { if (voice && voice.src) { try { voice.src.onended = null; voice.src.stop(); } catch (e) { } } if (voice) { voice.ended = true; setDuck(false); } voice = null; }
   function setMuted(m) { muted = m; STORE.setItem('tnso_mute', m ? '1' : '0'); master.gain.setValueAtTime(m ? 0 : 1, AC.currentTime); }
-  return { AC, load, preload, unlock, sfx, music, ambience, say, stopVoice, setMuted, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
+  return { AC, load, preload, unlock, sfx, music, ambience, ambVol, say, stopVoice, setMuted, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
 })();
 window.AU = AU;

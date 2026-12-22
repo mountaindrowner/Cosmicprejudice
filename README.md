@@ -8,7 +8,7 @@ Volume I, chapters 1–5: narrated cutscenes with lip-synced portraits, and one 
 | I. Three Little Strokes | **Tea or Coffee**: pass the breakfast things; answer every knock with a question; never look under the table |
 | II. Tolerable | **Keep Your Seat**: hold on when the carpet pulls; laugh at Sir William (and nobody else) |
 | III. The North Parlour | **The Repeating Rooms**: find the room that is not like the others before the stooping thing reaches the door |
-| IV. The Lower Meadows | **The Lower Meadows**: wet ground only; do not stop for the ditch or the gate. Then **The Sash** |
+| IV. The Lower Meadows | **The Lower Meadows**: run to Netherfield in the rain: change path, leap, curtsey. The rain falls on everything that is safe. Then **The Sash** |
 | V. The Patron's Place | **Original Readings**: read the print under the ink by candlelight and copy it for Mary |
 
 ## Play

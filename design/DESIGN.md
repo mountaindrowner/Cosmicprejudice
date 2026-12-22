@@ -65,7 +65,7 @@ Checkpoint at every chapter card.
 | 1 | Three Little Strokes | I | **Tea or Coffee.** Knocking under Jane's chair. Keep your eyes on the table and keep the breakfast pleasant: pour, pass, answer. Never look down. |
 | 2 | Tolerable | II | **Keep Your Seat.** A hand under the carpet tugs your chair. Hold on, and laugh at Sir William's civilities. Laughter drives it back. |
 | 3 | The North Parlour | III | **The Repeating Rooms.** Room after identical room of card-tables. Spot what is different in each before the stooping thing reaches the nearest door. |
-| 4 | The Lower Meadows | IV | **The Lower Meadows.** Walk to Netherfield on wet ground only. A voice at the gate speaks to you. Don't stop. Then: raise the sash while the lawn rises. |
+| 4 | The Lower Meadows | IV | **The Lower Meadows.** Run to Netherfield in the rain, three paths abreast: swipe aside, leap, curtsey. The rain falls on everything that is safe; still pools, dry ground, dry sheep and dry gentlemen are not. Puddles are mud, and mud is a protection. Stumble, and the place where it is not raining comes up behind. Then: raise the sash while the lawn rises. |
 | 5 | The Patron's Place | V | **Original Readings.** Help Mary copy the Devotions. Find every word someone altered in ink and restore it. (Plants "*by a friend*" for Vol III.) |
 | 6 | Not To-day | VI | **The Watch.** Meryton, the eye over the church, Wickham's heel on the grating. Note the time on his watch. It matters later. |
 | 7 | The Northern Reel | VII | **The Northern Reel.** Dance on the beat. In the great glass a black interval opens. *"Do not look there. Look at me."* Keep your eyes on Darcy. |

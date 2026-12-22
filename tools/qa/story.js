@@ -4,18 +4,16 @@ const { chromium } = require('playwright'); const sleep = ms => new Promise(r =>
 const Q = (process.argv[2] || '.') + '/';
 (async () => {
   const b = await chromium.launch(); const errs = [], bad = [];
-  const p = await b.newPage({ viewport: { width: 360, height: 640 } });
+  const k = 360 / 216, page = async () => {
+  const p = await (await b.newContext({ viewport: { width: 360, height: 640 } })).newPage();
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
-  await p.goto('http://localhost:8765/');
-  await p.waitForFunction(() => typeof FLOW !== 'undefined', null, { timeout: 30000 }); await sleep(3500);
-  await p.mouse.click(180, 320); await sleep(2500);                 // tap to begin -> title
-  const t0 = await p.evaluate(() => MODE && MODE.update && typeof Title); 
-  // BEGIN button: W/2-50.., y 246..268 in logical; logical->css factor 360/216
-  const k = 360 / 216; await p.mouse.click(108 * k, 257 * k); await sleep(2500);
-  const log = [];
+  return p; };
+  const walk = async (p, to) => {
+  const log = []; log.push = x => { if (process.env.V) console.log(to, x); return Array.prototype.push.call(log, x); };
   for (let guard = 0; guard < 80; guard++) {
     const st = await p.evaluate(() => ({ save: +(localStorage.getItem('tnso_save') || -1), cut: !!(MODE && MODE.dbgJump), game: !!(window.__G && MODE && MODE.draw && __G.state !== 'out' && __G.__mode === MODE), end: typeof MODE.draw === 'function' && !MODE.dbgJump }));
+    if (to && st.save >= to) { log.push('reached step ' + st.save); break; }
     const kind = await p.evaluate(() => MODE.dbgJump ? 'cut' : (window.__G && window.__lastG !== __G && __G.state === 'intro') ? 'game' : 'other');
     if (kind === 'cut') {
       const n = await p.evaluate(() => { let n = 0; for (const k in DATA.script.cuts) { } return 0; });
@@ -37,8 +35,22 @@ const Q = (process.argv[2] || '.') + '/';
       await p.mouse.click(180, 320); log.push('card at step ' + card); await sleep(2600);
     }
   }
-  await p.screenshot({ path: Q + 'flow_end.png' });
-  console.log(log.join(' | '));
+  return log; };
+  // three parts at once: the title to chapter III, chapter III to the end, and losing and the saved place
+  await Promise.all([(async () => {
+  const p = await page();
+  await p.goto('http://localhost:8765/');
+  await p.waitForFunction(() => typeof FLOW !== 'undefined', null, { timeout: 30000 }); await sleep(3500);
+  await p.mouse.click(180, 320); await sleep(2500);                 // tap to begin -> title
+  const t0 = await p.evaluate(() => MODE && MODE.update && typeof Title); 
+  // BEGIN button: W/2-50.., y 246..268 in logical; logical->css factor 360/216
+  await p.mouse.click(108 * k, 257 * k); await sleep(2500);
+  console.log((await walk(p, 12)).join(' | ')); await p.close();
+  })(), (async () => {
+  const p = await page(); await p.goto('http://localhost:8765/?step=12'); await p.waitForFunction(() => localStorage.getItem('tnso_save'), null, { timeout: 60000 }); await sleep(500); const log = await walk(p, 0);
+  await p.screenshot({ path: Q + 'flow_end.png' }); console.log(log.join(' | ')); if (log[log.length - 1] !== 'END') errs.push('never reached the end'); await p.close();
+  })(), (async () => {
+  const p = await page();
   // lose screen buttons: TRY AGAIN rebuilds the game, GO ON moves on
   await p.goto('http://localhost:8765/?step=2'); await p.waitForFunction(() => window.__G); await sleep(1500);
   await p.evaluate(() => { __G.state = 'play'; __G.st = 0; }); await sleep(200); await p.evaluate(() => __G.fail('test')); await sleep(1800);
@@ -53,6 +65,8 @@ const Q = (process.argv[2] || '.') + '/';
   await p.goto('http://localhost:8765/'); await sleep(3500); await p.mouse.click(180, 320); await sleep(2500);
   await p.screenshot({ path: Q + 'title_saved.png' });
   console.log('save after go on:', await p.evaluate(() => [localStorage.getItem('tnso_save'), localStorage.getItem('tnso_max')]));
+  await p.close();
+  })()]);
   console.log(errs.length ? 'ERRORS\n' + [...new Set(errs)].join('\n') : 'NO ERRORS'); console.log(bad.length ? 'BAD ' + bad.join('\n') : 'no failed requests');
   await b.close();
 })();

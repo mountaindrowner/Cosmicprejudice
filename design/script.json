@@ -1452,6 +1452,46 @@
    "M2",
    "Good evening, good evening.",
    "(g_door_philips played backwards)"
+  ],
+  "g_run_dry": [
+   "N",
+   "Somewhere behind her, it had stopped raining.",
+   "[dryly, unhurried] Somewhere behind her, it had stopped raining."
+  ],
+  "g_run_after": [
+   "VOICE",
+   "After you.",
+   "[very polite, soft, close] After you."
+  ],
+  "g_run_after2": [
+   "VOICE",
+   "No, no. After you.",
+   "[very polite, faintly insistent] No, no. After you."
+  ],
+  "g_run_fine": [
+   "N",
+   "The weather was clearing. She ran faster.",
+   "[dryly] The weather was clearing. She ran faster."
+  ],
+  "g_run_sheep": [
+   "N",
+   "One of the sheep was perfectly dry.",
+   "[matter-of-fact] One of the sheep was perfectly dry."
+  ],
+  "g_run_mud": [
+   "N",
+   "Her petticoat was now six inches deep in mud, and nothing could have been safer.",
+   "[dryly, approving] Her petticoat was now six inches deep in mud, and nothing could have been safer."
+  ],
+  "g_run_beg": [
+   "ELIZ",
+   "I beg your pardon!",
+   "[breathless, running, polite] I beg your pardon!"
+  ],
+  "g_run_extra": [
+   "N",
+   "She found that she did not particularly wish to stop.",
+   "[dryly, after a small pause] She found that she did not particularly wish to stop."
   ]
  },
  "extra_voices": {

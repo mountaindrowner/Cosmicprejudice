@@ -39,12 +39,23 @@ const BOTS = {
     }
     const pts = []; for (let x = 30; x < 208; x += 2) pts.push([x, 200]); await p.drag(pts, 25); await sleep(300);
   },
-  async meadow(p, d) {
-    if (d.card) { await sleep(900); return p.tap(108, 248); }
-    if (d.stagger > 0 || (SLOW && d.walk)) return sleep(100); await think(); d = await p.dbg(); if (d.card) return;
-    const from = d.walk ? d.walk.l : d.lane, row = d.rows[(d.walk ? d.walk.r : d.cur) + 1]; if (!row) return sleep(200);
-    const ok = [0, 1, 2].filter(l => Math.abs(l - from) <= 1 && (slipUp(.03) || row[l] === 'wet' || row[l] === 'stile')).sort((a, b) => Math.abs(a - 1) - Math.abs(b - 1)); if (!ok.length) return;
-    await p.tap(d.LANES[ok[0]], 240);
+  async meadow(p, d) { // looks a second ahead; the slow one sees later, is slower to move, and now and then does nothing
+    const swipe = async (dx, dy) => { await p.down(108, 250); await p.move(108 + dx * 26, 250 + dy * 26); await sleep(25); await p.up(); await sleep(SLOW ? 160 : 20); };
+    const T = d.v || 300, near = d.ents.filter(e => !e.decor && e.k !== 'puddle' && e.r > 0 && e.r < T * .95).sort((a, c) => a.r - c.r), JUMP = ['rail', 'log', 'bush', 'sheep', 'still', 'dry', 'ditch'];
+    if (d.lesson) { await sleep(SLOW ? 900 : 300); return swipe(...{ side: [d.lane > 0 ? -1 : 1, 0], up: [0, -1], down: [0, 1] }[d.lesson]); }
+    const at = (l, e) => e.k === 'bough' || e.k === 'ditch' || (e.k === 'arm' ? l === e.side : Math.abs(e.x - l * d.LANE) < 36), row = near.length ? near.filter(e => e.r < near[0].r + 60) : [];
+    const inWay = l => row.find(e => at(l, e)), e = inWay(d.lane);
+    if (!e) { // nothing in the way: go where the puddles are
+      if (d.air >= 0 || row.length && row[0].r < T * .5) return sleep(15);
+      const q = d.ents.filter(e => e.k === 'puddle' && e.r > 40 && e.r < T * .55).sort((a, c) => a.r - c.r)[0]; if (!q) return sleep(15); const l = Math.round(q.x / d.LANE);
+      if (l !== d.lane && !inWay(d.lane + Math.sign(l - d.lane))) { if (SLOW) await sleep(260 + Math.random() * 200); return swipe(Math.sign(l - d.lane), 0); } return sleep(15);
+    }
+    if (e.k === 'gent') { if (e.r > T * .9 && e.n < 2) return sleep(30); if (SLOW) await sleep(300); return swipe(d.lane > 0 ? -1 : d.lane < 0 ? 1 : Math.random() < .5 ? -1 : 1, 0); }
+    if (['bough', 'arch', 'arm'].includes(e.k)) { if (e.r > T * (SLOW ? .3 : .22)) return sleep(12); if (slipUp(.12)) return sleep(700); return swipe(0, 1); }
+    const free = [-1, 1].map(k => d.lane + k).filter(l => Math.abs(l) <= 1 && !inWay(l));
+    if (free.length) { if (SLOW) await sleep(200 + Math.random() * 350); if (slipUp(.12)) return sleep(700); return swipe(free[Math.floor(Math.random() * free.length)] - d.lane, 0); }
+    if (JUMP.includes(e.k) && !e.tall) { if (e.r > T * (SLOW ? .38 : .3)) return sleep(12); if (slipUp(.12)) return sleep(700); return swipe(0, -1); }
+    return swipe(d.lane > 0 ? -1 : 1, 0);
   },
   async sash(p, d) {
     if (d.phase === 'catch') { await think(); await p.tap(118, 178); return; }
@@ -94,8 +105,8 @@ const BOTS = {
     p.drag = async (pts, ms = 20) => { await p.down(...pts[0]); for (const q of pts.slice(1)) { await p.move(...q); await sleep(ms); } await p.up(); };
     await p.goto('http://localhost:8765/?game=' + id); await p.waitForFunction(() => window.__G, null, { timeout: 60000 }); await sleep(700);
     const by = await p.evaluate(() => { const l = __G.cfg.tips.flatMap(s => wrap(s, 168, { size: 9, italic: true }).concat([''])); const h = 76 + l.length * 11; return Math.round(H / 2 - h / 2) + h - 20; });
-    await p.tap(108, by); await sleep(100); let k = 0, st; const t0 = Date.now();
-    while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < 240000) { if (SHOTS && k % 12 === 3 && k < 60) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(k).padStart(2, '0')}.png` }); k++; await BOTS[id](p, await p.dbg()); }
+    await p.tap(108, by); await sleep(100); let k = 0, st, shot = 0, shots = 0; const t0 = Date.now();
+    while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < 240000) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; await BOTS[id](p, await p.dbg()); }
     await sleep(3000); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_end.png` });
     const r = await p.evaluate(() => ({ s: __G.state, t: __G.t, r: __G.result, m: __G.msg })); if (r.s === 'intro') err('never began');
     console.log(`${id.padEnd(12)} ${r.s.padEnd(5)} ${r.t.toFixed(0).padStart(4)}s  ${r.r ? r.r.n + ' candles: ' + r.r.text : r.m}${errs.length ? '  ERRORS ' + errs.join(' | ') : ''}`); await p.close();

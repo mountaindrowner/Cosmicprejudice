@@ -14,19 +14,22 @@ def cp(src, dst):
 # scenes (single images)
 scenes = ["title", "longbourn_ext", "longbourn_drawing", "longbourn_breakfast", "assembly", "assembly_carpet",
           "lucas_room", "lucas_party", "north_parlour2", "netherfield_drawing", "netherfield_window", "moon_lawn",
-          "lawn_piece", "longbourn_dining", "mary_desk", "meadow", "netherfield_gate",
+          "lawn_piece", "longbourn_dining", "mary_desk", "meadow",
           "ballroom_top", "cardroom", "sash_close", "desk_top", "chaise", "dollhouse",
           "assembly_wide", "baize_top", "kitchen_top", "mc_desk", "baize_plain", "kitchen_close",
           "g_spoon", "g_hand", "g_rooms", "g_seat", "g_place",
           "cr_candle", "cr_picture", "cr_sitter", "cr_cards", "cr_stick"]  # made by make_parlour_patches.py
+# the Lower Meadows (made by make_runner.py)
+scenes += ["run_" + n for n in ("eliz", "ground", "sky", "house", "rail", "rail2", "log", "log2", "arch", "bough", "sheep0", "sheep1", "sheep2", "sheepdry", "sheepup",
+           "bush0", "bush1", "reeds0", "reeds1", "reedarm", "willow", "elm", "gent", "hat", "hand", "scare", "scaref", "shadow", "gateL", "gateR", "eye")]
 for s in scenes:
     src = os.path.join(A, "art", s + ".png") if s != "longbourn_breakfast" else os.path.join(A, "style_anchor.png")
     cp(src, os.path.join(G, "img", s + ".png"))
 # sprites: name -> raw file
 sprites = {"eliz_seated": "eliz_seated_3", "lady_lucas": "lady_lucas_0", "charlotte_seated": "charlotte_seated_7",
            "chair_empty": "chair_empty_2", "chair_over": "chair_over_1", "teapot": "props_tea_0", "coffeepot": "props_tea_1",
-           "creamjug": "props_tea_2", "sugarbowl": "props_tea_3", "gate": "meadow_gate_3", "ditch": "meadow_ditch_3",
-           "stile": "meadow_stile_1", "candle": "candle_3",
+           "creamjug": "props_tea_2", "sugarbowl": "props_tea_3",
+           "candle": "candle_3",
            "s_harrington": "s_harrington_0", "s_partner": "s_partner_1", "s_sirw": "s_sirw_0", "s_darcy": "s_darcy_3",
            "s_bingley": "s_bingley_0", "s_footmen": "s_footmen_0", "s_mrslong": "s_mrslong_2", "s_bread": "s_bread_3", "s_stone": "s_stone_4",
            "t_curate": "t_curate_3", "t_officer": "t_officer_0", "t_attorney": "t_attorney_7", "t_squire": "t_squire_1"}
@@ -49,9 +52,6 @@ for k, v in sprites.items():
     for n in clean(src, dst, k, allow_edge=k in EDGE_OK): print(n)
 extend_diagonal(os.path.join(G, "img", "s_bread.png"), os.path.join(G, "img", "s_bread_arm.png"))
 sprites["s_bread_arm"] = "s_bread"
-# walker frames (if present)
-wk = sorted(glob.glob(os.path.join(A, "art/walker/*.png")))[8:]
-for i, f in enumerate(wk): cp(f, os.path.join(G, "img", f"walk{i:02d}.png"))
 # portraits + visemes
 ports = []
 for key, idx in picks.items():
@@ -77,7 +77,7 @@ for m in music:
 sfx = [os.path.basename(f)[:-4] for f in glob.glob(os.path.join(A, "sfx/*.wav"))]
 for s in sfx:
     enc(os.path.join(A, "sfx", s + ".wav"), os.path.join(G, "sfx", s + ".mp3"), ["-ac", "1", "-b:a", "80k"])
-data = {"script": S, "vo": vo, "scenes": scenes, "sprites": list(sprites) + [f"walk{i:02d}" for i in range(len(wk))],
+data = {"script": S, "vo": vo, "scenes": scenes, "sprites": list(sprites),
         "ports": ports, "music": sorted(music), "sfx": sorted(sfx)}
 open(os.path.join(R, "game/js/data.js"), "w").write("window.DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
-print("vo", len(vo), "music", len(music), "sfx", len(sfx), "walk", len(wk))
+print("vo", len(vo), "music", len(music), "sfx", len(sfx))

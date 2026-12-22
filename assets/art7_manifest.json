@@ -1,0 +1,314 @@
+{
+ "prefix": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+ "style_image": "assets/raw/art/longbourn_ext.png",
+ "items": [
+  {
+   "id": "rn_sky",
+   "w": 432,
+   "h": 160,
+   "pre": "pixel art, wide panorama,",
+   "desc": "low Hertfordshire hills under heavy slate-grey rain cloud, distant elm trees and hedgerows fading into mist, a far thin church spire, dark wet meadow along the bottom edge, no buildings near, no people, sombre and quiet, muted dusty green and grey",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_ground",
+   "w": 256,
+   "h": 256,
+   "pre": "pixel art, top-down view,",
+   "desc": "seen directly from above, a wide muddy cart track of wet dark brown earth running straight from top to bottom through the middle, faint wheel ruts, scattered small stones, wet green grass verges on the left and right edges, even lighting, seamless texture, no objects",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_house",
+   "w": 176,
+   "h": 96,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "a large handsome pale stone Georgian country house, symmetrical front, many windows, one window lit with warm candlelight, seen from far away across a park, isolated, complete, no ground",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_stile",
+   "w": 64,
+   "h": 48,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "a low rough wooden stile, two short posts with two horizontal rails, wet dark wood, moss, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_log",
+   "w": 64,
+   "h": 48,
+   "nobg": true,
+   "pre": "pixel art game sprite, single object on empty background,",
+   "desc": "one short fallen mossy tree trunk lying sideways, cut ends, wet brown bark, green moss on top, dark outline",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "style": false
+  },
+  {
+   "id": "rn_arch",
+   "w": 80,
+   "h": 96,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "two thin rough wooden posts with a thick low tangle of hawthorn and bramble hanging across the top between them, open empty gap underneath, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_bough",
+   "w": 216,
+   "h": 128,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one enormous low horizontal bough of an old oak tree with dripping dark leaves, stretching all the way across from left to right like a beam, empty space underneath, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_sheep",
+   "w": 64,
+   "h": 56,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one wet bedraggled grey sheep standing, soaked drooping wool, seen from the side, head turned, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_sheepdry",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one very clean fluffy bright white perfectly dry sheep facing the viewer straight on, calm black face, standing still, slightly wrong, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_sheepup",
+   "w": 64,
+   "h": 96,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one fluffy white sheep standing upright on its hind legs like a person, front legs hanging down at its sides, black face, looking at the viewer, unsettling, dignified, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_bush",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one low round wet hawthorn bush, dark green leaves, a few red berries, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_reeds",
+   "w": 64,
+   "h": 80,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one tall clump of wet green reeds and bulrushes, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_reedarm",
+   "w": 80,
+   "h": 80,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one tall clump of wet green reeds with one very long thin pale human arm reaching out sideways from among them, fingers open, too many joints, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_tree",
+   "w": 144,
+   "h": 176,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one old pollarded willow tree, thick gnarled trunk, drooping thin wet branches, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_elm",
+   "w": 144,
+   "h": 176,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one tall bare dark elm tree in rain, a few rooks nests in the top, wet black trunk, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_gent",
+   "w": 64,
+   "h": 96,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one tall gentleman in a long black Regency greatcoat and tall black hat, standing politely with both hands folded on a cane, the face entirely in shadow with no features, perfectly dry, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_hand",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one pale wet human hand and forearm reaching straight up out of dark water, fingers slightly too long, polite, lace cuff, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_scare",
+   "w": 64,
+   "h": 96,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one old scarecrow in a ragged brown Regency coat and battered hat on a wooden cross pole, seen from behind, back of the head, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_scaref",
+   "w": 64,
+   "h": 96,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one old scarecrow in a ragged brown Regency coat and battered hat on a wooden cross pole, facing the viewer, sackcloth face with a small polite stitched smile, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_gate",
+   "w": 216,
+   "h": 96,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "a wide wooden five-bar field gate standing open, two tall stone gateposts far apart at the far left and far right, empty gap in the middle, hedge outside each post, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_eye",
+   "w": 96,
+   "h": 48,
+   "nobg": true,
+   "pre": "pixel art, seen straight on at eye level from the front, Regency England countryside in heavy rain, muted dusty colours,",
+   "desc": "one single enormous pale grey human eye, open, seen at a low flat angle beneath dark green water, wide oval, no eyelashes, no face, isolated, complete, nothing cut off, no ground, no text",
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "rn_shadow",
+   "w": 128,
+   "h": 200,
+   "nobg": true,
+   "pre": "flat pure black silhouette,",
+   "desc": "silhouette of an impossibly tall thin gentleman in a tall hat with far too many long thin branching arms spreading out from his shoulders like the boughs of a winter tree, solid black shape, isolated, complete",
+   "style": false,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  }
+ ]
+}
