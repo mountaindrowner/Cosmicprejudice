@@ -105,14 +105,18 @@ GAMES.lucas = onWin => {
       }
     },
     draw(G) {
+      const TABLE_Y = 108;
       const t = G.t + (G.state === 'intro' ? G.st : 0), r = ROOMS[room];
-      if (IMG.baize_top) ctx.drawImage(IMG.baize_top, 0, 0, W, H); else rect(0, 0, W, H, '#1e3a24');
+      // the room behind her, then Lady Lucas across the table (head and shoulders, the table edge hides the rest),
+      // then the near part of the table, which runs off the bottom of the screen towards Elizabeth
+      const g = ctx.createLinearGradient(0, 0, 0, TABLE_Y + 10); g.addColorStop(0, '#0a0806'); g.addColorStop(1, '#2a1e14');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, TABLE_Y + 10);
+      ctx.save(); if (room >= 2) ctx.filter = `brightness(${1 - room * .18})`;
+      img('lucas_bust', W / 2 - 51, 20, { s: .8 }); ctx.restore();
+      if (room === 3) { const a = .5 + .5 * Math.sin(t * 3); rect(102, 52, 3, 1.5, '#e8d090', a); rect(114, 52, 3, 1.5, '#e8d090', a); }
+      if (IMG.baize_plain) ctx.drawImage(IMG.baize_plain, 0, TABLE_Y - 8, W, H); else rect(0, TABLE_Y, W, H, '#1e3a24');
       // further in, darker
       rect(0, 0, W, H, '#050403', .12 + room * .14);
-      // Lady Lucas, across the table
-      ctx.save(); if (room >= 2) ctx.filter = `brightness(${1 - room * .18})`;
-      img('lady_lucas', W / 2 - 35, 30, { s: 1.1 }); ctx.restore();
-      if (room === 3) { rect(W / 2 - 8, 52, 2, 1.5, '#e8d090', .5 + .5 * Math.sin(t * 3)); rect(W / 2 + 4, 52, 2, 1.5, '#e8d090', .5 + .5 * Math.sin(t * 3)); }
       // the candles: lives
       drawCandle(W - 40, 118, candles >= 2, t); drawCandle(W - 22, 118, candles >= 1, t);
       smoke.forEach(s => rect(s.x - 1, s.y, 2, 2, '#bbb', .5 * (1 - s.t / 2)));
@@ -123,7 +127,7 @@ GAMES.lucas = onWin => {
       txt(r.rule, 8, 21, { size: 7.5, italic: true, color: INK });
       if (saidT < 4 && G.state === 'play') {
         const a = clamp(Math.min(saidT * 3, (4 - saidT) * 2), 0, 1); const ls = wrap('\u201c' + r.say + '\u201d', 150, { size: 8, italic: true });
-        ls.forEach((l, i) => txt(l, 12, 128 + i * 10, { size: 8, italic: true, color: '#f0e0c0', a }));
+        ls.forEach((l, i) => txt(l, 12, 147 + i * 10, { size: 8, italic: true, color: '#f0e0c0', a }));
       }
       // her card, and yours
       if (shown) drawCard(shown, W / 2 - CW - 6, 168);

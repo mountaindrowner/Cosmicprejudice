@@ -1,0 +1,25 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art, Regency England 1810s, muted dusty colours, soft natural light, detailed pixel art,",
+ "items": [
+  {
+   "id": "baize_close",
+   "w": 216,
+   "h": 384,
+   "desc": "seen from directly above, an extreme close-up of part of a green baize card table at night, the green cloth fills almost the whole picture, a strip of dark polished wooden table rim along the very top edge and the very bottom edge, one brass candlestick with a lit candle in the top right corner, three small ivory gaming counters, warm candlelight, no cards, no people"
+  },
+  {
+   "id": "kitchen_close",
+   "w": 216,
+   "h": 384,
+   "desc": "seen from directly above, an extreme close-up of a scrubbed pale wooden kitchen table top filling the whole picture, three broad planks running from top to bottom, a folded linen cloth in the bottom left corner, a sprig of parsley and a small kitchen knife near the top edge, warm firelight, the middle of the table empty and clear"
+  },
+  {
+   "id": "lucas_hands",
+   "w": 128,
+   "h": 80,
+   "nobg": true,
+   "desc": "seen from directly above, an elderly lady's two pale hands with white lace cuffs resting side by side on a green card table, fingers pointing down towards the viewer, a gold ring, holding a small fan of playing cards face down"
+  }
+ ]
+}

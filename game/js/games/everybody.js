@@ -26,10 +26,16 @@ GAMES.everybody = onWin => {
     { id: 'darcy', name: 'Mr. Darcy, by himself', p: place('s_darcy', 392, 266, .4) },
     { id: 'sirw', name: 'Sir William', p: place('s_sirw', 304, 528, .4) },
     { id: 'long', name: 'Mrs. Long', p: place('s_mrslong', 40, 492, .42) },
-    { id: 'stool', name: "Sir William's footstool", p: place('s_footstool', 300, 198, .7, { item: true }) },
+    { id: 'stool', name: "Sir William's footstool", p: place('s_footstool', 300, 198, .5, { item: true }) },
     { id: 'earring', name: "Mrs. Long's earring", p: { x: 116, y: 566, earring: true, w: 6, h: 6 } },
     { id: 'extra', name: 'The one who did not come in', p: place('crowd_g' + GENTS[6], 262, 228, .6, { extra: true }), last: true },
   ];
+  // proportion: the room's own chairs are about 22px tall under the gallery and 45px at the front,
+  // so a standing guest is drawn about 1.7 chairs tall for wherever they stand on the floor.
+  // VIS is the visible height of each sprite, so the crowd and the named guests come out matched.
+  const VIS = { s_bingley: 77, s_darcy: 84, s_sirw: 72, s_mrslong: 70, crowd_l_jane: 51 };
+  const tall = y => 34 + 36 * clamp((y - 230) / 330, 0, 1);
+  for (const p of people) if (!p.item) p.s = tall(p.y) / (VIS[p.spr] || (p.spr.startsWith('crowd_g') ? 58 : 52));
   // sizes for hit-testing
   for (const p of people) { const im = IMG[p.spr]; p.w = im ? im.width * p.s : 20; p.h = im ? im.height * p.s : 30; }
   let camX = WW / 2 - W / 2, camY = 200, found = {}, lastX = 0, lastY = 0, moved = 0, hintT = 0, hint = null, ringT = 0, ring = null, idle = 0;
@@ -81,7 +87,7 @@ GAMES.everybody = onWin => {
       'TAP the people on the list at the bottom. Twenty-nine came in. You may count them, if you like.'],
     winText: 'Everybody was accounted for, including one more than came in. Mrs. Long had her earring back, and was quite satisfied.',
     composureBar: false, winHold: 4,
-    init(G) { G.dbg = () => ({ found, camX, camY, FIND: FIND.map(f => ({ id: f.id, x: f.p.x, y: f.p.y, h: f.p.h || 6, last: !!f.last })), unlocked: unlocked() }); },
+    init(G) { G.cam = (x, y) => { camX = x; camY = y; }; G.dbg = () => ({ found, camX, camY, FIND: FIND.map(f => ({ id: f.id, x: f.p.x, y: f.p.y, h: f.p.h || 6, last: !!f.last })), unlocked: unlocked() }); },
     update(G, dt) {
       idle += dt; ringT = Math.max(0, ringT - dt); hintT = Math.max(0, hintT - dt);
       if (inp.tap) { lastX = inp.x; lastY = inp.y; moved = 0; }

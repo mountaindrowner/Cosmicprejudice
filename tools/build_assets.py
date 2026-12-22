@@ -16,7 +16,7 @@ scenes = ["title", "longbourn_ext", "longbourn_drawing", "longbourn_breakfast", 
           "lucas_room", "lucas_party", "north_parlour2", "netherfield_drawing", "netherfield_window", "moon_lawn",
           "lawn_piece", "longbourn_dining", "mary_desk", "meadow", "netherfield_gate",
           "ballroom_top", "cardroom", "sash_close", "desk_top", "chaise", "dollhouse",
-          "assembly_wide", "baize_top", "kitchen_top", "mc_desk"]
+          "assembly_wide", "baize_top", "kitchen_top", "mc_desk", "baize_plain", "kitchen_close"]
 for s in scenes:
     src = os.path.join(A, "art", s + ".png") if s != "longbourn_breakfast" else os.path.join(A, "style_anchor.png")
     cp(src, os.path.join(G, "img", s + ".png"))
@@ -33,7 +33,7 @@ for i in range(8): sprites[f"dry{i}"] = f"meadow_dry_{i}"
 for i, v in enumerate([0, 1, 2, 5, 7, 9, 13, 15]): sprites[f"crowd_l{i}"] = f"crowd_lady_{v}"
 for i, v in enumerate([0, 1, 3, 4, 5, 9, 11, 15]): sprites[f"crowd_g{i}"] = f"crowd_gent_{v}"
 sprites.update({"crowd_l_jane": "crowd_lady_12", "s_footstool": "s_footstool_5", "s_tureen": "s_tureen_0",
-                "s_fish": "s_fish_1", "s_dish": "s_dish_0", "s_cloche": "s_cloche_0"})
+                "s_fish": "s_fish_1", "s_dish": "s_dish_0", "s_cloche": "s_cloche_0", "lucas_bust": "lucas_bust_3"})
 for k, v in sprites.items(): cp(os.path.join(A, "art", v + ".png"), os.path.join(G, "img", k + ".png"))
 # walker frames (if present)
 wk = sorted(glob.glob(os.path.join(A, "art/walker/*.png")))[8:]
