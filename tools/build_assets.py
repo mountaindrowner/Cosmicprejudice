@@ -44,7 +44,7 @@ EDGE_OK = {"t_curate", "t_officer", "t_attorney", "t_squire",        # head-and-
            "s_bread"}                                                # the arm is carried off the page: s_bread_arm
 for k, v in sprites.items():
     src, dst = os.path.join(A, "art", v + ".png"), os.path.join(G, "img", k + ".png")
-    if os.path.exists(dst) and os.path.getmtime(dst) > max(os.path.getmtime(src), os.path.getmtime(__file__)): continue
+    if os.path.exists(dst) and os.path.getmtime(dst) > max(os.path.getmtime(src), os.path.getmtime(sys.modules["edge_clean"].__file__)): continue
     for n in clean(src, dst, k, allow_edge=k in EDGE_OK): print(n)
 extend_diagonal(os.path.join(G, "img", "s_bread.png"), os.path.join(G, "img", "s_bread_arm.png"))
 sprites["s_bread_arm"] = "s_bread"
