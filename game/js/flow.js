@@ -65,8 +65,15 @@ function Card(c, onDone) {
   return M;
 }
 
-function Title() {
-  let t = 0, sub = null;
+// every mini-game, playable on its own from the title screen
+const GAME_LIST = [
+  ['teacoffee', 'I', 'Tea or Coffee'], ['yesmama', 'I', 'Yes, Mama'],
+  ['matchmaking', 'II', 'Matchmaking'], ['tableau', 'II', "Elizabeth's Account"],
+  ['parlour', 'III', 'The Repeating Rooms'], ['meadow', 'IV', 'The Lower Meadows'],
+  ['sash', 'IV', 'The Sash'], ['devotions', 'V', 'Original Readings'],
+];
+function Title(open) {
+  let t = open ? 1.2 : 0, sub = open || null;
   AU.music('title'); AU.ambience('wind', .5);
   const M = {};
   M.update = dt => { t += dt; };
@@ -86,6 +93,7 @@ function Title() {
     drawPost();
     if (t < 1.2) return;
     if (sub === 'chapters') return drawChapters();
+    if (sub === 'games') return drawGames();
     const has = SAVE.step >= 0;
     let y = 246;
     if (button({ x: W / 2 - 50, y, w: 100, h: 22 }, has ? 'BEGIN AGAIN' : 'BEGIN', { pulse: !has, size: 10 })) { AU.unlock(); startAt(0); }
@@ -93,10 +101,25 @@ function Title() {
     if (has && button({ x: W / 2 - 50, y, w: 100, h: 22 }, 'CONTINUE', { pulse: true, size: 10 })) { AU.unlock(); startAt(SAVE.step); }
     if (has) y += 28;
     if (SAVE.max >= 0 && button({ x: W / 2 - 50, y, w: 100, h: 18 }, 'CHAPTERS', { size: 8 })) sub = 'chapters';
+    if (SAVE.max >= 0) y += 24;
+    if (button({ x: W / 2 - 50, y, w: 100, h: 18 }, 'PARLOUR GAMES', { size: 8 })) sub = 'games';
     if (smallButton({ x: W - 54, y: H - 22, w: 48, h: 14 }, AU.muted ? 'SOUND OFF' : 'SOUND ON')) AU.setMuted(!AU.muted);
     txt('Best with sound. Tap to begin.', 8, H - 26, { size: 6.5, italic: true, color: DIM });
     txt('After Jane Austen', 8, H - 14, { size: 6.5, italic: true, color: DIM });
   };
+  function drawGames() {
+    rect(0, 0, W, H, '#000', .6);
+    box(14, 104, W - 28, 262);
+    txt('Parlour Games', W / 2, 122, { align: 'center', size: 11, sc: true, color: GOLD });
+    txt('Play any of them on its own', W / 2, 133, { align: 'center', size: 7, italic: true, color: DIM });
+    GAME_LIST.forEach(([id, ch, name], i) => {
+      const r = { x: 24, y: 140 + i * 24, w: W - 48, h: 20 };
+      if (button(r, `${ch}.  ${name}`, { size: 9, sc: false })) {
+        AU.unlock(); go(() => GAMES[id](() => go(() => Title('games'))));
+      }
+    });
+    if (smallButton({ x: W / 2 - 24, y: 336 + 10, w: 48, h: 14 }, 'BACK')) sub = null;
+  }
   function drawChapters() {
     rect(0, 0, W, H, '#000', .55);
     box(16, 170, W - 32, 192);
