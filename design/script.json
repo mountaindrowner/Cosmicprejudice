@@ -170,7 +170,12 @@
       "They listened. Three little strokes, such as a child might give with the handle of a spoon, were distinctly heard under Jane's chair.",
       "[slowly, quietly] They listened. Three little strokes, such as a child might give with the handle of a spoon, were distinctly heard under Jane's chair.",
       {
-       "fx": "knock3"
+       "fx": "knock3",
+       "glimpse": {
+        "img": "g_spoon",
+        "word": "spoon",
+        "y": -50
+       }
       }
      ]
     ]
@@ -275,7 +280,13 @@
       "c2a_08",
       "N",
       "A hand was feeling its way beneath it towards the edge.",
-      "[very quietly] A hand was feeling its way beneath it towards the edge."
+      "[very quietly] A hand was feeling its way beneath it towards the edge.",
+      {
+       "glimpse": {
+        "img": "g_hand",
+        "word": "hand"
+       }
+      }
      ],
      [
       "c2a_09",
@@ -517,7 +528,13 @@
       "c3b_02",
       "N",
       "Something was coming up the rooms, stooping a little at each door.",
-      "[almost a whisper] Something was coming up the rooms, stooping a little at each door."
+      "[almost a whisper] Something was coming up the rooms, stooping a little at each door.",
+      {
+       "glimpse": {
+        "img": "g_rooms",
+        "word": "stooping"
+       }
+      }
      ],
      [
       "c3b_03",
@@ -734,7 +751,12 @@
       "The moon shone full upon a lawn which was rising so gradually, that she had time to observe a garden-seat pass the lower branches of an elm without being in the least discomposed as to its legs.",
       "[slowly, wonderingly] The moon shone full upon a lawn which was rising so gradually, that she had time to observe a garden-seat pass the lower branches of an elm without being in the least discomposed as to its legs.",
       {
-       "bg": "moon_window"
+       "bg": "moon_window",
+       "glimpse": {
+        "img": "g_seat",
+        "word": "garden-seat",
+        "dur": 2.6
+       }
       }
      ],
      [
@@ -839,7 +861,13 @@
       "c5a_05",
       "COLLINS",
       "I beg your pardon, madam. I was looking for the Patron's place.",
-      "[pompously, apologetic] I beg your pardon, madam. I was looking for the Patron's place."
+      "[pompously, apologetic] I beg your pardon, madam. I was looking for the Patron's place.",
+      {
+       "glimpse": {
+        "img": "g_place",
+        "word": "place"
+       }
+      }
      ],
      [
       "c5a_06",

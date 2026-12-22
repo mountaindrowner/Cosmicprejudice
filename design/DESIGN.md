@@ -47,7 +47,11 @@ out. It waits politely at the edge of the frame.
    1.7 chair-heights at the depth where they stand, smaller further back. Props sit on the furniture they belong on
    (a platter fits on its table; nobody sits at a desk on top of a card table). When a game needs big props, use a
    close-up of the table instead of enlarging the props over a room picture.
-3. **Check by looking.** After placing anything new, take a screenshot at phone size and look for both of the above.
+3. **Glimpses, not lingering.** The eldritch is shown only in glimpse panels: about two seconds, on the exact word of
+   the narration (`glimpse` on a script line), partly hidden by cloth, a doorway, shadow or the frame, and always followed
+   by the next line's politeness as the bathos. Part One has five: the spoon, the hand, the rooms, the garden-seat, the
+   Patron's place.
+4. **Check by looking.** After placing anything new, take a screenshot at phone size and look for both of the above.
 
 ## Structure: 3 volumes, 19 chapters, 13 mini-games
 

@@ -1,0 +1,36 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art, Regency England 1810s, muted dusty colours, dim, detailed pixel art, eerie, quiet,",
+ "items": [
+  {
+   "id": "g_spoon",
+   "w": 216,
+   "h": 384,
+   "desc": "a low view from the floor under a breakfast table, the hem of a white tablecloth hanging down at the top, the legs of a wooden chair and the hem of a pale muslin dress and a lady's slipper, in the deep shadow beneath the chair a very long thin grey hand with too many joints reaches up out of a gap between the floorboards, holding a small silver teaspoon by its bowl and tapping the underside of the chair seat with the handle, morning light only at the edges, darkness below"
+  },
+  {
+   "id": "g_hand",
+   "w": 216,
+   "h": 384,
+   "desc": "close-up of the edge of a patterned red and gold carpet on a polished wooden ballroom floor, candlelight, the carpet is humped up from beneath by something moving under it, long pale grey fingers are creeping out from under the edge of the carpet feeling along the floorboards, the leg of a gilt chair and the hem of a lady's white gown at the side, dark shadows"
+  },
+  {
+   "id": "g_rooms",
+   "w": 216,
+   "h": 384,
+   "desc": "looking straight through a long line of identical small candlelit parlours, doorway after doorway after doorway shrinking into the distance, in each room the same small card table, the nearest room has a lady sitting at it, the next an empty chair, the next an overturned chair, the rooms grow darker further away, and in the far distant doorway a very tall thin dark figure stooping under the lintel to come through"
+  },
+  {
+   "id": "g_seat",
+   "w": 216,
+   "h": 384,
+   "desc": "night, seen through the panes of a tall sash window, a moonlit lawn that is tilted and rising up like a wave, a white wrought-iron garden bench drifting upwards past the lower branches of a large dark elm tree, its legs dangling, silver moonlight, dark blue shadows, the window frame and glass panes in the foreground"
+  },
+  {
+   "id": "g_place",
+   "w": 216,
+   "h": 384,
+   "desc": "the head of a long candlelit dining table seen from along the table, a single place laid with silver cutlery, a white plate and a wine glass, the high-backed chair at the head is pulled out a little from the table and is empty, beyond the chair a doorway into complete darkness, the candles bend their flames towards the dark doorway, the rest of the table in shadow"
+  }
+ ]
+}
