@@ -13,7 +13,7 @@ GAMES.sash = onWin => {
     ctx.save(); ctx.beginPath();
     for (const [x, w] of GLASS) ctx.rect(x, y0, w, y1 - y0);
     ctx.clip(); ctx.globalAlpha = .28 + rise * .3; ctx.globalCompositeOperation = 'screen';
-    img('lawn_piece', 0, ly, { s: 1 }); ctx.restore();
+    img(Live.get('lawn_piece', TIME), 0, ly - CROWN, { s: 1 }); ctx.restore();
   }
 
   const cfg = {
@@ -55,11 +55,11 @@ GAMES.sash = onWin => {
     },
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
-      const im = IMG.sash_close;
+      const im = Live.get('sash_close', t);
       // outside, where the window opens
       const g = ctx.createLinearGradient(0, 200, 0, H); g.addColorStop(0, '#101826'); g.addColorStop(1, '#1d2a22');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      if (lift > 0) { ctx.save(); ctx.globalAlpha = .8; img('lawn_piece', 0, lerp(384, 30, rise) + 20, { s: 1 }); ctx.restore(); }
+      if (lift > 0) { ctx.save(); ctx.globalAlpha = .8; img(Live.get('lawn_piece', TIME), 0, lerp(384, 30, rise) + 20 - CROWN, { s: 1 }); ctx.restore(); }
       if (im) {
         // upper part stays; the lower sash slides up in front of it
         ctx.drawImage(im, 0, 0, W, RAIL, 0, 0, W, RAIL);
@@ -72,7 +72,7 @@ GAMES.sash = onWin => {
           // the open gap under the sash: night air, and the lawn, close now
           rect(0, H - lift, W, lift, '#070b10');
           ctx.save(); ctx.beginPath(); ctx.rect(14, H - lift, W - 28, lift); ctx.clip(); ctx.globalAlpha = .9;
-          img('lawn_piece', 0, H - lift - 30 - rise * 40, { s: 1 }); ctx.restore();
+          img(Live.get('lawn_piece', TIME), 0, H - lift - 30 - rise * 40 - CROWN, { s: 1 }); ctx.restore();
           rect(0, H - lift, 14, lift, '#2a2823'); rect(W - 14, H - lift, 14, lift, '#2a2823');
           ctx.drawImage(im, 0, H - 16, W, 16, 0, H - 16, W, 16);
         }

@@ -31,6 +31,11 @@ function loadImage(src) {
   return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 }
 
+// a painting that will be moved must be readable, wherever the game is served from: fetched as data, not as a picture from elsewhere
+function loadPainting(src) {
+  return fetch(src).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => createImageBitmap(b)).catch(() => loadImage(src));
+}
+
 // ---------- input ----------
 const inp = { down: false, x: W / 2, y: H / 2, tap: false, rel: false, held: 0, sx: 0, sy: 0, keys: {}, hit: {}, grace: 0, any: false };
 function toL(e) { return [((e.clientX * DPR) - OX) / K, ((e.clientY * DPR) - OY) / K]; }

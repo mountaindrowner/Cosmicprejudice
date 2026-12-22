@@ -98,7 +98,7 @@ GAMES.ceremonies = onWin => {
     },
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0), g = guest();
-      if (IMG.mc_desk) ctx.drawImage(IMG.mc_desk, 0, 0, W, H); else rect(0, 0, W, H, '#2a2018');
+      if (IMG.mc_desk) ctx.drawImage(Live.get('mc_desk', t), 0, 0, W, H); else rect(0, 0, W, H, '#2a2018');
       // who is inside already
       rect(0, 0, W, 34, '#0b0907', .8);
       txt('Guest ' + Math.min(idx + 1, LINE.length) + ' of ' + LINE.length, 6, 11, { size: 7, sc: true, color: DIM });

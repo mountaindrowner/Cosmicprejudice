@@ -90,7 +90,7 @@ GAMES.yesmama = onWin => {
     },
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
-      drawScene('chaise', t * .4);
+      drawScene('chaise', t * .4, { at: t });
       rect(0, 0, W, H, '#0b0907', .35);
       // gauges
       for (let i = 0; i < 4; i++) {

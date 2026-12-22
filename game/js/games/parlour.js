@@ -35,7 +35,7 @@ GAMES.parlour = onWin => {
     const S = beyond ? Object.fromEntries(diffs.map(d => [d, true])) : {};
     const dark = beyond ? .12 + round * .14 : 0;
     ctx.save(); ctx.beginPath(); ctx.rect(0, py, W, PH); ctx.clip();
-    if (IMG.cardroom) ctx.drawImage(IMG.cardroom, 0, SY, W, PH, 0, py, W, PH); else rect(0, py, W, PH, '#2a2218');
+    if (IMG.cardroom) ctx.drawImage(Live.get('cardroom', t), 0, SY, W, PH, 0, py, W, PH); else rect(0, py, W, PH, '#2a2218');
     // the stooping thing, deep in the doorway of the room beyond (it comes nearer while you look)
     if (beyond) {
       const k = S.figure ? 1 : clamp(near / 4, 0, 1) * .8;
@@ -77,7 +77,7 @@ GAMES.parlour = onWin => {
     rect(0, 322, W, 62, '#1c120b'); rect(0, 322, W, 1.5, '#4a3222');
     // the rooms through the door
     ctx.save(); ctx.beginPath(); ctx.rect(F.x, F.y, F.w, F.h); ctx.clip();
-    if (IMG.cardroom) ctx.drawImage(IMG.cardroom, 40, 0, 140, 176, F.x - 40, F.y, F.w + 80, F.h);
+    if (IMG.cardroom) ctx.drawImage(Live.get('cardroom', t), 40, 0, 140, 176, F.x - 40, F.y, F.w + 80, F.h);
     rect(F.x, F.y, F.w, F.h, '#05070a', .55);
     // it comes on while the door stands still
     const k = clamp(shape, 0, 1), fx = F.x + F.w * .55, fy = F.y + F.h - 20, h = 60 + k * 170;

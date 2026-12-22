@@ -121,7 +121,7 @@ GAMES.devotions = onWin => {
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
       if (!laid) layout();
-      if (IMG.desk_top) ctx.drawImage(IMG.desk_top, 0, 0, W, H);
+      if (IMG.desk_top) ctx.drawImage(Live.get('desk_top', t), 0, 0, W, H);
       deskLight(t);
       // the page, close up
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8; paper(PX, PY, PW, PH); ctx.restore();

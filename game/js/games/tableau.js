@@ -111,9 +111,9 @@ GAMES.tableau = onWin => {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
       if (!toks.length) layout();
       // the frozen moment
-      const im = IMG.ballroom_top;
+      const im = Live.get('ballroom_top', t * .2);
       if (im) ctx.drawImage(im, 0, 0, W, H);
-      candleLight(t * .2);
+      candleLight(null);
       const byY = SPOTS.slice().sort((a, b) => (a.y + a.h) - (b.y + b.h));
       for (const sp of byY) drawSpot(sp, t);
       // a held breath: everything slightly sepia

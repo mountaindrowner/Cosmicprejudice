@@ -124,7 +124,7 @@ GAMES.lucas = onWin => {
       ctx.save(); if (room >= 2) ctx.filter = `brightness(${1 - room * .18})`;
       img('lucas_bust', W / 2 - 51, 20, { s: .8 }); ctx.restore();
       if (room === 3) { const a = .5 + .5 * Math.sin(t * 3); rect(102, 52, 3, 1.5, '#e8d090', a); rect(114, 52, 3, 1.5, '#e8d090', a); }
-      if (IMG.baize_plain) ctx.drawImage(IMG.baize_plain, 0, TABLE_Y - 8, W, H); else rect(0, TABLE_Y, W, H, '#1e3a24');
+      if (IMG.baize_plain) ctx.drawImage(Live.get('baize_plain', t), 0, TABLE_Y - 8, W, H); else rect(0, TABLE_Y, W, H, '#1e3a24');
       // further in, darker
       rect(0, 0, W, H, '#050403', .12 + room * .14);
       // the candles: lives

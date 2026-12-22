@@ -1,0 +1,12 @@
+// What moves in each painting: a few moments, and a map of every pixel that moved.
+//   (cd game && python3 -m http.server 8765 &) ; node tools/qa/live.js <out dir> [names]   (writes <name>.png: three moments and the map)
+const { chromium } = require('playwright'), fs = require('fs'); const OUT = process.argv[2] || '.', only = process.argv.slice(3);
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 432, height: 768 } }); let bad = 0; p.on('pageerror', e => { bad++; console.log('ERROR', e.message); }); p.on('console', m => m.type() === 'error' && (bad++, console.log('ERROR', m.text())));
+  await p.goto('http://localhost:8765/?game=sash'); await p.waitForFunction(() => window.__G, null, { timeout: 60000 });
+  for (const n of only.length ? only : await p.evaluate(() => Object.keys(LIVE))) {
+    const r = await p.evaluate(n => { const im = IMG[n], w = im.width, h = im.height, S = 3, c = document.createElement('canvas'); c.width = w * S * 4 + 30; c.height = h * S; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const N = 360, moved = new Uint16Array(w * h); let L, ms = 0, worst = 0, stopped = 0;
+      for (let k = 0; k < N; k++) { const t0 = performance.now(); const cv = Live.get(n, k / 12 + .01); const d = performance.now() - t0; ms += d; if (k) worst = Math.max(worst, d); L = Live.made[n]; if (L.bad) return { bad: true }; for (let i = 0; i < moved.length; i++) if (L.P.out[i] !== L.P.src[i]) moved[i]++; const at = [30, 126, 211].indexOf(k); if (at >= 0) g.drawImage(cv, at * (w * S + 10), 0, w * S, h * S); }
+      const m = document.createElement('canvas'); m.width = w; m.height = h; const q = m.getContext('2d'), d = q.createImageData(w, h); let any = 0; for (let i = 0; i < moved.length; i++) { const f = moved[i] / N, v = L.P.src[i], l = ((v & 255) + (v >> 8 & 255) + (v >> 16 & 255)) / 9; if (f) any++; d.data.set([Math.min(255, l + f * 600), Math.min(255, l + f * 180), l, 255], i * 4); } q.putImageData(d, 0, 0); g.drawImage(m, 3 * (w * S + 10), 0, w * S, h * S);
+      return { url: c.toDataURL(), ms: ms / N, worst, any: any / moved.length }; }, n);
+    if (r.bad) { console.log(n, 'CANNOT BE READ'); bad++; continue; } fs.writeFileSync(`${OUT}/live_${n}.png`, Buffer.from(r.url.split(',')[1], 'base64')); console.log(n.padEnd(20), r.ms.toFixed(2) + ' ms a drawing, worst ' + r.worst.toFixed(1) + `, ${Math.round(r.any * 100)}% of the picture moves at some time`);
+  } await b.close(); console.log(bad ? bad + ' BAD' : 'ALL OK'); process.exit(bad ? 1 : 0); })();

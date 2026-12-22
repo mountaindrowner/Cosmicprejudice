@@ -51,7 +51,7 @@ function Card(c, onDone) {
   M.draw = () => {
     rect(0, 0, W, H, '#0b0907');
     const a = clamp(t * .8, 0, 1);
-    ctx.save(); ctx.globalAlpha = a * .25; drawScene('title', TIME * .5); ctx.restore();
+    ctx.save(); ctx.globalAlpha = a * .25; drawScene('title', TIME * .5, { at: TIME }); ctx.restore();
     rect(0, 0, W, H, '#0b0907', .5);
     txt('Volume the First', W / 2, 120, { align: 'center', size: 7.5, sc: true, color: DIM, a });
     txt(ch.n, W / 2, 152, { align: 'center', size: 10, sc: true, color: GOLD, a });
@@ -159,7 +159,7 @@ function End() {
   const M = {};
   M.update = dt => { t += dt; };
   M.draw = () => {
-    drawScene('longbourn_ext', t * .5);
+    drawScene('longbourn_ext', t * .5, { at: t });
     rect(0, 0, W, H, '#0b0907', .55);
     { const g = ctx.createLinearGradient(0, 80, 0, 330); g.addColorStop(0, 'rgba(11,9,7,0)'); g.addColorStop(.15, 'rgba(11,9,7,.7)'); g.addColorStop(.85, 'rgba(11,9,7,.7)'); g.addColorStop(1, 'rgba(11,9,7,0)'); ctx.fillStyle = g; ctx.fillRect(0, 80, W, 250); }
     const a = clamp(t * .5, 0, 1);

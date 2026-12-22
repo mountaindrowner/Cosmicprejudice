@@ -6,7 +6,7 @@
     update() { },
     draw() {
       rect(0, 0, W, H, '#0b0907');
-      if (loaded) { ctx.save(); ctx.globalAlpha = clamp((TIME - loadedAt) * .4, 0, 1) * .3; drawScene('title', TIME * .5); ctx.restore(); }
+      if (loaded) { ctx.save(); ctx.globalAlpha = clamp((TIME - loadedAt) * .4, 0, 1) * .3; drawScene('title', TIME * .5, { at: TIME }); ctx.restore(); }
       txt('Things Not Spoken Of', W / 2, H / 2 - 16, { align: 'center', size: 13, italic: true, color: INK, shadow: false });
       rect(W / 2 - 50, H / 2, 100, 1, 'rgba(201,164,106,.25)');
       rect(W / 2 - 50, H / 2, 100 * prog / total, 1, GOLD);
@@ -43,7 +43,7 @@
   const sfx = DATA.sfx.map(AU.sfxUrl);
   total = imgs.length + sfx.length + gameVo.length + 1;
   await Promise.all([
-    ...imgs.map(([k, u]) => loadImage(u).then(im => { if (im) IMG[k] = im; prog++; })),
+    ...imgs.map(([k, u]) => (LIVE[k] ? loadPainting(u) : loadImage(u)).then(im => { if (im) IMG[k] = im; prog++; })),
     ...sfx.concat(gameVo).map(u => AU.preload([u]).then(() => prog++)),
     AU.load(AU.musUrl('title')).then(() => prog++),
   ]);

@@ -121,7 +121,7 @@ GAMES.everybody = onWin => {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, VH); ctx.clip();
       ctx.translate(-Math.round(camX), -Math.round(camY));
-      if (IMG.assembly_wide) ctx.drawImage(IMG.assembly_wide, 0, 0, WW, WH); else rect(0, 0, WW, WH, '#3a2a1a');
+      if (IMG.assembly_wide) ctx.drawImage(Live.get('assembly_wide', t), 0, 0, WW, WH); else rect(0, 0, WW, WH, '#3a2a1a');
       people.slice().sort((a, b) => a.y - b.y).forEach(p => drawPerson(p, t));
       drawEarring(FIND[6].p.x, FIND[6].p.y, t);
       if (ringT > 0 && ring) { ctx.save(); ctx.strokeStyle = `rgba(240,210,140,${ringT})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(ring.x, ring.y, 10 + (1 - ringT) * 14, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }

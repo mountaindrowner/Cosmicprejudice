@@ -108,7 +108,7 @@ GAMES.soup = onWin => {
     },
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
-      if (IMG.kitchen_close) ctx.drawImage(IMG.kitchen_close, 0, 0, W, H); else rect(0, 0, W, H, '#8a6a48');
+      if (IMG.kitchen_close) ctx.drawImage(Live.get('kitchen_close', t), 0, 0, W, H); else rect(0, 0, W, H, '#8a6a48');
       if (step === 0) {
         img('s_tureen', C.x - 67, C.y - 67, { s: 1.4 });
         // the swirl

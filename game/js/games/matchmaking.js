@@ -128,8 +128,8 @@ GAMES.matchmaking = onWin => {
     },
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
-      if (IMG.dollhouse) ctx.drawImage(IMG.dollhouse, 0, 0, W, H); else rect(0, 0, W, H, '#2a2218');
-      candleLight(t);
+      if (IMG.dollhouse) ctx.drawImage(Live.get('dollhouse', t), 0, 0, W, H); else rect(0, 0, W, H, '#2a2218');
+      candleLight(null);
       // the gallery line
       ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = overT > 0 ? `rgba(220,90,60,${.5 + .5 * Math.sin(t * 10)})` : 'rgba(239,228,204,.35)'; ctx.lineWidth = .6;
       ctx.beginPath(); ctx.moveTo(BOX.x0, BOX.line); ctx.lineTo(BOX.x1, BOX.line); ctx.stroke(); ctx.restore();

@@ -100,8 +100,8 @@ function Cut(id, onDone) {
 
   S.draw = () => {
     const t = S.t;
-    if (prevBg && bgFade < 1) { drawScene(prevBg, t); ctx.save(); ctx.globalAlpha = ease(bgFade); drawScene(bg, t); ctx.restore(); }
-    else if (bg) drawScene(bg, t, { lt });
+    if (prevBg && bgFade < 1) { drawScene(prevBg, t, { at: TIME }); ctx.save(); ctx.globalAlpha = ease(bgFade); drawScene(bg, t, { at: TIME }); ctx.restore(); }
+    else if (bg) drawScene(bg, t, { lt, at: TIME });
     drawPost();
     if (locText && locT < 4.5) txt(locText, 8, 16, { size: 8, italic: true, color: INK, a: clamp(Math.min(locT * 1.5, (4.5 - locT) * 1.2), 0, .9) });
     if (!ready || pi < 0 || !line) { txt('...', W / 2, H - 40, { align: 'center', size: 10, a: .6 }); return; }
