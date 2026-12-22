@@ -76,6 +76,7 @@ GAMES.yesmama = onWin => {
       // hold an answer to see what it would do; let go to give it; slide off to think again
       const over = r => inRect(inp.x, inp.y, r);
       if (tapped()) { press = over(ANS[0]) ? -1 : over(ANS[1]) ? 1 : 0; dragging = !press; sx0 = inp.x; }
+      if (!inp.down && !inp.rel) { press = 0; dragging = false; } // the finger was taken away without an answer
       if (press) {
         const on = over(ANS[press < 0 ? 0 : 1]);
         if (inp.rel) { const d = press; press = 0; if (on) return choose(G, d); }

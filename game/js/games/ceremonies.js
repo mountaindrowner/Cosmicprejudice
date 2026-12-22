@@ -83,7 +83,7 @@ GAMES.ceremonies = onWin => {
     score: { hi: false, marks: [1.5, .5], how: 'an evening without one mistake.',
       get: G => ({ v: mistakes + G.t / 10000, text: `${LINE.length} guests, ${mistakes ? mistakes + (mistakes > 1 ? ' mistakes' : ' mistake') : 'no mistakes'}, ${Math.round(G.t)} seconds` }) },
     near: () => `She had seen ${idx + 1} of ${LINE.length} guests.`,
-    init(G) { G.dbg = () => ({ idx, phase, ok: guest().ok, mistakes, n: LINE.length}); },
+    init(G) { G.dbg = at => (at !== undefined && (idx = at), { line: LINE, name: guest().name, idx, phase, ok: guest().ok, mistakes, n: LINE.length}); },
     update(G, dt) {
       T += dt;
       if (phase === 'enter' && voicedGuest !== idx && T > .15) { voicedGuest = idx; const v = guest().vo; if (v) AU.say(v); }
@@ -118,9 +118,9 @@ GAMES.ceremonies = onWin => {
         ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, 170); ctx.rotate(-.03);
         txt(g.name, 0, 2, { align: 'center', size: 12, italic: true, color: '#24160a', shadow: false });
         txt('requests the honour of admission', 0, 15, { align: 'center', size: 6, italic: true, color: '#5a4630', shadow: false });
-        if (g.damp) {
+        if (g.kind === 'damp') {
           const dg = ctx.createRadialGradient(60, 20, 0, 60, 20, 26); dg.addColorStop(0, 'rgba(40,46,40,.75)'); dg.addColorStop(1, 'rgba(40,46,40,0)');
-          ctx.fillStyle = dg; ctx.fillRect(34, -6, 32, 32); rect(56, 26, 1.5, 3 + Math.sin(t * 2) * 2, 'rgba(60,70,60,.7)');
+          ctx.fillStyle = dg; ctx.fillRect(34, -6, 31.5, 31.5); rect(56, 26, 1.5, 3 + Math.sin(t * 2) * 2, 'rgba(60,70,60,.7)');
         }
         if (verdict && phase === 'stamp') {
           const k = clamp(T * 7, 0, 1); ctx.rotate(-.18); ctx.globalAlpha *= k; ctx.scale(2 - k, 2 - k);

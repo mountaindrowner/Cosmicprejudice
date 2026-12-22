@@ -43,6 +43,8 @@ GAMES.everybody = onWin => {
   const count = () => FIND.filter(f => found[f.id]).length;
   const unlocked = () => FIND.filter(f => !f.last).every(f => found[f.id]);
   function hitPerson(wx, wy) {
+    // somebody on the list, if the finger is well on them: the dancers stand shoulder to shoulder
+    for (const f of FIND) { const p = f.p; if (!p.earring && !found[f.id] && (!f.last || unlocked()) && Math.abs(wx - p.x) < Math.max(9, p.w * .3) && wy > p.y - p.h - 3 && wy < p.y - p.h * .4) return p; }
     let best = null;
     for (const p of people) {
       const x0 = p.x - p.w / 2, y0 = p.y - p.h;
@@ -94,12 +96,12 @@ GAMES.everybody = onWin => {
     update(G, dt) {
       idle += dt; ringT = Math.max(0, ringT - dt); hintT = Math.max(0, hintT - dt);
       if (inp.tap) { lastX = inp.x; lastY = inp.y; moved = 0; }
-      if (inp.down && inp.y < VH) {
+      if (inp.down) {
         const dx = inp.x - lastX, dy = inp.y - lastY; moved += Math.abs(dx) + Math.abs(dy); if (moved > 40) G.learned(); if (moved > 6) hint = null;
         camX = clamp(camX - dx, 0, WW - W); camY = clamp(camY - dy, 0, WH - VH); lastX = inp.x; lastY = inp.y;
       }
       if (hint && hintT > 1.2) { camX = lerp(camX, clamp(hint.x - W / 2, 0, WW - W), dt * 4); camY = lerp(camY, clamp(hint.y - VH / 2, 0, WH - VH), dt * 4); }
-      if (inp.rel && moved < 6 && inp.sy < VH && !inRect(inp.sx, inp.sy, HINT_BTN) && inp.grace <= 0) {
+      if (inp.rel && moved < 6 && inp.sy < VH && !inRect(inp.sx, inp.sy, grow(HINT_BTN, 4)) && inp.grace <= 0) {
         const wx = inp.x + camX, wy = inp.y + camY;
         // the earring is small: be generous
         const ear = FIND.find(f => f.p.earring); const nearEar = Math.hypot(wx - ear.p.x, wy - ear.p.y) < 10;
@@ -133,7 +135,7 @@ GAMES.everybody = onWin => {
       if (G.state === 'play') {
         tag(count() + ' of ' + FIND.length + ' found', 0, 13, { size: 8, sc: true });
         if (G.teach && G.t > 1) coach('drag', 150, 190, 80, 150);
-        if (idle > 12 && button(HINT_BTN, 'HINT', { size: 7, pulse: true })) {
+        if (idle > 12 && button(HINT_BTN, 'HINT', { size: 7, pulse: true, pad: 4 })) {
           const f = FIND.find(f => !found[f.id] && !f.last) || FIND.find(f => !found[f.id]);
           if (f) { hint = { x: f.p.x, y: f.p.earring ? f.p.y : f.p.y - f.p.h / 2 }; hintT = 3; idle = 0; hints++; }
         }

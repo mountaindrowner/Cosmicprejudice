@@ -30,7 +30,7 @@
   }
   requestAnimationFrame(frame);
   // a game waits if the player looks away
-  document.addEventListener('visibilitychange', () => { if (document.hidden && MODE.pause) MODE.pause(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (MODE.pause) MODE.pause(); AU.AC.suspend(); } else if (AU.used) AU.unlock(); });
 
   try { await document.fonts.load('10px Fell'); await document.fonts.load('italic 10px Fell'); await document.fonts.load('10px FellSC'); } catch (e) { }
   const imgs = [];

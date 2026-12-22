@@ -32,10 +32,10 @@ function button(r, label, o = {}) {
   ctx.restore();
   txt(label, r.x + r.w / 2, r.y + r.h / 2 + (o.size || 9) * .36, { align: 'center', size: o.size || 9, sc: o.sc !== false, color: o.color || INK, a: o.a });
   if (o.a !== undefined && o.a < .5) return false;
-  if (tapIn(r)) { AU.sfx('ui_tap', .5); return true; }
+  if (tapIn(o.pad ? { x: r.x, y: r.y - o.pad, w: r.w, h: r.h + o.pad * 2 } : r)) { AU.sfx('ui_tap', .5); return true; }
   return false;
 }
-function smallButton(r, label) { return button(r, label, { size: 7, fill: 'rgba(10,8,6,.6)', border: 'rgba(201,164,106,.6)', color: DIM }); }
+function smallButton(r, label) { return button(r, label, { pad: 4, size: 7, fill: 'rgba(10,8,6,.6)', border: 'rgba(201,164,106,.6)', color: DIM }); }
 
 // ---------- portraits ----------
 const VIS_ORDER = ['rest', 'open', 'round', 'teeth', 'smile'];

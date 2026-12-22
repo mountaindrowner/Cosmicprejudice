@@ -1,0 +1,51 @@
+// Menus, saves, sound and looking away, with real touches on an emulated phone.
+//   (cd game && python3 -m http.server 8765 &) ; node tools/qa/menus.js
+const { chromium, devices } = require('playwright'); const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const b = await chromium.launch(); let bad = 0; const pages = []; const ok = (c, m) => { console.log((c ? 'ok   ' : 'BAD  ') + m); if (!c) bad++; };
+  const phone = async (init, dev = 'Pixel 7') => {
+    const c = await b.newContext({ ...devices[dev], deviceScaleFactor: 1 }); if (init) await c.addInitScript(init);
+    // remember every button drawn in the last frame
+    const p = await c.newPage(); p.errs = []; pages.push(p); p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => m.type() === 'error' && p.errs.push(m.text()));
+    p.open = async (q = '') => { await p.goto('http://localhost:8765/' + q); await p.waitForFunction(() => window.AU && typeof MODE === 'object' && MODE && Object.keys(IMG).length > 100, null, { timeout: 60000 }); await p.waitForTimeout(600);
+      await p.evaluate(() => { let cur = []; window.BT = []; const real = window.button; window.button = (r, l, o) => { cur.push([l, r, o && o.a]); return real(r, l, o); }; const bf = window.beginFrame; window.beginFrame = () => { BT = cur; cur = []; bf(); }; }); };
+    p.at = (x, y) => p.waitForFunction(() => inp.grace <= 0).then(() => p.evaluate(([x, y]) => [(x * K + OX) / DPR, (y * K + OY) / DPR], [x, y])).then(q => p.touchscreen.tap(...q));
+    p.labels = () => p.evaluate(() => BT.map(q => q[0]));
+    p.press = async (l, dy = 0) => { await p.waitForFunction(l => BT.some(q => q[0].startsWith(l)), l, { timeout: 9000 }); const r = await p.evaluate(l => BT.find(q => q[0].startsWith(l))[1], l); await p.at(r.x + r.w / 2, r.y + r.h / 2 + dy); await sleep(150); };
+    p.title = async () => { for (let k = 0; k < 20; k++) { await p.at(108, 300); await sleep(300); if (await p.evaluate(() => AU.musicName === 'title' && !FX.fadeCb)) break; } await p.waitForFunction(() => BT.some(q => q[0].startsWith('BEGIN')), null, { timeout: 9000 }); };
+    p.store = () => p.evaluate(() => Object.fromEntries(Object.entries(localStorage))); return p;
+  };
+  const jobs = [
+    async () => { // a new player, then the same player next day
+      const p = await phone(); await p.open(); await p.title(); let l = await p.labels(); ok(!l.includes('CONTINUE') && !l.includes('CHAPTERS'), 'a new player is offered only Begin and the games: ' + l.join(', '));
+      ok(await p.evaluate(() => AU.AC.state) === 'running', 'the first touch starts the sound');
+      await p.press('SOUND ON', 9); ok((await p.store()).tnso_mute === '1', 'sound off, with a thumb just below the button');
+      await p.press('BEGIN'); await sleep(2200); await p.at(108, 200); await p.waitForFunction(() => MODE.dbgJump, null, { timeout: 9000 }); ok((await p.store()).tnso_save === '0', 'the chapter is saved');
+      await p.press('AUTO', 8); ok((await p.store()).tnso_auto === '0', 'auto off is remembered');
+      await p.reload(); await p.open(); await p.title(); l = await p.labels(); ok(l.includes('CONTINUE') && l.includes('SOUND OFF'), 'next day: Continue, and still quiet');
+      await p.press('CHAPTERS'); await p.press('IV'); await sleep(900); ok((await p.labels()).includes('BACK'), 'a chapter not yet reached does not open'); await p.press('BACK', 9);
+      await p.press('CONTINUE'); await p.waitForFunction(() => MODE.dbgJump || !BT.length, null, { timeout: 9000 }); ok(!p.errs.length, 'no errors ' + p.errs); await p.context().close();
+    },
+    async () => { // a story game: skip, and back to the story; then a free game: to the list
+      const p = await phone(() => localStorage.setItem('tnso_max', '4')); await p.open('?step=2'); await p.press('BEGIN'); await sleep(700); await p.at(116, 11); await p.press('SKIP THIS GAME'); await p.waitForFunction(() => MODE.dbgJump, null, { timeout: 9000 }); ok(true, 'skipping a story game goes on with the story');
+      await p.open('?game=sash'); await p.press('BEGIN'); await sleep(700);
+      const cdp = await p.context().newCDPSession(p); const vis = async v => { await p.evaluate(v => { Object.defineProperty(document, 'hidden', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, v); await sleep(400); };
+      await vis(true); ok(await p.evaluate(() => __G.paused && AU.AC.state === 'suspended'), 'looking away pauses the game and stops the sound'); await vis(false); ok(await p.evaluate(() => AU.AC.state) === 'running', 'coming back starts the sound');
+      await p.press('RESUME'); await sleep(500);
+      const at = await p.evaluate(() => [118, 178, 160].map((v, i) => i === 1 ? (v * K + OY) / DPR : (v * K + OX) / DPR)); const t = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === null ? [] : [{ x, y: at[1] }] });
+      await t('touchStart', at[0]); for (let i = 1; i <= 8; i++) await t('touchMove', at[0] + (at[2] - at[0]) * i / 8 * 1.2); await t('touchEnd', null); await sleep(200); ok(await p.evaluate(() => __G.dbg().phase) === 'lift', 'a real swipe turns the catch');
+      await p.setViewportSize({ width: 800, height: 360 }); await sleep(300); await p.at(206, 374); await p.press('TO THE LIST'); await p.waitForFunction(() => BT.some(q => q[0] === 'BACK'), null, { timeout: 9000 }); ok(true, 'phone turned on its side in the middle of a game: pause and the list still work'); ok(!p.errs.length, 'no errors ' + p.errs); await p.context().close();
+    },
+    async () => { // damaged saves
+      for (const [s, m, best] of [['99', 'banana', '{bad'], ['abc', '-3', '[]'], ['2', '77', '{"meadow":5,"sash":{"n":9}}'], ['', '', 'null']]) {
+        const p = await phone(`localStorage.setItem('tnso_save','${s}');localStorage.setItem('tnso_max','${m}');localStorage.setItem('tnso_best','${best}')`); await p.open(); await p.title(); const l = await p.labels(); await p.press('PARLOUR'); await sleep(200); const n = (await p.labels()).length; await p.press('BACK');
+        ok(!p.errs.length && !l.includes('CONTINUE') && n > 12, `damaged save ${JSON.stringify([s, m, best])}: the title and the list still work ` + p.errs); await p.context().close(); }
+    },
+    async () => { // storage refused altogether; and the end of the story
+      let p = await phone(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('refused'); } })); await p.open(); await p.title(); await p.press('BEGIN'); await sleep(2200); await p.at(108, 200); await p.waitForFunction(() => MODE.dbgJump, null, { timeout: 9000 }); ok(!p.errs.length, 'plays where saving is not allowed ' + p.errs); await p.context().close();
+      p = await phone(() => { if (!localStorage.getItem('x')) { localStorage.setItem('x', 1); localStorage.setItem('tnso_save', '22'); localStorage.setItem('tnso_max', '4'); } }); await p.open(); const end = await p.evaluate(() => FLOW.findIndex(s => s.end)); await p.open('?step=' + end); await p.press('TO THE TITLE'); await p.waitForFunction(() => BT.some(q => q[0] === 'CHAPTERS'), null, { timeout: 9000 }); ok(!(await p.labels()).includes('CONTINUE'), 'after the end: chapters, and nothing left to continue'); ok(!p.errs.length, 'no errors ' + p.errs); await p.context().close();
+    },
+  ];
+  await Promise.all(jobs.map(j => j().catch(e => ok(false, 'stopped: ' + e.message.split('\n')[0])))); if (process.argv[2]) for (const [i, p] of pages.entries()) if (!p.isClosed()) { console.log(i, await p.evaluate(() => JSON.stringify({ t: TIME, fade: FX.fadeTo, cb: !!FX.fadeCb, bt: BT.map(q => q[0]), g: window.__G && __G.state, inp }))); await p.screenshot({ path: process.argv[2] + '/menus_' + i + '.png' }); }
+  await b.close(); console.log(bad ? bad + ' BAD' : 'ALL OK'); process.exit(bad ? 1 : 0);
+})();

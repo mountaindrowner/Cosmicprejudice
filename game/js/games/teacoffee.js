@@ -28,7 +28,7 @@ GAMES.teacoffee = onWin => {
     winText: 'The knocking ceased. Mr. Bennet asked for the marmalade.', composureFail: 'She could not keep her eyes on the table, and the toast went cold.', pauseAt: [W / 2 + 2, 5],
     score: { hi: true, marks: [.7, .92], how: 'serve everybody promptly, and answer every knock at once.',
       get: G => ({ v: G.composure, text: `${served} served, composure ${Math.round(G.composure * 100)} in the hundred` }) },
-    near: G => G.t > LEN * .6 ? `Breakfast was over in ${Math.ceil(LEN - G.t)} seconds.` : '',
+    near: G => G.t > LEN * .6 ? G.t > LEN - 2 ? 'Breakfast was all but over.' : `Breakfast was over in ${Math.ceil(LEN - G.t)} seconds.` : '',
     init(G) { G.dbg = () => ({ asks: asks.map(a => a.item), knock: knock && !knock.answered, tray: ITEMS.map((it, i) => [it.k, trayRect(i)]), PROMPT, served }); },
     start(G) { AU.music('longbourn'); },
     update(G, dt) {
@@ -68,8 +68,10 @@ GAMES.teacoffee = onWin => {
       for (const a of asks.filter(a => a.t > a.max)) { G.composure -= .12; streak = 0; pop(a.who === 'MRSB' ? 'Mrs. Bennet sighs.' : 'Nobody is served.', W / 2, slots[a.slot].y + 20, '#d08a70'); }
       asks = asks.filter(a => a.t <= a.max);
       // tray taps
+      // one tap, one thing: the nearest, even while they are changing places
+      const under = i => Math.abs(inp.x - trayRect(i).x - 23), at = [0, 1, 2, 3].filter(i => tapIn(trayRect(i))).sort((a, b) => under(a) - under(b))[0];
       ITEMS.forEach((it, i) => {
-        if (tapIn(trayRect(i))) {
+        if (i === at) {
           const a = asks.find(a => a.item === it.k);
           if (a) { asks.splice(asks.indexOf(a), 1); served++; streak++; G.learned();
             AU.sfx(it.k === 'tea' || it.k === 'coffee' ? 'pour' : 'clink', .8, .94 + Math.min(streak, 8) * .03);

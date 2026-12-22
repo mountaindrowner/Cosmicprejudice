@@ -42,7 +42,7 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => { if (finger !== null && e.pointerId !== finger) return; const [x, y] = toL(e); inp.x = x; inp.y = y; });
 addEventListener('pointerup', e => { if (finger !== null && e.pointerId !== finger) return; finger = null; if (inp.down) { inp.down = false; inp.rel = true; } });
-addEventListener('pointercancel', e => { if (finger !== null && e.pointerId !== finger) return; finger = null; inp.down = false; inp.rel = true; });
+addEventListener('pointercancel', e => { if (finger !== null && e.pointerId !== finger) return; finger = null; inp.down = false; }); // the phone took the touch away: that is not a tap
 addEventListener('keydown', e => {
   if (e.repeat) { inp.keys[e.code] = true; return; }
   inp.keys[e.code] = inp.hit[e.code] = true; // hit: pressed since the last frame, however briefly
@@ -52,13 +52,16 @@ addEventListener('keyup', e => {
   inp.keys[e.code] = false;
   if ((e.code === 'Space' || e.code === 'Enter') && inp.kb) { inp.down = false; inp.rel = true; inp.kb = false; }
 });
-addEventListener('blur', () => { inp.keys = {}; }); // a key let go elsewhere is still let go
+addEventListener('blur', () => { inp.keys = {}; if (inp.kb) { inp.kb = false; inp.down = false; } }); // a key let go elsewhere is still let go
 function inputEndFrame(dt) {
   inp.tap = false; inp.rel = false; inp.hit = {}; if (inp.down) inp.held += dt; inp.grace = Math.max(0, inp.grace - dt);
 }
 // a tap that is allowed to count (not within grace period)
+// phones allow sound only once a finger has been lifted
+for (const ev of ['pointerup', 'touchend', 'click']) addEventListener(ev, () => { if (window.AU) AU.unlock(); });
 function tapped() { return inp.tap && inp.grace <= 0; }
 function inRect(x, y, r) { return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h; }
+const grow = (r, d) => ({ x: r.x - d, y: r.y - d, w: r.w + d * 2, h: r.h + d * 2 });
 function tapIn(r) { return tapped() && inRect(inp.x, inp.y, r); }
 
 // ---------- drawing ----------

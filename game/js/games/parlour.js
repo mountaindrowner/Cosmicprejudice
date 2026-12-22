@@ -111,7 +111,7 @@ GAMES.parlour = onWin => {
     score: { hi: false, marks: [80, 48], how: 'be quicker, and do not guess.',
       get: G => { const v = Math.round(G.t + misses * 4); return { v, text: `${Math.round(G.t)} seconds${misses ? `, ${misses} wrong` : ', and never once mistaken'}` }; } },
     near: () => phase === 'door' ? 'The door was very nearly shut.' : `She was in room ${round + 1} of 3.`,
-    init(G) { startRound(); G.dbg = () => ({ round, diffs, found, phase, KINDS, near, turning }); },
+    init(G) { startRound(); G.dbg = () => ({ round, diffs, found, phase, KINDS, near, turning, door, speed, bangT }); },
     update(G, dt) {
       flashT = Math.max(0, flashT - dt);
       if (phase === 'spot') {
@@ -136,8 +136,8 @@ GAMES.parlour = onWin => {
         else { misses++; AU.sfx('ui_bad', .4); nearT += 2.5; flashT = .5; flashR = { x: lx - 8, y: PANE[pi].y + ly - 8 }; pop('That is just as it was.', W / 2, PANE[1].y - 6, '#d8a080'); }
       } else {
         // the door: drag it shut, gently, and do not stop
+        if (inp.tap || !holding || bangT > 0) lastX = inp.x; // a finger already down when the door appears, or still moving after a bang, starts from where it is
         holding = inp.down;
-        if (inp.tap) lastX = inp.x;
         bangT = Math.max(0, bangT - dt);
         if (inp.down && bangT <= 0) {
           const d = (inp.x - lastX) / 148; lastX = inp.x;

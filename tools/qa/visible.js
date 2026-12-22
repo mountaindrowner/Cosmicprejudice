@@ -1,0 +1,22 @@
+// Can the player SEE what the game asks for? The test players read the game's own notes, so they would never miss what is not drawn.
+//   (cd game && python3 -m http.server 8765 &) ; node tools/qa/visible.js
+const { chromium } = require('playwright'); const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const b = await chromium.launch(); let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'BAD  ') + m); if (!c) bad++; };
+  const open = async id => { const p = await b.newPage({ viewport: { width: 432, height: 768 } }); p.on('pageerror', e => ok(false, id + ' ' + e.message)); await p.goto('http://localhost:8765/?game=' + id); await p.waitForFunction(() => window.__G, null, { timeout: 60000 }); await sleep(500);
+    await p.evaluate(() => { window.requestAnimationFrame = () => 0; window.shot = () => { const r = Math.random; Math.random = () => .5; beginFrame(); clipFrame(); MODE.draw(0); ctx.restore(); Math.random = r; return ctx.getImageData(0, 0, cv.width, cv.height).data; };
+      // where two pictures differ, in game units: how many pixels, and the box they fill
+      window.differ = (a, b, y0 = 0, y1 = 384) => { let n = 0, x0 = 999, x1 = -1, t = 999, u = -1, sx = 0, sy = 0; for (let y = y0 * 2; y < y1 * 2; y += 2) for (let x = 0; x < 432; x += 2) { const i = (y * 432 + x) * 4; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 36) { n++; const X = x / 2, Y = y / 2; sx += X; sy += Y; x0 = Math.min(x0, X); x1 = Math.max(x1, X); t = Math.min(t, Y); u = Math.max(u, Y); } } return { n, x0, x1, y0: t, y1: u, cx: sx / n, cy: sy / n }; };
+      __G.state = 'play'; }); await sleep(60); return p; };
+  await Promise.all([
+    (async () => { const p = await open('parlour'); const r = await p.evaluate(() => { const d = __G.dbg(), o = {}; d.diffs.length = 0; const plain = shot(), same = differ(plain, shot()).n; for (const k in d.KINDS) { d.diffs.length = 0; d.diffs.push(k); const q = differ(plain, shot(), 199, 355), r = d.KINDS[k].r; q.inside = q.cx > r.x - 4 && q.cx < r.x + r.w + 4 && q.cy - 198 > r.y - 4 && q.cy - 198 < r.y + r.h + 4; o[k] = q; } o.same = same; return o; });
+      ok(r.same === 0, 'the room keeps still to be compared'); delete r.same; for (const [k, q] of Object.entries(r)) ok(q.n > 25 && q.inside, `parlour ${k}: ${q.n} dots of difference, and a tap in the middle of them counts`); await p.close(); })(),
+    (async () => { const p = await open('ceremonies'); const r = await p.evaluate(() => { const o = {}; for (let k = 0; k < 40; k++) { const g = GAMES.ceremonies(() => 0); setMode(g); __G.state = 'play'; const d = __G.dbg(); for (const q of d.line) o[q.kind || 'nobody'] = (o[q.kind || 'nobody'] || 0) + 1;
+        if (k > 1) continue; d.line.forEach((q, i) => { if (q.kind !== 'damp') return; __G.dbg(i); MODE.update(.5); const a = shot(); q.kind = ''; const b = shot(); q.kind = 'damp'; o.dampDots = differ(a, b, 145, 200).n; }); } return o; });
+      ok(r.dampDots > 60, 'a damp card looks damp: ' + r.dampDots + ' dots'); console.log('     guests in forty evenings', JSON.stringify(r)); await p.close(); })(),
+    (async () => { const p = await open('everybody'); const r = await p.evaluate(() => { const o = {}; const real = window.img; let hide = null; window.img = (im, ...a) => { if (hide === 'extra' ? im === IMG.crowd_g6 && ctx.filter !== 'none' : hide && im === IMG[hide]) return; return real(im, ...a); };
+        const SPR = { jane: 'crowd_l_jane', bingley: 's_bingley', darcy: 's_darcy', sirw: 's_sirw', long: 's_mrslong', stool: 's_footstool', extra: 'extra' };
+        for (let k = 0; k < 24; k++) { setMode(GAMES.everybody(() => 0)); __G.state = 'play'; __G.teach = false; const d = __G.dbg(); for (const f of d.FIND) { if (!SPR[f.id]) continue; const cx = clamp(f.x - 108, 0, 232), cy = clamp(f.y - f.h / 2 - 167, 0, 266); __G.cam(cx, cy); hide = null; const a = shot(); hide = SPR[f.id]; const q = differ(a, shot(), 20, 334); hide = null; const w = o[f.id] = o[f.id] || { least: 1e9 }; if (q.n < w.least) Object.assign(w, { least: q.n, at: [f.x, f.y], tall: Math.round(f.h) }); } } return o; });
+      for (const [k, q] of Object.entries(r)) ok(q.least > 90, `everybody ${k}: never less than ${q.least} dots to be seen (at ${q.at}, ${q.tall} tall)`); await p.close(); })(),
+  ]); await b.close(); console.log(bad ? bad + ' BAD' : 'ALL OK'); process.exit(bad ? 1 : 0);
+})();

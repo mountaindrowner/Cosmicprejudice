@@ -14,7 +14,9 @@ let FREE = false; // true when a game is played from the Parlour Games list, not
 // Every win is worth one to three candles. The best for each game is kept.
 const RANKS = ['', 'Tolerable', 'Very Agreeable', 'Truly Accomplished'];
 const BEST = {
-  all() { try { return JSON.parse(STORE.getItem('tnso_best') || '{}') || {}; } catch (e) { return {}; } },
+  all() { // whatever is in the store, only proper results come out of it
+    try { return Object.fromEntries(Object.entries(JSON.parse(STORE.getItem('tnso_best') || '{}') || {}).filter(([, r]) => r && r.n >= 1 && r.n <= 3 && typeof r.text === 'string')); } catch (e) { return {}; }
+  },
   get(id) { return BEST.all()[id] || null; },            // {n: candles, v: value, text}
   put(id, r) { const a = BEST.all(); a[id] = r; STORE.setItem('tnso_best', JSON.stringify(a)); },
   total(ids) { const a = BEST.all(); return ids.reduce((s, id) => s + (a[id] ? a[id].n : 0), 0); },
@@ -47,7 +49,7 @@ function MiniGame(cfg, onWin) {
   };
   G.fail = text => {
     if (G.state !== 'play') return;
-    clear(); G.state = 'lose'; G.st = 0; G.msg = text || 'She looked.'; G.near = cfg.near ? cfg.near(G) : '';
+    clear(); G.state = 'lose'; G.lost = true; G.st = 0; G.msg = text || 'She looked.'; G.near = cfg.near ? cfg.near(G) : '';
     FAILS[cfg.id] = (FAILS[cfg.id] || 0) + 1; AU.sfx('sting', .8); AU.stopVoice();
   };
   G.resume = () => { G.state = 'play'; G.st = 0; settle(); }; // carry on after a win (Matchmaking)
@@ -91,7 +93,7 @@ function MiniGame(cfg, onWin) {
     else if (G.state === 'play') drawPauseButton();
     else if (G.state === 'intro') drawIntro();
     else if (G.state === 'win' || (G.state === 'out' && G.result)) { drawWin(); drawPops(dt); }
-    else if (G.state === 'lose') drawLose();
+    else if (G.state === 'lose' || (G.state === 'out' && G.lost)) drawLose();
   };
 
   function drawPauseButton() {
@@ -153,7 +155,7 @@ function MiniGame(cfg, onWin) {
     const ml = wrap(G.msg, 180, { size: 12, italic: true });
     ml.forEach((l, i) => txt(l, W / 2, H / 2 - 24 - (ml.length - 1 - i) * 15, { align: 'center', size: 12, italic: true, color: '#e8d9bd', a }));
     if (G.near) txt(G.near, W / 2, H / 2 - 6, { align: 'center', size: 8.5, italic: true, color: GOLD, a: clamp(G.st * 2 - 1, 0, 1) });
-    if (G.st < .8) return;
+    if (G.st < .8 || G.state !== 'lose') return;
     // fail softly: the story can always go on
     if (button({ x: W / 2 - 88, y: H / 2 + 8, w: 84, h: 22 }, 'TRY AGAIN', { size: 9, pulse: (FAILS[cfg.id] || 0) < 3 })) again();
     else if (button({ x: W / 2 + 4, y: H / 2 + 8, w: 84, h: 22 }, FREE ? 'THE LIST' : 'GO ON', { size: 9, pulse: (FAILS[cfg.id] || 0) >= 3 })) leave();

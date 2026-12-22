@@ -25,9 +25,9 @@ const FLOW = [
   { end: true },
 ];
 const SAVE = {
-  get step() { return +(STORE.getItem('tnso_save') || -1); },
+  get step() { const v = +(STORE.getItem('tnso_save') || -1); return FLOW[v] && FLOW[v].card !== undefined ? v : -1; }, // only ever the start of a chapter
   set step(v) { STORE.setItem('tnso_save', v); },
-  get max() { return +(STORE.getItem('tnso_max') || -1); },
+  get max() { return Math.min(+(STORE.getItem('tnso_max') || -1) || 0, CHAPTERS.length - 1); },
   set max(v) { STORE.setItem('tnso_max', Math.max(v, SAVE.max)); },
 };
 

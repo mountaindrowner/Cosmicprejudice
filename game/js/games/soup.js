@@ -93,7 +93,7 @@ GAMES.soup = onWin => {
           const d = b => Math.hypot(inp.x - b.x, inp.y - b.y) + (b.on ? 8 : 0);
           held = bits.filter(b => Math.hypot(inp.x - b.x, inp.y - b.y) < 16).sort((a, b) => d(a) - d(b))[0] || null; if (held) held.on = false;
         }
-        if (held && inp.down) { held.x = inp.x; held.y = inp.y; }
+        if (held && inp.down) { held.x = clamp(inp.x, 10, W - 10); held.y = clamp(inp.y, 28, H - 76); } // never where it could not be picked up again
         if (held && !inp.down) {
           held.on = Math.hypot(held.x - DISH.x, held.y - DISH.y) < DISH.r - 6;
           if (held.on) { AU.sfx('squelch', .4, 1.2); burst(held.x, held.y, 5, '#e8a0a8'); } held = null;

@@ -92,7 +92,7 @@ function Cut(id, onDone) {
     const fully = revealedWords(words) >= words.length;
     const vdone = !voice || voice.done();
     if (fully && vdone) doneT += dt;
-    if (tapped() && !inRect(inp.x, inp.y, BTN_SKIP) && !inRect(inp.x, inp.y, BTN_AUTO)) {
+    if (tapped() && !inRect(inp.x, inp.y, BTNS)) {
       if (!fully) revealAll = true;
       else { AU.stopVoice(); nextLine(); }
     } else if (AUTO && fully && vdone && doneT > .9) nextLine();
@@ -150,4 +150,5 @@ function Cut(id, onDone) {
   };
   return S;
 }
+const BTNS = { x: W - 84, y: 0, w: 84, h: 24 }; // a thumb that just misses a button must not turn the page
 const BTN_SKIP = { x: W - 40, y: 6, w: 34, h: 13 }, BTN_AUTO = { x: W - 80, y: 6, w: 36, h: 13 };

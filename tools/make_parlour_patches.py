@@ -37,10 +37,10 @@ for y in range(17, 32):
         r, g, b = src.getpixel((84 + (x - 92) % 7, y)); k = 1 if y in (17, 31) or x in (92, 106) else 1.28
         px[x, y] = (min(255, int(r * k)), min(255, int(g * k)), min(255, int(b * k)))
 save("picture", im, box)
-# the sitter has left the large portrait
+# the sitter has left the large portrait: only the bare canvas, paler than the figure was, so that it can be seen on a telephone
 im = src.copy(); px = im.load(); box = (59, 11, 74, 32)
 for y in range(15, 28):
-    for x in range(63, 71): px[x, y] = (34, 27, 24) if (x + y) % 5 else (40, 32, 27)
+    for x in range(63, 71): k = 1 - (y - 15) * .018; px[x, y] = tuple(int(c * k) for c in ((118, 104, 82) if (x + y) % 5 else (106, 93, 74)))
 save("sitter", im, box)
 # no cards on the right of the table
 im = src.copy(); px = im.load(); box = (123, 116, 148, 131)

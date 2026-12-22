@@ -14,14 +14,15 @@ const AU = (() => {
   let cur = null, curName = 'none', amb = null, ambName = 'none', voice = null;
 
   function load(url) {
-    if (!cache[url]) cache[url] = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((res) => AC.decodeAudioData(b, res, () => res(null)))).catch(() => null);
+    if (!cache[url]) cache[url] = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((res) => AC.decodeAudioData(b, res, () => res(null)))).catch(() => null).then(b => { if (!b) delete cache[url]; return b; }); // a download that failed may be tried again
     return cache[url];
   }
   const got = {}; // url -> buffer when ready
   function preload(urls) { return Promise.all(urls.map(u => load(u).then(b => { got[u] = b; return b; }))); }
   const sfxUrl = n => `assets/sfx/${n}.mp3`, musUrl = n => `assets/music/${n}.mp3`, voUrl = n => `assets/vo/${n}.mp3`;
 
-  function unlock() { if (AC.state !== 'running') AC.resume(); }
+  let used = false; // has the player touched anything yet
+  function unlock() { used = true; if (AC.state !== 'running') AC.resume(); }
   function sfx(n, vol = 1, rate = 1) {
     const b = got[sfxUrl(n)]; if (!b) { load(sfxUrl(n)).then(x => got[sfxUrl(n)] = x); return; }
     const s = AC.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
@@ -41,8 +42,8 @@ const AU = (() => {
     });
   }
   function ambience(n, vol = 1) {
-    if (n === ambName) return; ambName = n; const t = AC.currentTime;
-    if (amb) { const a = amb; a.g.gain.setValueAtTime(a.g.gain.value, t); a.g.gain.linearRampToValueAtTime(0, t + 1); setTimeout(() => { try { a.s.stop(); } catch (e) { } }, 1100); amb = null; }
+    if (n === ambName) { ambVol(vol); return; } ambName = n; const t = AC.currentTime;
+    if (amb) { const a = amb; a.g.gain.cancelScheduledValues(t); a.g.gain.setValueAtTime(a.g.gain.value, t); a.g.gain.linearRampToValueAtTime(0, t + 1); setTimeout(() => { try { a.s.stop(); } catch (e) { } }, 1100); amb = null; }
     if (!n || n === 'none') return;
     load(sfxUrl(n)).then(b => {
       if (!b || ambName !== n) return;
@@ -72,6 +73,6 @@ const AU = (() => {
   }
   function stopVoice() { if (voice && voice.src) { try { voice.src.onended = null; voice.src.stop(); } catch (e) { } } if (voice) { voice.ended = true; setDuck(false); } voice = null; }
   function setMuted(m) { muted = m; STORE.setItem('tnso_mute', m ? '1' : '0'); master.gain.setValueAtTime(m ? 0 : 1, AC.currentTime); }
-  return { AC, load, preload, unlock, sfx, music, ambience, ambVol, say, stopVoice, setMuted, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
+  return { AC, load, preload, unlock, sfx, music, ambience, ambVol, say, stopVoice, setMuted, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
 })();
 window.AU = AU;
