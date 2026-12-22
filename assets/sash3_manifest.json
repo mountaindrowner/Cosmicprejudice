@@ -1,0 +1,5 @@
+{ "style_image": "assets/raw/art/sx_lever_0.png", "prefix": "pixel art, antique worn brass, moonlit, detailed pixel art,",
+  "items": [
+  {"id":"sx_keeper","w":64,"h":64,"seed":51,"nobg":true,"desc":"small brass window catch keeper, a flat plate with two screws on the left and one strong curved brass hook opening to the right, straight front view, isolated"},
+  {"id":"sx_handle","w":64,"h":64,"seed":52,"nobg":true,"desc":"plain brass drawer handle, two round rosettes joined by one hanging U shaped bar, wide, straight front view, isolated"}
+  ]}

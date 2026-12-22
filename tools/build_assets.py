@@ -15,13 +15,15 @@ def cp(src, dst):
 scenes = ["title", "longbourn_ext", "longbourn_drawing", "longbourn_breakfast", "assembly", "assembly_carpet",
           "lucas_room", "lucas_party", "north_parlour2", "netherfield_drawing", "netherfield_window", "moon_lawn",
           "lawn_piece", "longbourn_dining", "mary_desk", "meadow",
-          "ballroom_top", "cardroom", "sash_close", "desk_top", "chaise", "dollhouse",
+          "ballroom_top", "cardroom", "desk_top", "chaise", "dollhouse",
           "assembly_wide", "baize_top", "kitchen_top", "mc_desk", "baize_plain", "kitchen_close",
           "g_spoon", "g_hand", "g_rooms", "g_seat", "g_place",
           "cr_candle", "cr_picture", "cr_sitter", "cr_cards", "cr_stick"]  # made by make_parlour_patches.py
 # the Lower Meadows (made by make_runner.py)
 scenes += ["run_" + n for n in ("eliz", "ground", "sky", "house", "rail", "rail2", "log", "log2", "arch", "bough", "sheep0", "sheep1", "sheep2", "sheepdry", "sheepup",
            "bush0", "bush1", "reeds0", "reeds1", "reedarm", "willow", "elm", "gent", "hat", "hand", "scare", "scaref", "shadow", "gateL", "gateR", "eye")]
+# The Sash (made by make_sash.py)
+scenes += ["sash_" + n for n in ("frame", "upper", "lower", "sky", "elm", "lawn", "darcy", "eliz", "root", "plate", "lever", "keeper", "handle", "close2", "prints", "mist")]
 for s in scenes:
     src = os.path.join(A, "art", s + ".png") if s != "longbourn_breakfast" else os.path.join(A, "style_anchor.png")
     cp(src, os.path.join(G, "img", s + ".png"))

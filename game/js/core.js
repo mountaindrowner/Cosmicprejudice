@@ -37,17 +37,18 @@ function loadPainting(src) {
 }
 
 // ---------- input ----------
-const inp = { down: false, x: W / 2, y: H / 2, tap: false, rel: false, held: 0, sx: 0, sy: 0, keys: {}, hit: {}, grace: 0, any: false };
+const inp = { down: false, x: W / 2, y: H / 2, tap: false, rel: false, held: 0, sx: 0, sy: 0, keys: {}, hit: {}, grace: 0, any: false, pts: [] }; // pts: every finger on the glass, for the one game that wants two thumbs
 function toL(e) { return [((e.clientX * DPR) - OX) / K, ((e.clientY * DPR) - OY) / K]; }
 let finger = null; // only the newest finger counts: another one resting or moving on the glass is ignored
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); finger = e.pointerId; const [x, y] = toL(e);
-  inp.x = x; inp.y = y; inp.sx = x; inp.sy = y; inp.down = true; inp.tap = true; inp.held = 0; inp.any = true;
+  inp.x = x; inp.y = y; inp.sx = x; inp.sy = y; inp.down = true; inp.tap = true; inp.held = 0; inp.any = true; inp.pts.push({ id: e.pointerId, x, y, tap: true });
   if (window.AU) AU.unlock();
 });
-cv.addEventListener('pointermove', e => { if (finger !== null && e.pointerId !== finger) return; const [x, y] = toL(e); inp.x = x; inp.y = y; });
-addEventListener('pointerup', e => { if (finger !== null && e.pointerId !== finger) return; finger = null; if (inp.down) { inp.down = false; inp.rel = true; } });
-addEventListener('pointercancel', e => { if (finger !== null && e.pointerId !== finger) return; finger = null; inp.down = false; }); // the phone took the touch away: that is not a tap
+cv.addEventListener('pointermove', e => { const q = inp.pts.find(q => q.id === e.pointerId && !q.up); if (q) [q.x, q.y] = toL(e); if (finger !== null && e.pointerId !== finger) return; const [x, y] = toL(e); inp.x = x; inp.y = y; });
+const lift = e => { for (const q of inp.pts) if (q.id === e.pointerId) q.up = true; };
+addEventListener('pointerup', e => { lift(e); if (finger !== null && e.pointerId !== finger) return; finger = null; if (inp.down) { inp.down = false; inp.rel = true; } });
+addEventListener('pointercancel', e => { lift(e); if (finger !== null && e.pointerId !== finger) return; finger = null; inp.down = false; }); // the phone took the touch away: that is not a tap
 addEventListener('keydown', e => {
   if (e.repeat) { inp.keys[e.code] = true; return; }
   inp.keys[e.code] = inp.hit[e.code] = true; // hit: pressed since the last frame, however briefly
@@ -57,8 +58,9 @@ addEventListener('keyup', e => {
   inp.keys[e.code] = false;
   if ((e.code === 'Space' || e.code === 'Enter') && inp.kb) { inp.down = false; inp.rel = true; inp.kb = false; }
 });
-addEventListener('blur', () => { inp.keys = {}; if (inp.kb) { inp.kb = false; inp.down = false; } }); // a key let go elsewhere is still let go
+addEventListener('blur', () => { inp.keys = {}; inp.pts = []; if (inp.kb) { inp.kb = false; inp.down = false; } }); // a key let go elsewhere is still let go
 function inputEndFrame(dt) {
+  inp.pts = inp.pts.filter(q => !q.up); for (const q of inp.pts) q.tap = false;
   inp.tap = false; inp.rel = false; inp.hit = {}; if (inp.down) inp.held += dt; inp.grace = Math.max(0, inp.grace - dt);
 }
 // a tap that is allowed to count (not within grace period)

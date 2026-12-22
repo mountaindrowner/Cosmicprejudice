@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const OUT = process.argv[2]; const s
     await p.tap(206, 374); let s = await p.st(); ok(s.paused, 'pause button pauses'); await p.shot('f_pause'); const t = s.t; await sleep(500); ok((await p.st()).t === t, 'time stops while paused');
     await p.tap(108, 155); await sleep(200); ok(!(await p.st()).paused, 'resume'); await p.keyboard.press('Escape'); await sleep(100); ok((await p.st()).paused, 'Escape pauses');
     await p.tap(108, 183); ok((await p.st()).s === 'intro', 'start over'); await p.begin(); await p.evaluate(() => __G.fail('The lawn came up.')); await sleep(1300); await p.shot('f_lose'); await p.tap(62, 211); ok((await p.st()).s === 'intro', 'try again');
-    await p.begin(); await p.evaluate(() => { __G.t = 15; __G.win(); }); await sleep(2600); await p.shot('f_win'); s = await p.st(); ok(s.best.sash && s.best.sash.n === 2, 'best kept: two candles');
+    await p.begin(); await p.evaluate(() => { __G.t = 25; __G.win(); }); await sleep(2600); await p.shot('f_win'); s = await p.st(); ok(s.best.sash && s.best.sash.n === 2, 'best kept: two candles');
     await p.tap(62, 303); ok((await p.st()).s === 'intro', 'again'); await p.shot('f_intro_best'); await p.begin(); await p.evaluate(() => { __G.t = 9; __G.win(); }); await sleep(2800); await p.shot('f_win_best'); s = await p.st(); ok(s.best.sash.n === 3, 'best improved to three');
     await p.tap(154, 303); await sleep(1300); s = await p.st(); ok(s.id === 'devotions' && s.free, 'next game is the next on the list');
     await p.begin(); await sleep(300); await p.tap(206, 374); await p.tap(108, 211); await sleep(2600); await p.shot('f_list'); ok(await p.evaluate(() => MODE.pause === undefined), 'to the list'); await p.close();

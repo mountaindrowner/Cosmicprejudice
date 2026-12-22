@@ -59,8 +59,10 @@ const BOTS = {
     return swipe(d.lane > 0 ? -1 : 1, 0);
   },
   async sash(p, d) {
-    if (d.phase === 'catch') { await think(); await p.tap(118, 178); return; }
-    await think(); const [x, y] = await p.down(110, 300); let yy = y; while (yy > 90) { yy -= 4; await p.move(110, yy); await sleep(18); if ((await p.dbg()).stuck) break; } if (SLOW) await sleep(700); await p.up();
+    if (d.phase === 'open') return sleep(200);
+    if (d.phase === 'catch') { await think(); await p.tap(112, 170); return; }
+    if (d.roots.length) { if (SLOW) await sleep(250); if (slipUp(.2)) return sleep(500); await p.tap(d.roots[0].x, d.roots[0].y + 8); return sleep(60); }
+    await think(); const k = slipUp(.2) ? 1 - d.next : d.next, x = [80, 144][k]; let y = 352 - (k ? d.R : d.L); await p.down(x, y); const to = y - 34; while (y > to) { y -= 3; await p.move(x, y); await sleep(SLOW ? 34 : 18); } await p.up(); if (SLOW) await sleep(250);
   },
   async devotions(p, d) {
     const e = d.ENTRIES.find(e => e.ink && !e.done); if (!e) return sleep(200);

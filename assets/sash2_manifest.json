@@ -1,0 +1,8 @@
+{ "style_image": "assets/raw/art/sx_elm.png", "prefix": "pixel art, night, moonlight, muted dusty blue colours, detailed pixel art,",
+  "items": [
+  {"id":"sx_sky_a","w":216,"h":384,"seed":41,"desc":"open landscape at night, wide night sky with a full moon in the upper left and thin drifting clouds, far below a low dark line of distant woods and misty flat parkland, seen from high up, empty outdoor scene, no window, no frame, no building"},
+  {"id":"sx_sky_b","w":216,"h":384,"seed":42,"desc":"tall portrait landscape, night sky full of soft clouds lit by a full moon, distant low hills and mist at the bottom quarter, outdoor, empty, nothing in the foreground"},
+  {"id":"sx_darcy_a","w":216,"h":256,"seed":43,"nobg":true,"desc":"a tall Regency gentleman with dark curly hair, dark navy blue tailcoat and white collar, seen from behind, head and shoulders and back, both arms raised in front of him with both palms pressed flat against an invisible wall at head height to his right, fingers spread, standing still"},
+  {"id":"sx_darcy_b","w":216,"h":256,"seed":44,"nobg":true,"desc":"rear three-quarter view of a Regency gentleman, dark curly hair, navy blue tailcoat, white cuffs, standing at the left side of the picture facing away and to the right, both arms stretched out to the right, bare hands pressed flat on glass with spread fingers, waist up"},
+  {"id":"sx_darcy_c","w":216,"h":256,"seed":45,"nobg":true,"desc":"rear three-quarter view of a Regency gentleman, dark curly hair, navy blue tailcoat, white cuffs, standing at the left side of the picture facing away and to the right, looking at his own two open hands held in front of his chest, relieved, waist up"}
+  ]}
