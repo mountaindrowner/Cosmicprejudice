@@ -34,14 +34,15 @@ function loadImage(src) {
 // ---------- input ----------
 const inp = { down: false, x: W / 2, y: H / 2, tap: false, rel: false, held: 0, sx: 0, sy: 0, keys: {}, hit: {}, grace: 0, any: false };
 function toL(e) { return [((e.clientX * DPR) - OX) / K, ((e.clientY * DPR) - OY) / K]; }
+let finger = null; // only the newest finger counts: another one resting or moving on the glass is ignored
 cv.addEventListener('pointerdown', e => {
-  e.preventDefault(); const [x, y] = toL(e);
+  e.preventDefault(); finger = e.pointerId; const [x, y] = toL(e);
   inp.x = x; inp.y = y; inp.sx = x; inp.sy = y; inp.down = true; inp.tap = true; inp.held = 0; inp.any = true;
   if (window.AU) AU.unlock();
 });
-cv.addEventListener('pointermove', e => { const [x, y] = toL(e); inp.x = x; inp.y = y; });
-addEventListener('pointerup', e => { if (inp.down) { inp.down = false; inp.rel = true; } });
-addEventListener('pointercancel', () => { inp.down = false; inp.rel = true; });
+cv.addEventListener('pointermove', e => { if (finger !== null && e.pointerId !== finger) return; const [x, y] = toL(e); inp.x = x; inp.y = y; });
+addEventListener('pointerup', e => { if (finger !== null && e.pointerId !== finger) return; finger = null; if (inp.down) { inp.down = false; inp.rel = true; } });
+addEventListener('pointercancel', e => { if (finger !== null && e.pointerId !== finger) return; finger = null; inp.down = false; inp.rel = true; });
 addEventListener('keydown', e => {
   if (e.repeat) { inp.keys[e.code] = true; return; }
   inp.keys[e.code] = inp.hit[e.code] = true; // hit: pressed since the last frame, however briefly
@@ -51,6 +52,7 @@ addEventListener('keyup', e => {
   inp.keys[e.code] = false;
   if ((e.code === 'Space' || e.code === 'Enter') && inp.kb) { inp.down = false; inp.rel = true; inp.kb = false; }
 });
+addEventListener('blur', () => { inp.keys = {}; }); // a key let go elsewhere is still let go
 function inputEndFrame(dt) {
   inp.tap = false; inp.rel = false; inp.hit = {}; if (inp.down) inp.held += dt; inp.grace = Math.max(0, inp.grace - dt);
 }

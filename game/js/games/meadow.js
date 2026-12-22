@@ -12,9 +12,9 @@ GAMES.meadow = onWin => {
 
   // ---------- state ----------
   let dist = 0, v = 0, ts = 1, clock = 0, ents = [], genAt = 0, beatN = 0, safe = 0, finished = false, extraAt = 0;
-  let lane = 0, px = 0, from = 0, moveT = 1, air = -1, h = 0, duck = -1, stag = 0, safeT = 0, buf = null, bufT = 0;
+  let lane = 0, px = 0, from = 0, moveT = 1, air = -1, h = 0, duck = -1, drop = 0, fast = false, stag = 0, safeT = 0, buf = null, bufT = 0;
   let mud = 0, streak = 0, best = 0, stumbles = 0, dry = 0, dryVis = 0, rain = 1, clear = 0, foot = -1, thud = 1;
-  let cam = 0, curve = 0, heading = 0, bolt = 0, nextBolt = 9, cap = null, said = {}, touch = null, stage = 0, drops = [], lesson = null, sixth = false, civil = -9, civilN = 0;
+  let cam = 0, curve = 0, heading = 0, bolt = 0, nextBolt = 9, cap = null, said = {}, touch = null, stage = 0, drops = [], lesson = null, taught = null, sixth = false, civil = -9, civilN = 0;
   const once = k => said[k] ? false : (said[k] = true);
 
   // ---------- perspective ----------
@@ -102,7 +102,7 @@ GAMES.meadow = onWin => {
     [.74, 'gate', () => { genAt += 1150; put('gateL', genAt + 40, -140, { decor: 1 }); put('gateR', genAt + 40, 140, { decor: 1 }); put('gent', genAt, 0, { to: 0, wait: 0, n: 0 }); scenery(genAt - 1150, genAt - 60); genAt += 330; }],
     [.865, 'clear', () => {
       put('clearing', genAt - 300, 0, { decor: 1 }); genAt += 420; const a = genAt;
-      while (genAt < TOTAL - 520) { const n = near(safe); for (let l = -1; l <= 1; l++) if (l !== n) put('dry', genAt, l * LANE, { w: 30, len: 120 }); put('wet', genAt, n * LANE, { decor: 1, w: 24, len: 250 }); safe = n; genAt += 465 * .72; }
+      while (genAt < TOTAL - 520) { const n = near(safe); for (let l = -1; l <= 1; l++) if (l !== n) put('dry', genAt, l * LANE, { w: 30, len: 120 }); put('wet', genAt, n * LANE, { decor: 1, w: 24, len: 330 }); safe = n; genAt += 465 * .98; }
       scenery(a, TOTAL + 400); put('gateL', TOTAL, -140, { decor: 1 }); put('gateR', TOTAL, 140, { decor: 1 }); genAt = TOTAL + 1200;
     }],
   ];
@@ -120,19 +120,26 @@ GAMES.meadow = onWin => {
   function speak(id, d) { AU.say(id); voiceTill = TIME + ((DATA.vo[id] || {}).d || 2); const l = DATA.script.game_lines[id]; caption(l[0] === 'VOICE' ? '\u201c' + l[1] + '\u201d' : l[1], d || Math.max(2.6, ((DATA.vo[id] || {}).d || 2) + .5)); }
 
   // ---------- moving ----------
+  const aloft = () => air >= 0 || h > 0;
   function side(G, d) {
+    if (lesson && lesson !== 'side') return;
     const l = clamp(lane + d, -1, 1); if (l === lane) return;
-    from = px; lane = l; moveT = 0; AU.sfx('run1', .5, 1.3); if (lesson === 'side') learnt(G);
+    from = px; lane = l; moveT = 0; AU.sfx('run1', .5, 1.3); if (lesson) learnt(G);
   }
   function leap(G) {
-    if (lesson === 'down') return;
-    if (air >= 0) { buf = 'up'; bufT = .2; return; }
-    air = 0; duck = -1; AU.sfx('leap', .35, rnd(.95, 1.1)); if (lesson === 'up') learnt(G);
+    if (lesson && lesson !== 'up') return;
+    if (aloft()) { buf = 'up'; bufT = .2; return; }
+    air = 0; fast = false; duck = -1; AU.sfx('leap', .35, rnd(.95, 1.1)); if (lesson) learnt(G);
   }
   function curtsey(G) {
-    if (lesson === 'up') return;
-    if (air >= 0) { air = Math.max(air, .78); buf = 'down'; bufT = .3; return; }                       // down again quickly
-    duck = 0; AU.sfx('curtsey', .5, rnd(.95, 1.1)); if (lesson === 'down') learnt(G);
+    if (lesson && lesson !== 'down') return;
+    if (aloft()) { if (air >= 0 && !fast) { fast = true; air = Math.max(air, 1 - air); } buf = 'down'; bufT = .4; return; } // down again quickly, from the height she has reached
+    duck = 0; AU.sfx('curtsey', .5, rnd(.95, 1.1)); if (lesson) learnt(G);
+  }
+  function landed(G) {
+    air = -1; h = 0; drop = 0; fast = false; AU.sfx('land', .35, rnd(.9, 1.1));
+    for (let i = 0; i < 5; i++) drops.push({ x: SX(px, 0) + rnd(-9, 9), y: PY, vx: rnd(-30, 30), vy: rnd(-45, -15), t: .3, c: '#5a4430' });
+    const b = bufT > 0 ? buf : null; buf = null; if (b === 'up') leap(G); else if (b === 'down') curtsey(G);
   }
   const learnt = G => { said['l_' + lesson] = true; if (lesson === 'down') G.learned(); lesson = null; };
   function moves(G) {
@@ -140,17 +147,18 @@ GAMES.meadow = onWin => {
     if (k.ArrowLeft || k.KeyA) side(G, -1); if (k.ArrowRight || k.KeyD) side(G, 1);
     if (k.ArrowUp || k.KeyW || k.Space) leap(G); if (k.ArrowDown || k.KeyS) curtsey(G);
     if (inp.kb) return;
-    if (inp.tap && inp.grace <= 0) touch = { x: inp.sx, y: inp.sy, used: false }; // from where the finger came down, for flicks quicker than a frame
+    if (inp.tap && inp.grace <= 0) touch = { x: inp.sx, y: inp.sy, did: '', rest: 0 }; // from where the finger came down, for flicks quicker than a frame
     if (!touch) return;
-    const dx = inp.x - touch.x, dy = inp.y - touch.y;
+    const dx = inp.x - touch.x, dy = inp.y - touch.y, far = Math.max(Math.abs(dx), Math.abs(dy));
     if (inp.down || inp.rel) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) > 15) {                                              // as soon as it is plainly a swipe, not when the finger lifts
-        if (Math.abs(dx) > Math.abs(dy)) side(G, Math.sign(dx)); else if (dy < 0) leap(G); else curtsey(G);
-        touch.x = inp.x; touch.y = inp.y; touch.used = true;
-      }
+      // One swipe is one move, however long it is. Without lifting, she can be sent another way, or the same way again after a rest.
+      const way = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+      if (touch.did && way === touch.did && far > 3) { touch.x = inp.x; touch.y = inp.y; touch.rest = 0; }
+      else if (far > (touch.did ? 24 : 15)) { touch.x = inp.x; touch.y = inp.y; touch.did = way; touch.rest = 0; ({ left: () => side(G, -1), right: () => side(G, 1), up: () => leap(G), down: () => curtsey(G) })[way](); }
+      else if (touch.did && (touch.rest += 1 / 60) > .16) { touch.did = '-'; touch.x = inp.x; touch.y = inp.y; }
     }
     if (inp.rel || !inp.down) { // a plain tap: beside her to step aside, on her to leap
-      if (inp.rel && !touch.used) { const at = SX(px, 0); if (Math.abs(inp.x - at) < 26) leap(G); else side(G, Math.sign(inp.x - at)); }
+      if (inp.rel && !touch.did) { const at = SX(px, 0); if (Math.abs(inp.x - at) < 26) leap(G); else side(G, Math.sign(inp.x - at)); }
       touch = null;
     }
   }
@@ -163,7 +171,7 @@ GAMES.meadow = onWin => {
   const GRAVE = { still: .42, dry: .42, sheepdry: .42, arm: .42, gent: .42, ditch: .42 };
   function stumble(G, e) {
     if (safeT > 0) return;
-    stumbles++; streak = 0; stag = .55; safeT = 1.5; air = -1; duck = -1; const had = dry; dry = Math.min(1.2, dry + (GRAVE[e.k] || .33) * (finished ? 1.1 : dist < TOTAL * .25 ? .6 : 1)); // gentler while she is finding her feet
+    stumbles++; streak = 0; stag = .55; safeT = 1.5; air = -1; fast = false; drop = 0; buf = null; duck = -1; /* if she was in the air she falls: see update */ const had = dry; dry = Math.min(1.2, dry + (GRAVE[e.k] || .33) * (finished ? 1.1 : dist < TOTAL * .25 || clear > 0 ? .6 : 1)); // gentler while she is finding her feet, and within sight of the house
     AU.sfx(e.k === 'still' || e.k === 'ditch' ? 'splash1' : 'stumble', .8); if (e.k === 'still') AU.sfx('deep', .7); if (e.k === 'dry') AU.sfx('drycrack', .8); shake(3, .35);
     if (dry >= 1) { caught(G); return; }
     pop(LINES[e.k], W / 2, 214, '#f0d0a8');
@@ -192,7 +200,7 @@ GAMES.meadow = onWin => {
     if (e.k === 'bough') hit = duck < 0; else if (e.k === 'arch') hit = dx < 34 && duck < 0;
     else if (e.k === 'arm') hit = Math.sign(px) === e.side && Math.abs(px) > 26 && duck < 0;
     else if (e.k === 'ditch') hit = h < TOP.ditch;
-    else hit = dx < (e.k === 'gent' ? 32 : 31) && !(TOP[e.k] && !e.tall && h > TOP[e.k]);
+    else hit = dx < (e.k === 'gent' ? 32 : 31) && !(TOP[e.k] && !e.tall && h > TOP[e.k] * (air > .5 ? .6 : .85)); // a skirt may brush the top of a thing
     if (hit) stumble(G, e);
     else if (e.k === 'gent') { AU.say('g_sorry'); caption('\u201c' + DATA.script.game_lines.g_sorry[1] + '\u201d', 3); }
     else if (e.k === 'ditch') { AU.sfx('deep', .4); }
@@ -229,7 +237,7 @@ GAMES.meadow = onWin => {
     near: () => { const m = Math.max(0, TOTAL - dist) / TOTAL * MILES; return m < .6 ? 'She could see the windows of Netherfield.' : `Netherfield was ${m.toFixed(1)} miles off.`; },
     init(G) {
       genAt = 560; scenery(-60, 560); trail(150, 470, 0, 0); plan();
-      G.dbg = () => ({ dist, v, lane, px, air, h, duck, stag, mud, dry, stumbles, lesson, TOTAL, LANE, finished, streak, ents: ents.map(e => ({ k: e.k, r: e.at - dist, x: e.x, decor: !!e.decor, side: e.side, n: e.n, tall: !!e.tall })) });
+      G.dbg = () => ({ dist, v, lane, px, air, h, duck, stag, safeT, ts, mud, dry, stumbles, lesson, TOTAL, LANE, finished, streak, ents: ents.map(e => ({ k: e.k, r: e.at - dist, x: e.x, decor: !!e.decor, side: e.side, n: e.n, tall: !!e.tall })) });
       G.setDry = n => { dry = n; };
       G.warp = f => { dist = TOTAL * f; ents = []; genAt = dist + 500; beatN = Math.max(beatN, 5); while (evN < EVENTS.length && EVENTS[evN][0] < f) evN++; safe = lane; plan(); }; // for screenshots
     },
@@ -237,16 +245,18 @@ GAMES.meadow = onWin => {
       if (G.extra && !finished) {       // on past Netherfield
         finished = true; extraAt = dist; ents = []; genAt = dist + 620; clear = 0; dry = 0; safe = lane; stage = 0; plan(); G.after(.6, () => speak('g_run_extra', 3.6));
       }
-      // the first time a thing must be done, the world waits for her to do it
-      if (lesson) ts = lerp(ts, .035, 1 - Math.pow(.0001, dt0)); else ts = lerp(ts, 1, 1 - Math.pow(.004, dt0));
+      // the first time a thing must be done, the world waits for her to do it, and stops altogether before she can come to harm
+      if (lesson) ts = lerp(ts, .035 * clamp((taught.at - dist - 34) / 40, 0, 1), 1 - Math.pow(.0001, dt0)); else ts = lerp(ts, 1, 1 - Math.pow(.004, dt0));
       const dt = dt0 * ts; clock += dt;
       moves(G);
       const gent = ents.find(e => e.k === 'gent' && e.at > dist), slow = gent && gent.at - dist < 1000 ? .66 : 1;
       v = lerp(v, speed() * slow * (stag > 0 ? .55 : 1), 1 - Math.pow(.02, dt)); dist += v * dt;
       if (moveT < 1) { moveT = Math.min(1, moveT + dt / .17); px = lerp(from, lane * LANE, easeOut(moveT)); } else px = lane * LANE;
-      if (air >= 0) { air += dt / JT; if (air >= 1) { air = -1; h = 0; AU.sfx('land', .35, rnd(.9, 1.1)); for (let i = 0; i < 5; i++) drops.push({ x: SX(px, 0) + rnd(-9, 9), y: PY, vx: rnd(-30, 30), vy: rnd(-45, -15), t: .3, c: '#5a4430' }); if (buf === 'up' && bufT > 0) leap(G); else if (buf === 'down') curtsey(G); buf = null; } else h = 4 * JH * air * (1 - air); }
+      bufT -= dt;
+      if (air >= 0) { air += dt / JT * (fast ? 2.2 : 1); if (air >= 1) landed(G); else h = 4 * JH * air * (1 - air); }
+      else if (h > 0) { drop += 1500 * dt; h -= drop * dt; if (h <= 0) landed(G); }                      // knocked out of the air
       if (duck >= 0) { duck += dt / CT; if (duck >= 1) duck = -1; }
-      bufT -= dt; stag = Math.max(0, stag - dt); safeT = Math.max(0, safeT - dt);
+      stag = Math.max(0, stag - dt); safeT = Math.max(0, safeT - dt);
       cam = lerp(cam, px * .62, 1 - Math.pow(.002, dt));
       curve = Math.sin(dist / 2600) * .9 + Math.sin(dist / 1130 + 2) * .5; heading = lerp(heading, curve * 26, 1 - Math.pow(.5, dt));
       const f = Math.floor(dist / 27) % 6; if (f !== foot) { foot = f; if (f % 3 === 0 && air < 0 && duck < 0) AU.sfx('run1', .3, rnd(.85, 1.15)); }
@@ -255,7 +265,7 @@ GAMES.meadow = onWin => {
       dry = Math.max(0, dry - dt * .04); dryVis = lerp(dryVis, Math.max(dry, clear * .34), 1 - Math.pow(.08, dt));
       AU.ambVol((1 - clamp(dryVis * .85, 0, .8)) * lerp(.12, 1, rain));
       if (dryVis > .3) { thud -= dt; if (thud <= 0) { AU.sfx('drywalk', clamp(dryVis, .3, 1) * .8, lerp(.9, 1.15, dryVis)); thud = lerp(3.4, 1.7, dryVis); } }
-      nextBolt -= dt; if (nextBolt <= 0 && rain > .6) { bolt = 1; nextBolt = rnd(17, 26); } if (bolt === 1) { flash('#dfe8f4', .22); G.after(.7, () => AU.sfx('thunder', .55, rnd(.85, 1.1))); } bolt = Math.max(0, bolt - dt * 1.5);
+      nextBolt -= dt; if (nextBolt <= 0 && rain > .6) { bolt = 1; nextBolt = rnd(17, 26); } if (bolt === 1) { bolt = .999; flash('#dfe8f4', .22); G.after(.7, () => AU.sfx('thunder', .55, rnd(.85, 1.1))); } bolt = Math.max(0, bolt - dt * 1.5);
       if (cap) { cap.t += dt0; if (cap.t > cap.d) cap = null; }
       drops = drops.filter(p => { p.t -= dt; p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.t > 0; });
       const step = v * dt; lessonFor(G);
@@ -274,7 +284,7 @@ GAMES.meadow = onWin => {
     if (lesson || !G.teach) return;
     for (const e of ents) {
       if (!e.teach || e.met || said['l_' + e.teach]) continue; const r = e.at - dist;
-      if (e.teach === 'side' && r < v * .7 && Math.round(e.x / LANE) === lane || e.teach === 'up' && r < v * .33 && air < 0 || e.teach === 'down' && r < v * .24 && duck < 0) { lesson = e.teach; return; }
+      if (e.teach === 'side' && r < v * .7 && Math.round(e.x / LANE) === lane || e.teach === 'up' && r < v * .33 && !aloft() || e.teach === 'down' && r < v * .24 && duck < 0 && !aloft()) { lesson = e.teach; taught = e; return; }
     }
   }
   const inches = () => { const n = Math.floor(mud * 2) / 2, w = Math.floor(n), hf = n % 1 ? '\u00bd' : ''; return (w || !hf ? w : '') + hf + (n === 1 || n === .5 ? ' inch' : ' inches'); };
@@ -406,7 +416,7 @@ GAMES.meadow = onWin => {
   function lizzy(G) {
     const im = dress(clamp(Math.floor(mud), 0, 6)); if (!im) return;
     let c = Math.floor(dist / 27) % 6;
-    if (stag > 0) c = 22 + clamp(Math.floor((1 - stag / .55) * 6), 1, 5);
+    if (stag > 0 && air < 0) c = 22 + clamp(Math.floor((1 - stag / .55) * 6), 1, 5);
     else if (air >= 0) c = 6 + clamp(Math.floor(2 + air * 6), 2, 7);
     else if (duck >= 0) c = 14 + (duck < .1 ? 3 : duck < .2 ? 4 : duck > .9 ? 3 : duck > .8 ? 4 : 6);
     else if (G.state === 'intro') c = 1;
