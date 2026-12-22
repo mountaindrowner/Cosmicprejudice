@@ -71,6 +71,9 @@ const GAME_LIST = [
   ['matchmaking', 'II', 'Matchmaking'], ['tableau', 'II', "Elizabeth's Account"],
   ['parlour', 'III', 'The Repeating Rooms'], ['meadow', 'IV', 'The Lower Meadows'],
   ['sash', 'IV', 'The Sash'], ['devotions', 'V', 'Original Readings'],
+  null, // bonus games, not in the story
+  ['everybody', '\u2766', 'Where Is Everybody?'], ['lucas', '\u2766', 'Lady Lucas Deals'],
+  ['soup', '\u2766', 'A Little Soup, a Little Fish'], ['ceremonies', '\u2766', 'The Master of Ceremonies'],
 ];
 function Title(open) {
   let t = open ? 1.2 : 0, sub = open || null;
@@ -109,16 +112,17 @@ function Title(open) {
   };
   function drawGames() {
     rect(0, 0, W, H, '#000', .6);
-    box(14, 104, W - 28, 262);
-    txt('Parlour Games', W / 2, 122, { align: 'center', size: 11, sc: true, color: GOLD });
-    txt('Play any of them on its own', W / 2, 133, { align: 'center', size: 7, italic: true, color: DIM });
-    GAME_LIST.forEach(([id, ch, name], i) => {
-      const r = { x: 24, y: 140 + i * 24, w: W - 48, h: 20 };
-      if (button(r, `${ch}.  ${name}`, { size: 9, sc: false })) {
-        AU.unlock(); go(() => GAMES[id](() => go(() => Title('games'))));
-      }
+    box(12, 52, W - 24, 324);
+    txt('Parlour Games', W / 2, 70, { align: 'center', size: 11, sc: true, color: GOLD });
+    txt('Play any of them on its own', W / 2, 81, { align: 'center', size: 7, italic: true, color: DIM });
+    let y = 88;
+    GAME_LIST.forEach(g => {
+      if (!g) { txt('Bonus games', W / 2, y + 12, { align: 'center', size: 8, sc: true, color: GOLD }); y += 18; return; }
+      const [id, ch, name] = g, r = { x: 22, y, w: W - 44, h: 17 };
+      if (button(r, ch === "\u2766" ? `${ch}  ${name}` : `${ch}.  ${name}`, { size: 8.5, sc: false })) { AU.unlock(); go(() => GAMES[id](() => go(() => Title('games')))); }
+      y += 20;
     });
-    if (smallButton({ x: W / 2 - 24, y: 336 + 10, w: 48, h: 14 }, 'BACK')) sub = null;
+    if (smallButton({ x: W / 2 - 24, y: 352, w: 48, h: 14 }, 'BACK')) sub = null;
   }
   function drawChapters() {
     rect(0, 0, W, H, '#000', .55);

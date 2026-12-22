@@ -1,0 +1,79 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art, Regency England 1810s, muted dusty colours, soft natural light, detailed pixel art,",
+ "items": [
+  {
+   "id": "assembly_wide",
+   "w": 448,
+   "h": 600,
+   "desc": "high-angle view looking down into a large empty Regency assembly room, a wide polished wooden dance floor in the middle, card tables in the lower left corner, a long refreshment table with a punch bowl on the right, a musicians' gallery along the top wall, rows of chairs along the walls, potted palms, two crystal chandeliers, warm candlelight, no people"
+  },
+  {
+   "id": "baize_top",
+   "w": 216,
+   "h": 384,
+   "desc": "seen from directly above, a green baize card table at night filling the picture, a lit candle in a brass candlestick near each corner, a few ivory counters, a dark polished wooden rim, no cards, no people"
+  },
+  {
+   "id": "kitchen_top",
+   "w": 216,
+   "h": 384,
+   "desc": "seen from directly above, a scrubbed pale wooden kitchen table in a Regency kitchen, copper pans and a bunch of herbs at the edges, a pepper pot, warm firelight, the middle of the table empty and clear"
+  },
+  {
+   "id": "mc_desk",
+   "w": 216,
+   "h": 384,
+   "desc": "eye-level view in a candlelit Regency entrance hall at night, a tall open doorway in the middle of the back wall with warm ballroom light and dancers beyond, a small wooden writing desk filling the bottom third of the picture with an inkstand and quill, panelled walls, a staircase at one side, no people in the foreground"
+  },
+  {
+   "id": "crowd_lady",
+   "w": 48,
+   "h": 64,
+   "nobg": true,
+   "desc": "a Regency lady in a high-waisted pastel gown standing, full body, small figure, three-quarter top-down view"
+  },
+  {
+   "id": "crowd_gent",
+   "w": 48,
+   "h": 64,
+   "nobg": true,
+   "desc": "a Regency gentleman in a dark tailcoat and pale breeches standing, full body, small figure, three-quarter top-down view"
+  },
+  {
+   "id": "s_footstool",
+   "w": 32,
+   "h": 32,
+   "nobg": true,
+   "desc": "a small upholstered Regency footstool with short carved legs, three-quarter top-down view"
+  },
+  {
+   "id": "s_tureen",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "desc": "seen from directly above, a white china soup tureen without a lid, full of pale soup, blue rim pattern"
+  },
+  {
+   "id": "s_fish",
+   "w": 128,
+   "h": 64,
+   "nobg": true,
+   "desc": "seen from directly above, a whole cooked fish lying on an oval silver platter, head on the left"
+  },
+  {
+   "id": "s_dish",
+   "w": 48,
+   "h": 48,
+   "nobg": true,
+   "desc": "seen from directly above, a small empty blue and white china dish"
+  },
+  {
+   "id": "s_cloche",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "desc": "a polished silver dome dish cover with a small handle on top, three-quarter view"
+  }
+ ]
+}
