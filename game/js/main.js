@@ -1,11 +1,12 @@
 // main.js: loading, the main loop
 'use strict';
 (async function boot() {
-  let prog = 0, total = 1, started = false, loaded = false;
+  let prog = 0, total = 1, started = false, loaded = false, loadedAt = 0;
   const loader = {
     update() { },
     draw() {
       rect(0, 0, W, H, '#0b0907');
+      if (loaded) { ctx.save(); ctx.globalAlpha = clamp((TIME - loadedAt) * .4, 0, 1) * .3; drawScene('title', TIME * .5); ctx.restore(); }
       txt('Things Not Spoken Of', W / 2, H / 2 - 16, { align: 'center', size: 13, italic: true, color: INK, shadow: false });
       rect(W / 2 - 50, H / 2, 100, 1, 'rgba(201,164,106,.25)');
       rect(W / 2 - 50, H / 2, 100 * prog / total, 1, GOLD);
@@ -44,7 +45,7 @@
     ...sfx.concat(gameVo).map(u => AU.preload([u]).then(() => prog++)),
     AU.load(AU.musUrl('title')).then(() => prog++),
   ]);
-  loaded = true;
+  loaded = true; loadedAt = TIME;
   // a first tap unlocks audio on phones
   loader.update = () => {
     if (!started && (inp.tap || new URLSearchParams(location.search).has('autostart'))) {

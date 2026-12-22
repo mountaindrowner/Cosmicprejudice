@@ -134,8 +134,8 @@ GAMES.lucas = onWin => {
       if (shown) drawCard(shown, W / 2 - CW - 6, 168);
       else if (G.state === 'play' && phase === 'her') drawCard(null, W / 2 - CW - 6, 168, { back: true, a: .5 });
       if (played) drawCard(played, W / 2 + 6, 168);
-      txt('Lady Lucas', W / 2 - CW / 2 - 6, 238, { align: 'center', size: 6.5, sc: true, color: DIM });
-      txt('You', W / 2 + CW / 2 + 6, 238, { align: 'center', size: 6.5, sc: true, color: DIM });
+      txt('Lady Lucas', W / 2 - CW / 2 - 6, 238, { align: 'center', size: 7, sc: true, color: '#e0d2b4', halo: true });
+      txt('You', W / 2 + CW / 2 + 6, 238, { align: 'center', size: 7, sc: true, color: '#e0d2b4', halo: true });
       // the score for this room
       for (let i = 0; i < 3; i++) {
         const c = i < mine ? GOLD : i < mine + theirs ? '#7a4a3a' : 'rgba(239,228,204,.2)';
@@ -150,7 +150,7 @@ GAMES.lucas = onWin => {
       });
       if (G.state === 'play') {
         const tip = phase === 'you' ? (forced >= 0 ? 'You hold the eight. It must be played.' : 'Tap a card to answer hers') : '';
-        txt(tip, W / 2, 368, { align: 'center', size: 8.5, italic: true, color: INK });
+        txt(tip, W / 2, 368, { align: 'center', size: 8.5, italic: true, color: INK, halo: true });
         if (msgT > 0) {
           const ls = wrap(msg, 190, { size: 9, italic: true }), a = clamp(msgT * 2, 0, 1);
           rect(0, 266 - ls.length * 6, W, ls.length * 12 + 6, '#0b0907', .6 * a);

@@ -10,7 +10,7 @@ GAMES.teacoffee = onWin => {
     { who: 'KITTY', item: 'sugar', text: 'Pass the sugar, Lizzy.', vo: 'g_kitty_sugar' },
     { who: 'JANE', item: 'tea', text: 'A little more tea, Lizzy?', vo: 'g_jane_tea' }];
   const KNOCKS = [8, 20, 32], LEN = 42;
-  const UNDER = { x: 36, y: 282, w: 80, h: 44 };
+  const UNDER = { x: 36, y: 282, w: 80, h: 34 }; // stops short of the tray, so a careless reach for the teapot is not a look
   const slots = [{ y: 34 }, { y: 76 }];
   let asks = [], nextAsk = 1.5, knock = null, ki = 0, served = 0, tilt = 0, dark = 0, last = null;
 
@@ -20,7 +20,7 @@ GAMES.teacoffee = onWin => {
       'If you hear knocking under Jane\'s chair, ask at once whether they will take tea or coffee.',
       'Whatever you do, do not look under the table.'],
     winText: 'The knocking ceased. Mr. Bennet asked for the marmalade.', composureFail: 'She could not keep her eyes on the table, and the toast went cold.',
-    init(G) { },
+    init(G) { G.dbg = () => ({ asks: asks.map(a => a.item), knock: knock && !knock.answered, tray: ITEMS.map((it, i) => [it.k, trayRect(i)]), PROMPT, served }); },
     start(G) { AU.music('longbourn'); },
     update(G, dt) {
       const t = G.t;
@@ -93,7 +93,7 @@ GAMES.teacoffee = onWin => {
         txt('Three little strokes...', W / 2, 128, { align: 'center', size: 9, italic: true, a: a * .8 });
         button(PROMPT, 'Will you take tea or coffee?', { pulse: true, size: 9, a, sc: false });
       }
-      if (G.state === 'play') txt('Breakfast: ' + Math.max(0, Math.ceil(LEN - G.t)) + 's', W - 8, 15, { align: 'right', size: 7, sc: true, color: DIM });
+      if (G.state === 'play') txt('Breakfast: ' + Math.max(0, Math.ceil(LEN - G.t)) + 's', W - 8, 15, { align: 'right', size: 7, sc: true, color: DIM, halo: true });
     }
   };
   const PROMPT = { x: 28, y: 140, w: W - 56, h: 24 };

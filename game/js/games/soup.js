@@ -105,7 +105,7 @@ GAMES.soup = onWin => {
         ctx.restore();
         // the ladle follows the finger
         if (inp.down && G.state === 'play') { ctx.save(); ctx.strokeStyle = '#c8c0b0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(C.x, C.y); ctx.lineTo(inp.x, inp.y); ctx.stroke(); ctx.restore(); }
-        meter(W / 2 - 40, 290, 80, stir, 'Stirred', { color: GOLD });
+        meter(W / 2 - 40, 262, 80, stir, 'Stirred', { color: GOLD, labelColor: '#e0d2b4' }); // above the napkin
         if (G.state === 'play') { txt('\u21bb', C.x + 58, C.y - 46, { size: 16, color: GOLD, a: .5 + .4 * Math.sin(t * 4) }); }
       } else if (step === 1) {
         img('s_fish', FISH.x, FISH.y, { s: 1.3 });

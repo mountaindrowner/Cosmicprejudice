@@ -164,7 +164,7 @@ GAMES.meadow = onWin => {
         meter(8, 14, 90, cur / ROWS, 'To Netherfield', { color: '#8fa07a' });
         txt('Slips', W - 52, 12, { size: 6.5, sc: true, color: DIM });
         for (let i = 0; i < 3; i++) rect(W - 52 + i * 14, 16, 10, 4, i < slips ? '#c0503c' : 'rgba(239,228,204,.25)');
-        if (cur < 2 && !walk) txt('Tap the shining tuft ahead', W / 2, H - 22, { align: 'center', size: 9, italic: true, color: INK });
+        if (cur < 2 && !walk) txt('Tap the shining tuft ahead', W / 2, H - 22, { align: 'center', size: 9, italic: true, color: INK, halo: true });
       }
       if (card) {
         const a = clamp(card.t * 3, 0, 1);

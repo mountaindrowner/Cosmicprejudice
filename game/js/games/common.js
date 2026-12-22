@@ -55,8 +55,11 @@ function MiniGame(cfg, onWin) {
       wl.forEach((l, i) => txt(l, W / 2, H / 2 - (wl.length - 1) * 7.5 + i * 15, { align: 'center', size: 12, italic: true, color: INK, a }));
     } else if (G.state === 'lose') {
       const a = clamp(G.st * 1.2, 0, 1);
-      rect(0, 0, W, H, '#060403', .75 * a);
+      rect(0, 0, W, H, '#060403', .8 * a);
       const ml = wrap(G.msg, 180, { size: 12, italic: true });
+      const lh = ml.length * 15 + 22, ly = H / 2 - 14 - (ml.length - 1) * 15 - 15;
+      const lg = ctx.createLinearGradient(0, ly, 0, ly + lh); lg.addColorStop(0, 'rgba(6,4,3,0)'); lg.addColorStop(.25, 'rgba(6,4,3,.85)'); lg.addColorStop(.75, 'rgba(6,4,3,.85)'); lg.addColorStop(1, 'rgba(6,4,3,0)');
+      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = lg; ctx.fillRect(0, ly, W, lh); ctx.restore();
       ml.forEach((l, i) => txt(l, W / 2, H / 2 - 14 - (ml.length - 1 - i) * 15, { align: 'center', size: 12, italic: true, color: '#e8d9bd', a }));
       if (G.st > 1.2) {
         // fail softly: the story can always go on

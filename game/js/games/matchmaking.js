@@ -138,12 +138,12 @@ GAMES.matchmaking = onWin => {
         token({ tier: next }, aimX, DROP_Y, T.r);
         ctx.restore();
         ctx.save(); ctx.strokeStyle = 'rgba(239,228,204,.18)'; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(aimX, DROP_Y + T.r); ctx.lineTo(aimX, BOX.floor); ctx.stroke(); ctx.restore();
-        txt(T.name + ' · ' + T.inc, aimX, DROP_Y - T.r - 4, { align: 'center', size: 7, italic: true, color: INK });
+        txt(T.name + ' · ' + T.inc, aimX, DROP_Y + T.r + 9, { align: 'center', size: 7, italic: true, color: INK, halo: true });
         // header
         rect(0, 0, W, 40, '#0b0907', .7);
         txt('Next', W - 44, 14, { size: 6.5, sc: true, color: DIM });
         token({ tier: after }, W - 20, 20, 9);
-        txt('Best so far', 8, 13, { size: 6.5, sc: true, color: DIM });
+        txt('Best so far', 8, 13, { size: 6.5, sc: true, color: DIM, halo: true });
         txt(best ? TIERS[best].name + ', ' + TIERS[best].inc : 'Nobody yet', 8, 27, { size: 9, italic: true, color: best >= 4 ? GOLD : INK });
         // the ladder of fortunes
         for (let i = 0; i < 6; i++) { token({ tier: i }, 104 + i * 15, 22, 6); if (i > best) rect(97 + i * 15, 15, 14, 14, '#000', .55); }
@@ -151,7 +151,7 @@ GAMES.matchmaking = onWin => {
       }
       if (banner) {
         const a = clamp(Math.min(banner.t * 4, (3.2 - banner.t) * 2), 0, 1);
-        bubble(banner.who, banner.text, 6, H - 50, { w: 160, a });
+        bubble(banner.who, banner.text, 6, 42, { w: 160, a }); // up under the header, clear of the floor where the gentlemen collect
       }
     }
   };

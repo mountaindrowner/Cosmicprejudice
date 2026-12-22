@@ -7,13 +7,25 @@ GAMES.tableau = onWin => {
     { id: 'hole', word: 'foot', key: true, x: 118, y: 168, w: 32, h: 54, spr: 's_harrington', s: .56, label: 'Mr. Harrington' },
     { id: 'partner', word: 'partner', key: true, x: 150, y: 150, w: 30, h: 56, spr: 's_partner', s: .56, label: 'his partner' },
     { id: 'sirw', word: 'Sir William', key: true, x: 82, y: 138, w: 32, h: 56, spr: 's_sirw', s: .56, label: 'Sir William' },
-    { id: 'footmen', word: 'carpet', key: true, x: 64, y: 236, w: 60, h: 38, spr: 's_footmen', s: .62, label: 'two footmen' },
+    { id: 'footmen', word: 'carpet', key: true, x: 72, y: 230, w: 60, h: 38, spr: 's_footmen', s: .62, label: 'two footmen' },
     { id: 'long', word: 'card-tables', key: true, x: 14, y: 178, w: 38, h: 46, spr: 's_mrslong', s: .58, label: 'Mrs. Long' },
     { id: 'darcy', word: 'tolerable', key: true, x: 178, y: 104, w: 30, h: 56, spr: 's_darcy', s: .56, label: 'Mr. Darcy' },
     { id: 'hand', word: 'hand', key: true, x: 128, y: 212, w: 24, h: 16, label: 'a hand, uninvited' },
     { id: 'bingley', word: 'twice', key: false, x: 124, y: 96, w: 30, h: 56, spr: 's_bingley', s: .52, label: 'Mr. Bingley' },
     { id: 'eliz', word: 'Elizabeth', key: false, x: 176, y: 196, w: 32, h: 50, spr: 'eliz_seated', s: .5, label: 'herself' },
   ];
+  // proportions: a figure's height follows how far down the floor its feet are (the back wall is small, the front large)
+  // VIS: each sprite's visible height in pixels; seated figures stand about three-quarters as tall
+  const VIS = { s_harrington: 75, s_partner: 94, s_sirw: 70, s_footmen: 47 / .9, s_mrslong: 69 / .75, s_darcy: 93 / 1.06, s_bingley: 77, eliz_seated: 73 / .75 };
+  const tall = y => 40 + 11 * clamp((y - 150) / 110, 0, 1);
+  for (const sp of SPOTS) {
+    if (!sp.spr || !VIS[sp.spr]) continue;
+    const cx = sp.x + sp.w / 2, by = sp.y + sp.h;
+    sp.s = tall(by) / VIS[sp.spr];
+    const h = sp.s * (sp.spr === 's_mrslong' || sp.spr === 'eliz_seated' ? VIS[sp.spr] * .75 : sp.spr === 's_darcy' ? VIS[sp.spr] * 1.06 : VIS[sp.spr]);
+    const w = Math.max(28, (sp.spr === 's_footmen' ? 80 : 42) * sp.s);
+    sp.x = cx - w / 2; sp.w = w; sp.y = by - h; sp.h = h;
+  }
   // the account; [word] is a blank
   const ACCOUNT = 'In the second set, Mr. Harrington put his [foot] through the floor. His [partner] had the presence of mind to let go his hand. [Sir William] supplied his place. A [carpet] was brought, and the [card-tables] had to be moved. Something put out a [hand] from beneath it. And Mr. Darcy thought me [tolerable].';
   let phase = 'look', found = {}, chips = [], toks = [], blanks = [], cur = 0, wrongT = 0, wrongChip = -1, lookT = 0, tellT = 0, lastLabel = null;

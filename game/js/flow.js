@@ -85,14 +85,14 @@ function Title(open) {
     rect(0, 0, W, H, '#0b0907', .25);
     const a = clamp(t * .6, 0, 1);
     // title block
-    const g = ctx.createLinearGradient(0, 40, 0, 170); g.addColorStop(0, 'rgba(8,6,5,.75)'); g.addColorStop(1, 'rgba(8,6,5,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 180);
+    const g = ctx.createLinearGradient(0, 40, 0, 200); g.addColorStop(0, 'rgba(8,6,5,.78)'); g.addColorStop(.7, 'rgba(8,6,5,.5)'); g.addColorStop(1, 'rgba(8,6,5,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 200);
     txt('Pride and Prejudice', W / 2, 58, { align: 'center', size: 9, sc: true, color: DIM, a, spacing: 1 });
     txt('and', W / 2, 74, { align: 'center', size: 9, italic: true, color: DIM, a });
     txt('Things', W / 2, 102, { align: 'center', size: 25, italic: true, color: INK, a });
     txt('Not Spoken Of', W / 2, 128, { align: 'center', size: 25, italic: true, color: INK, a });
     rect(W / 2 - 30, 138, 60, .6, GOLD, a * .8);
-    txt('Volume the First · Part One', W / 2, 150, { align: 'center', size: 7, sc: true, color: GOLD, a });
+    txt('Volume the First · Part One', W / 2, 150, { align: 'center', size: 7, sc: true, color: GOLD, a, halo: true });
     drawPost();
     if (t < 1.2) return;
     if (sub === 'chapters') return drawChapters();
@@ -107,7 +107,7 @@ function Title(open) {
     if (SAVE.max >= 0) y += 24;
     if (button({ x: W / 2 - 50, y, w: 100, h: 18 }, 'PARLOUR GAMES', { size: 8 })) sub = 'games';
     if (smallButton({ x: W - 54, y: H - 22, w: 48, h: 14 }, AU.muted ? 'SOUND OFF' : 'SOUND ON')) AU.setMuted(!AU.muted);
-    txt('Best with sound. Tap to begin.', 8, H - 26, { size: 6.5, italic: true, color: DIM });
+    txt('Best with sound.', 8, H - 26, { size: 6.5, italic: true, color: DIM });
     txt('After Jane Austen', 8, H - 14, { size: 6.5, italic: true, color: DIM });
   };
   function drawGames() {
@@ -147,7 +147,8 @@ function End() {
   M.update = dt => { t += dt; };
   M.draw = () => {
     drawScene('longbourn_ext', t * .5);
-    rect(0, 0, W, H, '#0b0907', .6);
+    rect(0, 0, W, H, '#0b0907', .55);
+    { const g = ctx.createLinearGradient(0, 80, 0, 330); g.addColorStop(0, 'rgba(11,9,7,0)'); g.addColorStop(.15, 'rgba(11,9,7,.7)'); g.addColorStop(.85, 'rgba(11,9,7,.7)'); g.addColorStop(1, 'rgba(11,9,7,0)'); ctx.fillStyle = g; ctx.fillRect(0, 80, W, 250); }
     const a = clamp(t * .5, 0, 1);
     txt('End of Part One', W / 2, 110, { align: 'center', size: 18, italic: true, color: INK, a });
     rect(W / 2 - 26, 122, 52, .6, GOLD, a * .7);

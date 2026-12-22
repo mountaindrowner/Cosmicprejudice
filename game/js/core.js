@@ -87,6 +87,7 @@ function txt(s, x, y, o = {}) {
   ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'alphabetic';
   if (o.a !== undefined) ctx.globalAlpha *= o.a;
   if (o.spacing) ctx.letterSpacing = o.spacing + 'px';
+  if (o.halo) { ctx.save(); ctx.shadowColor = 'rgba(8,6,4,.95)'; ctx.shadowBlur = 3 * K; ctx.fillStyle = 'rgba(8,6,4,.6)'; ctx.fillText(s, x, y); ctx.fillText(s, x, y); ctx.restore(); }
   if (o.shadow !== false) { ctx.fillStyle = o.shadowColor || 'rgba(0,0,0,.6)'; ctx.fillText(s, x + .5, y + .5); }
   ctx.fillStyle = o.color || '#efe4cc'; ctx.fillText(s, x, y);
   ctx.restore();

@@ -87,7 +87,7 @@ function headIcon(ch, x, y, size = 26, vis = 'rest') {
 
 // ---------- meters ----------
 function meter(x, y, w, v, label, o = {}) {
-  txt(label, x, y - 2, { size: 6.5, sc: true, color: o.labelColor || DIM });
+  txt(label, x, y - 2, { size: 6.5, sc: true, color: o.labelColor || DIM, halo: true });
   rect(x, y, w, 3, 'rgba(0,0,0,.6)');
   const c = o.color || (v < .3 ? '#b04a3a' : GOLD);
   rect(x, y, w * clamp(v, 0, 1), 3, c);

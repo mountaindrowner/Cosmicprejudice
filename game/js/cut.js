@@ -69,6 +69,14 @@ function Cut(id, onDone) {
     return Math.min(words.length, Math.round(n * words.length / Math.max(1, v.w.length)));
   }
 
+  // for the test harness: jump straight to the nth line of the scene, fully shown
+  S.dbgJump = n => {
+    for (let i = 0; i < panels.length; i++) {
+      if (n < panels[i].lines.length) { startPanel(i); while (li < n) nextLine(); revealAll = true; bgFade = 1; return; }
+      n -= panels[i].lines.length;
+    }
+  };
+  S.dbgGlimpse = () => { if (glimpse) glimpse.t = .6; };
   S.update = dt => {
     S.t += dt; pt += dt; lt += dt; locT += dt;
     if (bgFade < 1) bgFade = Math.min(1, bgFade + dt * 1.4);

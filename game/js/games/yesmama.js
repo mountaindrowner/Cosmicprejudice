@@ -123,9 +123,9 @@ GAMES.yesmama = onWin => {
       ctx.restore();
       // the two answers underneath
       if (G.state === 'play' && fly === 0) {
-        txt('\u2190 ' + card[2][0], 8, 318, { size: 8, italic: true, color: dx < -8 ? INK : DIM });
-        txt(card[3][0] + ' \u2192', W - 8, 334, { align: 'right', size: 8, italic: true, color: dx > 8 ? INK : DIM });
-        txt('Swipe the card, or tap a side', W / 2, 362, { align: 'center', size: 7, italic: true, color: DIM, a: n < 2 ? 1 : .4 });
+        txt('\u2190 ' + card[2][0], 8, 318, { size: 8, italic: true, color: dx < -8 ? INK : '#cbbd9f', halo: true });
+        txt(card[3][0] + ' \u2192', W - 8, 334, { align: 'right', size: 8, italic: true, color: dx > 8 ? INK : '#cbbd9f', halo: true });
+        txt('Swipe the card, or tap a side', W / 2, 362, { align: 'center', size: 7, italic: true, color: DIM, halo: true, a: n < 2 ? 1 : .5 });
       }
     }
   };

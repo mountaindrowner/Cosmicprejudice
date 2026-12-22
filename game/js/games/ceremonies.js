@@ -91,7 +91,7 @@ GAMES.ceremonies = onWin => {
       if (G.state !== 'intro') {
         rect(W / 2 - 41, 41, 82, 82, '#1a120c', a); face(g, W / 2 - 40, 42, 80, a);
         ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = GOLD; ctx.lineWidth = .75; ctx.strokeRect(W / 2 - 40.5, 41.5, 81, 81); ctx.restore();
-        txt('\u201c' + g.words + '\u201d', W / 2, 136, { align: 'center', size: 8.5, italic: true, color: '#f0e0c0', a });
+        txt('\u201c' + g.words + '\u201d', W / 2, 136, { align: 'center', size: 8.5, italic: true, color: '#f0e0c0', a, halo: true });
         // the calling card
         ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, 170); ctx.rotate(-.03);
         ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2; paper(-66, -24, 132, 50); ctx.restore();
