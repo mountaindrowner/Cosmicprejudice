@@ -87,6 +87,7 @@ function headIcon(ch, x, y, size = 26, vis = 'rest') {
 
 // ---------- meters ----------
 function meter(x, y, w, v, label, o = {}) {
+  if (o.back) rect(x - 5, y - 10, w + 10, 17, '#0b0806', .72); // over a pale picture
   txt(label, x, y - 2, { size: 6.5, sc: true, color: o.labelColor || DIM, halo: true });
   rect(x, y, w, 3, 'rgba(0,0,0,.6)');
   const c = o.color || (v < .3 ? '#b04a3a' : GOLD);
@@ -106,13 +107,71 @@ function bubble(ch, text, x, y, o = {}) {
   return { x, y, w, h };
 }
 
-// floating feedback text
-const POPS = [];
-function pop(text, x, y, color) { POPS.push({ text, x, y, t: 0, color: color || INK }); }
+// ---------- feedback: floating words, sparks, and the gloved hand that shows what to do ----------
+const POPS = [], SPARKS = [];
+function pop(text, x, y, color) {
+  for (const p of POPS) if (Math.abs(p.y - y) < 40) p.y -= 13; // older words make room
+  POPS.push({ text, x, y, t: 0, color: color || INK });
+}
+// a line of small italic on its own dark slip, readable over anything
+function tag(text, x, y, o = {}) {
+  const f = { size: o.size || 8.5, italic: !o.sc, sc: o.sc }, w = measure(text, f) + 10, cx = clamp(x, w / 2 + 2, Math.max(w / 2 + 2, W - w / 2 - 2)), h = f.size + 4;
+  rect(cx - w / 2, y - f.size + .5, w, h, '#0b0806', .72 * (o.a === undefined ? 1 : o.a));
+  txt(text, cx, y, { ...f, align: 'center', color: o.color || INK, a: o.a });
+}
+function burst(x, y, n = 10, color = GOLD) {
+  for (let i = 0; i < n; i++) { const a = rnd(Math.PI * 2), v = rnd(14, 46); SPARKS.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 12, t: 0, life: rnd(.35, .8), color, s: rnd(.8, 1.8) }); }
+}
+function clearPops() { POPS.length = SPARKS.length = 0; }
 function drawPops(dt) {
+  for (let i = SPARKS.length - 1; i >= 0; i--) {
+    const p = SPARKS[i]; p.t += dt; p.vy += 60 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.t > p.life) { SPARKS.splice(i, 1); continue; }
+    rect(p.x, p.y, p.s, p.s, p.color, 1 - p.t / p.life);
+  }
   for (let i = POPS.length - 1; i >= 0; i--) {
     const p = POPS[i]; p.t += dt;
-    txt(p.text, p.x, p.y - p.t * 14, { align: 'center', size: 8, italic: true, color: p.color, a: clamp(1.4 - p.t, 0, 1) });
-    if (p.t > 1.4) POPS.splice(i, 1);
+    tag(p.text, p.x, p.y - easeOut(clamp(p.t / 1.7, 0, 1)) * 14, { color: p.color, a: clamp(Math.min(p.t * 10, (1.7 - p.t) * 2.5), 0, 1) });
+    if (p.t > 1.7) POPS.splice(i, 1);
+  }
+}
+// a lady's white glove, pointing
+const GLOVE = ['..##.....', '.#ww#....', '.#ww#....', '.#ww###..', '.#ww#w##.', '.#ww#w#w#', '##wwwwww#', '#w#wwwww#', '#wwwwwww#', '.#wwwwww#', '.#wwwww#.', '..#####..'];
+function glove(x, y, a = 1, press = 0) {
+  ctx.save(); ctx.globalAlpha *= a;
+  if (press > 0) { ctx.strokeStyle = '#fff4d8'; ctx.lineWidth = .8; ctx.globalAlpha *= press; ctx.beginPath(); ctx.ellipse(x, y, 5 + (1 - press) * 9, 5 + (1 - press) * 9, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = a; }
+  const s = 1.5, ox = x - 3 * s, oy = y - 1;
+  GLOVE.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] !== '.') { ctx.fillStyle = row[i] === '#' ? '#2a1c12' : j > 8 ? '#d8ccb4' : '#f8f0e0'; ctx.fillRect(ox + i * s, oy + j * s, s + .1, s + .1); } });
+  ctx.restore();
+}
+// kind: 'tap' at (x, y); 'drag' from (x, y) to (x2, y2); 'circle' round (x, y) with radius x2; 'rub' between the two points
+function coach(kind, x, y, x2 = 0, y2 = 0) {
+  if (inp.down) return; // out of the way of the real finger
+  const p = (TIME % 1.9) / 1.9;
+  if (kind === 'tap') { const d = Math.abs(p - .4) < .1 ? 0 : 3; return glove(x, y + d, .95, p > .4 && p < .9 ? 1 - (p - .4) * 2 : 0); }
+  if (kind === 'circle') { const a = TIME * 2.6; return glove(x + Math.cos(a) * x2, y + Math.sin(a) * x2, .95); }
+  if (kind === 'rub') { const k = .5 + .5 * Math.sin(TIME * 7); return glove(lerp(x, x2, k), lerp(y, y2, k), .95); }
+  const k = ease(clamp((p - .12) / .6, 0, 1));
+  glove(lerp(x, x2, k), lerp(y, y2, k), .95 * clamp(Math.min(p * 8, (1 - p) * 6), 0, 1), p < .12 ? .8 : 0);
+}
+
+// ---------- candles: a mark of merit, and Lady Lucas's lives ----------
+function drawCandle(x, y, lit, t, a = 1) {
+  ctx.save(); ctx.globalAlpha *= a;
+  rect(x - 3, y, 6, 22, '#e8dcc0'); rect(x + 1, y, 2, 22, '#c8b894'); rect(x - 6, y + 22, 12, 3, '#a8884a');
+  if (lit) {
+    const f = 1 + Math.sin(t * 13 + x) * .15;
+    const g = ctx.createRadialGradient(x, y - 4, 0, x, y - 4, 22); g.addColorStop(0, 'rgba(255,200,120,.35)'); g.addColorStop(1, 'rgba(255,200,120,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - 24, y - 26, 48, 48);
+    ctx.fillStyle = '#ffd890'; ctx.beginPath(); ctx.ellipse(x, y - 4, 2.2, 4.5 * f, 0, 0, Math.PI * 2); ctx.fill();
+  } else rect(x - .5, y - 3, 1, 3, '#222');
+  ctx.restore();
+}
+// a row of tiny ones, for lists
+function candleRow(x, y, n, of) {
+  for (let i = 0; i < of; i++) {
+    const on = i < n, cx = x + i * 7;
+    rect(cx, y + 3, 2.5, 6, on ? '#e8dcc0' : 'rgba(232,220,192,.22)');
+    if (on) { rect(cx + .5, y, 1.5, 2.5, '#ffd080'); rect(cx - 1, y - 1.5, 4.5, 5, '#ffc060', .22); }
   }
 }

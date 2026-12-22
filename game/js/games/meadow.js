@@ -5,7 +5,7 @@ GAMES.meadow = onWin => {
   const LANES = [60, 108, 156], GAP = 40, PY = 300, ROWS = 24;
   const DITCH = 8, GATE = 15, STILE = 21;
   const rows = [];
-  let feather = null, cur = 0, lane = 1, cam = 0, walk = null, step = 0, slips = 0, card = null, stagger = 0, said = {};
+  let feather = null, queued = null, streak = 0, stood = 0, clock = 0, cur = 0, lane = 1, cam = 0, walk = null, slips = 0, card = null, stagger = 0, said = {};
 
   function gen() {
     let wet = [1];
@@ -24,11 +24,33 @@ GAMES.meadow = onWin => {
       wet = [0, 1, 2].filter(l => row[l] === 'wet' || row[l] === 'stile');
     }
   }
+  // the dry tufts further on have moss on them, and are harder to tell
+  const moss = [];
+  function mossy(f) {
+    if (moss[f] || !IMG['dry' + f]) return moss[f];
+    const im = IMG['dry' + f], c = moss[f] = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#5c8450'; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0); return c;
+  }
   const sy = r => PY - (r - cam) * GAP;
+  const SINK = 5.5;                                         // seconds a tuft will bear her, if she stops
+  // the lane she means: the nearest one to the finger, anywhere up the path; or the arrow keys
+  function wanted() {
+    const k = inp.hit, from = walk ? walk.l : lane;
+    const key = k.ArrowLeft ? -1 : k.ArrowRight ? 1 : k.ArrowUp ? 0 : null;
+    if (key !== null) return clamp(from + key, 0, 2);
+    if (!tapped() || inp.y > PY + 30) return null;
+    return LANES.reduce((b, x, i) => Math.abs(x - inp.x) < Math.abs(LANES[b] - inp.x) ? i : b, 0);
+  }
   function canStep(r, l) { return r === cur + 1 && Math.abs(l - lane) <= 1 && !walk && !card && stagger <= 0; }
 
+  function slip(G, why) { // true when it was the last
+    slips++; streak = 0; stood = 0; queued = null; stagger = .7; AU.sfx(why === 'dry' ? 'drycrack' : 'squelch', .9); AU.sfx('rumble', .6); shake(2, .45);
+    if (slips >= 3) { G.fail(why === 'dry' ? cfg.composureFail : 'She stood a moment too long, and the meadow took it for an acceptance.'); return true; }
+    pop(why === 'dry' ? ['The ground answered her.', 'Hollow underneath. Very like the drains.'][slips - 1] : 'It was sinking. She shook it off.', W / 2, PY - 60, '#e8c890'); return false;
+  }
   function choiceCard(G, who, vo, text, a, b, onA) {
-    AU.say(vo);
+    AU.say(vo); queued = null;
     card = { who, text, a, b, t: 0, onA };
   }
 
@@ -36,24 +58,26 @@ GAMES.meadow = onWin => {
     id: 'meadow', title: 'The Lower Meadows', music: 'meadow', amb: 'wind',
     tips: ['Walk to Netherfield. TAP the tuft ahead and she will step onto it.',
       'Step only where water shines. Dry ground looks very firm, and is not.',
-      'If anybody speaks to you on the way, do not stop.'],
+      'Do not stand still, and if anybody speaks to you on the way, do not stop.'],
     winText: 'She reached Netherfield with weary ankles, dirty stockings, and a face glowing with the warmth of exercise.',
-    composureFail: 'The dry ground opened and took her in, stockings and all.', winHold: 3.6, composureBar: false,
-    init(G) { gen(); G.dbg = () => ({ rows, cur, lane, card: !!card, walk: !!walk, stagger, cam, LANES, PY, GAP }); },
+    composureFail: 'The dry ground opened and took her in, stockings and all.', composureBar: false,
+    score: { hi: false, marks: [32, 20], how: 'keep walking, and keep out of the dry places.',
+      get: () => ({ v: Math.round(clock + slips * 6), text: `${Math.round(clock)} seconds, ${slips ? slips + (slips > 1 ? ' slips' : ' slip') : 'and not one slip'}` }) },
+    near: () => cur > ROWS / 2 ? `Netherfield was ${ROWS - cur} steps off.` : '',
+    init(G) { gen(); G.dbg = () => ({ stood, slips, clock, rows, cur, lane, card: !!card, walk, stagger, cam, LANES, PY, GAP }); },
     update(G, dt) {
       cam = lerp(cam, cur + (walk ? walk.k : 0), 1 - Math.pow(.02, dt));
       stagger = Math.max(0, stagger - dt);
       if (walk) {
-        walk.k = Math.min(1, walk.k + dt / .42); step += dt;
+        walk.k = Math.min(1, walk.k + dt / lerp(.38, .24, clamp(streak / 10, 0, 1)));   // she gets into her stride
         if (walk.k >= 1) {
           const { r, l } = walk; walk = null;
           const kind = rows[r][l];
-          if (kind === 'dry') {
-            slips++; AU.sfx('drycrack', .9); AU.sfx('rumble', .6); shake(2, .45); stagger = .9;
-            pop(slips >= 3 ? '' : ['The ground answered her.', 'Hollow underneath. Very like the drains.'][slips - 1], W / 2, PY - 60, '#e8c890');
-            if (slips >= 3) { G.fail('The dry ground opened and took her in, stockings and all.'); return; }
-          } else {
-            cur = r; lane = l; AU.sfx('squelch', .5, rnd(.85, 1.15));
+          if (kind === 'dry') { if (slip(G, 'dry')) return; }
+          else {
+            cur = r; lane = l; stood = 0; streak++; G.learned();
+            AU.sfx('squelch', .5, .85 + Math.min(streak, 12) * .03 + rnd(.06));
+            if (streak % 8 === 0) pop(['A very good pace.', 'Her petticoat was six inches deep in mud.', 'She did not mind it.'][(streak / 8 - 1) % 3], W / 2, PY - 70, GOLD);
             if (cur === STILE) AU.sfx('creakstep', .6);
             if (cur >= ROWS) { G.win(); return; }
           }
@@ -76,17 +100,16 @@ GAMES.meadow = onWin => {
         }
         return;
       }
-      if (tapped() && !walk && stagger <= 0) {
-        for (let l = 0; l < 3; l++) {
-          const r = cur + 1; if (r > ROWS) break;
-          const x = LANES[l], y = sy(r);
-          if (Math.hypot(inp.x - x, (inp.y - y) * 1.3) < 22) {
-            if (!canStep(r, l)) { pop('Too far to step.', x, y - 14, DIM); break; }
-            if (rows[r][l] === 'hedge') { pop('The hedge is thick here.', x, y - 14, DIM); break; }
-            walk = { r, l, k: 0, fromL: lane };
-            break;
-          }
-        }
+      clock += dt;
+      if (cur > 0 && !walk && stagger <= 0 && cur !== STILE) { stood += dt; if (stood > SINK && slip(G, 'sink')) return; }
+      // a tap made while she is still stepping is kept for the next step
+      const w = wanted(); if (w !== null) queued = w;
+      if (queued !== null && !walk && stagger <= 0) {
+        const l = queued, r = cur + 1; queued = null; if (r > ROWS) return;
+        const x = LANES[l], y = sy(r);
+        if (Math.abs(l - lane) > 1) pop('Too far to step.', x, y - 14, INK);
+        else if (rows[r][l] === 'hedge') pop('The hedge is thick here.', x, y - 14, INK);
+        else walk = { r, l, k: 0, fromL: lane };
       }
     },
     draw(G) {
@@ -122,7 +145,7 @@ GAMES.meadow = onWin => {
           } else if (k === 'dry') {
             const f = (r * 3 + l) % 8, veil = clamp((r - 4) / 14, 0, .7);
             img('dry' + f, x - 19, y - 17, { s: .6 });
-            if (veil > 0) { ctx.save(); ctx.globalAlpha = veil; ctx.fillStyle = '#3a5434'; ctx.beginPath(); ctx.ellipse(x, y, 17, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+            if (veil > 0) img(mossy(f), x - 19, y - 17, { s: .6, a: veil });
           } else if (k === 'stile') {
             img('stile', x - 34, y - 34, { s: .7 });
           }
@@ -151,8 +174,13 @@ GAMES.meadow = onWin => {
         gr = f.createLinearGradient(0, im.height - e, 0, im.height); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, '#000'); f.fillStyle = gr; f.fillRect(0, im.height - e, im.width, e);
       }
       if (feather) ctx.drawImage(feather, 0, sy(ROWS + 1) - 110);
-      // Elizabeth
-      let ex = LANES[lane], ey = sy(cur);
+      // Elizabeth; if she stops, the tuft goes slowly down with her
+      const down = walk ? 0 : clamp((stood - 1.5) / (SINK - 1.5), 0, 1);
+      let ex = LANES[lane], ey = sy(cur) + down * 7;
+      if (down > 0) {
+        ctx.save(); ctx.fillStyle = 'rgba(14,22,18,.8)'; ctx.beginPath(); ctx.ellipse(ex, sy(cur) + 1, 18, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = `rgba(232,176,128,${.4 + .4 * Math.sin(t * 8)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(ex, sy(cur) + 1, 18, 9, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - down)); ctx.stroke(); ctx.restore();
+      }
       if (walk) { const k = ease(walk.k); ex = lerp(LANES[walk.fromL], LANES[walk.l], k); ey = lerp(sy(walk.r - 1), sy(walk.r), k) - Math.sin(k * Math.PI) * 6; }
       if (stagger > 0) ex += Math.sin(stagger * 40) * 2;
       ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(ex, ey + 2, 8, 3, 0, 0, Math.PI * 2); ctx.fill();
@@ -162,10 +190,12 @@ GAMES.meadow = onWin => {
       if (G.state === 'play') {
         rect(0, 0, W, 30, '#0b0907', .6);
         meter(8, 14, 90, cur / ROWS, 'To Netherfield', { color: '#8fa07a' });
-        txt('Slips', W - 52, 12, { size: 6.5, sc: true, color: DIM });
+        txt('Slips', W - 52, 12, { size: 6.5, sc: true, color: '#d0c2a4', halo: true });
         for (let i = 0; i < 3; i++) rect(W - 52 + i * 14, 16, 10, 4, i < slips ? '#c0503c' : 'rgba(239,228,204,.25)');
-        if (cur < 2 && !walk) txt('Tap the shining tuft ahead', W / 2, H - 22, { align: 'center', size: 9, italic: true, color: INK, halo: true });
+        if (down > .3) tag('It is sinking. Do not stand still.', W / 2, H - 22, { size: 10, color: '#f4c08c' });
+        else if (cur < 2 && !walk) txt('Tap the shining tuft ahead', W / 2, H - 22, { align: 'center', size: 9, italic: true, color: INK, halo: true });
       }
+      if (G.state === 'play' && G.teach && !walk && !card) { const l = [1, 0, 2].find(l => canStep(cur + 1, l) && rows[cur + 1][l] === 'wet'); if (l !== undefined) coach('tap', LANES[l], sy(cur + 1)); }
       if (card) {
         const a = clamp(card.t * 3, 0, 1);
         rect(0, 0, W, H, '#000', .45 * a);

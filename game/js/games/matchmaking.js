@@ -15,7 +15,7 @@ GAMES.matchmaking = onWin => {
   const BOX = { x0: 16, x1: W - 16, floor: 352, line: 118 };
   const DROP_Y = 92;
   const balls = [];
-  let next = 0, after = 0, aimX = W / 2, cool = 0, drops = 0, best = 0, overT = 0, said = {}, banner = null, strangerIn = 7;
+  let next = 0, after = 0, aimX = W / 2, cool = 0, drops = 0, best = 0, overT = 0, said = {}, banner = null, strangerIn = 7, chain = 0, chainT = 0, made = false, madeAt = 0;
 
   function roll() { const r = Math.random(); return r < .52 ? 0 : r < .86 ? 1 : 2; }
   function add(tier, x, y, vx = 0, vy = 0, stranger = false) {
@@ -68,13 +68,18 @@ GAMES.matchmaking = onWin => {
     const t = a.tier + 1, x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
     balls.splice(balls.indexOf(a), 1); balls.splice(balls.indexOf(b), 1);
     add(t, x, y, 0, -1.2); balls[balls.length - 1].born = .2;
-    AU.sfx('clink', .7, 1.4 - t * .08);
+    AU.sfx('clink', .7, 1.35 - t * .08 + (chainT > 0 ? chain * .12 : 0));
+    G.learned(); burst(x, y, 6 + t * 3, t >= 4 ? '#ffd890' : GOLD);
     pop(TIERS[t].name + ', ' + TIERS[t].inc + ' a year', x, y - 18, t >= 4 ? GOLD : INK);
     best = Math.max(best, t);
+    // one match leads to another
+    chain = chainT > 0 ? chain + 1 : 1; chainT = 1.1;
+    if (chain === 2) pop('Two matches at once!', W / 2, 150, GOLD);
+    if (chain >= 3) { pop(['Three! Mrs. Long will be ill.', 'Four! It is hardly decent.'][Math.min(chain - 3, 1)], W / 2, 150, GOLD); AU.sfx('laugh', .4, 1.1); shake(.6, .2); }
     if (t === 3 && !said[3]) { said[3] = 1; say('A squire! A thousand a year, and his own hounds.', 'MRSB'); }
     if (t === 4 && !said[4]) { said[4] = 1; say('Sir William! He was knighted, you know, by the King.', 'MRSB'); }
-    if (t === 5) { AU.sfx('laugh', .6); say('Mr. Bingley! Five thousand a year. What a fine thing for our girls!', 'MRSB'); setTimeout(() => G.win(), 1500); }
-    if (t === 6) say('Mr. Darcy! Ten thousand a year! ...But he is so very proud.', 'MRSB');
+    if (t === 5 && !made) { made = true; madeAt = drops; AU.sfx('laugh', .6); say('Mr. Bingley! Five thousand a year. What a fine thing for our girls!', 'MRSB'); G.after(1.5, () => G.win()); }
+    if (t === 6) { say('Mr. Darcy! Ten thousand a year! ...But he is so very proud.', 'MRSB'); shake(1, .4); G.after(2.6, () => G.win('Mr. Darcy did not dance at all, and was admired for quite half the evening.')); }
   }
 
   const cfg = {
@@ -82,12 +87,14 @@ GAMES.matchmaking = onWin => {
     tips: ["Mrs. Bennet's arithmetic. Drag to aim, let go to drop a gentleman into the room.",
       'Two of a kind make one gentleman of a better fortune. Make a Mr. Bingley.',
       'If a gentleman arrives whom nobody has introduced, tap him. He will go back where he came from.'],
-    winText: 'Mr. Bingley danced twice with Jane.', composureBar: false, winHold: 2.8,
-    composureFail: '',
-    init(G) { next = roll(); after = roll(); G.dbg = () => ({ balls, next, best, cool }); },
+    winText: 'Mr. Bingley danced twice with Jane.', composureBar: false, playOn: 'Play on, and make a Mr. Darcy',
+    score: { hi: false, marks: [34, 26], how: 'fewer gentlemen, or play on and make a Mr. Darcy.',
+      get: () => best >= 6 ? { v: 0, text: `A Mr. Darcy, out of ${drops} gentlemen` } : { v: madeAt, text: `A Mr. Bingley, out of ${madeAt} gentlemen` } },
+    near: () => best >= 3 ? `She had got as far as ${best === 3 ? 'a squire' : 'Sir William'}.` : '',
+    init(G) { next = roll(); after = roll(); G.dbg = () => ({ drops, balls, next, best, cool }); },
     start() { say('Now, Lizzy. Five thousand a year is a very fine thing.', 'MRSB'); },
     update(G, dt) {
-      cool = Math.max(0, cool - dt);
+      cool = Math.max(0, cool - dt); chainT = Math.max(0, chainT - dt);
       for (const b of balls) { b.born += dt; if (b.sink > 0) b.sink += dt; }
       for (let i = balls.length - 1; i >= 0; i--) if (balls[i].sink > 1.2) balls.splice(i, 1);
       if (banner) { banner.t += dt; if (banner.t > 3.2) banner = null; }
@@ -103,7 +110,7 @@ GAMES.matchmaking = onWin => {
           next = after; after = roll(); cool = .45; drops++;
           if (--strangerIn <= 0) {
             strangerIn = rint(5, 8);
-            setTimeout(() => { if (G.state === 'play') { add(0, rnd(BOX.x0 + 20, BOX.x1 - 20), DROP_Y - 10, 0, 0, true); AU.sfx('knock1', .6); if (!said.stranger) { said.stranger = 1; say('Lizzy, that gentleman has no face. Do not stare; it is not his fault.', 'MRSB'); } } }, 700);
+            G.after(.7, () => { add(0, rnd(BOX.x0 + 20, BOX.x1 - 20), DROP_Y - 10, 0, 0, true); AU.sfx('knock1', .6); if (!said.stranger) { said.stranger = 1; say('Lizzy, that gentleman has no face. Do not stare; it is not his fault.', 'MRSB'); } });
           }
         }
       }
@@ -111,7 +118,10 @@ GAMES.matchmaking = onWin => {
       // a full room
       const over = balls.some(b => !b.sink && b.born > 1 && b.y - b.r < BOX.line && Math.abs(b.y - b.py) < .5);
       overT = over ? overT + dt : Math.max(0, overT - dt);
-      if (overT > 2.2) G.fail('The room was full. Mrs. Bennet was obliged to sit down.');
+      if (overT > 2.2) {
+        if (made) G.win('The room was full. But Mr. Bingley had already danced twice with Jane.'); // she played on: nothing is lost
+        else G.fail('The room was full. Mrs. Bennet was obliged to sit down.');
+      }
       // strangers that linger make everyone uneasy
       const lingering = balls.filter(b => b.stranger && !b.sink && b.born > 6).length;
       if (lingering && Math.random() < dt * .5) { AU.sfx('knock1', .4); shake(.4, .1); }
@@ -138,17 +148,19 @@ GAMES.matchmaking = onWin => {
         token({ tier: next }, aimX, DROP_Y, T.r);
         ctx.restore();
         ctx.save(); ctx.strokeStyle = 'rgba(239,228,204,.18)'; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(aimX, DROP_Y + T.r); ctx.lineTo(aimX, BOX.floor); ctx.stroke(); ctx.restore();
-        txt(T.name + ' · ' + T.inc, aimX, DROP_Y + T.r + 9, { align: 'center', size: 7, italic: true, color: INK, halo: true });
+        tag(T.name + ' · ' + T.inc, aimX, DROP_Y + T.r + 11, { size: 7.5 });
         // header
         rect(0, 0, W, 40, '#0b0907', .7);
-        txt('Next', W - 44, 14, { size: 6.5, sc: true, color: DIM });
-        token({ tier: after }, W - 20, 20, 9);
-        txt('Best so far', 8, 13, { size: 6.5, sc: true, color: DIM, halo: true });
+        txt('Next', W - 15, 9, { align: 'center', size: 6.5, sc: true, color: '#d0c2a4' });
+        token({ tier: after }, W - 15, 22, 9);
+        txt('Best so far', 8, 13, { size: 6.5, sc: true, color: '#d0c2a4', halo: true });
         txt(best ? TIERS[best].name + ', ' + TIERS[best].inc : 'Nobody yet', 8, 27, { size: 9, italic: true, color: best >= 4 ? GOLD : INK });
         // the ladder of fortunes
-        for (let i = 0; i < 6; i++) { token({ tier: i }, 104 + i * 15, 22, 6); if (i > best) rect(97 + i * 15, 15, 14, 14, '#000', .55); }
-        txt('Bingley', 104 + 5 * 15, 36, { align: 'center', size: 5.5, sc: true, color: GOLD });
+        for (let i = 0; i < 6; i++) { token({ tier: i }, 98 + i * 14.5, 21, 6); if (i > best) { ctx.save(); ctx.globalAlpha = .62; ctx.fillStyle = '#0b0907'; ctx.beginPath(); ctx.arc(98 + i * 14.5, 21, 7, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } }
+        txt('Bingley', 98 + 5 * 14.5, 35, { align: 'center', size: 5.5, sc: true, color: GOLD });
       }
+      if (G.state === 'play' && G.teach && !inp.down && cool <= 0) { const m = balls.find(b => !b.stranger && b.tier === next); coach('drag', W / 2, DROP_Y + 34, m ? m.x : W / 2 + 46, DROP_Y + 34); }
+      const st = balls.find(b => b.stranger && !b.sink && b.born > 1.5); if (st && G.state === 'play' && !said.sunk) coach('tap', st.x, st.y);
       if (banner) {
         const a = clamp(Math.min(banner.t * 4, (3.2 - banner.t) * 2), 0, 1);
         bubble(banner.who, banner.text, 6, 42, { w: 160, a }); // up under the header, clear of the floor where the gentlemen collect

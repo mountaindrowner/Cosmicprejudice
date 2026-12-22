@@ -22,13 +22,15 @@
     try {
       MODE.update(dt);
       beginFrame(); clipFrame();
-      MODE.draw();
+      MODE.draw(dt);
       ctx.restore();
     } catch (e) { console.error(e); }
     fxUpdate(dt); inputEndFrame(dt);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+  // a game waits if the player looks away
+  document.addEventListener('visibilitychange', () => { if (document.hidden && MODE.pause) MODE.pause(); });
 
   try { await document.fonts.load('10px Fell'); await document.fonts.load('italic 10px Fell'); await document.fonts.load('10px FellSC'); } catch (e) { }
   const imgs = [];
@@ -55,5 +57,5 @@
   // debugging: ?step=N jumps into the story
   const q = new URLSearchParams(location.search);
   if (q.has('step')) { started = true; setMode(stepMode(+q.get('step'))); }
-  if (q.has('game')) { started = true; setMode(GAMES[q.get('game')](() => setMode(Title()))); }
+  if (q.has('game')) { started = true; FREE = true; setMode(GAMES[q.get('game')](() => go(() => Title('games')))); }
 })();

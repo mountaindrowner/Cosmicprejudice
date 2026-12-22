@@ -1407,6 +1407,51 @@
    "BINGLEY",
    "Good evening! What a capital room!",
    "(the Bingley line, reversed)"
+  ],
+  "g_soup_hush": [
+   "COLLINS",
+   "Hush! Her ladyship is speaking. One does not stir while her ladyship is speaking.",
+   "[urgent whisper] Hush! [reverent] Her ladyship is speaking. One does not stir while her ladyship is speaking."
+  ],
+  "g_soup_other": [
+   "COLLINS",
+   "Her ladyship now prefers it the other way. It has always been the other way.",
+   "[pompous, unruffled] Her ladyship now prefers it the other way. It has always been the other way."
+  ],
+  "g_tab_mrsb": [
+   "MRSB",
+   "No, no, Lizzy, you are telling it all wrong!",
+   "[exasperated] No, no, Lizzy, you are telling it all wrong!"
+  ],
+  "g_tab_kitty": [
+   "KITTY",
+   "That is not how Lydia tells it.",
+   "[peevish] That is not how Lydia tells it."
+  ],
+  "g_tab_mrb": [
+   "MRB",
+   "I like it better that way. Pray go on.",
+   "[dry, amused] I like it better that way. Pray go on."
+  ],
+  "g_door_gnol": [
+   "LONG",
+   "Good evening. Is it very crowded?",
+   "(g_door_long played backwards)"
+  ],
+  "g_door_tsruh": [
+   "LOUISA",
+   "Good evening.",
+   "(g_door_louisa played backwards)"
+  ],
+  "g_door_gnidluog": [
+   "M3",
+   "Evening. Is there cards?",
+   "(g_door_goulding played backwards)"
+  ],
+  "g_door_spilihp": [
+   "M2",
+   "Good evening, good evening.",
+   "(g_door_philips played backwards)"
   ]
  },
  "extra_voices": {

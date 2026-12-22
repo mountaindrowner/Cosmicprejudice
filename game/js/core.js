@@ -32,7 +32,7 @@ function loadImage(src) {
 }
 
 // ---------- input ----------
-const inp = { down: false, x: W / 2, y: H / 2, tap: false, rel: false, held: 0, sx: 0, sy: 0, keys: {}, grace: 0, any: false };
+const inp = { down: false, x: W / 2, y: H / 2, tap: false, rel: false, held: 0, sx: 0, sy: 0, keys: {}, hit: {}, grace: 0, any: false };
 function toL(e) { return [((e.clientX * DPR) - OX) / K, ((e.clientY * DPR) - OY) / K]; }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); const [x, y] = toL(e);
@@ -44,7 +44,7 @@ addEventListener('pointerup', e => { if (inp.down) { inp.down = false; inp.rel =
 addEventListener('pointercancel', () => { inp.down = false; inp.rel = true; });
 addEventListener('keydown', e => {
   if (e.repeat) { inp.keys[e.code] = true; return; }
-  inp.keys[e.code] = true;
+  inp.keys[e.code] = inp.hit[e.code] = true; // hit: pressed since the last frame, however briefly
   if (e.code === 'Space' || e.code === 'Enter') { inp.down = true; inp.tap = true; inp.held = 0; inp.kb = true; inp.any = true; if (window.AU) AU.unlock(); }
 });
 addEventListener('keyup', e => {
@@ -52,7 +52,7 @@ addEventListener('keyup', e => {
   if ((e.code === 'Space' || e.code === 'Enter') && inp.kb) { inp.down = false; inp.rel = true; inp.kb = false; }
 });
 function inputEndFrame(dt) {
-  inp.tap = false; inp.rel = false; if (inp.down) inp.held += dt; inp.grace = Math.max(0, inp.grace - dt);
+  inp.tap = false; inp.rel = false; inp.hit = {}; if (inp.down) inp.held += dt; inp.grace = Math.max(0, inp.grace - dt);
 }
 // a tap that is allowed to count (not within grace period)
 function tapped() { return inp.tap && inp.grace <= 0; }

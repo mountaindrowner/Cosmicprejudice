@@ -1,7 +1,7 @@
 // flow.js: title, chapter cards, story order, saving, the end
 'use strict';
 let MODE = null;
-function setMode(m) { MODE = m; inp.grace = .3; }
+function setMode(m) { MODE = m; inp.grace = .3; clearPops(); }
 // fade out, switch, fade in
 function go(make) {
   if (FX.fadeCb) return;
@@ -35,7 +35,7 @@ function stepMode(i) {
   const s = FLOW[i]; const next = () => go(() => stepMode(i + 1));
   if (s.card !== undefined) { SAVE.step = i; SAVE.max = s.card; return Card(s.card, next); }
   if (s.cut) return Cut(s.cut, next);
-  if (s.game) return GAMES[s.game](next);
+  if (s.game) { FREE = false; return GAMES[s.game](next); }
   STORE.removeItem('tnso_save');
   return End();
 }
@@ -75,6 +75,14 @@ const GAME_LIST = [
   ['everybody', '\u2766', 'Where Is Everybody?'], ['lucas', '\u2766', 'Lady Lucas Deals'],
   ['soup', '\u2766', 'A Little Soup, a Little Fish'], ['ceremonies', '\u2766', 'The Master of Ceremonies'],
 ];
+const GAME_IDS = GAME_LIST.filter(Boolean).map(g => g[0]);
+const playFree = id => go(() => { FREE = true; return GAMES[id](() => go(() => Title('games'))); });
+function nextGame(id) { playFree(GAME_IDS[(GAME_IDS.indexOf(id) + 1) % GAME_IDS.length]); }
+// what the neighbourhood says of her, by candles lit
+function esteem(n) {
+  return n >= 36 ? 'Truly accomplished. Lady Catherine has been told.' : n >= 28 ? 'Greatly accomplished, for Hertfordshire.' : n >= 18 ? 'Very agreeable. Mrs. Long says so.'
+    : n >= 8 ? 'Tolerable, I suppose.' : n > 0 ? 'Not yet much spoken of.' : 'Win a game to light a candle.';
+}
 function Title(open) {
   let t = open ? 1.2 : 0, sub = open || null;
   AU.music('title'); AU.ambience('wind', .5);
@@ -114,12 +122,17 @@ function Title(open) {
     rect(0, 0, W, H, '#000', .6);
     box(12, 52, W - 24, 324);
     txt('Parlour Games', W / 2, 70, { align: 'center', size: 11, sc: true, color: GOLD });
-    txt('Play any of them on its own', W / 2, 81, { align: 'center', size: 7, italic: true, color: DIM });
+    const lit = BEST.total(GAME_IDS);
+    txt(lit ? `${lit} of ${GAME_IDS.length * 3} candles. ${esteem(lit)}` : esteem(0), W / 2, 81, { align: 'center', size: 7, italic: true, color: DIM });
     let y = 88;
     GAME_LIST.forEach(g => {
       if (!g) { txt('Bonus games', W / 2, y + 12, { align: 'center', size: 8, sc: true, color: GOLD }); y += 18; return; }
-      const [id, ch, name] = g, r = { x: 22, y, w: W - 44, h: 17 };
-      if (button(r, ch === "\u2766" ? `${ch}  ${name}` : `${ch}.  ${name}`, { size: 8.5, sc: false })) { AU.unlock(); go(() => GAMES[id](() => go(() => Title('games')))); }
+      const [id, ch, name] = g, r = { x: 20, y, w: W - 40, h: 17 };
+      const hit = button(r, '', {}), best = BEST.get(id);
+      txt(ch, r.x + 14, y + 11.6, { align: 'center', size: 8, sc: true, color: GOLD });
+      txt(name, r.x + 26, y + 11.6, { size: 8.5, color: INK });
+      candleRow(r.x + r.w - 23, y + 4, best ? best.n : 0, 3);
+      if (hit) { AU.unlock(); playFree(id); }
       y += 20;
     });
     if (smallButton({ x: W / 2 - 24, y: 352, w: 48, h: 14 }, 'BACK')) sub = null;

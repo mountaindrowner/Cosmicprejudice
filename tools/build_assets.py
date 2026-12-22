@@ -17,7 +17,8 @@ scenes = ["title", "longbourn_ext", "longbourn_drawing", "longbourn_breakfast", 
           "lawn_piece", "longbourn_dining", "mary_desk", "meadow", "netherfield_gate",
           "ballroom_top", "cardroom", "sash_close", "desk_top", "chaise", "dollhouse",
           "assembly_wide", "baize_top", "kitchen_top", "mc_desk", "baize_plain", "kitchen_close",
-          "g_spoon", "g_hand", "g_rooms", "g_seat", "g_place"]
+          "g_spoon", "g_hand", "g_rooms", "g_seat", "g_place",
+          "cr_candle", "cr_picture", "cr_sitter", "cr_cards", "cr_stick"]  # made by make_parlour_patches.py
 for s in scenes:
     src = os.path.join(A, "art", s + ".png") if s != "longbourn_breakfast" else os.path.join(A, "style_anchor.png")
     cp(src, os.path.join(G, "img", s + ".png"))

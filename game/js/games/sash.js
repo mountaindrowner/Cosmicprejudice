@@ -3,8 +3,9 @@
 'use strict';
 GAMES.sash = onWin => {
   const RAIL = 170, CATCH = { x: 96, y: 162, w: 44, h: 34 }, MAXL = 150;
+  const CATCH_HIT = { x: CATCH.x - 20, y: CATCH.y - 20, w: CATCH.w + 40, h: CATCH.h + 40 };
   const GLASS = [[22, 84], [124, 82]];
-  let phase = 'catch', turn = 0, lift = 0, stuckAt = [], stuck = false, dragY = 0, dragX = 0, rise = .12, vh = null, said = false, shud = 0, pulls = 0;
+  let phase = 'catch', turn = 0, lift = 0, stuckAt = [], stuck = false, dragY = 0, dragX = 0, rise = .12, vh = null, said = false, shud = 0, held = 0;
 
   function lawnIn(y0, y1, off) {
     // the rising lawn, seen faintly in the glass
@@ -20,7 +21,10 @@ GAMES.sash = onWin => {
     tips: ['Mr. Darcy cannot take his hands from the glass. Open the window for him.',
       'First SWIPE the brass catch to turn it. Then DRAG the sash UP. If it sticks, let go and pull again.'],
     winText: 'She raised the sash. He drew a long breath, and the lawn sank.',
-    composureBar: false, winHold: 3.4,
+    composureBar: false,
+    score: { hi: false, marks: [18, 10], how: 'when it sticks, let go at once and pull again.',
+      get: G => ({ v: Math.round(G.t * 10) / 10, text: `Open in ${G.t.toFixed(1)} seconds` }) },
+    near: () => lift > MAXL * .5 ? 'The window was more than half open.' : '',
     init(G) { G.dbg = () => ({ phase, lift, stuck });  stuckAt = [38 + rnd(10), 78 + rnd(12), 112 + rnd(10)]; },
     update(G, dt) {
       rise = Math.min(1, rise + dt / 34);
@@ -28,14 +32,14 @@ GAMES.sash = onWin => {
       if (!said && G.t > 4) { said = true; vh = AU.say('c4b_20'); }
       if (rise >= 1) { G.fail('The lawn came up to the top of the window. Miss Bingley said it wanted cutting.'); return; }
       if (phase === 'catch') {
-        if (inp.tap) dragX = inp.x;
-        if (inp.down && inRect(inp.sx, inp.sy, { x: CATCH.x - 20, y: CATCH.y - 20, w: CATCH.w + 40, h: CATCH.h + 40 })) {
-          turn = clamp(turn + Math.abs(inp.x - dragX) / 40, 0, 1); dragX = inp.x;
-          if (turn >= 1) { phase = 'lift'; AU.sfx('clink', .8, .8); AU.sfx('crack', .4, 1.4); pop('Click.', CATCH.x + 22, CATCH.y - 8, GOLD); }
-        } else if (tapped() && inRect(inp.x, inp.y, CATCH)) { turn = Math.min(1, turn + .34); AU.sfx('clink', .4, 1.2); if (turn >= 1) { phase = 'lift'; AU.sfx('clink', .8, .8); } }
+        // a swipe turns it, and so do a few taps
+        if (inp.tap) { dragX = inp.x; if (inRect(inp.x, inp.y, CATCH_HIT)) { turn += .25; AU.sfx('clink', .4, 1.2); } }
+        if (inp.down && inRect(inp.sx, inp.sy, CATCH_HIT)) { turn += Math.abs(inp.x - dragX) / 40; dragX = inp.x; }
+        if (turn >= 1) { turn = 1; phase = 'lift'; AU.sfx('clink', .8, .8); AU.sfx('crack', .4, 1.4); pop('Click.', CATCH.x + 22, CATCH.y - 8, GOLD); burst(CATCH.x + 22, CATCH.y + 14, 8); }
         return;
       }
-      if (inp.tap) { dragY = inp.y; if (stuck) { stuck = false; pulls++; } }
+      if (inp.tap) { dragY = inp.y; if (stuck) { stuck = false; AU.sfx('sash', .5, 1.1); } }
+      if (!inp.down && !stuck) lift = Math.max(held, lift - dt * 9); // it is a heavy sash, and slides back, but never past where it last stuck
       if (inp.down) {
         const d = dragY - inp.y; dragY = inp.y;
         if (d > 0) {
@@ -43,7 +47,7 @@ GAMES.sash = onWin => {
           else {
             lift = Math.min(MAXL, lift + d * .8);
             if (Math.random() < dt * 5) AU.sfx('sash', .4, rnd(.95, 1.05));
-            if (stuckAt.length && lift >= stuckAt[0]) { stuckAt.shift(); stuck = true; AU.sfx('crack', .8, .8); shake(1.2, .2); }
+            if (stuckAt.length && lift >= stuckAt[0]) { held = lift = stuckAt.shift(); stuck = true; G.learned(); AU.sfx('crack', .8, .8); shake(1.2, .2); }
           }
         }
       }
@@ -99,6 +103,7 @@ GAMES.sash = onWin => {
         else if (rise > .6) { txt('Miss Bingley, from the sofa:', W / 2, 44, { align: 'center', size: 8, italic: true, color: '#d8c8b0', halo: true }); txt('\u201cIs somebody letting in a draught?\u201d', W / 2, 55, { align: 'center', size: 9, italic: true, color: INK, halo: true }); }
         let msg = phase === 'catch' ? 'Swipe across the brass catch to turn it' : stuck ? (inp.down ? 'It sticks! Let go...' : '...and pull again.') : 'Drag the sash upward';
         txt(msg, W / 2, H - 14, { align: 'center', size: stuck ? 10 : 9, sc: stuck, italic: !stuck, color: stuck ? '#e8b080' : INK, halo: true });
+        if (phase === 'catch') coach('drag', CATCH.x, CATCH.y + 14, CATCH.x + 46, CATCH.y + 14); else if (G.teach && !stuck) coach('drag', W / 2, 300, W / 2, 200);
         if (phase === 'catch') { ctx.save(); ctx.strokeStyle = `rgba(239,228,204,${.4 + .3 * Math.sin(t * 5)})`; ctx.lineWidth = .8; ctx.strokeRect(CATCH.x - 3, CATCH.y - 3, CATCH.w + 6, CATCH.h + 6); ctx.restore(); }
       }
     }

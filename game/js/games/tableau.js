@@ -28,6 +28,9 @@ GAMES.tableau = onWin => {
   }
   // the account; [word] is a blank
   const ACCOUNT = 'In the second set, Mr. Harrington put his [foot] through the floor. His [partner] had the presence of mind to let go his hand. [Sir William] supplied his place. A [carpet] was brought, and the [card-tables] had to be moved. Something put out a [hand] from beneath it. And Mr. Darcy thought me [tolerable].';
+  // what the family says when she puts the wrong word in; the wrong word stands in the gap long enough to be enjoyed
+  const HECKLES = [['MRSB', 'No, no, Lizzy, you are telling it all wrong!'], ['KITTY', 'That is not how Lydia tells it.'], ['MRB', 'I like it better that way. Pray go on.']];
+  let wrongs = 0, heckle = null;
   let phase = 'look', found = {}, chips = [], toks = [], blanks = [], cur = 0, wrongT = 0, wrongChip = -1, lookT = 0, tellT = 0, lastLabel = null;
 
   function layout() {
@@ -65,35 +68,41 @@ GAMES.tableau = onWin => {
     tips: ['The moment the floor gave way, held still. First, LOOK: tap the people and things you remember.',
       'Then TELL it: fill in Elizabeth\'s account by tapping the words you found, in order.'],
     winText: 'She related the adventure with great spirit, and nobody thought of asking what had become of Mr. Harrington.',
-    composureBar: false, winHold: 4,
-    init(G) { G.dbg = () => ({ phase, found, chips, cur, SPOTS, blanks, toks }); },
+    composureBar: false,
+    score: { hi: false, marks: [3, 0], how: 'tell it through without one wrong word.',
+      get: () => ({ v: wrongs, text: wrongs ? `Told with ${wrongs} thing${wrongs > 1 ? 's' : ''} misremembered` : 'Told without one wrong word' }) },
+    init(G) { G.dbg = () => ({ wrongT, phase, found, chips, cur, SPOTS, blanks, toks }); },
     update(G, dt) {
       if (!toks.length) layout();
-      wrongT = Math.max(0, wrongT - dt);
+      wrongT = Math.max(0, wrongT - dt); if (heckle && (heckle.t += dt) > 3.4) heckle = null;
       if (phase === 'look') {
         lookT += dt;
         if (tapped()) {
           // smallest spot under the finger wins
           const hit = SPOTS.filter(s => inRect(inp.x, inp.y, { x: s.x - 4, y: s.y - 4, w: s.w + 8, h: s.h + 8 })).sort((a, b) => a.w * a.h - b.w * b.h)[0];
           if (hit && !found[hit.id]) {
-            found[hit.id] = true; chips.push(hit.word); AU.sfx('quill', .6); lastLabel = { sp: hit, t: 0 };
+            found[hit.id] = true; chips.push(hit.word); G.learned(); AU.sfx('quill', .6, .9 + chips.length * .03); burst(hit.x + hit.w / 2, hit.y + hit.h / 2, 8); lastLabel = { sp: hit, t: 0 };
             if (hit.id === 'hand') { AU.sfx('knock1', .5); shake(.6, .2); }
           } else if (hit) lastLabel = { sp: hit, t: 0 };
+          else if (inp.y > 50) pop(pick(['Only the floor.', 'She does not recall that.', 'Nothing there worth telling.']), inp.x, inp.y - 6, INK);
         }
         if (lastLabel) lastLabel.t += dt;
         const keys = SPOTS.filter(s => s.key).every(s => found[s.id]);
         if (keys && inp.tap && inRect(inp.x, inp.y, BTN_TELL) && tapped()) { phase = 'tell'; AU.sfx('page', .8); chips.sort(() => Math.random() - .5); }
       } else {
         tellT += dt;
-        if (tapped()) {
+        if (tapped() && wrongT <= 0) {
           chips.forEach((c, i) => {
             const r = chipRect(i);
             if (!inRect(inp.x, inp.y, r) || c === null) return;
             const want = blanks[cur].word;
             if (c === want) {
-              blanks[cur].filled = true; chips[i] = null; cur++; AU.sfx('quill', .9);
+              blanks[cur].filled = true; chips[i] = null; cur++; AU.sfx('quill', .9, .9 + cur * .05); burst(blanks[cur - 1].x + 20, 64 + blanks[cur - 1].line * 14, 7);
               if (cur >= blanks.length) { AU.sfx('laugh', .5); G.win(); }
-            } else { wrongT = .6; wrongChip = i; AU.sfx('ui_bad', .5); pop(['No, that was the cotillion.', 'No, that was Lady Lucas.', 'No... though it was very like.'][Math.floor(Math.random() * 3)], W / 2, 206, '#d8a080'); }
+            } else {
+              wrongT = 1.3; wrongChip = i; const h = HECKLES[wrongs++ % HECKLES.length]; heckle = { who: h[0], text: h[1], t: 0 };
+              AU.sfx('ui_bad', .5); sayLine(h[1]);
+            }
           });
         }
       }
@@ -120,7 +129,7 @@ GAMES.tableau = onWin => {
         }
         if (lastLabel && lastLabel.t < 1.6) {
           const sp = lastLabel.sp, a = clamp(1.6 - lastLabel.t, 0, 1);
-          const lab = sp.label + (found[sp.id] ? ': \u201c' + sp.word + '\u201d' : '');
+          const lab = sp.label + (found[sp.id] && sp.label !== sp.word ? ': \u201c' + sp.word + '\u201d' : '');
           const w = measure(lab, { size: 8, italic: true }) + 10;
           const lx = clamp(sp.x + sp.w / 2 - w / 2, 4, W - w - 4), ly = Math.max(46, sp.y - 16);
           box(lx, ly - 9, w, 13, { a });
@@ -130,10 +139,11 @@ GAMES.tableau = onWin => {
           rect(0, 0, W, 44, '#0b0907', .8);
           const nk = SPOTS.filter(s => s.key && found[s.id]).length, tot = SPOTS.filter(s => s.key).length;
           txt('Look. What does she remember?', 8, 15, { size: 9, italic: true, color: INK });
-          txt(`${nk} of ${tot} remembered`, 8, 30, { size: 7.5, sc: true, color: nk >= tot ? GOLD : DIM });
+          txt(`${nk} of ${tot} remembered`, 8, 30, { size: 7.5, sc: true, color: nk >= tot ? GOLD : '#d0c2a4' });
           // chips so far
           let cx = 100;
           for (const c of chips) { const w = measure(c, { size: 7 }) + 8; if (cx + w > W - 4) break; rect(cx, 23, w, 11, 'rgba(201,164,106,.18)'); txt(c, cx + 4, 31, { size: 7, color: INK }); cx += w + 3; }
+          if (G.teach && G.t > 1) { const sp = SPOTS.find(s => s.id === 'hole'); coach('tap', sp.x + sp.w / 2, sp.y + sp.h / 2); }
           if (nk >= tot) button(BTN_TELL, 'Tell it', { pulse: true, size: 10 });
         }
       } else {
@@ -149,13 +159,15 @@ GAMES.tableau = onWin => {
           const isCur = blanks[cur] === tk;
           if (tk.filled) txt(tk.word, tk.x + 5, y, { size: 9.5, italic: true, color: '#7a4a10', shadow: false });
           rect(tk.x, y + 2, tk.w, .8, isCur ? '#a0602a' : '#5a3a1a');
-          if (isCur) rect(tk.x, y - 9, tk.w, 13, '#c9a46a', .25 + .15 * Math.sin(t * 5));
+          if (isCur && wrongT > 0) { txt(chips[wrongChip], tk.x + tk.w / 2, y, { align: 'center', size: 9.5, italic: true, color: '#b03020', shadow: false }); rect(tk.x + 3, y - 3.5, tk.w - 6, .8, '#b03020', clamp(1 - wrongT, 0, 1)); }
+          else if (isCur) rect(tk.x, y - 9, tk.w, 13, '#c9a46a', .25 + .15 * Math.sin(t * 5));
         }
         // the words she found
-        txt('Tap the word that goes in the gap', W / 2, 228, { align: 'center', size: 8, italic: true, color: DIM });
+        txt('Tap the word that goes in the gap', W / 2, 228, { align: 'center', size: 8.5, italic: true, color: INK });
+        if (heckle) bubble(heckle.who, heckle.text, 14, 328, { w: 138, a: clamp(Math.min(heckle.t * 5, (3.4 - heckle.t) * 3), 0, 1) });
         chips.forEach((c, i) => {
           if (c === null) return;
-          const r = chipRect(i), shakeX = wrongChip === i && wrongT > 0 ? Math.sin(wrongT * 40) * 2 : 0;
+          const r = chipRect(i), shakeX = wrongChip === i && wrongT > .8 ? Math.sin(wrongT * 40) * 2 : 0;
           button({ x: r.x + shakeX, y: r.y, w: r.w, h: r.h }, c, { size: 9, sc: false });
         });
       }

@@ -62,7 +62,7 @@ GAMES.devotions = onWin => {
     }
     return n;
   }
-  function candleLight(t) {
+  function deskLight(t) {
     const f = .85 + Math.sin(t * 7) * .05 + Math.sin(t * 13.3) * .04;
     const g = ctx.createRadialGradient(40, 60, 10, 40, 60, 300);
     g.addColorStop(0, `rgba(255,190,110,${.18 * f})`); g.addColorStop(1, 'rgba(0,0,0,.35)');
@@ -79,7 +79,10 @@ GAMES.devotions = onWin => {
     id: 'devotions', title: 'Original Readings', music: 'night', amb: 'fire',
     tips: ['Someone has altered the Devotions in ink. Mary wishes to know what the book said before.',
       'RUB the ink with your crust of bread, and the print shows through. Leave the unaltered directions alone.'],
-    winText: 'There. That is what it said before.', composureBar: false, winHold: 3.2,
+    winText: 'There. That is what it said before.', composureBar: false,
+    score: { hi: false, marks: [45, 26], how: 'rub only the ink, and be quick; he is not a heavy sleeper.',
+      get: G => ({ v: Math.round(G.t), text: `${Math.round(G.t)} seconds${ENTRIES.some(e => e.smudged) ? ', and a smudge' : ', and not a smudge'}` }) },
+    near: () => copied ? `Mary had copied out ${copied} of ${toCopy}.` : '',
     init(G) { G.dbg = () => ({ ENTRIES, copied }); },
     update(G, dt) {
       if (!laid) layout();
@@ -93,7 +96,7 @@ GAMES.devotions = onWin => {
           // rubbing an unaltered direction smudges the print
           for (const e of ENTRIES) if (!e.ink && y > e.y0 && y < e.y1 && x > TX - 4 && x < TX + TW) {
             e.smudge += dist;
-            if (!e.smudged && e.smudge > 140) { e.smudged = true; penalty += 6; AU.sfx('ui_bad', .5); pop('Oh, Lizzy! The print!', W / 2, e.y0 - 4, '#a04030'); }
+            if (!e.smudged && e.smudge > 140) { e.smudged = true; penalty += 6; AU.sfx('ui_bad', .5); pop('Oh, Lizzy! The print!', W / 2, e.y0 - 4, '#ffb09a'); }
           }
         }
         lx = x; ly = y;
@@ -102,11 +105,12 @@ GAMES.devotions = onWin => {
       if (checkT <= 0) {
         checkT = .25;
         for (const e of ENTRIES) if (e.ink && !e.done) {
-          if (inkCount(e) < e.inkStart * .22) {
-            e.done = true; copied++;
+          if (inkCount(e) < e.inkStart * .3) {
+            e.done = true; copied++; G.learned();
+            for (const r of e.rects) burst(r.x + r.w / 2, r.y + 5, 7, '#8a5a20');
             for (const r of e.rects) ictx.clearRect(r.x, r.y, r.w, r.h);
-            AU.sfx('quill', .9); pop('Mary copies it out.', W / 2, e.y0 - 4, '#4a3010');
-            if (copied >= toCopy) { G.win(); setTimeout(() => AU.say('g_mary_thanks'), 500); }
+            AU.sfx('quill', .9, .9 + copied * .07); pop('Mary copies it out.', W / 2, e.y0 - 4, '#ffe0a0');
+            if (copied >= toCopy) { G.win(); AU.say('g_mary_thanks'); }
           }
         }
       }
@@ -118,7 +122,7 @@ GAMES.devotions = onWin => {
       const t = G.t + (G.state === 'intro' ? G.st : 0);
       if (!laid) layout();
       if (IMG.desk_top) ctx.drawImage(IMG.desk_top, 0, 0, W, H);
-      candleLight(t);
+      deskLight(t);
       // the page, close up
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8; paper(PX, PY, PW, PH); ctx.restore();
       paper(PX, PY, PW, PH);
@@ -137,6 +141,7 @@ GAMES.devotions = onWin => {
         // her arm comes in from off the page (s_bread_arm carries the sleeve on past the screen edge, so it never ends in mid-air)
         const k = .85; img('s_bread_arm', inp.x - 22, inp.y - 46 - 260 * k, { s: k });
       }
+      if (G.state === 'play' && G.teach) { const e = ENTRIES.find(e => e.ink && !e.done), r = e && e.rects[0]; if (r) coach('rub', r.x + 4, r.y + 6, r.x + Math.max(30, r.w) - 4, r.y + 6); }
       if (G.state === 'play') {
         rect(0, 0, W, 34, '#0b0907', .7);
         const left = clamp(1 - G.t / LEN, 0, 1);
