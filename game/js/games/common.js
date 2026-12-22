@@ -1,5 +1,11 @@
 // common.js: shared frame for mini-games (instructions, start, win, fail, retry)
 'use strict';
+// speak a mini-game line by its text (the recordings are in DATA.script.game_lines)
+function sayLine(text) {
+  const gl = DATA.script.game_lines || {};
+  for (const k in gl) if (gl[k][1] === text && DATA.vo[k]) return AU.say(k);
+  return null;
+}
 const GAMES = {};
 const FAILS = {};
 

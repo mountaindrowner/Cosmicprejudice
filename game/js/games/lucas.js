@@ -10,7 +10,7 @@ GAMES.lucas = onWin => {
   ];
   const SUITS = ['\u2665', '\u2666', '\u2660', '\u2663'];
   const CW = 40, CH = 58;
-  let room = 0, candles = 2, hand = [], hers = [], trick = 0, mine = 0, theirs = 0, shown = null, played = null, phase = 'deal', T = 0, msg = '', msgT = 0, saidT = 0, smoke = [];
+  let voicedRoom = -1, room = 0, candles = 2, hand = [], hers = [], trick = 0, mine = 0, theirs = 0, shown = null, played = null, phase = 'deal', T = 0, msg = '', msgT = 0, saidT = 0, smoke = [];
   const beats = (a, b, r) => { // does card a beat card b in room r?
     if (r.ribbon && a.v === 'R') return true; if (r.ribbon && b.v === 'R') return false;
     return r.mode === 'low' ? a.v < b.v : a.v > b.v;
@@ -76,6 +76,7 @@ GAMES.lucas = onWin => {
     composureBar: false, winHold: 4.2,
     init(G) { deal(); saidT = 0; G.dbg = () => ({ room, candles, hand, hers, trick, phase, shown, mode: ROOMS[room].mode, ribbon: !!ROOMS[room].ribbon, eight: !!ROOMS[room].eight }); },
     update(G, dt) {
+      if (voicedRoom !== room && saidT < .1) { voicedRoom = room; AU.say('g_ll_' + (room + 1)); }
       T += dt; msgT = Math.max(0, msgT - dt); saidT += dt;
       smoke.forEach(s => { s.t += dt; s.y -= dt * 10; }); smoke = smoke.filter(s => s.t < 2);
       const r = ROOMS[room];

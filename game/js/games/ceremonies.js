@@ -32,6 +32,10 @@ GAMES.ceremonies = onWin => {
   };
   const ruleAt = i => i < 4 ? 1 : i < 8 ? 2 : i < 12 ? 3 : 4; // how many rules are in force
   let idx = 0, inside = [], mistakes = 0, phase = 'enter', T = 0, verdict = null, msg = '', showList = false, newRule = 1;
+  // who says what at the door (index into G0); the second Mrs. Long says it exactly as the first did, and Mr. Yelgnib says it backwards
+  const DOOR_VO = ['g_door_sirw', 'g_door_long', 'g_door_jones', 'g_door_char', 'g_door_bingley', 'g_door_denny', 'g_door_missb', 'g_door_smith', null,
+    'g_door_long', 'g_door_louisa', 'g_door_goulding', 'g_door_kitty', 'g_door_yelgnib', 'g_door_lydia', 'g_door_collins', 'g_door_philips'];
+  let voicedGuest = -1;
   const guest = () => { const g = G0[Math.min(idx, G0.length - 1)]; return { name: g[0], face: g[1], words: g[2], ok: g[3], rule: g[4], bad: g[5], ...(g[6] || {}) }; };
   const BTN_YES = { x: 12, y: 344, w: 92, h: 26 }, BTN_NO = { x: W - 104, y: 344, w: 92, h: 26 }, BTN_LIST = { x: W - 62, y: 214, w: 54, h: 14 };
   function face(g, x, y, sz, a = 1) {
@@ -64,6 +68,7 @@ GAMES.ceremonies = onWin => {
     update(G, dt) {
       T += dt;
       if (showList) { if (tapped()) showList = false; return; }
+      if (phase === 'enter' && voicedGuest !== idx && T > .15) { voicedGuest = idx; const v = DOOR_VO[idx]; if (v) AU.say(v); }
       if (phase === 'enter' && T > .6) { phase = 'wait'; T = 0; if (ruleAt(idx) > newRule - 0 && idx > 0 && [4, 8, 12].includes(idx)) { newRule = ruleAt(idx); AU.sfx('page', .7); } }
       if (phase === 'stamp' && T > 2.4 && mistakes < 3) {
         idx++;

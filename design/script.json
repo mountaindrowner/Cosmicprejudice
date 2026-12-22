@@ -68,6 +68,12 @@
       "c1a_02",
       "N",
       "However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered as the rightful property of some one or other of their daughters."
+     ],
+     [
+      "c1a_02b",
+      "N",
+      "The ladies of Hertfordshire had lately enjoyed a very considerable advantage over the gentleman himself, in knowing, for nearly a fortnight before he knew it, which of two houses he would take. Mrs. Bennet, who had been all that time in possession of Netherfield Park, was extremely glad to be able at last to give it up to him.",
+      "The ladies of Hertfordshire had lately enjoyed a very considerable advantage over the gentleman himself, in knowing, for nearly a fortnight before he knew it, which of two houses he would take. Mrs. Bennet, who had been all that time in possession of Netherfield Park, was extremely glad to be able at last to give it up to him."
      ]
     ]
    },
@@ -126,9 +132,10 @@
       "Elizabeth laughed. Her mother, who had been made very unhappy by a supposition of her own, was obliged to go up stairs and lie down."
      ],
      [
-      "c1a_11",
+      "c1a_11r",
       "N",
-      "Mrs. Bennet had had five daughters in succession. Of late, there had been a circumstance attending each successive birthday which gave her more uneasiness than she chose to own."
+      "The estate of Longbourn was entailed, in default of heirs male, on a distant relation. Mrs. Bennet had had five daughters in succession, and had never quite forgiven her husband for the indifference with which he had received the two last. Of late, however, there had been a circumstance attending each successive birthday which gave her more uneasiness than she chose to own.",
+      "The estate of Longbourn was entailed, in default of heirs male, on a distant relation. Mrs. Bennet had had five daughters in succession, and had never quite forgiven her husband for the indifference with which he had received the two last. Of late, however, there had been a circumstance attending each successive birthday which gave her more uneasiness than she chose to own."
      ],
      [
       "c1a_12",
@@ -183,6 +190,12 @@
         "y": -50
        }
       }
+     ],
+     [
+      "c1a_17",
+      "N",
+      "Mrs. Bennet took up the coffee-pot. Before she could pour out a cup, Elizabeth had stooped to enquire whether they would take tea or coffee.",
+      "[quietly, with a slight pause before the last words] Mrs. Bennet took up the coffee-pot. Before she could pour out a cup, Elizabeth had stooped to enquire whether they would take tea or coffee."
      ]
     ]
    }
@@ -195,11 +208,6 @@
      "MRB"
     ],
     "lines": [
-     [
-      "c1b_01",
-      "N",
-      "Before her mother could pour out a cup, Elizabeth had stooped to enquire whether they would take tea or coffee."
-     ],
      [
       "c1b_02",
       "N",
@@ -226,19 +234,22 @@
     ],
     "lines": [
      [
-      "c2a_01",
+      "c2a_01r",
       "N",
-      "Mr. Bennet paid his visit, and was pronounced by his wife the best father in the world."
+      "Mr. Bennet paid his visit, kept the pleasure of having paid it to himself till he had exhausted every other which the subject afforded, and was pronounced by his wife the best father in the world.",
+      "[drily] Mr. Bennet paid his visit, kept the pleasure of having paid it to himself till he had exhausted every other which the subject afforded, and was pronounced by his wife the best father in the world."
      ],
      [
-      "c2a_02",
+      "c2a_02r",
       "N",
-      "At the Meryton assembly Mr. Bingley danced twice with Jane. He had, however, the additional merit of bringing a friend whose ten thousand a year furnished her mother with a very agreeable employment."
+      "At the Meryton assembly Mr. Bingley danced twice with Jane. Had he done nothing else, his character with Mrs. Bennet would have been established. He had, however, the additional merit of bringing a friend whose ten thousand a year furnished her with a very agreeable employment during the dances in which her eldest daughter was otherwise engaged.",
+      "At the Meryton assembly Mr. Bingley danced twice with Jane. Had he done nothing else, his character with Mrs. Bennet would have been established. He had, however, the additional merit of bringing a friend whose ten thousand a year furnished her with a very agreeable employment during the dances in which her eldest daughter was otherwise engaged."
      ],
      [
-      "c2a_03",
+      "c2a_03r",
       "N",
-      "Mr. Darcy was a fine, tall person, with handsome features and a noble mien. For about half an hour Mrs. Bennet was in some doubt which of her two eldest girls ought to have him."
+      "Mr. Darcy was a fine, tall person, with handsome features and a noble mien. For about half an hour Mrs. Bennet was in some doubt which of her two eldest girls ought to have him. Before supper she would have been very sorry to give him either.",
+      "Mr. Darcy was a fine, tall person, with handsome features and a noble mien. For about half an hour Mrs. Bennet was in some doubt which of her two eldest girls ought to have him. Before supper she would have been very sorry to give him either."
      ]
     ]
    }
@@ -296,9 +307,15 @@
      ],
      [
       "c2a_09",
-      "DARCY",
+      "VOICE",
       "Do pray let me take you to your mother.",
       "[low, urgent but polite] Do pray let me take you to your mother."
+     ],
+     [
+      "c2m_09b",
+      "N",
+      "said a voice at her elbow.",
+      "[quietly] said a voice at her elbow."
      ],
      [
       "c2a_10",
@@ -426,20 +443,16 @@
       "[laughing] My dear Charlotte, if you mean to deprive me of the satisfaction of disliking him, you must find something better to say for him than that he wished me at the other end of the room."
      ],
      [
-      "c3a_05",
+      "c3a_05r",
       "N",
-      "Charlotte laughed and went on with her work. She was taking the grey ribbon off one gown to put it on another."
+      "Charlotte laughed and went on with her work. She was taking the grey ribbon off one gown to put it on another. Lady Lucas thought it a great pity that an article which every unmarried woman was obliged to wear on completing her seven-and-twentieth year should be made of a silk which spotted with the least drop of water.",
+      "Charlotte laughed and went on with her work. She was taking the grey ribbon off one gown to put it on another. Lady Lucas thought it a great pity that an article which every unmarried woman was obliged to wear on completing her seven-and-twentieth year should be made of a silk which spotted with the least drop of water."
      ],
      [
-      "c3a_06",
+      "c3a_06r",
       "N",
-      "The ribbon was called a distinction. It was worn by every unmarried woman on completing her seven-and-twentieth year."
-     ],
-     [
-      "c3a_07",
-      "N",
-      "A lady so distinguished might at any time be called for, and her family, by the terms of a very old agreement to which none of them had been a party, must give her up. Marriage put an end to the claim.",
-      "[evenly, gravely] A lady so distinguished might at any time be called for, and her family, by the terms of a very old agreement to which none of them had been a party, must give her up. Marriage put an end to the claim."
+      "The ribbon was called a distinction. A lady so distinguished might at any time be called for, and her family, by the terms of a very old agreement to which none of them had been a party, must give her up. Marriage put an end to the claim. Lady Lucas, who had formerly been very particular as to the connexions of her sons-in-law, had lately discovered a great deal of merit in several young men whose fathers she could not recollect.",
+      "The ribbon was called a distinction. A lady so distinguished might at any time be called for, and her family, by the terms of a very old agreement to which none of them had been a party, must give her up. Marriage put an end to the claim. Lady Lucas, who had formerly been very particular as to the connexions of her sons-in-law, had lately discovered a great deal of merit in several young men whose fathers she could not recollect."
      ],
      [
       "c3a_08",
@@ -456,6 +469,12 @@
      "CHAR"
     ],
     "lines": [
+     [
+      "c3a_08b",
+      "N",
+      "There was a good deal of company. Jane and Bingley were soon so agreeably engaged, that Elizabeth could attend to them at her leisure.",
+      "There was a good deal of company. Jane and Bingley were soon so agreeably engaged, that Elizabeth could attend to them at her leisure."
+     ],
      [
       "c3a_09",
       "ELIZ",
@@ -476,6 +495,18 @@
       "c3a_12",
       "CHAR",
       "I would have her give him a little encouragement while she can still do it with pleasure."
+     ],
+     [
+      "c3a_12b",
+      "ELIZ",
+      "You would have a woman marry before she knew half the faults of her husband.",
+      "[teasing] You would have a woman marry before she knew half the faults of her husband."
+     ],
+     [
+      "c3a_12c",
+      "CHAR",
+      "With all my heart. She will have opportunities enough of becoming acquainted with the rest.",
+      "[calmly, matter-of-fact] With all my heart. She will have opportunities enough of becoming acquainted with the rest."
      ],
      [
       "c3a_13",
@@ -694,9 +725,10 @@
     ],
     "lines": [
      [
-      "c4b_08",
+      "c4b_08r",
       "N",
-      "On the third evening, Miss Bingley had been enumerating the accomplishments without which a woman could have no pretensions to the name, and had got as far as a thorough knowledge of the modern languages, when Mr. Hurst asked her to ring for tea."
+      "On the third evening Jane was so much better as to allow her sister to be almost easy in the drawing-room. Miss Bingley had been enumerating the accomplishments without which a woman could have no pretensions to the name, and had got as far as a thorough knowledge of the modern languages, when Mr. Hurst asked her to ring for tea.",
+      "On the third evening Jane was so much better as to allow her sister to be almost easy in the drawing-room. Miss Bingley had been enumerating the accomplishments without which a woman could have no pretensions to the name, and had got as far as a thorough knowledge of the modern languages, when Mr. Hurst asked her to ring for tea."
      ],
      [
       "c4b_09",
@@ -736,6 +768,12 @@
       "ELIZ",
       "No. Have you?",
       "[quietly] No. Have you?"
+     ],
+     [
+      "c4b_15b",
+      "N",
+      "He allowed that she had the advantage of him in having given the subject some consideration.",
+      "[drily] He allowed that she had the advantage of him in having given the subject some consideration."
      ]
     ]
    },
@@ -860,9 +898,10 @@
       "He was a clergyman of the Church of England, lately presented to the living of Hunsford, in Kent, by Lady Catherine de Bourgh, to whose excellent judgment he was indebted for his situation, his opinions, and a considerable portion of his sermons."
      ],
      [
-      "c5a_03",
+      "c5a_03r",
       "N",
-      "He arrived the following Monday: five-and-twenty, tall, heavy, and particularly gratified by the height of the rooms."
+      "He arrived the following Monday, was five-and-twenty, tall, heavy, and particularly gratified by the height of the rooms. A comparison of the chimney-pieces with those at Rosings, the seat of his noble patroness Lady Catherine de Bourgh, employed him very pleasantly till dinner.",
+      "[drily] He arrived the following Monday, was five-and-twenty, tall, heavy, and particularly gratified by the height of the rooms. A comparison of the chimney-pieces with those at Rosings, the seat of his noble patroness Lady Catherine de Bourgh, employed him very pleasantly till dinner."
      ],
      [
       "c5a_04",
@@ -1079,6 +1118,301 @@
    "MARY",
    "Thank you, Lizzy.",
    "[quietly] Thank you, Lizzy."
+  ],
+  "g_mm_start": [
+   "MRSB",
+   "Now, Lizzy. Five thousand a year is a very fine thing.",
+   "[eagerly] Now, Lizzy. Five thousand a year is a very fine thing."
+  ],
+  "g_mm_squire": [
+   "MRSB",
+   "A squire! A thousand a year, and his own hounds.",
+   "[delighted] A squire! A thousand a year, and his own hounds."
+  ],
+  "g_mm_sirw": [
+   "MRSB",
+   "Sir William! He was knighted, you know, by the King.",
+   "[impressed] Sir William! He was knighted, you know, by the King."
+  ],
+  "g_mm_bingley": [
+   "MRSB",
+   "Mr. Bingley! Five thousand a year. What a fine thing for our girls!",
+   "[ecstatic] Mr. Bingley! Five thousand a year. What a fine thing for our girls!"
+  ],
+  "g_mm_darcy": [
+   "MRSB",
+   "Mr. Darcy! Ten thousand a year! ...But he is so very proud.",
+   "[thrilled, then sour] Mr. Darcy! Ten thousand a year! ...But he is so very proud."
+  ],
+  "g_mm_nobody": [
+   "MRSB",
+   "Nobody we know. Pass me the lemonade.",
+   "[dismissively] Nobody we know. Pass me the lemonade."
+  ],
+  "g_mm_noface": [
+   "MRSB",
+   "Lizzy, that gentleman has no face. Do not stare; it is not his fault.",
+   "[in a loud whisper] Lizzy, that gentleman has no face. Do not stare; it is not his fault."
+  ],
+  "g_soup_start": [
+   "COLLINS",
+   "A little soup, a little fish. Stir it clockwise, if you please. At Rosings it is always clockwise.",
+   "[pompously] A little soup, a little fish. Stir it clockwise, if you please. At Rosings it is always clockwise."
+  ],
+  "g_soup_widder": [
+   "COLLINS",
+   "Widdershins! Her ladyship would be very much distressed.",
+   "[alarmed] Widdershins! Her ladyship would be very much distressed."
+  ],
+  "g_soup_fish": [
+   "COLLINS",
+   "Now the fish. Her ladyship cannot abide a bone. Draw it out from the head to the tail.",
+   "[solemnly] Now the fish. Her ladyship cannot abide a bone. Draw it out from the head to the tail."
+  ],
+  "g_soup_bones": [
+   "COLLINS",
+   "There will be a few small bones. Her ladyship counts them. Tap each one.",
+   "[anxiously] There will be a few small bones. Her ladyship counts them. Tap each one."
+  ],
+  "g_soup_raw": [
+   "COLLINS",
+   "And a small dish of something raw. I never enquire what. Put it all on the dish.",
+   "[nervously, quickly] And a small dish of something raw. I never enquire what. Put it all on the dish."
+  ],
+  "g_ll_1": [
+   "LADYL",
+   "Shall we have a little game, Miss Eliza? Only for counters.",
+   "[kindly] Shall we have a little game, Miss Eliza? Only for counters."
+  ],
+  "g_ll_2": [
+   "LADYL",
+   "In this room the ribbon beats all. Everybody knows that.",
+   "[pleasantly] In this room the ribbon beats all. Everybody knows that."
+  ],
+  "g_ll_3": [
+   "LADYL",
+   "Here the low card wins. It always has. Your mother knew.",
+   "[softly] Here the low card wins. It always has. Your mother knew."
+  ],
+  "g_ll_4": [
+   "LADYL",
+   "You may not hold the eight, my dear. It is not done.",
+   "[very quietly, sweetly] You may not hold the eight, my dear. It is not done."
+  ],
+  "g_door_sirw": [
+   "SIRW",
+   "A very good evening to you! A very good evening!",
+   "[effusively] A very good evening to you! A very good evening!"
+  ],
+  "g_door_long": [
+   "LONG",
+   "Good evening. Is it very crowded?",
+   "[mildly] Good evening. Is it very crowded?"
+  ],
+  "g_door_jones": [
+   "M1",
+   "I am the apothecary. I am sure I am expected.",
+   "[stiffly] I am the apothecary. I am sure I am expected."
+  ],
+  "g_door_char": [
+   "CHAR",
+   "Good evening. Has my father come in?",
+   "Good evening. Has my father come in?"
+  ],
+  "g_door_bingley": [
+   "BINGLEY",
+   "Good evening! What a capital room!",
+   "[cheerfully] Good evening! What a capital room!"
+  ],
+  "g_door_denny": [
+   "M4",
+   "Good evening.",
+   "[a little damp, oddly flat] Good evening."
+  ],
+  "g_door_missb": [
+   "MISSB",
+   "I suppose this is the assembly.",
+   "[disdainfully] I suppose this is the assembly."
+  ],
+  "g_door_smith": [
+   "M3",
+   "Do you not know me?",
+   "[hollow, puzzled] Do you not know me?"
+  ],
+  "g_door_louisa": [
+   "LOUISA",
+   "Good evening.",
+   "[languidly] Good evening."
+  ],
+  "g_door_goulding": [
+   "M3",
+   "Evening. Is there cards?",
+   "[gruffly] Evening. Is there cards?"
+  ],
+  "g_door_kitty": [
+   "KITTY",
+   "Lydia has my ribbon!",
+   "[whining] Lydia has my ribbon!"
+  ],
+  "g_door_lydia": [
+   "LYDIA",
+   "La! Are the officers come?",
+   "[excitedly] La! Are the officers come?"
+  ],
+  "g_door_collins": [
+   "COLLINS",
+   "I have the honour to be a clergyman of the Church of England.",
+   "[pompously] I have the honour to be a clergyman of the Church of England."
+  ],
+  "g_door_philips": [
+   "M2",
+   "Good evening, good evening.",
+   "[jovially] Good evening, good evening."
+  ],
+  "g_gos_0": [
+   "F1",
+   "Five thousand a year!",
+   "[gossiping] Five thousand a year!"
+  ],
+  "g_gos_1": [
+   "M1",
+   "Is the floor quite safe?",
+   "[uneasily] Is the floor quite safe?"
+  ],
+  "g_gos_2": [
+   "F2",
+   "I never dance before supper.",
+   "[primly] I never dance before supper."
+  ],
+  "g_gos_3": [
+   "F1",
+   "Tolerable, he said. Tolerable!",
+   "[scandalised] Tolerable, he said. Tolerable!"
+  ],
+  "g_gos_4": [
+   "M2",
+   "Mrs. Long had very good cards.",
+   "Mrs. Long had very good cards."
+  ],
+  "g_gos_5": [
+   "F2",
+   "Who is that by the wall?",
+   "[in a low voice] Who is that by the wall?"
+  ],
+  "g_gos_6": [
+   "M3",
+   "The punch is quite warm.",
+   "[complaining] The punch is quite warm."
+  ],
+  "g_gos_7": [
+   "F1",
+   "Twice! He danced with her twice!",
+   "[breathlessly] Twice! He danced with her twice!"
+  ],
+  "g_gos_8": [
+   "M2",
+   "I am sure I counted them in.",
+   "[puzzled] I am sure I counted them in."
+  ],
+  "g_gos_9": [
+   "M3",
+   "Mind the carpet.",
+   "[warningly] Mind the carpet."
+  ],
+  "g_ym_0": [
+   "MRSB",
+   "Lizzy, tell your father he must call on Mr. Bingley the very moment he comes.",
+   "Lizzy, tell your father he must call on Mr. Bingley the very moment he comes."
+  ],
+  "g_ym_1": [
+   "MRB",
+   "Your mother is very anxious that I should visit Netherfield. Ought I to be anxious too?",
+   "Your mother is very anxious that I should visit Netherfield. Ought I to be anxious too?"
+  ],
+  "g_ym_2": [
+   "N",
+   "Kitty is coughing again. She says she does not cough for her own amusement.",
+   "Kitty is coughing again. She says she does not cough for her own amusement."
+  ],
+  "g_ym_3": [
+   "N",
+   "Something knocks three times beneath the breakfast table.",
+   "Something knocks three times beneath the breakfast table."
+  ],
+  "g_ym_4": [
+   "LYDIA",
+   "Lizzy, may I borrow your grey ribbon for the assembly?",
+   "Lizzy, may I borrow your grey ribbon for the assembly?"
+  ],
+  "g_ym_5": [
+   "MRSB",
+   "Mrs. Long has two nieces. Two! Say something cutting about them.",
+   "Mrs. Long has two nieces. Two! Say something cutting about them."
+  ],
+  "g_ym_6": [
+   "N",
+   "Mary would like to play the pianoforte to the company. All of it.",
+   "Mary would like to play the pianoforte to the company. All of it."
+  ],
+  "g_ym_7": [
+   "MRB",
+   "If I were to die to-morrow, my dear, would Mr. Collins turn you all out?",
+   "If I were to die to-morrow, my dear, would Mr. Collins turn you all out?"
+  ],
+  "g_ym_8": [
+   "MRSB",
+   "My nerves, Lizzy! Fetch my salts this instant.",
+   "My nerves, Lizzy! Fetch my salts this instant."
+  ],
+  "g_ym_9": [
+   "N",
+   "Jane says she does not care for Mr. Bingley at all. Not in the least.",
+   "Jane says she does not care for Mr. Bingley at all. Not in the least."
+  ],
+  "g_ym_10": [
+   "N",
+   "A chair at the end of the table has moved an inch nearer the fire.",
+   "A chair at the end of the table has moved an inch nearer the fire."
+  ],
+  "g_ym_11": [
+   "MRSB",
+   "We must have Mr. Bingley to dine. Four courses. No, five!",
+   "We must have Mr. Bingley to dine. Four courses. No, five!"
+  ],
+  "g_ym_12": [
+   "N",
+   "Lydia means to dance every dance, and with officers only.",
+   "Lydia means to dance every dance, and with officers only."
+  ],
+  "g_ym_13": [
+   "N",
+   "The cream jug, untouched, is found to be empty.",
+   "The cream jug, untouched, is found to be empty."
+  ],
+  "g_ym_14": [
+   "MRB",
+   "The thing under the floor has knocked every morning since Michaelmas. It is more regular than the post, and far better company.",
+   "The thing under the floor has knocked every morning since Michaelmas. It is more regular than the post, and far better company."
+  ],
+  "g_ym_15": [
+   "MRSB",
+   "Kitty's door has been breathing again. Tell her to keep it shut, Lizzy; it lets all the warm out.",
+   "Kitty's door has been breathing again. Tell her to keep it shut, Lizzy; it lets all the warm out."
+  ],
+  "g_ym_16": [
+   "LONG",
+   "The old people never called it Netherfield Park, you know. Only the Nether Field. The low one. They never put cows in it.",
+   "The old people never called it Netherfield Park, you know. Only the Nether Field. The low one. They never put cows in it."
+  ],
+  "g_ym_17": [
+   "MRB",
+   "I have called on Mr. Bingley. Now we shall have no peace at all.",
+   "I have called on Mr. Bingley. Now we shall have no peace at all."
+  ],
+  "g_door_yelgnib": [
+   "BINGLEY",
+   "Good evening! What a capital room!",
+   "(the Bingley line, reversed)"
   ]
  },
  "extra_voices": {

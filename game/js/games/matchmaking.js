@@ -22,7 +22,7 @@ GAMES.matchmaking = onWin => {
     const r = stranger ? 13 : TIERS[tier].r;
     balls.push({ tier, x, y, px: x - vx, py: y - vy, r, stranger, born: 0, sink: 0 });
   }
-  function say(text, who) { banner = { text, who, t: 0 }; }
+  function say(text, who) { banner = { text, who, t: 0 }; sayLine(text); }
   function token(b, x, y, r) {
     ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
     if (b.stranger) {

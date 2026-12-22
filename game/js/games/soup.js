@@ -12,7 +12,7 @@ GAMES.soup = onWin => {
   let bits = [], held = null, covered = 0;
   const FISH = { x: W / 2 - 83, y: 166, w: 166, h: 83 }, SPINE_Y = 207, HEAD_X = 64, TAIL_X = 160;
   const DISH = { x: W / 2, y: 206, r: 30 };
-  function say(text) { said = text; saidT = 0; }
+  function say(text) { said = text; saidT = 0; sayLine(text); }
   function stamp(text) { pop(text, W / 2, 120, GOLD); AU.sfx('ui_good', .6); }
   function nextStep() {
     step++; T = 0;

@@ -32,7 +32,7 @@ GAMES.yesmama = onWin => {
   const LONG = ['LONG', 'The old people never called it Netherfield Park, you know. Only the Nether Field. The low one. They never put cows in it.', ['Not at breakfast, Mrs. Long', [0, .05, .05, -.1]], ['Whyever not?', [.1, -.05, 0, .2]]];
   const FINAL = ['MRB', 'I have called on Mr. Bingley. Now we shall have no peace at all.', ['Oh, Papa!', [0, 0, 0, 0]], ['How good you are!', [0, 0, 0, 0]]];
   const NEED = 10;
-  let g = [.5, .5, .5, .5], deck = [], card = null, n = 0, dx = 0, dragging = false, sx0 = 0, fly = 0, flyDir = 0, flash = [0, 0, 0, 0], ended = false;
+  let voicedCard = null, g = [.5, .5, .5, .5], deck = [], card = null, n = 0, dx = 0, dragging = false, sx0 = 0, fly = 0, flyDir = 0, flash = [0, 0, 0, 0], ended = false;
 
   function deal() {
     if (n >= NEED) card = FINAL;
@@ -61,6 +61,7 @@ GAMES.yesmama = onWin => {
     winText: 'Mr. Bennet paid his visit. Nothing else of consequence happened, apart from the floor.', composureBar: false, winHold: 2.4,
     init(G) { deal(); G.dbg = () => ({ g, card, n }); },
     update(G, dt) {
+      if (card && card !== voicedCard) { voicedCard = card; sayLine(card[1]); }
       for (let i = 0; i < 4; i++) flash[i] = Math.max(0, flash[i] - dt * 1.5);
       if (fly > 0) { fly += dt * 3.2; if (fly >= 1 && !ended) deal(); return; }
       if (ended) return;

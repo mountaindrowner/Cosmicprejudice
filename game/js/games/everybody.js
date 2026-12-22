@@ -109,7 +109,7 @@ GAMES.everybody = onWin => {
           if (count() === FIND.length) G.win();
           else if (unlocked() && !found.extra && f.id !== 'extra') pop('Twenty-nine came in. Count again.', W / 2, 60, '#e0b090');
         } else if (f && f.last) { pop('\u201cHe is not on anybody\u2019s list.\u201d', inp.x, inp.y - 14, DIM); AU.sfx('whisper', .5); }
-        else if (p && !p.item) { pop(GOSSIP[Math.floor(R() * GOSSIP.length)], clamp(inp.x, 50, W - 50), inp.y - 14, INK); AU.sfx('ui_tap', .3); }
+        else if (p && !p.item) { { const gi = Math.floor(R() * GOSSIP.length); pop(GOSSIP[gi], clamp(inp.x, 50, W - 50), inp.y - 14, INK); AU.say('g_gos_' + gi); } AU.sfx('ui_tap', .3); }
       }
     },
     draw(G) {
