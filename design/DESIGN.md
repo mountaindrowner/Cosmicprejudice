@@ -36,6 +36,19 @@ out. It waits politely at the edge of the frame.
 | SFX | ElevenLabs sound effects: knocks, glass, water, chandeliers, clocks |
 | Text | A period serif for dialogue and narration, on a paper-coloured box |
 
+### Picture rules
+
+1. **Nothing is cut off.** No sprite shows a half-object at the edge of its image: half a spoon, the rim of the next
+   plate, a sleeve that stops in mid-air. The build (`tools/build_assets.py` with `tools/edge_clean.py`) removes any
+   separate piece touching a sprite's edge and reports a main object that touches it. An arm or sleeve that has to
+   leave the picture is carried on past the edge of the screen (see `s_bread_arm`), never left ending in the air.
+   Head-and-shoulders busts are allowed to meet the bottom edge only when they are drawn inside a frame.
+2. **Everything is in proportion.** People are sized against the room's own furniture: a standing adult is about
+   1.7 chair-heights at the depth where they stand, smaller further back. Props sit on the furniture they belong on
+   (a platter fits on its table; nobody sits at a desk on top of a card table). When a game needs big props, use a
+   close-up of the table instead of enlarging the props over a room picture.
+3. **Check by looking.** After placing anything new, take a screenshot at phone size and look for both of the above.
+
 ## Structure: 3 volumes, 19 chapters, 13 mini-games
 
 Each chapter: title card → voiced cutscene → (mini-game) → voiced cutscene.

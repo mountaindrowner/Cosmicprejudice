@@ -133,7 +133,10 @@ GAMES.devotions = onWin => {
       }
       if (ink) ctx.drawImage(ink, 0, 0, W * Q, H * Q, 0, 0, W, H);
       // the hand with the bread
-      if (G.state === 'play' && inp.down) img('s_bread', inp.x - 22, inp.y - 46, { s: .85 });
+      if (G.state === 'play' && inp.down) {
+        // her arm comes in from off the page (s_bread_arm carries the sleeve on past the screen edge, so it never ends in mid-air)
+        const k = .85; img('s_bread_arm', inp.x - 22, inp.y - 46 - 260 * k, { s: k });
+      }
       if (G.state === 'play') {
         rect(0, 0, W, 34, '#0b0907', .7);
         const left = clamp(1 - G.t / LEN, 0, 1);

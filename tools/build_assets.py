@@ -34,7 +34,19 @@ for i, v in enumerate([0, 1, 2, 5, 7, 9, 13, 15]): sprites[f"crowd_l{i}"] = f"cr
 for i, v in enumerate([0, 1, 3, 4, 5, 9, 11, 15]): sprites[f"crowd_g{i}"] = f"crowd_gent_{v}"
 sprites.update({"crowd_l_jane": "crowd_lady_12", "s_footstool": "s_footstool_5", "s_tureen": "s_tureen_0",
                 "s_fish": "s_fish_1", "s_dish": "s_dish_0", "s_cloche": "s_cloche_0", "lucas_bust": "lucas_bust_3"})
-for k, v in sprites.items(): cp(os.path.join(A, "art", v + ".png"), os.path.join(G, "img", k + ".png"))
+# Rule: a sprite never shows anything cut off at the edge of its own image (see tools/edge_clean.py).
+# Separate pieces touching the edge are removed; a main object touching it is reported unless listed here.
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from edge_clean import clean, extend_diagonal
+EDGE_OK = {"t_curate", "t_officer", "t_attorney", "t_squire",        # head-and-shoulders, always drawn inside a frame
+           "s_darcy", "s_partner", "charlotte_seated",               # only feet or hat touch: nothing missing
+           "s_bread"}                                                # the arm is carried off the page: s_bread_arm
+for k, v in sprites.items():
+    src, dst = os.path.join(A, "art", v + ".png"), os.path.join(G, "img", k + ".png")
+    if os.path.exists(dst) and os.path.getmtime(dst) > max(os.path.getmtime(src), os.path.getmtime(__file__)): continue
+    for n in clean(src, dst, k, allow_edge=k in EDGE_OK): print(n)
+extend_diagonal(os.path.join(G, "img", "s_bread.png"), os.path.join(G, "img", "s_bread_arm.png"))
+sprites["s_bread_arm"] = "s_bread"
 # walker frames (if present)
 wk = sorted(glob.glob(os.path.join(A, "art/walker/*.png")))[8:]
 for i, f in enumerate(wk): cp(f, os.path.join(G, "img", f"walk{i:02d}.png"))
