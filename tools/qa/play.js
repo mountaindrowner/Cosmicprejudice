@@ -1,10 +1,11 @@
 // Test players for the mini-games. Each plays with a real pointer, from the instructions card to the result.
 //   (cd game && python3 -m http.server 8765 &) ; node tools/qa/play.js [--slow] [--runs N] [--shots dir] [game ids...]
 // --slow plays like somebody who has never held a game before: a second or so of thought before every move, and some mistakes.
+// --from N begins at that room (or course) of the game, and stops at the end of it.
 // --rough makes stray swipes, taps, key presses, second fingers and pauses for the first twenty seconds. Whatever they do, the game must still come to an end.
 const { chromium } = require('playwright');
 const args = process.argv.slice(2), opt = f => { const i = args.indexOf(f); return i < 0 ? null : args.splice(i, 2)[1]; }, flag = f => { const i = args.indexOf(f); return i >= 0 && !!args.splice(i, 1); };
-const SHOTS = opt('--shots'), RUNS = +(opt('--runs') || 1), SLOW = flag('--slow'), ROUGH = flag('--rough');
+const FROM = opt('--from'), SHOTS = opt('--shots'), RUNS = +(opt('--runs') || 1), SLOW = flag('--slow'), ROUGH = flag('--rough');
 const sleep = ms => new Promise(r => setTimeout(r, ms)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const think = () => sleep(SLOW ? 700 + Math.random() * 900 : 220 + Math.random() * 160), slipUp = p => SLOW && Math.random() < p;
 const BOTS = {
@@ -23,14 +24,14 @@ const BOTS = {
     const st = d.balls.find(b => b.stranger && !b.sink); if (st && !SLOW) { await p.tap(st.x, st.y); return sleep(200); }
     if (st && Math.random() < .4) { await p.tap(st.x, st.y); return sleep(200); }
     if (d.cool > 0) return sleep(80); await think();
-    const same = d.balls.filter(b => !b.stranger && b.tier === d.next && !d.balls.some(o => o !== b && Math.abs(o.x - b.x) < o.r * .8 && o.y < b.y)).sort((a, b) => a.y - b.y)[0];
+    const same = d.balls.filter(b => !b.stranger && b.tier === d.next.tier && b.sex !== d.next.sex && !d.balls.some(o => o !== b && Math.abs(o.x - b.x) < o.r * .8 && o.y < b.y)).sort((a, b) => a.y - b.y)[0];
     const x = same && !slipUp(.25) ? same.x : 24 + Math.random() * 168; await p.drag([[x, 70], [x, 72]]); await sleep(SLOW ? 500 : 900);
   },
   async tableau(p, d) {
     await think();
-    if (d.phase === 'look') { const s = d.SPOTS.find(s => s.key && !d.found[s.id]); return s ? p.tap(s.x + s.w / 2, s.y + s.h / 2) : p.tap(177, 12); }
-    d = await p.dbg(); if (d.wrongT > 0) return; const live = d.chips.map((c, i) => c && i).filter(i => i !== null && i !== false);
-    const i = slipUp(.25) ? live[0] : d.chips.indexOf(d.blanks[d.cur].word); await p.tap(41 + i % 3 * 66, 250 + Math.floor(i / 3) * 26);
+    if (d.phase === 'look') { const s = d.SPOTS.find(s => s.key && !d.found[s.id]); return p.tap(...(s ? s.mid : d.TELL)); }
+    d = await p.dbg(); if (d.wrongT > 0 || d.cur >= d.blanks.length) return; const live = d.chips.map((c, i) => c ? i : -1).filter(i => i >= 0);
+    await p.tap(...d.chipAt[slipUp(.25) ? live[0] : d.chips.indexOf(d.blanks[d.cur].word)]);
   },
   async parlour(p, d) {
     if (d.phase === 'spot') {
@@ -64,38 +65,48 @@ const BOTS = {
     if (d.roots.length) { if (SLOW) await sleep(250); if (slipUp(.2)) return sleep(500); await p.tap(d.roots[0].x, d.roots[0].y + 8); return sleep(60); }
     await think(); const k = slipUp(.2) ? 1 - d.next : d.next, x = [80, 144][k]; let y = 352 - (k ? d.R : d.L); await p.down(x, y); const to = y - 34; while (y > to) { y -= 3; await p.move(x, y); await sleep(SLOW ? 34 : 18); } await p.up(); if (SLOW) await sleep(250);
   },
-  async devotions(p, d) {
-    const e = d.ENTRIES.find(e => e.ink && !e.done); if (!e) return sleep(200);
-    for (const r of e.rects) { await think(); const pts = []; for (let k = 0; k < (SLOW ? 2 : 1); k++) for (let row = 0; row < 2; row++) for (let i = 0; i <= r.w; i += 4) pts.push([row ? r.x + r.w - i : r.x + i, r.y + 3 + row * 6]); await p.drag(pts, SLOW ? 25 : 9); }
-    await sleep(300);
+  async devotions(p, d) { // sees where his round will take him for the next nine seconds, and finds a way about the room that is never in his light
+    const q = await p.evaluate(slow => { const d = __G.dbg(), { me, he, r } = d, S = 6, V = 54 * (slow ? .8 : .94), dt = S / V, N = Math.round(9 / dt); if (['read', 'caught', 'enter'].includes(d.phase)) return 'tap'; if (d.phase !== 'play') return null;
+      if (he.mode === 'listen' || he.mode === 'stop' && (!slow || he.t > .5)) return null; const goal = d.got ? r.door : r.leaf, fut = []; let x = he.x, y = he.y, i = he.i, k = he.d, path = he.path.map(a => a.slice());
+      for (let n = 0; n <= N; n++) { fut.push([x, y]); let left = r.speed * (he.mode === 'come' ? 1.35 : 1) * dt; if (he.mode === 'look') left = 0; while (left > .01) { if (!path.length) { if (he.mode === 'come') break; path = [r.walk[i]]; } const [a, b] = path[0], D = Math.hypot(a - x, b - y), m = Math.min(D, left); if (D > .01) { x += (a - x) / D * m; y += (b - y) / D * m; } left -= m; if (D <= m + .01) { path.shift(); if (!path.length && he.mode !== 'come') { const L = r.walk.length; if (r.loop) i = (i + k + L) % L; else { if (i + k < 0 || i + k >= L) k = -k; i += k; } } if (D < .01) left -= .01; } } }
+      const gw = 40, key = (a, b) => b * gw + a, at = c => [me.x + (c % gw - 20) * S, me.y + (Math.floor(c / gw) - 70) * S], ok = new Map(), free = c => { if (!ok.has(c)) { const [a, b] = at(c); ok.set(c, d.free(a, b) && !r.boards.some(q => Math.abs(a - q[0]) < 12 && Math.abs(b - q[1]) < 6)); } return ok.get(c); }, DIR = [0, 1, -1, gw, -gw, gw + 1, gw - 1, -gw + 1, -gw - 1];
+      const start = key(20, 70); ok.set(start, true); const far = new Map(), g = []; for (let c = 0; c < gw * 140; c++) { const [a, b] = at(c); if (Math.hypot(a - goal[0], b - goal[1]) < 9 && free(c)) { far.set(c, 0); g.push(c); } } for (let h = 0; h < g.length; h++) for (const o of DIR.slice(1, 5)) { const c = g[h] + o; if (!far.has(c) && free(c)) { far.set(c, far.get(g[h]) + 1); g.push(c); } }
+      const safe = (c, n) => { const [a, b] = at(c), [u, v] = fut[n]; return Math.hypot(a - u, (b - v) * 1.12) > r.r + (slow ? 2 : 5); }; let layer = new Map([[start, null]]); const all = [layer]; let end = null, best = 1e9;
+      for (let n = 1; n <= N && end === null; n++) { const nx = new Map(); for (const c of layer.keys()) for (const o of DIR) { const e = c + o; if (nx.has(e) || !free(e) || !safe(e, n) && !(n < 5 && !safe(start, 0))) continue; nx.set(e, c); if (far.get(e) === 0) { end = [n, e]; break; } } all.push(nx); layer = nx; if (!nx.size) break; }
+      if (end === null) { const n = all.length - 1; if (n < N) return [me.x + (me.x - he.x), me.y + (me.y - he.y)]; for (const c of layer.keys()) { const f = far.get(c) ?? 999; if (f < best) { best = f; end = [n, c]; } } } if (!end) return null; let [n, c] = end; while (n > 2) { c = all[n].get(c); n--; } return c === start ? null : at(c); }, SLOW);
+    if (q === 'tap') { if (p.held) { await p.up(); p.held = false; } await sleep(500); return p.tap(108, 300); }
+    if (!q) { if (p.held) { await p.up(); p.held = false; } return sleep(60); }
+    if (!p.held) { await p.down(...q); p.held = true; } else await p.move(...q); await sleep(SLOW ? 140 : 40);
   },
   async everybody(p, d) {
     const f = d.FIND.find(f => !d.found[f.id] && (!f.last || d.unlocked)); if (!f) return sleep(200);
-    await think(); if (SLOW) await sleep(4000);
-    const ty = f.id === 'earring' ? f.y : f.y - f.h * .6;
-    for (let k = 0; k < 6; k++) { d = await p.dbg(); const mx = clamp(d.camX - clamp(f.x - 108, 0, 232), -90, 90), my = clamp(d.camY - clamp(ty - 167, 0, 266), -140, 140); if (Math.abs(mx) + Math.abs(my) < 8) break; await p.drag([[108, 170], [108 + mx / 2, 170 + my / 2], [108 + mx, 170 + my]], 40); }
-    d = await p.dbg(); await p.tap(f.x - d.camX, ty - d.camY); await sleep(200);
+    await think(); if (SLOW) await sleep(4000); const look = q => { const f = q.FIND.find(g => g.id === (q0 || {}).id) || q.FIND[0]; return [f.x, f.id === 'earring' ? f.y : f.y - f.h * .6]; }, q0 = f;
+    for (let k = 0; k < 6; k++) { d = await p.dbg(); const [fx, ty] = look(d), mx = clamp(d.camX - clamp(fx - 108, 0, 232), -90, 90), my = clamp(d.camY - clamp(ty - 167, 0, 266), -140, 140); if (Math.abs(mx) + Math.abs(my) < 26) break; await p.drag([[108, 170], [108 + mx / 2, 170 + my / 2], [108 + mx, 170 + my]], 30); }
+    d = await p.dbg(); const [fx, ty] = look(d); await p.tap(fx - d.camX, ty - d.camY); await sleep(200);
   },
   async lucas(p, d) {
-    if (d.phase !== 'you') return sleep(120); await think();
+    if (['news', 'again', 'after'].includes(d.phase)) { await sleep(SLOW ? 1800 : 500); return p.tap(108, 330); } if (d.phase !== 'you') return sleep(120); await think();
     const idx = [0, 1, 2].filter(i => !d.hand[i].used), forced = d.eight ? idx.find(i => d.hand[i].v === 8) : undefined;
     const beats = (a, b) => d.ribbon && a.v === 'R' ? true : d.ribbon && b.v === 'R' ? false : d.mode === 'low' ? a.v < b.v : a.v > b.v;
     let best = forced; if (best === undefined) {
       if (SLOW) { const w = idx.filter(i => beats(d.hand[i], d.shown)), from = w.length ? w : idx; best = from[Math.floor(Math.random() * from.length)]; } // beats her card if she can, and thinks no further
       else { const next = d.hers[d.trick + 1], val = i => (beats(d.hand[i], d.shown) ? 2 : 0) + (next && idx.some(j => j !== i && beats(d.hand[j], next)) ? 1 : 0); best = idx.sort((a, b) => val(b) - val(a))[0]; }
     }
-    await p.tap(60 + best * 48, 320);
+    await p.tap(...d.handAt[best]);
   },
   async soup(p, d) {
-    if (d.step === 0) {
-      await p.down(158, 196); let a = 0; for (let k = 0; k < 900; k++) { d = await p.dbg(); if (d.step) break; if (d.hush > 0) { if (SLOW && d.hush > 3.6) a += .1; else { await sleep(60); continue; } } else a += .16 * (slipUp(.02) ? -d.dir : d.dir); await p.move(108 + 50 * Math.cos(a), 196 + 50 * Math.sin(a)); await sleep(SLOW ? 30 : 12); } return p.up();
+    if (d.over) return sleep(100);
+    if (d.step < d.soups) {
+      if (d.want.length) { await think(); if (slipUp(.1)) await p.tap(...Object.values(d.jars[0]).slice(1)); const j = d.jars.find(j => j.n === d.want[0]); await p.tap(j.x, j.y); return sleep(150); }
+      const at = a => [108 + 44 * Math.cos(a), 184 + 44 * Math.sin(a)]; let a = Math.random() * 6; await p.down(...at(a)); const s0 = d.step;
+      for (let k = 0; k < 900; k++) { d = await p.dbg(); if (d.step !== s0 || d.over || d.want.length) break; if (d.hush > 0) { if (SLOW && k % 60 < 7) a += .1; else { await sleep(60); continue; } } else a += .16 * (slipUp(.02) ? -d.dir : d.dir); await p.move(...at(a)); await sleep(SLOW ? 30 : 12); } return p.up();
     }
-    await think();
-    if (d.step === 1) { if (d.fishDone) { const b = d.small.find(b => !b.got); return b ? p.tap(b.x, b.y) : null; } const pts = []; for (let x = 66; x <= 172; x += 4) pts.push([x, 207]); return p.drag(pts, 14); }
-    if (d.covered) return sleep(200); const off = d.bits.find(b => !b.on); if (!off) return p.tap(108, 290);
-    d = await p.dbg(); const b = d.bits.find(b => !b.on); if (b) await p.drag([[b.x, b.y], [(b.x + 108) / 2, (b.y + 206) / 2], [108, 206]], 40);
+    await think(); const f = d.fish;
+    if (f) { if (d.drawn) { d = await p.dbg(); const b = d.small.find(b => !b.got && !b.dip); return b ? p.tap(b.x, b.y) : sleep(100); } const from = f.from > 0 ? f.head : f.tail, len = (f.tail - f.head) * f.from, pts = []; for (let i = 0; i <= 26; i++) pts.push([from + len * i / 25, f.sy]); return p.drag(pts, SLOW ? 60 : 40); }
+    if (d.covered) return sleep(200); d = await p.dbg(); const b = d.bits.find(b => !b.on); if (!b) return p.tap(...d.COVER);
+    const n = d.bits.indexOf(b), to = [108 + Math.cos(n) * 12, 192 + Math.sin(n) * 12]; await p.drag([[b.x, b.y], [(b.x + to[0]) / 2, (b.y + to[1]) / 2], to], 40);
   },
-  async ceremonies(p, d) { if (d.phase === 'stamp') { await sleep(500); return p.tap(108, 270); } if (d.phase !== 'wait') return sleep(80); await think(); if (SLOW) await sleep(1500); const yes = slipUp(.12) ? !d.ok : d.ok; await p.tap(yes ? 58 : 158, 357); await sleep(150); },
+  async ceremonies(p, d) { if (d.phase === 'stamp' || d.phase === 'news') { await sleep(SLOW ? 1500 : 600); return p.tap(108, 200); } if (d.phase !== 'wait') return sleep(80); await think(); if (SLOW) await sleep(1500); const yes = slipUp(.12) ? !d.ok : d.ok; await p.tap(yes ? 58 : 158, 362); await sleep(150); },
 };
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let bad = 0;
@@ -117,11 +128,11 @@ const BOTS = {
     p.drag = async (pts, ms = 20) => { await p.down(...pts[0]); for (const q of pts.slice(1)) { await p.move(...q); await sleep(ms); } await p.up(); };
     await p.goto('http://localhost:8765/?game=' + id); await p.waitForFunction(() => window.__G, null, { timeout: 60000 }); await sleep(700);
     const by = await p.evaluate(() => { const l = __G.cfg.tips.flatMap(s => wrap(s, 168, { size: 9, italic: true }).concat([''])); const h = 76 + l.length * 11; return Math.round(H / 2 - h / 2) + h - 20; });
-    await p.tap(108, by); await sleep(100); let k = 0, st, shot = 0, shots = 0; const t0 = Date.now();
-    while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < 240000) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; if (ROUGH && Date.now() - t0 < 20000 && Math.random() < .5) await rough(p); await BOTS[id](p, await p.dbg()); }
+    await p.tap(108, by); await sleep(100); if (FROM !== null) await p.evaluate(n => __G.dbg(+n), FROM); let k = 0, st, shot = 0, shots = 0; const t0 = Date.now();
+    while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < 240000) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; if (ROUGH && Date.now() - t0 < 20000 && Math.random() < .5) await rough(p); const d = await p.dbg(), n = d.room ?? d.step ?? d.idx; if (FROM !== null && n !== undefined && n !== +FROM) break; await BOTS[id](p, d); }
     await sleep(3000); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_end.png` });
     const r = await p.evaluate(() => ({ s: __G.state, t: __G.t, r: __G.result, m: __G.msg })); if (r.s === 'intro') err('never began');
-    console.log(`${id.padEnd(12)} ${r.s.padEnd(5)} ${r.t.toFixed(0).padStart(4)}s  ${r.r ? r.r.n + ' candles: ' + r.r.text : r.m}${errs.length ? '  ERRORS ' + errs.join(' | ') : ''}`); await p.close();
+    console.log(`${id.padEnd(12)} ${r.s.padEnd(5)} ${r.t.toFixed(0).padStart(4)}s  ${r.r ? r.r.n + ' candles: ' + r.r.text : r.m}${errs.length ? '  ERRORS ' + errs.length + ': ' + [...new Set(errs)].join(' | ') : ''}`); await p.close();
   };
   const jobs = []; for (const id of args.length ? args : Object.keys(BOTS)) for (let n = 0; n < RUNS; n++) jobs.push([id, n]);
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await play(...jobs.shift()); }));

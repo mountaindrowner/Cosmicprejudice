@@ -26,7 +26,7 @@ GAMES.meadow = onWin => {
   const speed = () => finished ? Math.min(660, 470 + (dist - extraAt) / 160) : lerp(320, 465, clamp(dist / TOTAL, 0, 1));
   const put = (k, at, x, o = {}) => { const e = { k, at, x, seed: Math.random() * 1000, ...o }; ents.push(e); return e; };
   const flat = { puddle: 1, still: 1, dry: 1, ditch: 1 };
-  const TOP = { rail: 26, log: 20, bush: 30, sheep: 36, still: 6, dry: 6, ditch: 6, puddle: 6 };       // leap higher than this to clear it; what is not here cannot be leapt
+  const TOP = { rail: 26, log: 20, bush: 28, sheep: 32, reeds: 36, bough: 38, arm: 34, still: 6, dry: 6, ditch: 6, puddle: 6 };       // leap higher than this to clear it; what is not here cannot be leapt
   function trail(a, z, l0, l1) { // puddles along the way that is safe, which is also how she learns the way
     const n = Math.floor((z - a) / 64), sw = Math.ceil(n * .45);
     for (let i = 0; i < n; i++) put('puddle', a + i * 64, (i < sw ? l0 : l1) * LANE + rnd(-5, 5), { w: rnd(19, 25), len: rnd(24, 32) });
@@ -71,7 +71,7 @@ GAMES.meadow = onWin => {
     } else if (kind === 'bough') { const e = put('bough', at, 0, {}); if (beatN === 3) e.teach = 'down'; trail(start, end, was, was); }
     else if (kind === 'arch') {
       safe = near(was); put('arch', at, safe * LANE, { flip: Math.random() < .5 });
-      for (let l = -1; l <= 1; l++) if (l !== safe) put(pick(['reeds', 'bush']), at + 4, l * LANE, { v: rint(0, 1), tall: 1 });
+      for (let l = -1; l <= 1; l++) if (l !== safe) put(pick(['reeds', 'bush']), at + 4, l * LANE, { v: rint(0, 1) });
       trail(start, end, was, safe);
     } else if (kind === 'liar') {       // a row of puddles, and one of them is not
       trail(start, end + 40, was, was); block('still', at, was, Math.max(p, .5));
@@ -171,7 +171,7 @@ GAMES.meadow = onWin => {
   const GRAVE = { still: .42, dry: .42, sheepdry: .42, arm: .42, gent: .42, ditch: .42 };
   function stumble(G, e) {
     if (safeT > 0) return;
-    stumbles++; streak = 0; stag = .55; safeT = 1.5; air = -1; fast = false; drop = 0; buf = null; duck = -1; /* if she was in the air she falls: see update */ const had = dry; dry = Math.min(1.2, dry + (GRAVE[e.k] || .33) * (finished ? 1.1 : dist < TOTAL * .25 || clear > 0 ? .6 : 1)); // gentler while she is finding her feet, and within sight of the house
+    stumbles++; streak = 0; run = 0; stag = .55; safeT = 1.5; air = -1; fast = false; drop = 0; buf = null; duck = -1; /* if she was in the air she falls: see update */ const had = dry; dry = Math.min(1.2, dry + (GRAVE[e.k] || .33) * (finished ? 1.1 : dist < TOTAL * .25 || clear > 0 ? .6 : 1)); // gentler while she is finding her feet, and within sight of the house
     AU.sfx(e.k === 'still' || e.k === 'ditch' ? 'splash1' : 'stumble', .8); if (e.k === 'still') AU.sfx('deep', .7); if (e.k === 'dry') AU.sfx('drycrack', .8); shake(3, .35);
     if (dry >= 1) { caught(G); return; }
     pop(LINES[e.k], W / 2, 214, '#f0d0a8');
@@ -192,16 +192,19 @@ GAMES.meadow = onWin => {
     if (!sixth && mud >= 6) { sixth = true; if (!AUbusy()) speak('g_run_mud'); else caption('Six inches deep in mud.'); burst(W - 42, 16, 14); AU.sfx('good', .5); }
   }
   let voiceTill = 0; const AUbusy = () => TIME < voiceTill;
+  function cleared(e) { run++; AU.sfx('good', .45, 1 + Math.min(run, 8) * .06); burst(SX(px, 0), PY - h - 30, 6); if (run % 5 === 0) pop(['Beautifully done!', 'Not a leaf out of place.', 'Miss Bingley will be shocked.'][(run / 5 - 1) % 3], W / 2, 214, GOLD); }
+  let late = null, run = 0;
   function meet(G, e) {
     const dx = Math.abs(px - e.x);
     if (e.k === 'puddle') { if (dx < 30 && h < 7) splash(e); else if (dx < 90) streak = Math.max(0, streak - 1); return; }
     if (e.decor) return;
-    let hit;
-    if (e.k === 'bough') hit = duck < 0; else if (e.k === 'arch') hit = dx < 34 && duck < 0;
-    else if (e.k === 'arm') hit = Math.sign(px) === e.side && Math.abs(px) > 26 && duck < 0;
+    let hit; const over = TOP[e.k] && h > TOP[e.k] * (air > .5 ? .55 : .5); // a skirt may brush the top of a thing, going up or coming down
+    if (e.k === 'bough') hit = duck < 0 && !over; else if (e.k === 'arch') hit = dx < 34 && duck < 0;
+    else if (e.k === 'arm') hit = Math.sign(px) === e.side && Math.abs(px) > 26 && duck < 0 && !over;
     else if (e.k === 'ditch') hit = h < TOP.ditch;
-    else hit = dx < (e.k === 'gent' ? 32 : 31) && !(TOP[e.k] && !e.tall && h > TOP[e.k] * (air > .5 ? .6 : .85)); // a skirt may brush the top of a thing
-    if (hit) stumble(G, e);
+    else hit = dx < (e.k === 'gent' ? 32 : 31) && !over;
+    if (hit) { if ((TOP[e.k] && air < 0 && h <= 0 || e.k === 'arch') && !late) late = { e, t: .11 }; else stumble(G, e); } // a leap or a curtsey made just as she reaches it is in time
+    else if (over && !flat[e.k] && dx < 40 || (e.k === 'bough' || e.k === 'arch' && dx < 34) && duck >= 0) cleared(e);
     else if (e.k === 'gent') { AU.say('g_sorry'); caption('\u201c' + DATA.script.game_lines.g_sorry[1] + '\u201d', 3); }
     else if (e.k === 'ditch') { AU.sfx('deep', .4); }
     else if (GRAVE[e.k] && dx < 70 && e.k !== 'dry' && clock - civil > 9) { civil = clock; pop(['Not today, she thanked it.', 'She had not been introduced.', 'Civilly declined.', 'It said that it quite understood.', 'She was expected elsewhere.'][civilN++ % 5], W / 2, 222, '#cfe0dc'); }
@@ -227,7 +230,7 @@ GAMES.meadow = onWin => {
 
   const cfg = {
     id: 'meadow', title: 'The Lower Meadows', music: 'run', amb: 'rain', composureBar: false,
-    tips: ['Run to Netherfield. SWIPE to either side to change your path, UP to leap, DOWN to curtsey.',
+    tips: ['Run to Netherfield. SWIPE to either side to change your path, UP to jump, DOWN to duck.',
       'Go through every puddle you can. Mud is a great protection.',
       'The rain falls on everything that is safe. If a thing is dry, or a pool lies quite still, keep out of it.'],
     winText: 'She reached Netherfield with weary ankles, dirty stockings, and a face glowing with the warmth of exercise.',
@@ -252,7 +255,7 @@ GAMES.meadow = onWin => {
       const gent = ents.find(e => e.k === 'gent' && e.at > dist), slow = gent && gent.at - dist < 1000 ? .66 : 1;
       v = lerp(v, speed() * slow * (stag > 0 ? .55 : 1), 1 - Math.pow(.02, dt)); dist += v * dt;
       if (moveT < 1) { moveT = Math.min(1, moveT + dt / .17); px = lerp(from, lane * LANE, easeOut(moveT)); } else px = lane * LANE;
-      bufT -= dt;
+      bufT -= dt; if (late) { late.t -= dt; if (air >= 0 || duck >= 0 && (late.e.k === 'bough' || late.e.k === 'arch' || late.e.k === 'arm')) { cleared(late.e); late = null; } else if (late.t <= 0) { const e = late.e; late = null; stumble(G, e); } }
       if (air >= 0) { air += dt / JT * (fast ? 2.2 : 1); if (air >= 1) landed(G); else h = 4 * JH * air * (1 - air); }
       else if (h > 0) { drop += 1500 * dt; h -= drop * dt; if (h <= 0) landed(G); }                      // knocked out of the air
       if (duck >= 0) { duck += dt / CT; if (duck >= 1) duck = -1; }
@@ -482,7 +485,7 @@ GAMES.meadow = onWin => {
     meter(W - 92, 15, 84, mud / 6, 'Mud: ' + inches(), { color: mud >= 6 ? GOLD : '#9a7248', labelColor: '#d8c8a8' });
     if (cap && !lesson) wrap(cap.text, 176, { size: 9.5, italic: true }).forEach((l, i) => tag(l, W / 2, 48 + i * 14, { size: 9.5, a: clamp(Math.min(cap.t * 5, (cap.d - cap.t) * 3), 0, 1) }));
     if (lesson) {
-      const x = SX(px, 0), y = 262; tag({ side: 'Swipe to one side', up: 'Swipe up, to leap', down: 'Swipe down, to curtsey' }[lesson], W / 2, 60, { size: 12, color: '#ffe6b0' });
+      const x = SX(px, 0), y = 262; tag({ side: 'Swipe LEFT or RIGHT', up: 'Swipe UP to jump', down: 'Swipe DOWN to duck' }[lesson], W / 2, 60, { size: 12, color: '#ffe6b0' });
       if (lesson === 'side') coach('drag', x, y, x + (lane <= 0 ? 58 : -58), y); else coach('drag', x + 34, lesson === 'up' ? y + 24 : y - 34, x + 34, lesson === 'up' ? y - 34 : y + 24);
     }
   }

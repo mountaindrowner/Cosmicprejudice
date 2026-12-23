@@ -1615,6 +1615,21 @@
    "COLLINS",
    "Not that, cousin. Not at Rosings.",
    "[pained, polite] Not that, cousin. Not at Rosings."
+  ],
+  "g_mm_sums": [
+   "MRSB",
+   "A lady and a gentleman of the same fortune, Lizzy. It is only arithmetic.",
+   "[confidentially] A lady and a gentleman of the same fortune, Lizzy. It is only arithmetic."
+  ],
+  "g_mm_baronet": [
+   "MRSB",
+   "Two thousand five hundred! I shall go distracted.",
+   "[breathless with delight] Two thousand five hundred! I shall go distracted."
+  ],
+  "g_mm_two": [
+   "MRSB",
+   "Two gentlemen together are of no use to anybody. Find him a lady!",
+   "[impatient] Two gentlemen together are of no use to anybody. Find him a lady!"
   ]
  },
  "extra_voices": {

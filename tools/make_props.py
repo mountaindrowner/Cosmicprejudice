@@ -39,3 +39,8 @@ def smear(seed):
             k = min(1, (1 - d) * 3.2); c = (m * .8 + tone * (1.06 - .22 * d) * .2) * (.94 if (y + seed) % 3 == 0 else 1) * r.uniform(.97, 1.03); o[y, x, :3] = sm[y, x, :3] * (1 - k) + c * k
     return np.clip(o, 0, 255).astype('uint8')
 Image.fromarray(np.hstack([smear(s) for s in range(6)]), 'RGBA').save(G + 'mc_smith.png'); print('smith', sm.shape)
+# the repeating rooms
+im = Image.open(A + 'pr_stoop_2.png').convert('RGBA'); im.crop(im.getbbox()).save(G + 'pr_stoop.png'); print('stoop', im.getbbox())
+im = Image.open(A + 'pr_face_7.png').convert('RGBA'); im = im.crop(im.getbbox()); im.resize((26, round(26 * im.height / im.width)), Image.LANCZOS).save(G + 'pr_face.png')
+im = Image.open(A + 'pr_hand_3.png').convert('RGBA'); im.crop(im.getbbox()).save(G + 'pr_hand.png'); print('hand', im.getbbox())
+im = Image.open(A + 'pr_door.png').convert('RGB'); im.save(G + 'pr_door.png'); print('door', im.size)

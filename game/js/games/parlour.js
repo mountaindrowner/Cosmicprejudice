@@ -40,17 +40,13 @@ GAMES.parlour = onWin => {
     if (beyond) {
       const k = S.figure ? 1 : clamp(near / 4, 0, 1) * .8;
       if (k > .05) {
-        const fx = 152, fy = py + 80, h = 20 + k * 44;
-        ctx.save(); ctx.globalAlpha = .55 + k * .4; ctx.fillStyle = '#050403';
-        ctx.beginPath(); ctx.moveTo(fx - h * .16, fy); ctx.quadraticCurveTo(fx - h * .2, fy - h * .6, fx - h * .05, fy - h * .9);
-        ctx.quadraticCurveTo(fx + h * .18, fy - h * 1.02, fx + h * .2, fy - h * .78); ctx.quadraticCurveTo(fx + h * .2, fy - h * .4, fx + h * .15, fy); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(fx + h * .12, fy - h * .86, h * .08, h * .1, .5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        const fx = 152, fy = py + 97, h = 30 + k * 56 + Math.sin(t * .8) * .5, im = IMG.pr_stoop;
+        ctx.save(); ctx.beginPath(); ctx.rect(136, py, 33, 97); ctx.clip(); ctx.globalAlpha = clamp(k * 3, 0, 1); ctx.filter = `brightness(${.6 + k * .5})`; if (im) ctx.drawImage(im, fx - h * im.width / im.height / 2, fy - h, h * im.width / im.height, h); ctx.restore();
       }
     }
     for (const k in PATCH) if (S[k]) img('cr_' + k, PATCH[k][0], py + PATCH[k][1] - SY);
     if (S.window) { // somebody at the glass
-      ctx.save(); ctx.globalAlpha = .75; ctx.fillStyle = '#a8b0a4'; ctx.beginPath(); ctx.ellipse(14, py + 45, 4.5, 6.5, .1, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#0c0c10'; ctx.fillRect(11, py + 43, 2, 2); ctx.fillRect(15, py + 43, 2, 2); ctx.fillRect(12, py + 48, 4, 1); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(1, py + 18, 21, 42); ctx.clip(); ctx.globalAlpha = .82; ctx.filter = 'brightness(.8)'; img('pr_face', -1, py + 34 + Math.sin(t * .7) * .6, {}); ctx.restore();
     }
     // Lady Lucas dealing
     img('lady_lucas', 12, py + 158 - 70, { s: .875, flip: !!S.lady });
@@ -81,31 +77,24 @@ GAMES.parlour = onWin => {
     rect(F.x, F.y, F.w, F.h, '#05070a', .55);
     // it comes on while the door stands still
     const k = clamp(shape, 0, 1), fx = F.x + F.w * .55, fy = F.y + F.h - 20, h = 60 + k * 170;
-    ctx.globalAlpha = .5 + k * .45; ctx.fillStyle = '#030202';
-    ctx.beginPath(); ctx.moveTo(fx - h * .16, fy); ctx.quadraticCurveTo(fx - h * .2, fy - h * .6, fx - h * .05, fy - h * .9);
-    ctx.quadraticCurveTo(fx + h * .18, fy - h * 1.02, fx + h * .2, fy - h * .78); ctx.quadraticCurveTo(fx + h * .2, fy - h * .4, fx + h * .15, fy); ctx.fill();
+    ctx.globalAlpha = clamp(k * 8, 0, 1); ctx.filter = `brightness(${.5 + k * .7})`; if (IMG.pr_stoop) { const q = IMG.pr_stoop, w = h * q.width / q.height; ctx.drawImage(q, fx - w / 2, fy - h + Math.sin(t * 2.2) * k * 2, w, h); }
     ctx.restore();
     // door frame
     rect(F.x - 10, F.y - 10, F.w + 20, 10, '#5a4028'); rect(F.x - 10, F.y, 10, F.h, '#5a4028'); rect(F.x + F.w, F.y, 10, F.h, '#4a3420');
     // the door leaf, hinged on the left
     const lw = Math.max(4, F.w * door);
-    const g = ctx.createLinearGradient(F.x, 0, F.x + lw, 0); g.addColorStop(0, '#5e4026'); g.addColorStop(1, '#7a5634');
-    ctx.fillStyle = g; ctx.fillRect(F.x, F.y, lw, F.h);
-    for (const [px, py, pw, ph] of [[.12, .06, .76, .38], [.12, .52, .76, .42]]) {
-      ctx.save(); ctx.strokeStyle = 'rgba(30,18,8,.7)'; ctx.lineWidth = 1.2; ctx.strokeRect(F.x + lw * px, F.y + F.h * py, lw * pw, F.h * ph); ctx.restore();
-    }
-    // brass knob near the free edge
-    ctx.fillStyle = '#d4ad6c'; ctx.beginPath(); ctx.arc(F.x + lw - 10 * door, F.y + F.h * .5, 3.5, 0, Math.PI * 2); ctx.fill();
-    // Sir William's hand on it
-    if (holding && door < .99) { rect(F.x + lw - 16 * door, F.y + F.h * .5 - 5, 12, 9, '#e6cdb2'); rect(F.x + lw - 16 * door, F.y + F.h * .5 - 5, 12, 2, '#f3e0c8'); }
+    if (IMG.pr_door) { ctx.drawImage(IMG.pr_door, F.x, F.y, lw, F.h); const g = ctx.createLinearGradient(F.x, 0, F.x + lw, 0); g.addColorStop(0, 'rgba(8,4,2,.5)'); g.addColorStop(1, `rgba(255,190,110,${.1 * door})`); ctx.fillStyle = g; ctx.fillRect(F.x, F.y, lw, F.h); }
+    rect(F.x + lw, F.y, 3 * (1 - door) + .5, F.h, '#2a180c'); // its edge
+    // Sir William's hand upon the knob, and his sleeve
+    { const kx = F.x + lw - 15 * Math.max(.3, door), ky = F.y + F.h * .5, hy = ky - 13 + (holding ? Math.sin(t * 9) * .4 : 0), q = IMG.pr_hand; if (q) { ctx.drawImage(q, q.width - 6, 0, 3, q.height, kx - 5 + (q.width - 6) * 1.25, hy, W, q.height * 1.25); ctx.drawImage(q, 0, 0, q.width - 4, q.height, kx - 5, hy, (q.width - 4) * 1.25, q.height * 1.25); } } // the arm goes on to the edge of the picture
     rect(0, 0, W, H, '#ffb060', .04 + .015 * Math.sin(t * 7)); // the candle behind them
   }
 
   const cfg = {
     id: 'parlour', title: 'The Repeating Rooms', music: 'dread', amb: 'clock',
-    tips: ['Each room beyond the door is the same as this one. Very nearly.',
-      'Tap the THREE things that are different in the room beyond. Then the next room, and the next.',
-      'Do not take too long about it.'],
+    tips: ['Two pictures of the same room. THREE things in the lower one are different.',
+      'TAP each difference in the lower picture. There are three rooms.',
+      'Be quick. Something in the doorway comes nearer while you look.'],
     winText: 'Sir William, with many apologies to the company on the other side, shut it.',
     composureBar: false, pauseAt: [W - 16, 6],
     score: { hi: false, marks: [80, 48], how: 'be quicker, and do not guess.',
@@ -128,9 +117,9 @@ GAMES.parlour = onWin => {
         const hit = diffs.find(d => !found[d] && on(d));
         if (hit) {
           found[hit] = true; const n = diffs.filter(d => found[d]).length, r = KINDS[hit].r;
-          AU.sfx('good', .5, .9 + n * .1); if (hit === 'figure' || hit === 'window') { AU.sfx('whisper', .8); shake(1, .3); }
-          burst(r.x + r.w / 2, PANE[1].y + r.y + r.h / 2, 10); pop(KINDS[hit].say, W / 2, PANE[1].y - 6, GOLD);
-          if (n === diffs.length) { round++; turning = 1.3; AU.sfx('creakstep', .4, 1.2); }
+          cheer('', r.x + r.w / 2, PANE[1].y + r.y + r.h / 2, n - 1 + round); if (hit === 'figure' || hit === 'window') { AU.sfx('whisper', .8); shake(1, .3); }
+          pop(KINDS[hit].say, W / 2, PANE[1].y - 6, GOLD);
+          if (n === diffs.length) { round++; turning = 1.9; AU.sfx('creakstep', .4, 1.2); grand(round < 3 ? 'All three.' : 'That is all of them.', round < 3 ? 'And through to the next room.' : 'Now shut the door.'); }
         } else if (diffs.some(d => found[d] && on(d))) { /* already found: nothing to add */ }
         else if (pi === 1 && near > 0 && on('figure')) pop('Better not to encourage it.', W / 2, PANE[1].y - 6, INK);
         else { misses++; AU.sfx('wrong', .4); nearT += 2.5; flashT = .5; flashR = { x: lx - 8, y: PANE[pi].y + ly - 8 }; pop('That is just as it was.', W / 2, PANE[1].y - 6, '#d8a080'); }
@@ -162,16 +151,16 @@ GAMES.parlour = onWin => {
         if (flashT > 0 && flashR) { ctx.save(); ctx.strokeStyle = '#c0503c'; ctx.globalAlpha = flashT * 2; ctx.strokeRect(flashR.x, flashR.y, 16, 16); ctx.restore(); }
         if (G.state === 'play') {
           const n = diffs.filter(d => found[d]).length;
-          txt(`${n} of 3 differences`, W - 6, PANE[1].y + PH + 10, { align: 'right', size: 7.5, sc: true, color: GOLD });
-          txt('Tap what is different in the room beyond', W / 2 - 6, 16, { align: 'center', size: 8.5, italic: true, color: INK });
+          txt(`${n} of 3 differences`, W - 6, PANE[1].y + PH + 10, { align: 'right', size: 9, sc: true, color: GOLD });
+          txt('Tap what is different in the LOWER room', W / 2 - 10, 16, { align: 'center', size: 10, italic: true, color: INK });
           for (let i = 0; i < 5; i++) rect(W - 52 + i * 9, PANE[0].y - 7, 6, 2.5, i < near ? '#c0503c' : 'rgba(239,228,204,.25)');
           if (near) txt('It is coming nearer', W - 57, PANE[0].y - 4, { align: 'right', size: 7, sc: true, color: '#d08a70' });
-          if (turning > 0) rect(0, PANE[1].y, W, PH, '#05070a', clamp(1.3 - turning, 0, 1) * .9);
+          if (turning > 0) rect(0, PANE[1].y, W, PH, '#05070a', clamp(1.2 - turning, 0, 1) * .9);
         }
       } else {
         drawDoor(t);
         if (G.state === 'play') {
-          txt('Drag the door shut. Slowly. Do not stop.', W / 2, 30, { align: 'center', size: 9, italic: true, color: INK });
+          txt('Drag the door shut. Slowly. Do not stop.', W / 2, 30, { align: 'center', size: 11.5, italic: true, color: '#ffe8c0', halo: true });
           meter(W / 2 - 84, 346, 78, door, 'The door', { color: GOLD });
           meter(W / 2 + 6, 346, 78, speed / SLAM, 'How fast', { color: speed > SLAM * .7 ? '#c0503c' : '#8fa07a' });
           if (door < .15 && !inp.down) coach('drag', 60, 200, 150, 200);

@@ -1,0 +1,7 @@
+{ "style_image": "assets/raw/cast/darcy/r_south.png", "prefix": "detailed pixel art, isolated single subject, whole subject visible with margin all round, Regency England 1810s:",
+  "items": [
+  {"id":"pr_stoop","w":96,"h":160,"seed":71,"nobg":true,"desc":"full length front view of an impossibly tall thin stooping figure in a long black coat, almost entirely in deep shadow, head bent forward and to one side as if under a low ceiling, very long arms and very long fingers hanging to its knees, no face visible, feet visible"},
+  {"id":"pr_face","w":48,"h":48,"seed":72,"nobg":true,"desc":"a pale grey long narrow face with wide dark eyes and closed mouth looking straight in, with two pale long-fingered hands pressed flat beside it, seen from the front"},
+  {"id":"pr_door","w":128,"h":256,"seed":73,"desc":"front view of one closed brown oak panelled interior door filling the entire picture edge to edge, six carved panels, worn varnish, brass doorknob on the right side at half height, flat straight on view"},
+  {"id":"pr_hand","w":48,"h":32,"seed":74,"nobg":true,"desc":"one elderly gentleman's hand with a white lace cuff and blue coat sleeve, coming in from the right, fingers closed round a round brass doorknob, side view"}
+  ]}
