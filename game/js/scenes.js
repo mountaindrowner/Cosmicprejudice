@@ -10,6 +10,8 @@ const SCN = {
   meryton: { mist: true }, phillips_party: { candle: true }, nf_ball: { candle: true }, library: { motes: true }, char_room: { candle: true },
   gracechurch: { motes: true }, grosvenor: { motes: true, push: true }, hunsford: { motes: true }, phaeton: { mist: true },
   moon_window: { special: 'moon' }, moon_window_low: { special: 'moon', low: true },
+  // close-ups whose people would sit behind the words: up they go
+  i_anne: { up: 84 }, i_shop: { up: 62 }, i_riders: { up: 44 }, i_lamp: { up: 34 }, i_fire: { up: 30 },
 };
 const MOTES = Array.from({ length: 34 }, () => ({ x: rnd(W), y: rnd(H), s: rnd(.15, .5), p: rnd(6.28), z: rnd(.4, 1) }));
 const MIST = Array.from({ length: 7 }, (_, i) => ({ x: rnd(W), y: rnd(250, 360), r: rnd(50, 110), s: rnd(2, 6) * (i % 2 ? 1 : -1) }));
@@ -27,7 +29,8 @@ function drawScene(name, t, o = {}) {
   const w = W * z, h = H * z;
   const dx = Math.sin(t * .11) * 2.5, dy = Math.cos(t * .09) * 2;
   const cx = c.push ? W * .5 : W / 2, cy = c.push ? H * .36 : H / 2;
-  const x = cx - w * (cx / W) + dx, y = cy - h * (cy / H) + dy;
+  const x = cx - w * (cx / W) + dx, y = cy - h * (cy / H) + dy - (c.up || 0);
+  if (c.up) rect(0, H - c.up - 8, W, c.up + 8, '#0b0907');
   ctx.drawImage(im, x, y, w, h);
   if (c.candle) candleLight(live ? null : t);
   if (live) return; // dust and mist are in the picture itself

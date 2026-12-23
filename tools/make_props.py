@@ -52,3 +52,9 @@ cut('st_quill_0', 'st_quill'); cut('rl_hole_6', 'rl_gap'); cut('gr_arm_1', 'gr_a
 im = Image.open(A + 'st_handle_0.png').convert('RGBA'); im.crop((0, 0, im.width, 13)).save(A + 'st_handle_one.png'); cut('st_handle_one', 'st_handle')
 # the slipper is only chalk: the board shows through where the leather would be
 cut('rl_shoe_9', 'rl_shoe'); a = np.asarray(Image.open(G + 'rl_shoe.png')).copy(); d = a[..., :3].max(-1) < 90; a[d & (a[..., 3] > 0)] = (236, 226, 202, 120); Image.fromarray(a, 'RGBA').save(G + 'rl_shoe.png', optimize=True)
+# the reel: he has her by the hand
+cut('rl_hands_2', 'rl_hands')
+def fade_ends(name, n):  # sleeves that go off into the dark by degrees, and are not cut through
+    p = G + name + '.png'; a = np.asarray(Image.open(p).convert('RGBA')).copy(); h, w = a.shape[:2]; x = np.arange(w); k = np.clip(np.minimum(x, w - 1 - x) / n, 0, 1); k = np.floor(k * 6) / 6
+    a[..., 3] = (a[..., 3] * k[None] ** 1.3).astype('uint8'); Image.fromarray(a, 'RGBA').save(p, optimize=True)
+fade_ends('rl_hands', 26)

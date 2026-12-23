@@ -22,6 +22,7 @@ scenes = ["title", "longbourn_ext", "longbourn_drawing", "longbourn_breakfast", 
           "g_spoon", "g_hand", "g_rooms", "g_seat", "g_place",
           "meryton", "phillips_party", "nf_ball", "library", "char_room", "grosvenor", "gracechurch", "hunsford", "phaeton",
           "g_eye", "g_glass", "g_sill", "g_aunt", "g_lane", "nd_street", "rl_glass", "st_room", "gr_corner", "lm_lane",
+          "i_letter", "i_book", "i_fire", "i_shop", "i_compass", "i_riders", "i_watch", "i_mary", "i_jane", "i_ribbon", "i_jletter", "i_lamp", "i_anne", "i_parcel",
           "cr_candle", "cr_picture", "cr_sitter", "cr_cards", "cr_stick"]  # made by make_parlour_patches.py
 # the Lower Meadows (made by make_runner.py)
 scenes += ["run_" + n for n in ("eliz", "ground", "sky", "house", "rail", "rail2", "log", "log2", "arch", "bough", "sheep0", "sheep1", "sheep2", "sheepdry", "sheepup",
@@ -33,6 +34,8 @@ made = ["cast_%d" % n for n in (36, 44, 52, 62, 80)] + [os.path.basename(f)[:-4]
 made = [m for m in made if m not in scenes and os.path.exists(os.path.join(G, "img", m + ".png"))]
 for s in scenes:
     src = os.path.join(A, "art", s + ".png") if s != "longbourn_breakfast" else os.path.join(A, "style_anchor.png")
+    red = os.path.join(A, "art", s + "_red.png")  # Mr. Wickham's coat (made by make_inserts.py)
+    if os.path.exists(red): src = red
     cp(src, os.path.join(G, "img", s + ".png"))
 # sprites: name -> raw file
 sprites = {"eliz_seated": "eliz_seated_3", "lady_lucas": "lady_lucas_0", "charlotte_seated": "charlotte_seated_7",

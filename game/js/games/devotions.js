@@ -16,7 +16,7 @@ GAMES.devotions = onWin => {
     { bg: 'hs_library', name: 'The library', tall: 58, r: 24, speed: 30, box: [42, 122, 188, 326], solid: [[68, 100, 156, 169], [57, 140, 69, 169], [32, 176, 58, 226], [20, 206, 41, 250], [80, 222, 136, 281], [130, 180, 178, 246], [126, 260, 180, 318], [174, 130, 200, 172]], door: [108, 323], leaf: [163, 132],
       walk: [[94, 296], [76, 280], [76, 182], [112, 176], [156, 176]], boards: [[70, 250]],
       now: 'No stranger may sit down at table until he has introduced himself.', was: 'No stranger may sit down at table until the family has asked him to stay.' }];
-  const EL = 54, STRIKES = 3; let lost = 0, room = 0, me = { x: 0, y: 0, dir: 'N', w: 0, on: false }, he = {}, phase = 'enter', T = 0, got = false, caught = 0, seen = 0, route = [], routeT = 0, flash = 0, flashIn = 5, flashes = 0, remark = null, rings = [], leaves = 0, dark = null, toldListen = false, toldBoard = false, told = 0;
+  const EL = 54, STRIKES = 3; let lost = 0, room = 0, me = { x: 0, y: 0, dir: 'N', w: 0, on: false }, he = {}, phase = 'enter', T = 0, got = false, caught = 0, seen = 0, route = [], routeT = 0, flash = 0, flashIn = 5, flashes = 0, remark = null, rings = [], leaves = 0, dark = null, toldListen = false, toldBoard = false, told = 0, out = 0, near = 0;
   const R = () => ROOMS[room];
   // may a foot go there?
   const inside = (q, x, y) => x > q[0] && x < q[2] && y > q[1] && y < q[3], free = (x, y, r = R()) => inside(r.box, x, y) && !r.solid.some(q => inside(q, x, y));
@@ -31,13 +31,17 @@ GAMES.devotions = onWin => {
   }
   function enter() {
     const r = R(); me = { x: r.door[0], y: r.door[1], dir: 'N', w: 0, on: false }; const k = r.walk.length > 4 ? 0 : 0; he = { x: r.walk[k][0], y: r.walk[k][1], i: 1, d: 1, dir: 'S', w: 0, mode: 'walk', t: 0, next: room ? rnd(3.5, 5) : 4.5, path: [] };
-    seen = 0; got = false; route = []; phase = 'enter'; T = 0; flash = 0; flashIn = rnd(4, 6); flashes = 0; rings = [];
+    seen = 0; got = false; route = []; phase = 'enter'; T = 0; flash = 0; flashIn = rnd(4, 6); flashes = 0; rings = []; out = 0; near = 0;
   }
   function along(o, path, sp, dt) { if (!path.length) return false; const [x, y] = path[0], dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy); if (d < sp * dt + .4) { o.x = x; o.y = y; path.shift(); } else { o.x += dx / d * sp * dt; o.y += dy / d * sp * dt; } if (d > .5) o.dir = Guests.quarter(dx, dy); o.w += dt * sp / 26; return true; }
   function heard(what) { AU.sfx('stairs', .35, 1.3); he.mode = 'come'; he.t = 0; he.path = way([he.x, he.y], [me.x, me.y]); if (AU.voice && AU.voice.id === 'g_or_who') return; AU.say('g_or_who'); shake(.6, .15); pop(what, me.x, me.y - R().tall - 6, '#ffb09a', true); }
+  // with the last page in her hand, somebody blows out his candle. It is not Elizabeth
+  function blowOut() { out = .01; AU.sfx('candle', .9); AU.say('g_or_candle'); flashIn = 2.6; he.step = 0; const walk = R().walk, on = he.mode === 'walk' || he.mode === 'stop' || he.mode === 'listen', close = Math.hypot(he.x - me.x, he.y - me.y) < 60;
+    if (on && !close) { he.mode = 'walk'; return; } // he goes on with his round; or, if he is at her elbow, takes himself off, about the furniture
+    he.i = walk.map((p, i) => [Math.hypot(p[0] - me.x, p[1] - me.y), i]).sort((a, b) => b[0] - a[0])[0][1]; he.mode = 'back'; he.path = way([he.x, he.y], walk[he.i]); }
   // Mr. Collins walks his round; stops, and listens; and if he hears anything, comes to see
   function collins(G, dt) {
-    const r = R(); he.t += dt;
+    const r = R(); he.t += dt; if (out) { out += dt; he.next = 9; if (he.mode === 'listen' || he.mode === 'stop') he.mode = 'walk'; const s = Math.floor(he.w * 2); if (s !== he.step) { he.step = s; const d = Math.hypot(me.x - he.x, me.y - he.y); AU.sfx('creakstep', clamp(.75 - d / 320, .15, .75), .8); rings.push({ x: he.x, y: he.y, t: .1, his: true }); } if (out > 4.4 && out - dt <= 4.4) AU.say('g_or_room'); }
     if (he.mode === 'walk') {
       he.next -= dt; if (!he.path.length) he.path = [r.walk[he.i]]; along(he, he.path, r.speed, dt);
       if (!he.path.length) { const n = r.walk.length; if (r.loop) he.i = (he.i + he.d + n) % n; else { if (he.i + he.d < 0 || he.i + he.d >= n) he.d = -he.d; he.i += he.d; } }
@@ -63,7 +67,7 @@ GAMES.devotions = onWin => {
   function night(t, bright) {
     if (!dark) { dark = document.createElement('canvas'); dark.width = W; dark.height = H; } const c = dark.getContext('2d'), r = R(); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); c.fillStyle = `rgba(3,4,12,${.72 * (1 - bright)})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'destination-out';
     const hole = (x, y, q, k) => { const g = c.createRadialGradient(x, y, q * .25, x, y, q); g.addColorStop(0, `rgba(0,0,0,${k})`); g.addColorStop(.7, `rgba(0,0,0,${k * .7})`); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - q, y - q, q * 2, q * 2); };
-    hole(me.x, me.y - r.tall * .4, 58, .85); hole(he.x, he.y - r.tall * .3, r.r + 24, 1); if (!got) hole(r.leaf[0], r.leaf[1], 22 + Math.sin(t * 2) * 2, .9); else hole(r.door[0], r.door[1] - 4, 34, .9); if (room === 1) hole(108, 72, 46 + Math.sin(t * 9) * 2, .7); ctx.drawImage(dark, 0, 0);
+    hole(me.x, me.y - r.tall * .4, 58, .85); if (!out) hole(he.x, he.y - r.tall * .3, r.r + 24, 1); if (!got) hole(r.leaf[0], r.leaf[1], 22 + Math.sin(t * 2) * 2, .9); else hole(r.door[0], r.door[1] - 4, 34, .9); if (room === 1) hole(108, 72, 46 + Math.sin(t * 9) * 2, .7); ctx.drawImage(dark, 0, 0);
   }
 
   const cfg = {
@@ -73,12 +77,12 @@ GAMES.devotions = onWin => {
     winText: 'There. That is what it said before.', composureBar: false,
     score: { hi: false, marks: [150, 112], how: 'do not be read to, and do not dawdle.', get: G => ({ v: Math.round(G.t + caught * 20), text: `Four pages in ${Math.round(G.t)} seconds${caught ? `, and was read to ${caught === 1 ? 'once' : caught + ' times'}` : ', and nobody woke'}` }) },
     near: () => leaves ? `She had found ${leaves} of the 4 pages.` : '',
-    init(G) { enter(); phase = 'start'; G.dbg = n => { if (n !== undefined) { room = n; enter(); } return { room, me, he, phase, got, caught, seen, T, r: R(), free, way, leaves, flashNow() { flashIn = 0; } }; }; },
+    init(G) { enter(); phase = 'start'; G.dbg = n => { if (n !== undefined) { room = n; enter(); } return { room, me, he, phase, got, caught, seen, T, r: out ? { ...R(), r: 15 } : R(), out, free, way, leaves, flashNow() { flashIn = 0; } }; }; },
     start() { enter(); },
     update(G, dt) {
       T += dt; const r = R(); flash = Math.max(0, flash - dt); rings.forEach(q => q.t += dt); rings = rings.filter(q => q.t < .7); if (remark && (remark.t += dt) > 3.6) remark = null;
-      if (phase === 'read') { if (T > .8 && tapped()) { phase = 'play'; T = 0; AU.sfx('page', .6); told = 0; } return; }
-      if (phase === 'caught') { if (T > 3.2 || T > 1.2 && tapped()) { if (lost >= STRIKES) { phase = 'over'; G.fail('Mr. Collins read to her until it was light. He was very much gratified by her attention.'); } else { const had = got; enter(); got = had; } } return; }
+      if (phase === 'read') { if (T > .8 && tapped()) { phase = 'play'; T = 0; AU.sfx('page', .6); told = 0; if (room === ROOMS.length - 1) blowOut(); } return; }
+      if (phase === 'caught') { if (T > 3.2 || T > 1.2 && tapped()) { if (lost >= STRIKES) { phase = 'over'; G.fail('Mr. Collins read to her until it was light. He was very much gratified by her attention.'); } else { const had = got; enter(); got = had; if (had && room === ROOMS.length - 1) blowOut(); } } return; }
       if (phase === 'gone') { if (T > 1.9) { if (room + 1 >= ROOMS.length) { phase = 'over'; AU.say('g_mary_thanks'); G.win(); return; } room++; lost = 0; enter(); AU.sfx('creakstep', .5); } return; }
       if (phase === 'over') return; if (phase === 'enter' && T > .9) { phase = 'play'; T = 0; }
       // Elizabeth
@@ -90,27 +94,29 @@ GAMES.devotions = onWin => {
       r.boards.forEach((b, i) => { const on = Math.abs(me.x - b[0]) < 11 && Math.abs(me.y - b[1]) < 5; if (on && me.on && he['b' + i] !== 1) { he['b' + i] = 1; AU.sfx('creakstep', .9, 1.1); rings.push({ x: b[0], y: b[1], t: 0 }); toldBoard = true; if (he.mode !== 'come') heard('Creak.'); } if (!on) he['b' + i] = 0; });
       collins(G, dt);
       // his light
-      const d = Math.hypot(me.x - he.x, (me.y - he.y) * 1.12); seen = d < r.r ? seen + dt * (d < r.r * .55 ? 3 : 1) : Math.max(0, seen - dt * 1.5);
+      const d = Math.hypot(me.x - he.x, (me.y - he.y) * 1.12); const reach = out ? 15 : r.r; if (out && out < 1.6) seen = 0; else seen = d < reach ? seen + dt * (d < reach * .55 || out ? 3 : 1) : Math.max(0, seen - dt * 1.5);
       if (seen > .65) { caught++; lost++; phase = 'caught'; T = 0; AU.stopVoice(); AU.say('g_or_caught'); AU.sfx('wrong', .9); shake(1.4, .3); me.on = false; return; }
+      // he goes by, near enough to touch
+      if (!out && he.mode === 'walk' && d < r.r + 12) near = Math.max(near, me.on ? .1 : 1); else if (near && d > r.r + 24) { if (near === 1 && he.mode === 'walk') { pop('He went straight by.', me.x, me.y - r.tall - 6, GOLD); AU.sfx('good', .3); G.learned(); } near = 0; }
       // weather
-      flashIn -= dt; if (flashIn <= 0) { flashIn = rnd(7, 10); flash = .9; flashes++; AU.sfx('thunder', .5); const m = REMARKS[room]; if (flashes <= (Array.isArray(m) ? m.length : 1)) remark = { s: Array.isArray(m) ? m[flashes - 1] : m, t: -.7 }; }
+      flashIn -= dt; if (flashIn <= 0) { flashIn = out ? rnd(2.2, 3) : rnd(7, 10); flash = .9; flashes++; AU.sfx('thunder', .5); const m = REMARKS[room]; if (flashes <= (Array.isArray(m) ? m.length : 1)) remark = { s: Array.isArray(m) ? m[flashes - 1] : m, t: -.7 }; }
       if (!got && Math.hypot(me.x - r.leaf[0], me.y - r.leaf[1]) < 11) { got = true; leaves++; phase = 'read'; T = 0; AU.sfx('page', .9); cheer('', r.leaf[0], r.leaf[1], leaves + 1); return; }
       if (got && Math.hypot(me.x - r.door[0], me.y - r.door[1]) < 11) { phase = 'gone'; T = 0; grand(`${leaves} of 4`, room < 3 ? 'On to ' + ROOMS[room + 1].name.replace('The', 'the') + '.' : 'And so to bed.'); AU.sfx('doorshut', .3, 1.2); }
     },
     draw(G) {
-      const t = G.t + (G.state === 'intro' ? G.st : 0), r = R(), im = IMG[r.bg], fl = flash > .72 ? 1 : flash > .62 ? .15 : flash > .4 ? .9 : flash / .4 * .6, play = G.state === 'play'; if (im) ctx.drawImage(im, 0, 0, W, H);
+      const t = G.t + (G.state === 'intro' ? G.st : 0), r = R(), im = Live.get(r.bg, t), fl = flash > .72 ? 1 : flash > .62 ? .15 : flash > .4 ? .9 : flash / .4 * .6, play = G.state === 'play'; if (im) ctx.drawImage(im, 0, 0, W, H);
       if (fl > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; rect(0, 0, W, H, '#5a6a94', .34 * fl); ctx.restore(); if (flash > .3) apparition(clamp(fl * 1.1, 0, 1)); }
       // loose boards, a little raised
       for (const [x, y] of r.boards) { ctx.save(); ctx.translate(x, y); rect(-11, -3.5, 22, 7, '#1a0e08', .75); rect(-10, -3, 20, 5, room === 1 || room === 2 ? '#5a4a50' : '#7a5634'); rect(-10, -3, 20, 1, '#c09a70', .6); rect(-10, 1, 20, 1, '#20120a', .6); rect(-8, -1, 1.2, 1.2, '#140a06'); rect(7, -1, 1.2, 1.2, '#140a06'); ctx.restore(); }
       if (!got) { ctx.save(); ctx.translate(r.leaf[0], r.leaf[1] + Math.sin(t * 2.4) * .8); ctx.shadowColor = '#ffe6a0'; ctx.shadowBlur = 7 + 4 * Math.sin(t * 4); img('hs_leaf', -6, -8); ctx.restore(); if (Math.sin(t * 3) > .7) { rect(r.leaf[0] - 4, r.leaf[1] - 4, 9, .8, '#fff'); rect(r.leaf[0] - .2, r.leaf[1] - 8, .8, 9, '#fff'); } }
       if (got && phase !== 'gone' || phase === 'enter') { ctx.save(); ctx.globalAlpha = .4 + .3 * Math.sin(t * 5); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(r.door[0], r.door[1], 13, 6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
       // his light upon the floor: this, and no more, is where he can see
-      const hx = he.x, hy = he.y, listen = he.mode === 'listen' || he.mode === 'stop', hot = he.mode === 'come' || seen > .05; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(hx, hy, 2, hx, hy, r.r); g.addColorStop(0, hot ? 'rgba(255,130,70,.5)' : 'rgba(255,190,90,.46)'); g.addColorStop(.8, hot ? 'rgba(220,80,40,.26)' : 'rgba(220,140,50,.22)'); g.addColorStop(1, 'rgba(200,120,40,.12)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(hx, hy, r.r, r.r / 1.12, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      const him = () => { Guests.draw('collins', hx, hy, { tall: r.tall, dir: listen || he.mode === 'look' ? 'S' : he.dir, walk: listen || he.mode === 'look' || phase === 'caught' ? undefined : he.w }); const cx = hx + (he.dir === 'W' ? -1 : 1) * r.tall * .17, cy = hy - r.tall * .56, f = Math.sin(t * 17) * .5; if (he.dir !== 'N' || listen) { rect(cx - 1.2, cy, 2.6, 6, '#e8dcc0'); rect(cx - 2.4, cy + 6, 5, 1.4, '#b08a4a'); rect(cx - .8, cy - 3.6 + f * .4, 1.8, 3.4, '#ffd070'); rect(cx - .3, cy - 2.4, .9, 2, '#fff6d8'); } };
+      const hx = he.x, hy = he.y, listen = he.mode === 'listen' || he.mode === 'stop', hot = he.mode === 'come' || seen > .05; if (!out) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(hx, hy, 2, hx, hy, r.r); g.addColorStop(0, hot ? 'rgba(255,130,70,.5)' : 'rgba(255,190,90,.46)'); g.addColorStop(.8, hot ? 'rgba(220,80,40,.26)' : 'rgba(220,140,50,.22)'); g.addColorStop(1, 'rgba(200,120,40,.12)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(hx, hy, r.r, r.r / 1.12, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      const him = () => { Guests.draw('collins', hx, hy, { tall: r.tall, dir: listen || he.mode === 'look' ? 'S' : he.dir, walk: listen || he.mode === 'look' || phase === 'caught' ? undefined : he.w }); const cx = hx + (he.dir === 'W' ? -1 : 1) * r.tall * .17, cy = hy - r.tall * .56, f = Math.sin(t * 17) * .5; if ((he.dir !== 'N' || listen) && !out) { rect(cx - 1.2, cy, 2.6, 6, '#e8dcc0'); rect(cx - 2.4, cy + 6, 5, 1.4, '#b08a4a'); rect(cx - .8, cy - 3.6 + f * .4, 1.8, 3.4, '#ffd070'); rect(cx - .3, cy - 2.4, .9, 2, '#fff6d8'); } };
       const her = () => { if (phase === 'gone') return ctx.save(), ctx.globalAlpha = clamp(1 - T * 2, 0, 1), Guests.draw('eliz', me.x, me.y, { tall: r.tall, dir: 'S', walk: t * 2 }), ctx.restore(); Guests.draw('eliz', me.x, me.y, { tall: r.tall, dir: me.dir, walk: me.on ? me.w * 1.3 : undefined }); };
       me.y < he.y ? (her(), him()) : (him(), her()); night(t, clamp(fl, 0, .9));
       // rain on the light from the windows
-      for (const q of rings) { ctx.save(); ctx.globalAlpha = 1 - q.t / .7; ctx.strokeStyle = '#ffb080'; ctx.lineWidth = 1.5; for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(q.x, q.y, 6 + q.t * 50 + i * 7, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); }
+      for (const q of rings) { ctx.save(); ctx.globalAlpha = 1 - q.t / .7; ctx.strokeStyle = q.his ? '#e8ddb8' : '#ffb080'; ctx.lineWidth = 1.5; for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(q.x, q.y, (q.his ? 3 : 6) + q.t * (q.his ? 26 : 50) + i * 7, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); }
       if (!play) return;
       const head = r.tall + 9;
       if (listen) { const on = he.mode === 'listen', b = .5 + .5 * Math.sin(t * 12); ctx.save(); ctx.fillStyle = on ? '#c03a24' : '#d09a30'; ctx.beginPath(); ctx.arc(hx, hy - head, 7.5 + (on ? b : 0), 0, Math.PI * 2); ctx.fill(); ctx.restore(); txt(on ? '!' : '?', hx, hy - head + 4, { align: 'center', size: 13, color: '#fff4dc', shadow: false }); if (on) for (let i = 0; i < 3; i++) { const k = (t * 1.2 + i / 3) % 1; ctx.save(); ctx.globalAlpha = (1 - k) * .6; ctx.strokeStyle = '#ff9a70'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(hx, hy - r.tall * .8, 60 * (1 - k) + 8, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } }
@@ -118,7 +124,7 @@ GAMES.devotions = onWin => {
       rect(0, 0, W, 36, '#0b0907', .86); txt(r.name, 8, 13, { size: 10, sc: true, color: GOLD }); for (let i = 0; i < 4; i++) img('hs_leaf', 112 + i * 11, 3, { w: 9, h: 12, a: i < leaves ? 1 : .2 });
       const candle = STRIKES - lost; txt(`Chances: ${candle}`, 162, 13, { size: 8, sc: true, color: candle < 2 ? '#ffb09a' : '#d0c2a4' });
       const stop = he.mode === 'stop' || he.mode === 'listen'; if (stop && phase === 'play') { const b = .5 + .5 * Math.sin(t * 10); rect(0, 19, W, 17, he.mode === 'listen' ? '#6a180e' : '#5a4010', .85 + .15 * b); }
-      txt(phase !== 'play' ? '' : he.mode === 'listen' ? 'He is LISTENING. Do not move.' : he.mode === 'stop' ? 'He has stopped. LET GO.' : he.mode === 'come' ? 'He heard something. Get away from there.' : he.mode === 'look' ? 'He is having a look.' : got ? 'Take the page back to the door' : 'Find the shining page', 8, 31, { size: 10.5, italic: true, color: stop ? '#fff0d8' : '#ffe8c0' });
+      txt(phase !== 'play' ? '' : out && he.mode !== 'come' && he.mode !== 'look' ? 'His candle is out! Mind where he steps.' : he.mode === 'listen' ? 'He is LISTENING. Do not move.' : he.mode === 'stop' ? 'He has stopped. LET GO.' : he.mode === 'come' ? 'He heard something. Get away from there.' : he.mode === 'look' ? 'He is having a look.' : got ? 'Take the page back to the door' : 'Find the shining page', 8, 31, { size: 10.5, italic: true, color: stop ? '#fff0d8' : '#ffe8c0' });
       if (phase === 'play' && G.t < 9 && room === 0 && !got && !stop) { if (!me.on) coach('drag', me.x, me.y - 14, lerp(me.x, r.leaf[0], .6), lerp(me.y, r.leaf[1], .5)); tag('Hold to walk. Let go to stand still.', W / 2, 366, { size: 10, color: '#ffe8c0' }); }
       else if (phase === 'play' && room === 1 && !toldBoard && T < 7) tag('Mind the loose boards. They creak.', W / 2, 376, { size: 10, color: '#ffe8c0' });
       if (remark && remark.t > 0 && phase === 'play') { const a = clamp(Math.min(remark.t * 3, (3.6 - remark.t) * 2), 0, 1), ls = wrap(remark.s, 180, { size: 9.5, italic: true }), y = me.y > 270 ? 44 : 352 - ls.length * 12; rect(0, y - 2, W, ls.length * 12 + 9, '#0b0907', .7 * a); ls.forEach((l, i) => txt(l, W / 2, y + 10 + i * 12, { align: 'center', size: 9.5, italic: true, color: '#dce4f4', a })); }

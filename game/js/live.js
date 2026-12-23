@@ -112,6 +112,11 @@ const Live = (() => {
     passer: (P, o) => { const px = inside(P, rectPoly(o.box)).filter(i => lumOf(P.src[i]) > (o.lum || 110)); return (out, t) => { const a = (t + (o.ph || 0)) % o.every, x = lerp(o.box[0] - 3, o.box[2] + 3, a / o.takes); if (a > o.takes) return; for (const i of px) { const X = i % P.w, Y = Math.floor(i / P.w), half = Y < o.box[1] + 5 ? 1 : Y < o.box[1] + 6 ? .6 : 1.9; if (Y > o.box[1] + 1 && Math.abs(X - x) <= half) mix(P, out, i, 0x141c28, .8); } }; },
     // the lady in the portrait is only paint. every so often she blinks. px: her eyes; from: paint to close them with
     blink: (P, o) => (out, t) => { const a = (t + (o.ph || 0)) % o.every; if (a > .26 && !(a > .42 && a < .6)) return; o.px.forEach(([x, y]) => { out[y * P.w + x] = P.src[(y + (o.from || 2)) * P.w + x]; }); },
+    // snow, on the far side of the glass. on: which paint is the outdoors
+    snow: (P, o) => { const px = inside(P, o.poly), mask = new Uint8Array(P.w * P.h); px.forEach(i => { if (!o.on || o.on(P.src[i], lumOf(P.src[i]))) mask[i] = 1; }); const xs = o.poly.map(p => p[0]), ys = o.poly.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), W1 = Math.max(...xs) - x0, H1 = Math.max(...ys) - y0;
+      return (out, t) => { for (let i = 0; i < (o.n || 40); i++) { const z = hash(i + 7), x = Math.floor(x0 + ((hash(i) * W1 + t * (o.wind || 2) * (1 + z) + Math.sin(t * .8 + i) * 2.5) % W1 + W1) % W1), y = Math.floor(y0 + (hash(i + 60) * H1 + t * (7 + z * 9)) % H1), k = y * P.w + x; if (!mask[k]) continue; mix(P, out, k, 0xf0ece6, .55 + z * .4); if (z > .8 && mask[k + 1]) mix(P, out, k + 1, 0xf0ece6, .5); } }; },
+    // a drop gathers, falls, and is not remarked upon. at: [x, from, to, start]
+    drip: (P, o) => (out, t) => { for (const [x, y0, y1, ph = 0] of o.at) { const a = (t + ph) % o.every, f = a - .9, col = o.col ? bgr(o.col) : 0xd8dcc8; if (a < .9) { mix(P, out, y0 * P.w + x, col, a * .9); continue; } const y = y0 + 90 * f * f; if (y < y1) for (let d = 0; d < 3; d++) mix(P, out, Math.round(y - d) * P.w + x, col, .85 - d * .25); else { const r = (f - Math.sqrt((y1 - y0) / 90)) * 9; if (r < 7) for (const [s, u] of [[-1, 0], [1, 0], [-.7, -.35], [.7, -.35], [-.7, .35], [.7, .35]]) mix(P, out, Math.round(y1 + u * r) * P.w + Math.round(x + s * r), col, .7 * (1 - r / 7)); } } },
     // a brass pendulum, or the hand of a watch
     pendulum: (P, o) => (out, t) => { const [x, y] = o.at, k = Math.round(Math.sin(t * Math.PI) * 1.4); for (let d = -2; d <= 2; d++) mix(P, out, y * P.w + x + d, d === k ? 0x6aa8d0 : 0x141826, d === k ? 1 : .75); },
     watch: (P, o) => (out, t) => { const [x, y, r] = o.at, a = Math.floor(t) * Math.PI / 30 - Math.PI / 2; for (let d = 0; d < r; d++) mix(P, out, Math.round(y + Math.sin(a) * d) * P.w + Math.round(x + Math.cos(a) * d), 0x1c2840, .85); },
@@ -156,6 +161,7 @@ const Live = (() => {
 })();
 
 // ---------- what moves in each picture ----------
+const lumOfPaint = v => (v & 255) * .3 + (v >> 8 & 255) * .59 + (v >> 16 & 255) * .11;
 const sky = (v, l) => l > 62, paleSky = (v, l) => l > 168;
 const HER_EYES = { fx: 'blink', px: [[198, 53], [199, 53], [201, 53], [202, 53]], every: 19 };
 const CLOCK = { fx: 'pendulum', at: [194, 127] };
@@ -262,4 +268,81 @@ const LIVE = {
   sash_sky: [{ fx: 'fog', poly: [[0, 0], [216, 0], [216, 140], [0, 140]], col: [96, 124, 150], sp: 4, a: .3, sx: .8, sy: 2.6, gate: .52, even: true, hard: true }, { fx: 'fog', poly: [[0, 270], [216, 270], [216, 384], [0, 384]], col: [104, 134, 158], sp: 3, a: .26, sx: .5, sy: 2.4 }, { fx: 'glow', at: [[62, 61, 60]], a: .1 }],
   sash_elm: [{ fx: 'sway', poly: [[0, 30], [216, 30], [216, 190], [150, 190], [130, 160], [90, 160], [60, 220], [0, 220]], amp: 1.6, sp: 1, up: .5, feather: 0 }],
   sash_lawn: [{ fx: 'sway', poly: [[122, 120], [216, 130], [216, 152], [122, 150]], amp: 1.3, sp: 1.5, fix: 'bottom', feather: 0, loose: 3 }, { fx: 'sway', poly: [[0, 124], [30, 120], [30, 146], [0, 150]], amp: 1.3, sp: 1.5, fix: 'bottom', feather: 0, loose: 3 }],
+  // ---------- chapters V to X ----------
+  meryton: [
+    { fx: 'fog', poly: [[60, 0], [200, 0], [196, 30], [168, 56], [150, 74], [80, 72], [60, 20]], col: [226, 230, 222], sp: 3, a: .34, sx: .5, sy: 2, gate: .47, even: true, hard: true, on: (v, l) => l > 135 },
+    { fx: 'birds', y: [22, 48], every: 19, takes: 12, n: 5, col: [70, 76, 74], on: (v, l) => l > 150, ph: .8 },
+    { fx: 'smoke', at: [[107, 94]], wind: 16, h: 34, col: [120, 124, 120], a: .5, r: 5, n: 14, life: 10, on: (v, l) => l > 60 },
+    { fx: 'sway', poly: [[78, 192], [98, 190], [123, 208], [122, 218], [80, 212]], amp: 1.3, sp: 1.5, kx: .06, ky: .03, loose: 0, fix: 'top', feather: 1 }, // the awnings
+    { fx: 'sway', poly: [[182, 222], [216, 206], [216, 250], [200, 258], [190, 248]], amp: 1.6, sp: 1.3, kx: .05, ky: .03, loose: 0, fix: 'top', feather: 2, ph: 1 },
+    { fx: 'sway', poly: [[143, 164], [168, 158], [170, 164], [150, 174], [143, 174]], amp: 1.1, sp: 1.5, kx: .06, ky: .03, loose: 0, fix: 'top', feather: 1, ph: 2 },
+    { fx: 'sway', poly: [[68, 185], [97, 185], [97, 200], [68, 200]], amp: 1.1, sp: .9, kx: 0, ky: 0, loose: 0, fix: 'top', feather: 0, steady: true }, // the mercer's sign
+    { fx: 'fog', poly: [[66, 66], [216, 62], [216, 90], [66, 92]], col: [150, 164, 154], sp: 2, a: .24, sx: .5, sy: 2.2, on: (v, l) => l < 90 },
+    { fx: 'shade', poly: [[84, 200], [190, 200], [190, 384], [20, 384]], a: .26, sp: 5, on: (v, l) => l > 80 }],
+  phillips_party: [
+    { fx: 'flame', at: [[166, 98, 168, 101], [29, 122, 30, 125], [22, 127, 23, 129], [36, 126, 37, 128], [131, 170, 132, 174], [122, 175, 123, 179], [139, 173, 140, 176]] },
+    { fx: 'glow', at: [[167, 100, 30], [30, 127, 32], [131, 176, 40]], a: .26 }, { fx: 'flame', fire: true, at: [[199, 182, 210, 196]] }, { fx: 'glow', at: [[204, 192, 50]], a: .26 }, { fx: 'sparks', box: [200, 209, 184, 22], n: 6 },
+    { ...CURTAIN, poly: [[44, 32], [66, 32], [68, 128], [58, 134], [52, 120], [46, 84]] }, { fx: 'sway', poly: [[0, 26], [19, 26], [18, 60], [10, 112], [0, 116]], amp: 1.3, sp: .7, kx: .05, ky: .035, loose: 0, fix: 'ends', feather: 2, ph: 2 },
+    HER_EYES, CLOCK, { fx: 'steam', at: [[132, 208, 10], [120, 200, 9, .5]] }, { fx: 'glint', box: [58, 188, 170, 236], n: 3, lum: 185 },
+    { fx: 'dust', poly: [[70, 90], [190, 90], [200, 250], [40, 250]], n: 20, col: [255, 214, 150] }],
+  nf_ball: [
+    { fx: 'glint', box: [134, 46, 192, 120], n: 9, sp: 2 }, { fx: 'glint', box: [82, 84, 124, 132], n: 5 }, { fx: 'glint', box: [30, 104, 80, 146], n: 4, lum: 150 },
+    { fx: 'flame', at: [[150, 69, 150, 72], [145, 72, 146, 75], [171, 69, 172, 72], [179, 72, 180, 74], [183, 75, 184, 78], [189, 80, 190, 83], [135, 81, 136, 83], [141, 76, 142, 78]] },
+    { fx: 'glow', at: [[163, 86, 60], [103, 112, 36], [66, 124, 28], [42, 134, 22]], a: .15 },
+    { fx: 'bob', at: [[100, 243, 119, 330, 0], [120, 236, 138, 326, .5], [155, 260, 176, 350, .5], [178, 248, 199, 340, 0], [55, 213, 72, 270, 0], [74, 222, 88, 296, .5], [89, 230, 101, 294, .5], [112, 203, 126, 248, .25], [139, 210, 150, 278, .75], [151, 218, 166, 274, .25]], sp: 1.17 },
+    { fx: 'bob', at: [[36, 170, 50, 194, .1], [52, 172, 66, 194, .6], [72, 170, 86, 194, .3], [88, 170, 102, 194, .8]], sp: 1.17 }, // the same, in the glass
+    { fx: 'bob', at: [[24, 303, 58, 372, .2], [164, 312, 192, 372, .7], [4, 190, 15, 214, .4], [19, 205, 36, 224, .1], [198, 204, 214, 226, .55], [141, 188, 150, 212, .8], [165, 186, 175, 212, .35], [205, 190, 214, 206, .15]], sp: .25, share: .42 },
+    { fx: 'dust', poly: [[60, 40], [200, 40], [210, 230], [40, 230]], n: 34, col: [255, 220, 156] }],
+  library: [...PANES, CURTAIN, { ...CURTAIN_LOW, poly: [[54, 134], [68, 134], [68, 176], [54, 176]] }, SUN, { fx: 'pendulum', at: [194, 127] }, { fx: 'flame', fire: true, at: [[199, 182, 210, 197]] }, { fx: 'glow', at: [[205, 193, 44]], a: .24 }, { fx: 'sparks', box: [201, 209, 184, 16], n: 4 }],
+  char_room: [
+    { fx: 'flame', at: [[28, 173, 30, 178]] }, { fx: 'glow', at: [[29, 178, 92]], a: .26 }, { fx: 'moth', at: [29, 170, 12] },
+    { fx: 'sway', poly: [[172, 130], [198, 130], [210, 228], [200, 246], [172, 246], [163, 222]], amp: 1.4, sp: .55, kx: .02, ky: .03, loose: 0, fix: 'top', feather: 2 }, // the gown, in the draught from under the door
+    { fx: 'dust', poly: [[6, 130], [120, 120], [140, 230], [10, 230]], n: 16, col: [255, 200, 120] }],
+  gracechurch: [
+    { fx: 'snow', poly: [[4, 38], [42, 38], [44, 146], [0, 146]], n: 60, on: v => (v >> 16 & 255) - (v & 255) > 6 && lumOfPaint(v) < 135 },
+    { fx: 'flame', at: [[166, 98, 168, 101], [101, 198, 103, 208]], lum: 135 }, { fx: 'glow', at: [[167, 100, 28], [102, 204, 30]], a: .24 }, { fx: 'flame', fire: true, at: [[197, 178, 214, 196]] }, { fx: 'glow', at: [[205, 190, 66]], a: .28 }, { fx: 'sparks', box: [199, 212, 182, 24], n: 8 },
+    HER_EYES, CLOCK, { ...CURTAIN, amp: 1.1 }, { fx: 'dust', poly: [[90, 90], [200, 90], [210, 260], [60, 260]], n: 18, col: [255, 220, 160] }],
+  grosvenor: [...PANES, { ...CURTAIN, poly: [[46, 58], [62, 58], [66, 128], [60, 132], [54, 128], [48, 90]] }, SUN, { fx: 'glint', box: [70, 34, 108, 68], n: 2, lum: 130 }, { fx: 'flame', fire: true, at: [[199, 186, 212, 200]] }, { fx: 'glow', at: [[205, 194, 36]], a: .2 }, HER_EYES, { fx: 'pendulum', at: [195, 128] }, { fx: 'steam', at: [[132, 232, 10], [149, 218, 11, .5]] }],
+  hunsford: [
+    { fx: 'fog', poly: [[0, 38], [26, 42], [14, 96], [0, 100]], col: [206, 216, 208], sp: 2.4, a: .35, sx: .5, sy: 2, even: true, on: paleSky },
+    { fx: 'dust', poly: [[10, 60], [66, 50], [170, 270], [180, 384], [40, 384], [8, 200]], n: 42, beam: .1 }, { fx: 'glint', box: [44, 138, 56, 174], n: 2, lum: 150 }],
+  phaeton: [
+    { fx: 'sway', poly: [[0, 0], [60, 0], [68, 40], [50, 84], [0, 92]], amp: 1.3, sp: .8, up: .4 }, { fx: 'sway', poly: [[60, 0], [132, 0], [130, 60], [110, 90], [62, 90]], amp: 1.4, sp: .95, up: .4, ph: 1 }, { fx: 'sway', poly: [[132, 0], [216, 0], [216, 60], [196, 84], [140, 72]], amp: 1.5, sp: .85, up: .4, ph: 2 },
+    { fx: 'birds', y: [24, 56], every: 16, takes: 11, n: 6, col: [80, 86, 82], on: (v, l) => l > 160, ph: .85 }, { fx: 'smoke', at: [[147, 74], [185, 74, .5]], wind: 18, h: 30, col: [130, 134, 130], a: .5, r: 5, n: 14, life: 10, on: (v, l) => l > 120 },
+    { fx: 'fog', poly: [[0, 92], [216, 92], [216, 128], [0, 126]], col: [196, 200, 180], sp: 2.4, a: .3, sx: .45, sy: 2.4, on: (v, l) => l > 60 },
+    { fx: 'bob', at: [[148, 192, 166, 206, 0], [132, 194, 146, 206, .4], [70, 178, 108, 204, .2]], sp: .5, share: .4 }, // the ponies would like to be going
+    { fx: 'steam', at: [[165, 204, 12], [150, 202, 10, .5]], col: [214, 216, 206] },
+    { fx: 'sway', poly: [[0, 140], [110, 138], [110, 176], [0, 170]], amp: 1.1, sp: 1.1, ph: 3 }, { fx: 'sway', poly: [[112, 150], [216, 150], [216, 200], [150, 190], [112, 178]], amp: 1.1, sp: 1.15, ph: 1 }, { fx: 'sway', poly: [[188, 260], [216, 256], [216, 384], [188, 372]], amp: 1.2, sp: 1.2, ph: 2 }],
+  // the glimpses: they are seen for two seconds, and something in each of them has not finished moving
+  g_eye: [{ fx: 'fog', poly: [[0, 0], [216, 0], [216, 60], [190, 60], [130, 46], [40, 60], [20, 110], [0, 120]], col: [150, 150, 136], sp: 9, a: .4, sx: .4, sy: 1.4, on: (v, l) => l > 44 }, { fx: 'fog', poly: [[0, 180], [216, 180], [216, 300], [0, 300]], col: [176, 180, 160], sp: 9, a: .34, sx: .4, sy: 2.2, on: (v, l) => l > 70 },
+    { fx: 'bob', at: [[84, 118, 132, 158, 0]], sp: .8, share: .4 }, { fx: 'sway', poly: [[130, 250], [216, 240], [216, 330], [130, 330]], amp: 1.5, sp: 1.3, up: .4 }],
+  g_glass: [{ fx: 'flame', at: [[15, 90, 17, 100], [18, 242, 20, 252], [207, 100, 209, 110]] }, { fx: 'glow', at: [[16, 100, 30], [19, 252, 34], [208, 110, 30]], a: .3 }],
+  g_sill: [{ fx: 'sway', poly: [[56, 170], [170, 160], [170, 200], [58, 212]], amp: 1.3, sp: 1.1, kx: .1, ky: 0, loose: 0, only: 'y', up: 1, feather: 0 }, { fx: 'glint', box: [50, 256, 180, 282], n: 5, lum: 100 }, { fx: 'glow', at: [[50, 330, 120]], a: .24 }],
+  g_aunt: [{ fx: 'drip', at: [[121, 288, 322], [124, 290, 326, .7]], every: 1.6 }, { fx: 'glint', box: [80, 318, 172, 344], n: 5, lum: 100 }, { fx: 'sway', poly: [[186, 60], [204, 60], [206, 236], [190, 230]], amp: 1.2, sp: .8, kx: .05, ky: .03, loose: 0, fix: 'ends' }],
+  g_lane: [{ fx: 'glow', at: [[112, 137, 40]], a: .34 }, { fx: 'bob', at: [[34, 226, 54, 276, .1], [66, 224, 100, 290, .5], [116, 232, 150, 290, .3], [160, 226, 184, 276, .7], [54, 220, 72, 240, .9], [96, 220, 112, 236, .2]], sp: .5, share: .4 }],
+  // where the games are played
+  nd_street: [{ fx: 'shade', poly: [[30, 100], [186, 100], [200, 384], [8, 384]], a: .24, sp: 6, on: (v, l) => l > 70 }, { fx: 'fog', poly: [[90, 0], [130, 0], [150, 90], [70, 90]], col: [190, 196, 180], sp: 2, a: .22, sx: .5, sy: 2.4 }],
+  rl_glass: [{ fx: 'flame', at: [[15, 123, 16, 127], [5, 130, 6, 134], [26, 130, 27, 134], [200, 123, 201, 127], [189, 130, 190, 134], [210, 130, 211, 134]] }, { fx: 'glow', at: [[15, 130, 44], [200, 130, 44]], a: .3 }, { fx: 'dust', poly: [[10, 100], [206, 100], [206, 300], [10, 300]], n: 24, col: [255, 214, 150] }],
+  st_room: [{ fx: 'flame', at: [[173, 187, 177, 200]] }, { fx: 'glow', at: [[175, 196, 100]], a: .2 }, { fx: 'moth', at: [175, 186, 14] }],
+  gr_corner: [...PANES, { ...CURTAIN, poly: [[46, 40], [58, 40], [66, 128], [60, 134], [54, 120], [48, 84]] }, CLOCK, HER_EYES, { fx: 'dust', poly: [[12, 40], [43, 40], [90, 220], [30, 260], [8, 150]], n: 26, beam: .08 },
+    { fx: 'sway', poly: [[60, 160], [160, 160], [160, 214], [60, 214]], amp: .9, sp: .5, kx: .01, ky: .02, loose: 0, up: 1, only: 'y', feather: 8, steady: true }, // she breathes; or the shawls do
+    { fx: 'drip', at: [[52, 324, 366], [170, 322, 368, 2.4], [116, 350, 374, 4]], every: 5.6 }],
+  lm_lane: [{ fx: 'sway', poly: [[126, 176], [190, 168], [196, 280], [130, 272]], amp: 1.4, sp: .8, up: .4 }, { fx: 'sway', poly: [[60, 178], [92, 180], [92, 240], [60, 240]], amp: 1.3, sp: .9, up: .4, ph: 1 }, { fx: 'glow', at: [[113, 82, 40]], a: .26 }, { fx: 'fog', poly: [[24, 250], [196, 250], [196, 340], [24, 330]], col: [120, 138, 170], sp: 3, a: .24, sx: .45, sy: 2.2 }],
+  hs_hall: [{ fx: 'flame', at: [[21, 263, 23, 267], [19, 281, 21, 285], [167, 129, 169, 132]] }, { fx: 'glow', at: [[22, 268, 34], [20, 286, 34], [168, 134, 40], [73, 105, 36]], a: .3 }],
+  hs_drawing: [{ fx: 'glow', at: [[110, 70, 58]], a: .4 }, { fx: 'sparks', box: [100, 122, 72, 18], n: 7 }, { fx: 'sway', poly: [[186, 40], [200, 20], [212, 20], [204, 104], [186, 100]], amp: 1.2, sp: .8, kx: .05, ky: .03, loose: 0, fix: 'ends' }, { fx: 'sway', poly: [[194, 140], [212, 134], [212, 240], [198, 240]], amp: 1.2, sp: .8, kx: .05, ky: .03, loose: 0, fix: 'ends', ph: 1 }],
+  hs_dining: [{ fx: 'shade', poly: [[130, 40], [216, 10], [216, 140], [196, 160], [130, 160]], a: .4, sp: 7, on: (v, l) => l > 70 }, { fx: 'glint', box: [70, 10, 154, 54], n: 2, lum: 110 }],
+  hs_library: [{ fx: 'flame', at: [[129, 122, 130, 125], [183, 134, 184, 138]] }, { fx: 'glow', at: [[130, 128, 50], [184, 140, 26]], a: .28 }],
+  // the close-ups
+  i_letter: [{ fx: 'steam', at: [[184, 108, 20], [190, 106, 14, .5]] }, { fx: 'dust', poly: [[40, 20], [200, 10], [200, 200], [20, 220]], n: 22 }],
+  i_book: [{ fx: 'flame', at: [[182, 16, 188, 30]] }, { fx: 'glow', at: [[185, 26, 96]], a: .24 }, { fx: 'moth', at: [185, 14, 14] }],
+  i_fire: [{ fx: 'flame', fire: true, at: [[170, 206, 200, 236]] }, { fx: 'glow', at: [[184, 220, 100]], a: .28 }, { fx: 'sparks', box: [168, 200, 208, 60], n: 16 }],
+  i_shop: [{ fx: 'dust', poly: [[6, 80], [60, 80], [190, 250], [190, 340], [60, 330]], n: 26, beam: .08 }],
+  i_compass: [{ fx: 'glint', box: [58, 92, 142, 186], n: 2, lum: 150 }],
+  i_riders: [{ fx: 'bob', at: [[44, 110, 108, 300, 0], [128, 106, 190, 300, .5]], sp: 1.5 }, { fx: 'steam', at: [[60, 226, 14], [150, 226, 14, .5]], col: [214, 214, 206] }, { fx: 'fog', poly: [[40, 0], [180, 0], [170, 70], [50, 70]], col: [236, 232, 220], sp: 3, a: .34, sx: .5, sy: 2, even: true, hard: true, on: paleSky }],
+  i_watch: [{ fx: 'flame', at: [[199, 114, 208, 140]] }, { fx: 'glow', at: [[204, 132, 70]], a: .24 }, { fx: 'glint', box: [72, 100, 160, 236], n: 3, lum: 150 }],
+  i_mary: [{ fx: 'flame', at: [[39, 169, 42, 178], [85, 143, 88, 152]] }, { fx: 'glow', at: [[40, 176, 34], [86, 150, 34], [150, 40, 44]], a: .26 }, { fx: 'glint', box: [126, 12, 176, 60], n: 5 }, { fx: 'bob', at: [[12, 100, 30, 170, 0], [32, 100, 50, 170, .5], [78, 100, 98, 150, .25]], sp: 1.17 }],
+  i_jane: [{ fx: 'glint', box: [134, 40, 176, 92], n: 5 }, { fx: 'glow', at: [[153, 70, 44], [28, 100, 26], [110, 98, 22]], a: .22 }, { fx: 'bob', at: [[122, 106, 134, 156, 0], [136, 106, 150, 156, .5]], sp: 1.17 }, { fx: 'bob', at: [[50, 116, 76, 160, .2], [156, 110, 190, 160, .7]], sp: .4, share: .4 }],
+  i_jletter: [{ fx: 'snow', poly: [[0, 0], [110, 0], [110, 220], [0, 240]], n: 44, on: (v, l) => l > 150 && l < 226 }],
+  i_lamp: [{ fx: 'glint', box: [54, 106, 104, 300], n: 3, lum: 170 }, { fx: 'dust', poly: [[60, 20], [200, 20], [160, 330], [10, 330]], n: 24 }],
+  i_anne: [{ fx: 'snow', poly: [[0, 0], [216, 0], [216, 384], [0, 384]], n: 60, wind: 3 }, { fx: 'steam', at: [[20, 292, 16], [54, 300, 16, .5]], col: [210, 214, 212] }, { fx: 'sway', poly: [[0, 0], [100, 0], [90, 120], [0, 170]], amp: 1.3, sp: .8, up: .4 }, { fx: 'sway', poly: [[110, 0], [216, 0], [216, 170], [130, 110]], amp: 1.4, sp: .9, up: .4, ph: 1 }],
 };

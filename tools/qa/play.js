@@ -108,11 +108,12 @@ const BOTS = {
   },
   async needle(p, d) {
     if (d.end) { if (d.end.k === 'under') { await think(); return p.tap(d.C.x, d.C.y + 12); } return sleep(80); }
-    if (!d.it) return sleep(60); if (d.it.k === 'go' && (SLOW || d.it.t < d.it.dur - .3)) return sleep(50);
+    if (!d.it) return sleep(60); if (d.it.k === 'go' && (SLOW || d.it.t < d.it.dur - .3)) return sleep(20);
     await think(); d = await p.dbg(); if (!d.it) return; const g = slipUp(.15) ? (d.it.g + 1) % 6 : d.it.g; await p.tap(d.R[g].x, d.R[g].y); await sleep(250);
   },
   async reel(p, d) {
-    const n = d.notes.find(n => !n.done && n.at > .02); if (!n) return sleep(40); if (n.at > .25) return sleep(Math.min(400, (n.at - .2) * 1000));
+    const h = d.notes.find(n => n.c === 'H'); if (h && !h.done && h.at < .1) { if (!p.held) { if (SLOW) await sleep(400); await p.down(108, 300); p.held = true; if (slipUp(.5)) { await sleep(1200); await p.up(); await sleep(450); await p.down(108, 300); } } return sleep(40); } if (p.held) { await p.up(); p.held = false; }
+    const n = d.notes.find(n => !n.done && n.at > .02 && n.c !== 'H'); if (!n) return sleep(40); if (n.at > .25) return sleep(Math.min(400, (n.at - .2) * 1000));
     await sleep(Math.max(0, n.at * 1000 - 45 + (SLOW ? (Math.random() - .5) * 300 : (Math.random() - .5) * 90))); const c = slipUp(.06) ? 'L' : n.c === 'R' ? 'R' : 'L'; await p.tap(c === 'L' ? 40 : 176, 330);
   },
   async sitting(p, d) {

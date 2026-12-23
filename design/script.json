@@ -924,12 +924,25 @@
      [
       "c5a_01",
       "N",
-      "Mr. Collins's first letter to Longbourn was read aloud at breakfast. By the time he had done apologising for being the person to whom the estate must descend, Mrs. Bennet had conceived very favourable hopes of his dying before her husband."
+      "Mr. Collins's first letter to Longbourn was read aloud at breakfast. By the time he had done apologising for being the person to whom the estate must descend, Mrs. Bennet had conceived very favourable hopes of his dying before her husband.",
+      "Mr. Collins's first letter to Longbourn was read aloud at breakfast. By the time he had done apologising for being the person to whom the estate must descend, Mrs. Bennet had conceived very favourable hopes of his dying before her husband.",
+      {
+       "pic": "i_letter",
+       "fx": [
+        {
+         "s": "page"
+        }
+       ]
+      }
      ],
      [
       "c5a_02",
       "N",
-      "The remainder of the letter suggested an expedient still more agreeable. He was unmarried, and anxious to make amends."
+      "The remainder of the letter suggested an expedient still more agreeable. He was unmarried, and anxious to make amends.",
+      "The remainder of the letter suggested an expedient still more agreeable. He was unmarried, and anxious to make amends.",
+      {
+       "pic": "i_letter"
+      }
      ],
      [
       "c5a_02c",
@@ -946,7 +959,16 @@
      [
       "c5a_04",
       "N",
-      "On sitting down, however, he looked so often from one end of the table to the other, that Mrs. Bennet began to apprehend some deficiency in the fish."
+      "On sitting down, however, he looked so often from one end of the table to the other, that Mrs. Bennet began to apprehend some deficiency in the fish.",
+      "On sitting down, however, he looked so often from one end of the table to the other, that Mrs. Bennet began to apprehend some deficiency in the fish.",
+      {
+       "fx": [
+        {
+         "s": "clink",
+         "at": "fish"
+        }
+       ]
+      }
      ],
      [
       "c5a_05",
@@ -963,7 +985,21 @@
      [
       "c5a_06",
       "N",
-      "Mrs. Bennet assured him that they could make room for another with the greatest ease imaginable, and desired Hill to lay a cover."
+      "Mrs. Bennet assured him that they could make room for another with the greatest ease imaginable, and desired Hill to lay a cover.",
+      "Mrs. Bennet assured him that they could make room for another with the greatest ease imaginable, and desired Hill to lay a cover.",
+      {
+       "fx": [
+        {
+         "s": "chairscrape",
+         "at": "room",
+         "v": 0.5
+        },
+        {
+         "s": "clink",
+         "at": "cover"
+        }
+       ]
+      }
      ],
      [
       "c5a_07",
@@ -997,7 +1033,17 @@
      [
       "c5a_12",
       "N",
-      "Mr. Collins looked doubtful. Mary enquired whether a place were kept for him in church."
+      "Mr. Collins looked doubtful. Mary enquired whether a place were kept for him in church.",
+      "Mr. Collins looked doubtful. Mary enquired whether a place were kept for him in church.",
+      {
+       "fx": [
+        {
+         "s": "hush",
+         "at": "church",
+         "v": 0.5
+        }
+       ]
+      }
      ],
      [
       "c5a_13",
@@ -1016,12 +1062,31 @@
      [
       "c5a_14",
       "N",
-      "Before he went to bed he had lent her a volume of Devotions, compiled under the immediate inspection of Lady Catherine, with directions for the reception of the Patron in private families."
+      "Before he went to bed he had lent her a volume of Devotions, compiled under the immediate inspection of Lady Catherine, with directions for the reception of the Patron in private families.",
+      "Before he went to bed he had lent her a volume of Devotions, compiled under the immediate inspection of Lady Catherine, with directions for the reception of the Patron in private families.",
+      {
+       "pic": "i_book",
+       "fx": [
+        {
+         "s": "page"
+        }
+       ]
+      }
      ],
      [
       "c5a_15",
       "N",
-      "Mary found that several of the directions had been altered in ink. She had a great respect for a printed book, and began at once to copy out the original readings."
+      "Mary found that several of the directions had been altered in ink. She had a great respect for a printed book, and began at once to copy out the original readings.",
+      "Mary found that several of the directions had been altered in ink. She had a great respect for a printed book, and began at once to copy out the original readings.",
+      {
+       "pic": "i_book",
+       "fx": [
+        {
+         "s": "quill",
+         "at": "copy"
+        }
+       ]
+      }
      ]
     ]
    }
@@ -1038,7 +1103,15 @@
       "c5b_01",
       "MARY",
       "There. That is what it said before.",
-      "[quietly, satisfied, precise] There. That is what it said before."
+      "[quietly, satisfied, precise] There. That is what it said before.",
+      {
+       "fx": [
+        {
+         "s": "quill",
+         "v": 0.6
+        }
+       ]
+      }
      ],
      [
       "c5b_02",
@@ -1046,7 +1119,15 @@
       "Mary put the copy away in her workbox, where it was not looked for again for a considerable time.",
       null,
       {
-       "mus": "longbourn"
+       "mus": "longbourn",
+       "fx": [
+        {
+         "s": "doorshut",
+         "at": "workbox",
+         "v": 0.35,
+         "r": 1.5
+        }
+       ]
       }
      ]
     ]
@@ -1067,7 +1148,16 @@
      [
       "c5b_04",
       "N",
-      "and it was soon done. Done while Mrs. Bennet was stirring the fire."
+      "and it was soon done. Done while Mrs. Bennet was stirring the fire.",
+      "and it was soon done. Done while Mrs. Bennet was stirring the fire.",
+      {
+       "pic": "i_fire",
+       "fx": [
+        {
+         "s": "fire"
+        }
+       ]
+      }
      ]
     ]
    }
@@ -1118,13 +1208,32 @@
       "c6a_04",
       "N",
       "They had stopped to admire a piece of muslin when the light failed.",
-      "They had stopped to admire a piece of muslin when the light failed."
+      "They had stopped to admire a piece of muslin when the light failed.",
+      {
+       "dark": 0.5,
+       "fx": [
+        {
+         "s": "deep",
+         "at": "light",
+         "v": 0.6
+        }
+       ]
+      }
      ],
      [
       "c6a_05",
       "N",
       "The mercer, to whom occurrences of this nature had become particularly expensive since the appearance of the comet, instantly carried his blues and greens into the shop.",
-      "[matter-of-fact] The mercer, to whom occurrences of this nature had become particularly expensive since the appearance of the comet, instantly carried his blues and greens into the shop."
+      "[matter-of-fact] The mercer, to whom occurrences of this nature had become particularly expensive since the appearance of the comet, instantly carried his blues and greens into the shop.",
+      {
+       "dark": 0.5,
+       "fx": [
+        {
+         "s": "rustle",
+         "at": "carried"
+        }
+       ]
+      }
      ],
      [
       "c6a_06",
@@ -1135,32 +1244,54 @@
        "glimpse": {
         "img": "g_eye",
         "word": "eye"
-       }
+       },
+       "dark": 0.5
       }
      ],
      [
       "c6a_07",
       "LYDIA",
       "La! It has winked at Denny!",
-      "[laughing, delighted] La! It has winked at Denny!"
+      "[laughing, delighted] La! It has winked at Denny!",
+      {
+       "dark": 0.4
+      }
      ],
      [
       "c6a_08",
       "N",
       "Denny took off his hat. A general laugh followed, in which the young man with him joined very readily.",
-      "[drily] Denny took off his hat. A general laugh followed, in which the young man with him joined very readily."
+      "[drily] Denny took off his hat. A general laugh followed, in which the young man with him joined very readily.",
+      {
+       "dark": 0.4
+      }
      ],
      [
       "c6a_09",
       "N",
       "He alone had observed that the youngest of the mercer's apprentices, a little fellow scarcely high enough to see over the counter, was trying to get under it.",
-      "He alone had observed that the youngest of the mercer's apprentices, a little fellow scarcely high enough to see over the counter, was trying to get under it."
+      "He alone had observed that the youngest of the mercer's apprentices, a little fellow scarcely high enough to see over the counter, was trying to get under it.",
+      {
+       "pic": "i_shop",
+       "dark": 0.3
+      }
      ],
      [
       "c6a_10",
       "N",
       "He stepped into the shop, and by the time the daylight returned had contrived to interest the boy very much in the fastening of his sword.",
-      "[warmly] He stepped into the shop, and by the time the daylight returned had contrived to interest the boy very much in the fastening of his sword."
+      "[warmly] He stepped into the shop, and by the time the daylight returned had contrived to interest the boy very much in the fastening of his sword.",
+      {
+       "pic": "i_shop",
+       "fx": [
+        {
+         "s": "clink",
+         "at": "fastening",
+         "v": 0.5,
+         "r": 0.7
+        }
+       ]
+      }
      ]
     ]
    },
@@ -1184,13 +1315,38 @@
       "c6a_12",
       "N",
       "A grating at their feet began to shake. Wickham, putting his heel upon it, took out a little brass compass.",
-      "A grating at their feet began to shake. Wickham, putting his heel upon it, took out a little brass compass."
+      "A grating at their feet began to shake. Wickham, putting his heel upon it, took out a little brass compass.",
+      {
+       "pic": "i_compass",
+       "fx": [
+        {
+         "s": "clink",
+         "at": "grating",
+         "v": 0.6,
+         "r": 0.5
+        },
+        {
+         "s": "clink",
+         "at": "shake",
+         "v": 0.6,
+         "r": 0.45
+        },
+        {
+         "s": "stamp",
+         "at": "heel"
+        }
+       ]
+      }
      ],
      [
       "c6a_13",
       "WICK",
       "There you are.",
-      "[lightly, amused] There you are."
+      "[lightly, amused] There you are.",
+      {
+       "pic": "i_compass",
+       "bare": 1
+      }
      ]
     ]
    }
@@ -1210,7 +1366,29 @@
       "c6b_01",
       "N",
       "He struck the iron twice with the hilt of his sword. Something let go of the bars.",
-      "He struck the iron twice with the hilt of his sword. Something let go of the bars."
+      "He struck the iron twice with the hilt of his sword. Something let go of the bars.",
+      {
+       "fx": [
+        {
+         "s": "knock1",
+         "at": "twice",
+         "v": 0.9,
+         "r": 1.3
+        },
+        {
+         "s": "clink",
+         "at": "hilt",
+         "v": 0.9,
+         "r": 0.6
+        },
+        {
+         "s": "splash1",
+         "at": "bars",
+         "v": 0.35,
+         "r": 0.7
+        }
+       ]
+      }
      ],
      [
       "c6b_02",
@@ -1234,7 +1412,17 @@
       "c6b_05",
       "N",
       "He was shutting up his compass.",
-      "He was shutting up his compass."
+      "He was shutting up his compass.",
+      {
+       "fx": [
+        {
+         "s": "clink",
+         "at": "shutting",
+         "v": 0.6,
+         "r": 1.5
+        }
+       ]
+      }
      ],
      [
       "c6b_06",
@@ -1246,13 +1434,38 @@
       "c6b_07",
       "N",
       "At that instant Bingley and Darcy rode up. Both Darcy and the stranger changed colour. One looked white, the other red.",
-      "At that instant Bingley and Darcy rode up. Both Darcy and the stranger changed colour. One looked white, the other red."
+      "At that instant Bingley and Darcy rode up. Both Darcy and the stranger changed colour. One looked white, the other red.",
+      {
+       "pic": "i_riders",
+       "fx": [
+        {
+         "s": "stamp",
+         "v": 0.4,
+         "r": 1.3
+        },
+        {
+         "s": "stamp",
+         "at": "bingley",
+         "v": 0.45,
+         "r": 1.2
+        },
+        {
+         "s": "stamp",
+         "at": "darcy",
+         "v": 0.4,
+         "r": 1.35
+        }
+       ]
+      }
      ],
      [
       "c6b_08",
       "N",
       "Wickham touched his hat, Darcy just deigned to return the salutation, and in a minute the two gentlemen were gone.",
-      "Wickham touched his hat, Darcy just deigned to return the salutation, and in a minute the two gentlemen were gone."
+      "Wickham touched his hat, Darcy just deigned to return the salutation, and in a minute the two gentlemen were gone.",
+      {
+       "pic": "i_riders"
+      }
      ]
     ]
    },
@@ -1269,7 +1482,15 @@
       "c6b_09",
       "N",
       "By the end of her aunt Phillips's card-party the following evening, Elizabeth knew almost as much of the matter as Mr. Wickham could tell her.",
-      "By the end of her aunt Phillips's card-party the following evening, Elizabeth knew almost as much of the matter as Mr. Wickham could tell her."
+      "By the end of her aunt Phillips's card-party the following evening, Elizabeth knew almost as much of the matter as Mr. Wickham could tell her.",
+      {
+       "fx": [
+        {
+         "s": "cards",
+         "at": "card"
+        }
+       ]
+      }
      ],
      [
       "c6b_10",
@@ -1364,19 +1585,35 @@
       "c6b_23",
       "N",
       "He took out his watch. Elizabeth, who had seen him wind it before the tea-things were removed, observed that it still wanted a quarter to four.",
-      "He took out his watch. Elizabeth, who had seen him wind it before the tea-things were removed, observed that it still wanted a quarter to four."
+      "He took out his watch. Elizabeth, who had seen him wind it before the tea-things were removed, observed that it still wanted a quarter to four.",
+      {
+       "pic": "i_watch",
+       "fx": [
+        {
+         "s": "clock",
+         "at": "watch"
+        }
+       ]
+      }
      ],
      [
       "c6b_24",
       "WICK",
       "It was my godfather's. I have a great regard for it.",
-      "[lightly] It was my godfather's. I have a great regard for it."
+      "[lightly] It was my godfather's. I have a great regard for it.",
+      {
+       "pic": "i_watch",
+       "bare": 1
+      }
      ],
      [
       "c6b_25",
       "N",
       "He asked her the time.",
-      "[drily] He asked her the time."
+      "[drily] He asked her the time.",
+      {
+       "mus": "none"
+      }
      ]
     ]
    }
@@ -1460,7 +1697,10 @@
       "c7a_10",
       "N",
       "The first notes of the Northern Reel deprived her of a reply.",
-      "The first notes of the Northern Reel deprived her of a reply."
+      "The first notes of the Northern Reel deprived her of a reply.",
+      {
+       "mus": "cards"
+      }
      ],
      [
       "c7a_11",
@@ -1472,25 +1712,55 @@
       "c7a_12",
       "N",
       "The mothers drew back against the wall. The gentlemen who had been standing in the doorways came forward to make up any deficiency in the sets.",
-      "The mothers drew back against the wall. The gentlemen who had been standing in the doorways came forward to make up any deficiency in the sets."
+      "The mothers drew back against the wall. The gentlemen who had been standing in the doorways came forward to make up any deficiency in the sets.",
+      {
+       "fx": [
+        {
+         "s": "rustle",
+         "at": "wall"
+        }
+       ]
+      }
      ],
      [
       "c7a_13",
       "N",
       "In the great glass opposite Elizabeth every couple had stopped.",
-      "[quietly] In the great glass opposite Elizabeth every couple had stopped."
+      "[quietly] In the great glass opposite Elizabeth every couple had stopped.",
+      {
+       "mus": "none",
+       "dark": 0.25,
+       "fx": [
+        {
+         "s": "hush",
+         "at": "stopped"
+        }
+       ]
+      }
      ],
      [
       "c7a_14",
       "N",
       "Their own two figures stood nearest. She saw herself turn to Darcy and say something which brought such an expression of happiness into his face that she missed her step.",
-      "[quietly] Their own two figures stood nearest. She saw herself turn to Darcy and say something which brought such an expression of happiness into his face that she missed her step."
+      "[quietly] Their own two figures stood nearest. She saw herself turn to Darcy and say something which brought such an expression of happiness into his face that she missed her step.",
+      {
+       "dark": 0.25,
+       "fx": [
+        {
+         "s": "stumble",
+         "at": "missed"
+        }
+       ]
+      }
      ],
      [
       "c7a_15",
       "DARCY",
       "Take care!",
-      "[sharply] Take care!"
+      "[sharply] Take care!",
+      {
+       "dark": 0.25
+      }
      ],
      [
       "c7a_16",
@@ -1501,14 +1771,18 @@
        "glimpse": {
         "img": "g_glass",
         "word": "interval"
-       }
+       },
+       "dark": 0.35
       }
      ],
      [
       "c7a_17",
       "DARCY",
       "Do not look there. Look at me.",
-      "[low, urgent, steady] Do not look there. Look at me."
+      "[low, urgent, steady] Do not look there. Look at me.",
+      {
+       "dark": 0.35
+      }
      ]
     ]
    }
@@ -1527,13 +1801,19 @@
       "c7b_01",
       "N",
       "She did so. They had gone down four couple before either recollected that the danger was over.",
-      "She did so. They had gone down four couple before either recollected that the danger was over."
+      "She did so. They had gone down four couple before either recollected that the danger was over.",
+      {
+       "mus": "cards"
+      }
      ],
      [
       "c7b_02",
       "ELIZ",
       "I hope I have now fulfilled my part of the engagement. You cannot complain of my having talked too much.",
-      "[composed, a little breathless] I hope I have now fulfilled my part of the engagement. You cannot complain of my having talked too much."
+      "[composed, a little breathless] I hope I have now fulfilled my part of the engagement. You cannot complain of my having talked too much.",
+      {
+       "mus": "netherfield"
+      }
      ],
      [
       "c7b_03",
@@ -1587,19 +1867,40 @@
       "c7b_09",
       "N",
       "Mary, after obliging the company with two songs, was turning over the leaves for a third when her father called out.",
-      "Mary, after obliging the company with two songs, was turning over the leaves for a third when her father called out."
+      "Mary, after obliging the company with two songs, was turning over the leaves for a third when her father called out.",
+      {
+       "pic": "i_mary",
+       "fx": [
+        {
+         "s": "page",
+         "at": "leaves"
+        }
+       ]
+      }
      ],
      [
       "c7b_10",
       "MRB",
       "That will do extremely well, child. You have delighted us long enough.",
-      "[calling out, dry] That will do extremely well, child. You have delighted us long enough."
+      "[calling out, dry] That will do extremely well, child. You have delighted us long enough.",
+      {
+       "pic": "i_mary"
+      }
      ],
      [
       "c7b_11",
       "N",
       "Mary shut the book. Elizabeth, who had been making signs to her father to interfere, went to sit beside her.",
-      "[gently] Mary shut the book. Elizabeth, who had been making signs to her father to interfere, went to sit beside her."
+      "[gently] Mary shut the book. Elizabeth, who had been making signs to her father to interfere, went to sit beside her.",
+      {
+       "fx": [
+        {
+         "s": "cardput",
+         "v": 0.9,
+         "r": 0.7
+        }
+       ]
+      }
      ]
     ]
    },
@@ -1616,7 +1917,10 @@
       "c7b_12",
       "N",
       "From that seat she could see Jane. How very happy she looked! She appealed to Charlotte.",
-      "[warmly] From that seat she could see Jane. How very happy she looked! She appealed to Charlotte."
+      "[warmly] From that seat she could see Jane. How very happy she looked! She appealed to Charlotte.",
+      {
+       "pic": "i_jane"
+      }
      ],
      [
       "c7b_13",
@@ -1653,7 +1957,16 @@
       "c8a_01",
       "N",
       "Almost as soon as Mr. Collins had secured a private hearing the next morning, he assured Elizabeth that he had singled her out from the first moment of his entering the house.",
-      "Almost as soon as Mr. Collins had secured a private hearing the next morning, he assured Elizabeth that he had singled her out from the first moment of his entering the house."
+      "Almost as soon as Mr. Collins had secured a private hearing the next morning, he assured Elizabeth that he had singled her out from the first moment of his entering the house.",
+      {
+       "fx": [
+        {
+         "s": "doorshut",
+         "at": "secured",
+         "v": 0.6
+        }
+       ]
+      }
      ],
      [
       "c8a_02",
@@ -1689,7 +2002,17 @@
       "c8a_07",
       "N",
       "Even this encouragement might have prolonged his addresses, had not Mrs. Bennet come in to congratulate them both.",
-      "Even this encouragement might have prolonged his addresses, had not Mrs. Bennet come in to congratulate them both."
+      "Even this encouragement might have prolonged his addresses, had not Mrs. Bennet come in to congratulate them both.",
+      {
+       "fx": [
+        {
+         "s": "doorshut",
+         "at": "come",
+         "v": 0.7,
+         "r": 1.2
+        }
+       ]
+      }
      ]
     ]
    },
@@ -1778,13 +2101,24 @@
       "c8a_18",
       "N",
       "Elizabeth looked at the grey ribbon.",
-      "[quietly] Elizabeth looked at the grey ribbon."
+      "[quietly] Elizabeth looked at the grey ribbon.",
+      {
+       "pic": "i_ribbon"
+      }
      ],
      [
       "c8a_19",
       "CHAR",
       "No. Not till I am married. They are very exact as to the day.",
-      "[quietly, drawing back] No. Not till I am married. They are very exact as to the day."
+      "[quietly, drawing back] No. Not till I am married. They are very exact as to the day.",
+      {
+       "fx": [
+        {
+         "s": "rustle",
+         "v": 0.6
+        }
+       ]
+      }
      ],
      [
       "c8a_20",
@@ -1813,7 +2147,14 @@
       "c8a_22",
       "N",
       "That night Elizabeth sat up with her till daylight.",
-      "[quietly] That night Elizabeth sat up with her till daylight."
+      "[quietly] That night Elizabeth sat up with her till daylight.",
+      {
+       "fx": [
+        {
+         "s": "candle"
+        }
+       ]
+      }
      ]
     ]
    }
@@ -1837,14 +2178,31 @@
        "glimpse": {
         "img": "g_sill",
         "word": "handle"
-       }
+       },
+       "mus": "none",
+       "dark": 0.3,
+       "fx": [
+        {
+         "s": "creakstep",
+         "at": "turned"
+        }
+       ]
       }
      ],
      [
       "c8b_02",
       "N",
       "Charlotte, who was writing out a receipt for her sister Maria, waited till it was quiet before she went on with the quantity of sugar.",
-      "[matter-of-fact] Charlotte, who was writing out a receipt for her sister Maria, waited till it was quiet before she went on with the quantity of sugar."
+      "[matter-of-fact] Charlotte, who was writing out a receipt for her sister Maria, waited till it was quiet before she went on with the quantity of sugar.",
+      {
+       "mus": "night",
+       "fx": [
+        {
+         "s": "quill",
+         "at": "waited"
+        }
+       ]
+      }
      ]
     ]
    },
@@ -1886,13 +2244,24 @@
       "c9a_02",
       "N",
       "Jane was particularly desired to rejoice in the growing intimacy of her friend Caroline with Miss Darcy. She did her best.",
-      "Jane was particularly desired to rejoice in the growing intimacy of her friend Caroline with Miss Darcy. She did her best."
+      "Jane was particularly desired to rejoice in the growing intimacy of her friend Caroline with Miss Darcy. She did her best.",
+      {
+       "pic": "i_jletter",
+       "fx": [
+        {
+         "s": "page"
+        }
+       ]
+      }
      ],
      [
       "c9a_03",
       "N",
       "There was a passage respecting the pleasure which a still nearer connexion would give the whole family, over which, in reading the letter to Elizabeth, she passed with great expedition. In reading it to herself she could seldom get any farther.",
-      "[gently] There was a passage respecting the pleasure which a still nearer connexion would give the whole family, over which, in reading the letter to Elizabeth, she passed with great expedition. In reading it to herself she could seldom get any farther."
+      "[gently] There was a passage respecting the pleasure which a still nearer connexion would give the whole family, over which, in reading the letter to Elizabeth, she passed with great expedition. In reading it to herself she could seldom get any farther.",
+      {
+       "pic": "i_jletter"
+      }
      ]
     ]
    },
@@ -1915,7 +2284,15 @@
       "c9a_05",
       "N",
       "Her visit to Grosvenor Street was returned by Caroline at the end of a fortnight, and lasted, by the clock on Mrs. Gardiner's chimney-piece, thirteen minutes.",
-      "[drily] Her visit to Grosvenor Street was returned by Caroline at the end of a fortnight, and lasted, by the clock on Mrs. Gardiner's chimney-piece, thirteen minutes."
+      "[drily] Her visit to Grosvenor Street was returned by Caroline at the end of a fortnight, and lasted, by the clock on Mrs. Gardiner's chimney-piece, thirteen minutes.",
+      {
+       "fx": [
+        {
+         "s": "clock",
+         "at": "clock"
+        }
+       ]
+      }
      ]
     ]
    },
@@ -1933,13 +2310,29 @@
       "c9a_06",
       "JANE",
       "I am quite ashamed of having been so long in discovering that I was giving her trouble. I would not for the world have gone a second time, had I understood her at first.",
-      "[as if reading a letter aloud, gentle, ashamed] I am quite ashamed of having been so long in discovering that I was giving her trouble. I would not for the world have gone a second time, had I understood her at first."
+      "[as if reading a letter aloud, gentle, ashamed] I am quite ashamed of having been so long in discovering that I was giving her trouble. I would not for the world have gone a second time, had I understood her at first.",
+      {
+       "fx": [
+        {
+         "s": "page"
+        }
+       ]
+      }
      ],
      [
       "c9a_07",
       "JANE",
       "There was a person in the corner whom I took for an infirm relation of Mr. Hurst's, from hearing them call her Aunt Hurst, and as nobody spoke to her, I went and sat by her a little.",
-      "[gently, reading her letter] There was a person in the corner whom I took for an infirm relation of Mr. Hurst's, from hearing them call her Aunt Hurst, and as nobody spoke to her, I went and sat by her a little."
+      "[gently, reading her letter] There was a person in the corner whom I took for an infirm relation of Mr. Hurst's, from hearing them call her Aunt Hurst, and as nobody spoke to her, I went and sat by her a little.",
+      {
+       "fx": [
+        {
+         "s": "clink",
+         "at": "sat",
+         "v": 0.5
+        }
+       ]
+      }
      ]
     ]
    }
@@ -1985,7 +2378,15 @@
       "c9b_03",
       "N",
       "Elizabeth laid down the letter. It was a great comfort to know that there was one person in Grosvenor Street who wished to see Jane, and a very poor one that she should live under it.",
-      "Elizabeth laid down the letter. It was a great comfort to know that there was one person in Grosvenor Street who wished to see Jane, and a very poor one that she should live under it."
+      "Elizabeth laid down the letter. It was a great comfort to know that there was one person in Grosvenor Street who wished to see Jane, and a very poor one that she should live under it.",
+      {
+       "pic": "i_jletter",
+       "fx": [
+        {
+         "s": "page"
+        }
+       ]
+      }
      ]
     ]
    },
@@ -2074,19 +2475,28 @@
       "c10a_04",
       "N",
       "There was a lamp in the window.",
-      "There was a lamp in the window."
+      "There was a lamp in the window.",
+      {
+       "pic": "i_lamp"
+      }
      ],
      [
       "c10a_05",
       "ELIZ",
       "I thought you had done with that.",
-      "[quietly surprised] I thought you had done with that."
+      "[quietly surprised] I thought you had done with that.",
+      {
+       "pic": "i_lamp"
+      }
      ],
      [
       "c10a_06",
       "CHAR",
       "So did I. It is for Miss de Bourgh.",
-      "[calmly] So did I. It is for Miss de Bourgh."
+      "[calmly] So did I. It is for Miss de Bourgh.",
+      {
+       "pic": "i_lamp"
+      }
      ],
      [
       "c10a_07",
@@ -2146,13 +2556,30 @@
       "c10a_13",
       "N",
       "They were interrupted by Mr. Collins, who had just seen the little phaeton at the garden gate, and came in to congratulate them on the prospect of a cold quarter of an hour in the lane.",
-      "They were interrupted by Mr. Collins, who had just seen the little phaeton at the garden gate, and came in to congratulate them on the prospect of a cold quarter of an hour in the lane."
+      "They were interrupted by Mr. Collins, who had just seen the little phaeton at the garden gate, and came in to congratulate them on the prospect of a cold quarter of an hour in the lane.",
+      {
+       "fx": [
+        {
+         "s": "doorshut",
+         "v": 0.6
+        }
+       ]
+      }
      ],
      [
       "c10a_14",
       "N",
       "Anne de Bourgh was very thin, very pale, and attended by Mrs. Jenkinson, who sat beside her with a shawl, a vinaigrette and the most watchful anxiety to prevent the young lady's finishing a sentence.",
-      "[drily] Anne de Bourgh was very thin, very pale, and attended by Mrs. Jenkinson, who sat beside her with a shawl, a vinaigrette and the most watchful anxiety to prevent the young lady's finishing a sentence."
+      "[drily] Anne de Bourgh was very thin, very pale, and attended by Mrs. Jenkinson, who sat beside her with a shawl, a vinaigrette and the most watchful anxiety to prevent the young lady's finishing a sentence.",
+      {
+       "pic": "i_anne",
+       "fx": [
+        {
+         "s": "rustle",
+         "at": "shawl"
+        }
+       ]
+      }
      ]
     ]
    },
@@ -2169,19 +2596,35 @@
       "c10a_15",
       "N",
       "When the phaeton drove off Charlotte had a little parcel in her hand.",
-      "When the phaeton drove off Charlotte had a little parcel in her hand."
+      "When the phaeton drove off Charlotte had a little parcel in her hand.",
+      {
+       "pic": "i_parcel",
+       "fx": [
+        {
+         "s": "rustle",
+         "at": "parcel"
+        }
+       ]
+      }
      ],
      [
       "c10a_16",
       "CHAR",
       "Worsted.",
-      "[quietly] Worsted."
+      "[quietly] Worsted.",
+      {
+       "pic": "i_parcel",
+       "bare": 1
+      }
      ],
      [
       "c10a_17",
       "N",
       "It was grey.",
-      "It was grey."
+      "It was grey.",
+      {
+       "pic": "i_parcel"
+      }
      ],
      [
       "c10a_18",
@@ -2898,6 +3341,121 @@
    "VOICE",
    "Here, dear.",
    "Here, dear."
+  ],
+  "g_gr_h0": [
+   "AUNT",
+   "Good morning, dear.",
+   "[very old, frail, sweet, slowly] Good morning, dear."
+  ],
+  "g_gr_h1": [
+   "AUNT",
+   "Nobody speaks to me.",
+   "[very old, frail, sweet, slowly] Nobody speaks to me."
+  ],
+  "g_gr_h2": [
+   "AUNT",
+   "I had a house once.",
+   "[very old, frail, wistful, slowly] I had a house once."
+  ],
+  "g_gr_h3": [
+   "AUNT",
+   "It is rather damp now.",
+   "[very old, frail, apologetic, slowly] It is rather damp now."
+  ],
+  "g_gr_h4": [
+   "AUNT",
+   "What do they call you, dear?",
+   "[very old, frail, kindly, slowly] What do they call you, dear?"
+  ],
+  "g_gr_h5": [
+   "AUNT",
+   "Jane... Jane... Jane Bennet.",
+   "[very old, frail, quietly, tasting the word, slowly] Jane... Jane... Jane Bennet."
+  ],
+  "g_nd_morning": [
+   "WICK",
+   "Good morning to you.",
+   "[lightly, polite, amused] Good morning to you."
+  ],
+  "g_nd_today": [
+   "WICK",
+   "Not to-day, I thank you.",
+   "[politely declining, amused] Not to-day, I thank you."
+  ],
+  "g_nd_partner": [
+   "WICK",
+   "Only with the one partner, ma'am, and she will not come up.",
+   "[charming, lightly] Only with the one partner, ma'am, and she will not come up."
+  ],
+  "g_nd_round": [
+   "WICK",
+   "It has lost its temper. Round it goes!",
+   "[quick, amused] It has lost its temper. Round it goes!"
+  ],
+  "g_nd_dancing": [
+   "ELIZ",
+   "You appear to be dancing, Mr. Wickham.",
+   "[archly, amused] You appear to be dancing, Mr. Wickham."
+  ],
+  "g_nd_la": [
+   "LYDIA",
+   "La! Has he dropped something?",
+   "[giggling] La! Has he dropped something?"
+  ],
+  "g_rl_hold": [
+   "DARCY",
+   "Do not let go.",
+   "[low, urgent, steady] Do not let go."
+  ],
+  "g_rl_not": [
+   "ELIZ",
+   "I had not thought of it.",
+   "[a little breathless, composed] I had not thought of it."
+  ],
+  "g_st_mama": [
+   "VOICE",
+   "Charlotte? It is only Mama.",
+   "[whispering, coaxing, motherly] Charlotte? It is only Mama."
+  ],
+  "g_st_sugar": [
+   "VOICE",
+   "Might I trouble you for a little sugar?",
+   "[whispering, very polite] Might I trouble you for a little sugar?"
+  ],
+  "g_st_hurry": [
+   "VOICE",
+   "There is no hurry, my dear.",
+   "[whispering, patient, pleasant] There is no hurry, my dear."
+  ],
+  "g_lm_beg": [
+   "VOICE",
+   "I beg your pardon.",
+   "[whispering, embarrassed, polite] I beg your pardon."
+  ],
+  "g_lm_house": [
+   "VOICE",
+   "I mistook the house.",
+   "[whispering, embarrassed] I mistook the house."
+  ],
+  "g_lm_hat": [
+   "VOICE",
+   "I forgot my hat.",
+   "[whispering, apologetic] I forgot my hat."
+  ],
+  "g_lm_first": [
+   "VOICE",
+   "She is engaged to me for the two first.",
+   "[whispering, courteous] She is engaged to me for the two first."
+  ],
+  "g_or_candle": [
+   "COLLINS",
+   "Bless me! My candle.",
+   "[startled, pompous] Bless me! My candle."
+  ],
+  "g_or_room": [
+   "COLLINS",
+   "I am perfectly acquainted with this room.",
+   "[in the dark, groping, pompous] I am perfectly acquainted with this room."
   ]
  },
  "extra_voices": {
