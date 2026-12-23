@@ -13,9 +13,9 @@ GAMES.corner = onWin => {
   ];
   const ASIDE = [['MISSB', 'Louisa, do you feel a draught?'], ['LOUISA', 'One hears she has taken the whole of the cellars.'], ['MISSB', 'She was at Lady Jersey\u2019s, and ruined the carpet.'], ['LOUISA', 'Mr. Hurst says she is no relation at all.'], ['MISSB', 'I never know whether one ought to bow.'], ['LOUISA', 'She will be in the corner again on Thursday.']];
   const START = 15; // minutes the call may last
-  let round = 0, seq = [], phase = 'wait', T = 0, i = 0, got = 0, lit = [0, 0, 0, 0], ring = [], slips = 0, clean = 0, slipped = false, clock = START, words = [], reply = 0, aside = null, lean = 0, spoke = 0, slide = null;
+  let round = 0, seq = [], phase = 'wait', T = 0, i = 0, got = 0, lit = [0, 0, 0, 0], ring = [], clean = 0, slipped = false, clock = START, words = [], aside = null, lean = 0, spoke = 0, slide = null;
   const gapFor = r => lerp(.68, .47, r / 5);
-  function deal() { const n = TALK[round].w.length; seq = []; for (let k = 0; k < n; k++) { let a; do a = rint(0, 3); while (k > 0 && a === seq[k - 1] && (Math.random() < .75 || a === seq[k - 2])); seq.push(a); } if (TALK[round].name) { seq[1] = seq[0]; } words = []; got = 0; slipped = false; phase = 'wait'; T = 0; i = 0; spoke = 0;
+  function deal() { const n = TALK[round].w.length; seq = []; for (let k = 0; k < n; k++) { let a; do a = rint(0, 3); while (k > 0 && a === seq[k - 1] && (Math.random() < .75 || a === seq[k - 2])); seq.push(a); } if (TALK[round].name) { seq[1] = seq[2] = seq[0]; seq[3] = (seq[0] + rint(1, 3)) % 4; } /* the same word is the same cup */ words = []; got = 0; slipped = false; phase = 'wait'; T = 0; i = 0; spoke = 0;
     if (round === 3 || round === 5) { const a = rint(0, 1), b = round === 3 ? a + 2 : 1 - a; slide = { a, b, t: 0, ax: THINGS[a].x, ay: THINGS[a].y, bx: THINGS[b].x, by: THINGS[b].y }; T = -1.1; } } // the cloth is a good deal wetter than it was, and things float
   function sound(k, v = .8) { lit[k] = 1; ring.push({ k, t: 0 }); AU.sfx('clink', v, [.62, 1.18, .82, 1.62][k]); if (k === 3) AU.sfx('good', .25, 1.5); if (k === 1) AU.sfx('good', .16, .75); }
   function reach(x, y, al) {
@@ -41,7 +41,7 @@ GAMES.corner = onWin => {
         const k = THINGS.map((o, n) => [Math.hypot(inp.x - o.x, (inp.y - o.y + 4) * 1.1), n]).sort((a, b) => a[0] - b[0])[0]; if (k[0] > 36) return;
         const n = k[1]; sound(n);
         if (n === seq[got]) { words.push(TALK[round].w[got]); burst(THINGS[n].x, THINGS[n].y - 10, 6, THINGS[n].hue); got++; G.learned(); if (got >= seq.length) { if (!slipped) clean++; phase = 'said'; T = 0; G.after(.35, () => cheer(slipped ? 'Quite so.' : pick(['How civil!', 'Perfectly answered.', 'Such attention!']), W / 2, 226, round)); } }
-        else { slips++; slipped = true; clock -= 2; phase = 'oops'; T = 0; oops('She will say it again.', THINGS[n].x, THINGS[n].y - 16); if (clock <= 0) return G.fail('The carriage was called. Miss Bingley said she had been so happy to see dear Jane, and nobody looked at the corner at all.'); }
+        else { slipped = true; clock -= 2; phase = 'oops'; T = 0; oops('She will say it again.', THINGS[n].x, THINGS[n].y - 16); if (clock <= 0) return G.fail('The carriage was called. Miss Bingley said she had been so happy to see dear Jane, and nobody looked at the corner at all.'); }
       } else if (phase === 'oops' && T > 1.1) { phase = 'wait'; T = 0; words = []; got = 0; }
       else if (phase === 'said' && !spoke && T >= .75) { const v = sayLine(TALK[round].h); spoke = .75 + (v ? Math.max(1.6, v.dur) : 2.2); }
       else if (phase === 'said' && spoke > 0 && T >= spoke) { const v = sayLine(TALK[round].a); spoke = -(T + .25 + (v ? v.dur : 1.8)); }

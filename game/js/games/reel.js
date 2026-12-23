@@ -14,7 +14,7 @@ GAMES.reel = onWin => {
   const notes = [], HOLD = 10; let end = 0, grip = null; // grip: while he has her hand. off: how long it has been let go
   const gripping = () => inp.down || inp.pts.some(q => !q.up) || inp.keys.ArrowLeft || inp.keys.ArrowRight;
   { let b = 8; FIG.forEach((f, i) => { f.b0 = b - 6; for (let k = 0; k < f.s.length; k++) { const c = f.s[k]; if (c === 'o') continue; if (c !== '-') notes.push({ b, c, o: f.s[k + 1] === 'o', f: i, done: 0 }); b++; } f.b1 = b; b += 5; }); end = b; }
-  let s = 0, hits = 0, perfect = 0, streak = 0, best = 0, el = { x: 108, tx: 0, hop: 0, spin: 0, sad: 0 }, fig = 0, glare = 0, stumble = 0, flashL = 0, flashR = 0, vol = 1, wrongs = 0;
+  let s = 0, hits = 0, streak = 0, best = 0, el = { x: 108, tx: 0, hop: 0, spin: 0, sad: 0 }, fig = 0, glare = 0, stumble = 0, flashL = 0, flashR = 0, vol = 1;
   const DANCERS = [['gent1', 'lady1'], ['bingley', 'jane'], ['gent2b', 'lady3'], ['officer', 'lydia']].map(p => p.map(i => Guests.ids.includes(i) ? i : 'gent1'));
   const beat = () => s / B, at = n => n.b * B - s; // seconds until it is wanted
   const cfg = {
@@ -33,7 +33,7 @@ GAMES.reel = onWin => {
       const taps = []; if (tapped()) taps.push(inp.x < W / 2 ? 'L' : 'R'); for (const q of inp.pts) if (q.tap && !(tapped() && Math.abs(q.x - inp.x) < 1)) taps.push(q.x < W / 2 ? 'L' : 'R'); if (inp.hit.ArrowLeft) taps.push('L'); if (inp.hit.ArrowRight) taps.push('R');
       const h = notes.find(n => n.c === 'H'); if (h && !h.done) hold(G, h, dt); if (!grip || !grip.on) for (const c of taps) step(G, c);
       for (const n of notes) if (!n.done && n.c !== 'H' && at(n) < -.2) { n.done = -1; miss(G, n, 'Late.'); }
-      if (b > end - 3) { hits > 0 && G.state === 'play' && G.win(); }
+      if (b > end - 3) G.win();
     },
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0), b = G.state === 'intro' ? t / B : beat(), F = FIG[fig], pulse = 1 - (b % 1), dip = p => Math.abs(Math.sin((b + p) * Math.PI / 2)) * 3; img(Live.get('rl_glass', t), 0, 0);
@@ -77,13 +77,13 @@ GAMES.reel = onWin => {
     el.hop = 1; el.tx = c === 'L' ? -1 : 1; if (c === 'L') flashL = 1; else flashR = 1;
     const n = notes.find(n => !n.done && Math.abs(at(n)) < .2 && (n.c === c || n.c === 'T')) || notes.find(n => !n.done && n.c !== 'H' && Math.abs(at(n)) < .2), x = c === 'L' ? X.L[1] : X.R[1];
     if (!n) { AU.sfx('stamp', .25, 1.5); return; }
-    if (n.c !== c && n.c !== 'T') { n.done = -1; wrongs++; if (n.o) AU.say('c7a_15'); miss(G, n, n.o ? 'Through the floor!' : FIG[n.f].lie ? 'So said the glass.' : 'The other foot.', x); return; }
-    const e = Math.abs(at(n)); n.done = 1; hits++; streak++; best = Math.max(best, streak); if (e < .09) perfect++; G.learned(); G.composure = Math.min(1, G.composure + .025); AU.sfx('stamp', .55, 1.15); AU.sfx('clink', .22, 1 + (streak % 8) * .09);
+    if (n.c !== c && n.c !== 'T') { n.done = -1; if (n.o) AU.say('c7a_15'); miss(G, n, n.o ? 'Through the floor!' : FIG[n.f].lie ? 'So said the glass.' : 'The other foot.', x); return; }
+    const e = Math.abs(at(n)); n.done = 1; hits++; streak++; best = Math.max(best, streak); G.learned(); G.composure = Math.min(1, G.composure + .025); AU.sfx('stamp', .55, 1.15); AU.sfx('clink', .22, 1 + (streak % 8) * .09);
     if (n.c === 'T') { el.spin = 1; el.tx = 0; cheer(pick(['Handsomely turned!', 'How well they go!', 'A great deal of dancing!']), W / 2, 262, Math.min(8, streak)); burst(108, 320, 14, '#ffd880'); }
     else { burst(x, HIT, 5, '#fff4d8'); if (e < .09 && streak % 4 === 0) pop('Just so!', x, HIT - 20, GOLD); }
   }
   function hold(G, n, dt) {
-    if (at(n) > .3) return; if (!grip) grip = { t: 0, off: 0, total: 0, on: true, warned: 0 };
+    if (at(n) > .3) return; if (!grip) grip = { t: 0, off: 0, total: 0, on: true };
     if (at(n) > 0) return; const g = grip, was = g.t; g.t = -at(n); if (was <= .05 && !g.said) { g.said = 1; sayLine('Do not let go.'); AU.sfx('rustle', .5); } if (g.t > 2.3 && g.said < 2) { g.said = 2; sayLine('Here, dear.'); }
     if (gripping()) g.off = 0; else { g.off += dt; if (g.t > .8) { g.total += dt; if (g.off > .55 && g.t < HOLD * B - .5) { g.off = -.4; G.composure -= .1; stumble = 1; streak = 0; oops('Her hand slipped.', W / 2, 250); } } }
     if (g.t >= HOLD * B) { g.on = false; if (g.total < .5) { n.done = 1; hits++; streak++; best = Math.max(best, streak); G.composure = Math.min(1, G.composure + .2); grand('She did not look', 'nor did she let go.'); burst(W / 2, 288, 18, '#ffd880'); G.after(.5, () => sayLine('I had not thought of it.')); } else { n.done = -1; AU.sfx('hush', .5); } }

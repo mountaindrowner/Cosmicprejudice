@@ -5,7 +5,8 @@ const LOC = {
   assembly: 'The assembly rooms, Meryton', assembly_carpet: 'The assembly rooms, Meryton', lucas_room: 'Lucas Lodge',
   lucas_party: 'An evening at Lucas Lodge', north_parlour: 'The north parlour', netherfield_drawing: 'The drawing-room at Netherfield',
   netherfield_window: 'The stairs at Netherfield, night', moon_window: 'The long window on the stairs', longbourn_dining: 'Dinner at Longbourn',
-  mary_desk: "Mary's room, late",
+  mary_desk: 'Mary’s room, late',
+  i_letter: 'Breakfast at Longbourn', // a close-up that is not in the room we go to next
   meryton: 'Meryton, on market-day', phillips_party: 'Mrs. Phillips’s card-party, Meryton', nf_ball: 'The ball at Netherfield', library: 'Mr. Bennet’s library',
   char_room: 'Charlotte’s room, the night before', gracechurch: 'Gracechurch Street, London', grosvenor: 'Grosvenor Street, London', hunsford: 'The little back room, Hunsford', phaeton: 'The lane at Hunsford',
 };
@@ -30,10 +31,10 @@ function Cut(id, onDone) {
   setTimeout(() => { ready = true; }, 5000);
 
   let room = null; // where we are, whatever picture is held up in front of it
-  function setBg(b) { if (b === bg) return; prevBg = bg; bg = b; bgFade = prevBg ? 0 : 1; if (LOC[b] && LOC[b] !== locText) { locText = LOC[b]; locT = 0; } }
+  function setBg(b) { if (b === bg) return; prevBg = bg; bg = b; bgFade = prevBg ? 0 : 1; const l = LOC[b] || LOC[room]; if (l && l !== locText) { locText = l; locT = 0; } }
   function startPanel(i) {
     pi = i; li = -1; pt = 0; const p = panels[pi]; shown = {};
-    room = p.bg; setBg(room);
+    room = p.bg; // the first line puts it up, or the close-up it opens on
     if (p.mus) AU.music(p.mus); if (p.amb !== undefined) AU.ambience(p.amb || 'none');
     nextLine();
   }
@@ -111,7 +112,12 @@ function Cut(id, onDone) {
     else if (bg) drawScene(bg, t, { lt, at: TIME });
     if (dark > .01) rect(0, 0, W, H, '#070b16', dark);
     drawPost();
-    if (locText && locT < 4.5) txt(locText, 8, 16, { size: 8, italic: true, color: INK, halo: true, a: clamp(Math.min(locT * 1.5, (4.5 - locT) * 1.2), 0, .9) });
+    if (locText && locT < 4.5) {
+      const a = clamp(Math.min(locT * 1.5, (4.5 - locT) * 1.2), 0, .95), st = { size: 8, italic: true, color: INK, halo: true, a };
+      const g = ctx.createLinearGradient(0, 0, 0, 34); g.addColorStop(0, `rgba(8,6,4,${.72 * a})`); g.addColorStop(.6, `rgba(8,6,4,${.5 * a})`); g.addColorStop(1, 'rgba(8,6,4,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, 34); // a little shade, so it can be read over snow, sky and aprons
+      txt(locText, 8, 16, st);
+    }
     if (!ready || pi < 0 || !line) { txt('...', W / 2, H - 40, { align: 'center', size: 10, a: .6 }); return; }
     const who = line[1], narr = who === 'N' || who === 'VOICE';
     const BY = 280;

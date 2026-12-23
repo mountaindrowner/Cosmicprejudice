@@ -81,11 +81,19 @@ def enc(src, dst, args):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src] + args + [dst], check=True)
 vo = {}; LIFT = {"g_run_after": 5, "g_run_after2": 8, "g_missbennet": 18, "g_ditch": 17}  # spoken softly, and it is raining
 LIFT = {**json.load(open(os.path.join(R, "assets/vo_lift.json"))), **LIFT}  # lines that came out a good deal quieter than the rest
+USED = os.path.join(E, "vo_lift_used.json"); was = json.load(open(USED)) if os.path.exists(USED) else {}  # a line whose lift has changed is made again
 for f in sorted(glob.glob(os.path.join(A, "vo/*.json"))):
     j = json.load(open(f)); i = j["id"]
     if not os.path.exists(os.path.join(A, "vo", i + ".mp3")): continue
+    if was.get(i) != LIFT.get(i) and os.path.exists(os.path.join(E, "vo", i + ".mp3")): os.remove(os.path.join(E, "vo", i + ".mp3"))
     enc(os.path.join(A, "vo", i + ".mp3"), os.path.join(E, "vo", i + ".mp3"), (["-af", f"volume={LIFT[i]}dB,alimiter=limit=0.9:level=false"] if i in LIFT else []) + ["-ac", "1", "-b:a", "64k"])
-    vo[i] = {"d": round(j["dur"], 2), "w": [[w[0], round(w[1], 2), round(w[2], 2)] for w in j["words"]]}
+    said, aside = [], False  # what is in square brackets is for the actor, and is not one of the words
+    for w in j["words"]:
+        aside = aside or w[0].startswith("[")
+        if not aside: said.append([w[0], round(w[1], 2), round(w[2], 2)])
+        if "]" in w[0]: aside = False
+    vo[i] = {"d": round(j["dur"], 2), "w": said}
+json.dump(LIFT, open(USED, "w"))
 music = [os.path.basename(f)[:-7] for f in glob.glob(os.path.join(A, "music/*_t1.mp3"))]
 for m in music:
     enc(os.path.join(A, "music", m + "_t1.mp3"), os.path.join(G, "music", m + ".mp3"),

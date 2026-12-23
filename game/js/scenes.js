@@ -32,6 +32,7 @@ function drawScene(name, t, o = {}) {
   const x = cx - w * (cx / W) + dx, y = cy - h * (cy / H) + dy - (c.up || 0);
   if (c.up) rect(0, H - c.up - 8, W, c.up + 8, '#0b0907');
   ctx.drawImage(im, x, y, w, h);
+  if (c.up) { const e = H - c.up - 12, g = ctx.createLinearGradient(0, e - 46, 0, e); g.addColorStop(0, 'rgba(11,9,7,0)'); g.addColorStop(1, '#0b0907'); ctx.fillStyle = g; ctx.fillRect(0, e - 46, W, H - e + 46); } // no hard edge where the picture stops, behind the words
   if (c.candle) candleLight(live ? null : t);
   if (live) return; // dust and mist are in the picture itself
   if (c.motes) drawMotes(t, 'rgba(255,240,200,');

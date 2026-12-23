@@ -4,7 +4,7 @@
 'use strict';
 GAMES.ceremonies = onWin => {
   const LIST = ['Sir William Lucas', 'Miss Lucas', 'Mrs. Long', 'Mr. Bingley', 'Mr. Darcy', 'Miss Bingley', 'Mrs. Hurst',
-    'Miss Kitty Bennet', 'Miss Lydia Bennet', 'Mr. Denny', 'Mr. Goulding', 'Mr. Philips'];
+    'Miss Kitty Bennet', 'Miss Lydia Bennet', 'Mr. Denny', 'Mr. Goulding', 'Mr. Phillips'];
   // the reasons for turning somebody away, given out one at a time; the short name; what it looks like when it is explained
   const RULES = [
     { text: 'their name is not on the list', news: 'Turn away anybody whose name is NOT ON THE LIST.' },
@@ -14,21 +14,21 @@ GAMES.ceremonies = onWin => {
   // listed guests: [face, what they say, voice, the name the wrong way round, that voice, who walks up]
   const GUESTS = {
     'Sir William Lucas': ['SIRW', 'A very good evening to you! A very good evening!', 'g_door_sirw', null, null, 'sirw'],
-    'Miss Lucas': ['CHAR', 'Good evening. Has my father come in?', 'g_door_char', null, null, 'lady4'],
+    'Miss Lucas': ['CHAR', 'Good evening. Has my father come in?', 'g_door_char', null, null, 'char'],
     'Mrs. Long': ['LONG', 'Good evening. Is it very crowded?', 'g_door_long', 'Mrs. Gnol', 'g_door_gnol', 'lady3c'],
     'Mr. Bingley': ['BINGLEY', 'Good evening! What a capital room!', 'g_door_bingley', 'Mr. Yelgnib', 'g_door_yelgnib', 'bingley'],
     'Mr. Darcy': ['DARCY', '...', null, 'Mr. Ycrad', null, 'darcy'],
     'Miss Bingley': ['MISSB', 'I suppose this is the assembly.', 'g_door_missb', null, null, 'missb'],
-    'Mrs. Hurst': ['LOUISA', 'Good evening.', 'g_door_louisa', 'Mrs. Tsruh', 'g_door_tsruh', 'lady1c'],
-    'Miss Kitty Bennet': ['KITTY', 'Lydia has my ribbon!', 'g_door_kitty', null, null, 'partner'],
+    'Mrs. Hurst': ['LOUISA', 'Good evening.', 'g_door_louisa', 'Mrs. Tsruh', 'g_door_tsruh', 'hurst'],
+    'Miss Kitty Bennet': ['KITTY', 'Lydia has my ribbon!', 'g_door_kitty', null, null, 'kitty'],
     'Miss Lydia Bennet': ['LYDIA', 'La! Are the officers come?', 'g_door_lydia', null, null, 'lydia'],
     'Mr. Denny': ['t_officer', 'Good evening.', 'g_door_denny', null, null, 'officer'],
-    'Mr. Goulding': ['t_squire', 'Evening. Is there cards?', 'g_door_goulding', 'Mr. Gnidluog', 'g_door_gnidluog', 'gent1'],
-    'Mr. Philips': ['t_attorney', 'Good evening, good evening.', 'g_door_philips', 'Mr. Spilihp', 'g_door_spilihp', 'gent2'],
+    'Mr. Goulding': ['t_squire', 'Evening. Is there cards?', 'g_door_goulding', 'Mr. Gnidluog', 'g_door_gnidluog', 'goulding'],
+    'Mr. Phillips': ['t_attorney', 'Good evening, good evening.', 'g_door_philips', 'Mr. Spillihp', 'g_door_spilihp', 'gent2'],
   };
   // guests who are on nobody's list: [name, face, words, voice, line if admitted, line if refused, who walks up, no face]
   const UNLISTED = [
-    ['Mr. Jones', 't_curate', 'I am the apothecary. I am sure I am expected.', 'g_door_jones', 'He spent the evening recommending a draught.', 'He went home to his gallipots.', 'gent3'],
+    ['Mr. Jones', 't_curate', 'I am the apothecary. I am sure I am expected.', 'g_door_jones', 'He spent the evening recommending a draught.', 'He went home to his gallipots.', 'jones'],
     ['Mr. Smith', 'mc_smith', 'Do you not know me?', 'g_door_smith', 'He was very complimentary about the floor.', 'He went without a word. He had nothing to say one with.', 'nobody', true],
     ['Mr. Collins', 'COLLINS', 'I have the honour to be a clergyman of the Church of England.', 'g_door_collins', 'He introduced himself to Mr. Darcy.', 'He thanked you for it at some length.', 'collins'],
   ];
@@ -44,7 +44,7 @@ GAMES.ceremonies = onWin => {
     const real = () => { const n = next(); seen.push(n); return of(n); };
     const stranger = () => { const u = un.pop(); return { name: u[0], face: u[1], words: u[2], vo: u[3], kind: 'unlisted', bad: u[4], no: u[5], walk: u[6], faceless: u[7] }; };
     const damp = () => of(next(), { kind: 'damp', bad: pick(['It left wet footprints all the way to the card-room.', 'It stood by the fire all evening, and did not dry.']), no: 'It went back down the steps, dripping.' });
-    const twice = () => { const n = pick(seen); return of(n, { kind: 'twice', mirror: true, bad: `There was now one ${n} too many. Neither would give way to the other.`, no: `${n} called out from inside to ask who it was.` }); };
+    const twice = () => { const n = seen.splice(rint(0, seen.length - 2), 1)[0]; return of(n, { kind: 'twice', mirror: true, bad: `There was now one ${n} too many. Neither would give way to the other.`, no: `${n} called out from inside to ask who it was.` }); };
     const reversed = () => { const g = GUESTS[back]; return of(back, { name: g[3], vo: g[4], kind: 'reversed', mirror: true, bad: back === 'Mr. Bingley' ? 'Mr. Bingley danced with him twice.' : 'They danced every dance beautifully, from the end to the beginning.', no: 'They went back the way they came, which was the wrong way.' }); };
     return [real(), ...shuffle([real, stranger]).map(f => f()), ...shuffle([real, damp, real]).map(f => f()),
       real(), ...shuffle([twice, real, stranger]).map(f => f()), ...shuffle([reversed, real, pick([damp, twice]), real]).map(f => f())];
@@ -71,7 +71,7 @@ GAMES.ceremonies = onWin => {
     G.learned(); AU.stopVoice(); AU.sfx('stamp', .8);
     if (right) {
       cheer('', admit ? BTN_YES.x + 47 : BTN_NO.x + 47, 350, streak++); if (!admit) AU.sfx('doorshut', .35);
-      verdict = { admit, right, head: admit ? 'Quite right.' : 'Quite right.', what: `${g.name} was ${admit ? 'let in' : 'turned away'}.`, why: admit ? '' : WHY[g.kind], tail: admit ? '' : g.no };
+      verdict = { admit, right, head: 'Quite right.', what: `${g.name} was ${admit ? 'let in' : 'turned away'}.`, why: admit ? '' : WHY[g.kind], tail: admit ? '' : g.no };
       if (streak === 5) verdict.tail = 'Sir William says you were born to it.'; if (streak === 10) verdict.tail = 'St. James\u2019s itself is not better kept.';
     } else {
       mistakes++; streak = 0; AU.sfx('wrong', .9); if (admit) AU.sfx('knock1', .6); shake(1.4, .25);
@@ -81,7 +81,6 @@ GAMES.ceremonies = onWin => {
     if (mistakes >= 3) G.after(3.2, () => G.fail('By supper there were more guests than chairs. Sir William said it was a capital ball.'));
   }
   function walker(g, x, y, dir, moving, t, tall = 78, a = 1) {
-    const flip = { E: 'W', W: 'E', SE: 'SW', SW: 'SE' };
     Guests.draw(g.walk, x, y, { tall, dir: g.faceless && !moving ? 'S' : dir, walk: g.faceless && !moving ? Math.floor(t * 8) / 6 + .01 : moving ? t * 1.7 : undefined, a });
     if (g.kind === 'damp') { for (let i = 0; i < 4; i++) { const k = (t * .9 + i * .27) % 1; rect(x - 9 + i * 6, y - 34 + k * 34, 1, 2.5, '#a8c4cc', .8 * (1 - k) * a); } ctx.save(); ctx.globalAlpha = .45 * a; ctx.fillStyle = '#9ab4bc'; ctx.beginPath(); ctx.ellipse(x, y + 1, 15, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   }

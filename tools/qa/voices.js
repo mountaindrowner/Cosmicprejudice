@@ -1,0 +1,6 @@
+// Every line written in a game that has a recording must find it, however it is punctuated (lines shown in quotation marks are spoken without them).
+//   node tools/qa/voices.js   from the top of the project
+const {chromium}=require("playwright"),fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage();const e=[];p.on("pageerror",x=>e.push(x.message));await p.goto("http://localhost:8765/?game=matchmaking");await p.waitForFunction(()=>window.__G);
+const src=fs.readdirSync('game/js/games').map(f=>[f,fs.readFileSync('game/js/games/'+f,'utf8')]);
+const r=await p.evaluate(src=>{const gl=DATA.script.game_lines,real=AU.say,out=[];AU.say=k=>({id:k});const pl=s=>s.toLowerCase().replace(/[^a-z]/g,'');const by={};for(const k in gl)by[pl(gl[k][1])]=k;let n=0;
+for(const [f,t] of src){for(const m of t.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"/g)){let s;try{s=eval(m[0])}catch(_){continue}if(s.length<8)continue;const k=by[pl(s)];if(!k||!DATA.vo[k])continue;n++;const g=sayLine(s.replace(/^[\u201c]|[\u201d]$/g,''));if(!g)out.push([f,s,k])}}return[n,out]},src);console.log(r[0],'lines written in the games have a recording; not found by the game:',JSON.stringify(r[1]),e);await b.close()})()

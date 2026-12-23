@@ -61,7 +61,7 @@ GAMES.matchmaking = onWin => {
     if (t === 3 && sex === 'm' && !said[3]) { said[3] = 1; say('A squire! A thousand a year, and his own hounds.'); }
     if (t === 4 && !said[4]) { said[4] = 1; say('Two thousand five hundred! I shall go distracted.'); }
     if (t === 5 && !made) { made = true; madeAt = drops; AU.sfx('laugh', .6); say('Mr. Bingley! Five thousand a year. What a fine thing for our girls!'); G.after(2.2, () => G.win()); }
-    if (t === 6) { best = 6; say('Mr. Darcy! Ten thousand a year! ...But he is so very proud.'); shake(1, .4); G.after(3, () => G.win('Mr. Darcy did not dance at all, and was admired for quite half the evening.')); }
+    if (t === 6) { best = 6; say('Mr. Darcy! Ten thousand a year! ... But he is so very proud.'); shake(1, .4); G.after(3, () => G.win('Mr. Darcy did not dance at all, and was admired for quite half the evening.')); }
   }
 
   const cfg = {

@@ -61,7 +61,7 @@ GAMES.everybody = onWin => {
     { id: 'extra', name: 'The one who did not come in', p: him, last: true },
   ];
   const height = p => p.earring ? 6 : p.item ? 13 : Guests.height(p.id, tall(p.y)), width = p => p.earring ? 8 : p.item ? 18 : tall(p.y) * .42;
-  let camX = WW / 2 - W / 2, camY = 200, found = {}, lastX = 0, lastY = 0, moved = 0, hintT = 0, hint = null, hints = 0, idle = 0, bubbles = [], stooped = 0;
+  let camX = WW / 2 - W / 2, camY = 200, found = {}, lastX = 0, lastY = 0, moved = 0, hintT = 0, hint = null, hints = 0, idle = 0, bubbles = [];
   const count = () => FIND.filter(f => found[f.id]).length, unlocked = () => FIND.filter(f => !f.last).every(f => found[f.id]);
   const seen = p => p.x > camX - 20 && p.x < camX + W + 20 && p.y > camY - 5 && p.y - 60 < camY + VH;
   function move(T, dt) {

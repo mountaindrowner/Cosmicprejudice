@@ -16,7 +16,7 @@ GAMES.devotions = onWin => {
     { bg: 'hs_library', name: 'The library', tall: 58, r: 24, speed: 30, box: [42, 122, 188, 326], solid: [[68, 100, 156, 169], [57, 140, 69, 169], [32, 176, 58, 226], [20, 206, 41, 250], [80, 222, 136, 281], [130, 180, 178, 246], [126, 260, 180, 318], [174, 130, 200, 172]], door: [108, 323], leaf: [163, 132],
       walk: [[94, 296], [76, 280], [76, 182], [112, 176], [156, 176]], boards: [[70, 250]],
       now: 'No stranger may sit down at table until he has introduced himself.', was: 'No stranger may sit down at table until the family has asked him to stay.' }];
-  const EL = 54, STRIKES = 3; let lost = 0, room = 0, me = { x: 0, y: 0, dir: 'N', w: 0, on: false }, he = {}, phase = 'enter', T = 0, got = false, caught = 0, seen = 0, route = [], routeT = 0, flash = 0, flashIn = 5, flashes = 0, remark = null, rings = [], leaves = 0, dark = null, toldListen = false, toldBoard = false, told = 0, out = 0, near = 0;
+  const EL = 54, STRIKES = 3; let lost = 0, room = 0, me = { x: 0, y: 0, dir: 'N', w: 0, on: false }, he = {}, phase = 'enter', T = 0, got = false, caught = 0, seen = 0, route = [], routeT = 0, flash = 0, flashIn = 5, flashes = 0, remark = null, rings = [], leaves = 0, dark = null, toldBoard = false, told = 0, out = 0, near = 0;
   const R = () => ROOMS[room];
   // may a foot go there?
   const inside = (q, x, y) => x > q[0] && x < q[2] && y > q[1] && y < q[3], free = (x, y, r = R()) => inside(r.box, x, y) && !r.solid.some(q => inside(q, x, y));
@@ -30,7 +30,7 @@ GAMES.devotions = onWin => {
     const straight = []; let c = a, i = 0; while (i < out.length) { let k = out.length - 1; while (k > i && !clear(c, out[k])) k--; straight.push(c = out[k]); i = k + 1; } return straight;
   }
   function enter() {
-    const r = R(); me = { x: r.door[0], y: r.door[1], dir: 'N', w: 0, on: false }; const k = r.walk.length > 4 ? 0 : 0; he = { x: r.walk[k][0], y: r.walk[k][1], i: 1, d: 1, dir: 'S', w: 0, mode: 'walk', t: 0, next: room ? rnd(3.5, 5) : 4.5, path: [] };
+    const r = R(); me = { x: r.door[0], y: r.door[1], dir: 'N', w: 0, on: false }; he = { x: r.walk[0][0], y: r.walk[0][1], i: 1, d: 1, dir: 'S', w: 0, mode: 'walk', t: 0, next: room ? rnd(3.5, 5) : 4.5, path: [] };
     seen = 0; got = false; route = []; phase = 'enter'; T = 0; flash = 0; flashIn = rnd(4, 6); flashes = 0; rings = []; out = 0; near = 0;
   }
   function along(o, path, sp, dt) { if (!path.length) return false; const [x, y] = path[0], dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy); if (d < sp * dt + .4) { o.x = x; o.y = y; path.shift(); } else { o.x += dx / d * sp * dt; o.y += dy / d * sp * dt; } if (d > .5) o.dir = Guests.quarter(dx, dy); o.w += dt * sp / 26; return true; }
@@ -46,7 +46,7 @@ GAMES.devotions = onWin => {
       he.next -= dt; if (!he.path.length) he.path = [r.walk[he.i]]; along(he, he.path, r.speed, dt);
       if (!he.path.length) { const n = r.walk.length; if (r.loop) he.i = (he.i + he.d + n) % n; else { if (he.i + he.d < 0 || he.i + he.d >= n) he.d = -he.d; he.i += he.d; } }
       if (he.next <= 0) { he.mode = 'stop'; he.t = 0; AU.sfx('creakstep', .5, .8); }
-    } else if (he.mode === 'stop' && he.t > .9) { he.mode = 'listen'; he.t = 0; he.mx = me.x; he.my = me.y; toldListen = true; AU.sfx('clock', .3); }
+    } else if (he.mode === 'stop' && he.t > .9) { he.mode = 'listen'; he.t = 0; he.mx = me.x; he.my = me.y; AU.sfx('clock', .3); }
     else if (he.mode === 'listen') {
       if (he.t > .35 && me.on) { heard('He heard that.'); return; } if (he.t < .35) { he.mx = me.x; he.my = me.y; }
       if (he.t > 1.7) { he.mode = 'walk'; he.next = rnd(4.5, 7.5); G.learned(); cheer('', me.x, me.y - r.tall * .6, 0); if (r.turns && Math.random() < .35) { const n = r.walk.length; he.d = -he.d; he.i = (he.i + he.d + n) % n; he.path = []; } }
@@ -115,7 +115,7 @@ GAMES.devotions = onWin => {
       const him = () => { Guests.draw('collins', hx, hy, { tall: r.tall, dir: listen || he.mode === 'look' ? 'S' : he.dir, walk: listen || he.mode === 'look' || phase === 'caught' ? undefined : he.w }); const cx = hx + (he.dir === 'W' ? -1 : 1) * r.tall * .17, cy = hy - r.tall * .56, f = Math.sin(t * 17) * .5; if ((he.dir !== 'N' || listen) && !out) { rect(cx - 1.2, cy, 2.6, 6, '#e8dcc0'); rect(cx - 2.4, cy + 6, 5, 1.4, '#b08a4a'); rect(cx - .8, cy - 3.6 + f * .4, 1.8, 3.4, '#ffd070'); rect(cx - .3, cy - 2.4, .9, 2, '#fff6d8'); } };
       const her = () => { if (phase === 'gone') return ctx.save(), ctx.globalAlpha = clamp(1 - T * 2, 0, 1), Guests.draw('eliz', me.x, me.y, { tall: r.tall, dir: 'S', walk: t * 2 }), ctx.restore(); Guests.draw('eliz', me.x, me.y, { tall: r.tall, dir: me.dir, walk: me.on ? me.w * 1.3 : undefined }); };
       me.y < he.y ? (her(), him()) : (him(), her()); night(t, clamp(fl, 0, .9));
-      // rain on the light from the windows
+      // where a board has spoken, and where he has stepped
       for (const q of rings) { ctx.save(); ctx.globalAlpha = 1 - q.t / .7; ctx.strokeStyle = q.his ? '#e8ddb8' : '#ffb080'; ctx.lineWidth = 1.5; for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(q.x, q.y, (q.his ? 3 : 6) + q.t * (q.his ? 26 : 50) + i * 7, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); }
       if (!play) return;
       const head = r.tall + 9;

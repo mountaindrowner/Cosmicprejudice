@@ -2,8 +2,8 @@
 'use strict';
 // speak a mini-game line by its text (the recordings are in DATA.script.game_lines)
 function sayLine(text) {
-  const gl = DATA.script.game_lines || {};
-  for (const k in gl) if (gl[k][1] === text && DATA.vo[k]) return AU.say(k);
+  const gl = DATA.script.game_lines || {}, plain = s => s.replace(/[\u2018\u2019]/g, "'").replace(/\u2026/g, '...').replace(/\s/g, ''); // whichever way the apostrophes and the spaces are written
+  for (const k in gl) if (DATA.vo[k] && plain(gl[k][1]) === plain(text)) return AU.say(k);
   return null;
 }
 const GAMES = {};

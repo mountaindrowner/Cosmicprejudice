@@ -19,7 +19,7 @@ const CHAPTERS = [
   { n: 'Chapter the Seventh', title: 'The Northern Reel', line: 'In which Elizabeth is told where to look.' },
   { n: 'Chapter the Eighth', title: 'The Disposal of the Key', line: 'In which Charlotte says yes.' },
   { n: 'Chapter the Ninth', title: 'Thirteen Minutes', line: 'In which Jane makes an acquaintance.', vol: 'Volume the Second' },
-  { n: 'Chapter the Tenth', title: 'A Lamp for Miss de Bourgh', line: 'In which somebody sits up.', vol: 'Volume the Second' },
+  { n: 'Chapter the Tenth', title: 'A Lamp for Miss\u00a0de\u00a0Bourgh', line: 'In which somebody sits up.', vol: 'Volume the Second' },
 ];
 const FLOW = [
   { card: 0 }, { cut: 'c1a' }, { game: 'teacoffee' }, { cut: 'c1b' }, { game: 'yesmama' },

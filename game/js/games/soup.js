@@ -156,7 +156,7 @@ GAMES.soup = onWin => {
         }
       } else if (fish()) {
         const f = fish(), im = IMG[f.pic], len = f.tail - f.head; shade(f.x + im.width / 2, f.y + im.height / 2, im.width / 2, im.height / 2 - 2); img(f.pic, f.x, f.y);
-        const sp = IMG[f.spine], k = f.bw / sp.width, sh = sp.height * k, flip = f.from < 0;
+        const sp = IMG[f.spine], k = f.bw / sp.width, sh = sp.height * k;
         if (!drawn) {
           // the backbone comes up out of the fish behind your finger; the rest of it is still a line in the flesh
           const x0 = f.from > 0 ? f.head : f.tail, xe = x0 + pull * len * f.from;

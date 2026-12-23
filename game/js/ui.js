@@ -122,6 +122,7 @@ function bubble(ch, text, x, y, o = {}) {
 // ---------- feedback: floating words, sparks, and the gloved hand that shows what to do ----------
 const POPS = [], SPARKS = [];
 function pop(text, x, y, color, big = 1) {
+  const same = POPS.findIndex(p => p.text === text && p.t < 1 && Math.abs(p.y - y) < 60); if (text && same >= 0) POPS.splice(same, 1); // said twice running is said once
   for (const p of POPS) if (Math.abs(p.y - y) < 40) p.y -= 13; // older words make room
   POPS.push({ text, x, y, t: 0, color: color || INK, big });
 }
@@ -143,14 +144,15 @@ function cheer(text, x, y, n = 0) {
 }
 // a whole part of the game done: a banner across the room
 let BANNER = null;
-function grand(text, sub = '') { AU.sfx('grand', .8); BANNER = { text, sub, t: 0, good: true }; for (let i = 0; i < 5; i++) burst(W / 2 + rnd(-70, 70), H / 2 - 30 + rnd(-14, 14), 8, pick(['#ffe6a8', '#ffd070', '#fff6e0'])); }
+function grand(text, sub = '', y = H / 2 - 34) { AU.sfx('grand', .8); BANNER = { text, sub, y, t: 0, good: true }; for (let i = POPS.length - 1; i >= 0; i--) if (Math.abs(POPS[i].y - y) < 46) POPS.splice(i, 1); // no small words behind the large
+  for (let i = 0; i < 5; i++) burst(W / 2 + rnd(-70, 70), y + 4 + rnd(-14, 14), 8, pick(['#ffe6a8', '#ffd070', '#fff6e0'])); }
 // not that one: said plainly, and not unkindly
 function oops(text, x, y) { AU.sfx('wrong', .7); shake(.8, .18); if (text) pop(text, x, y - 12, '#ffb09a', 1.15); }
 function drawCheer(dt) {
   for (let i = RINGS.length - 1; i >= 0; i--) { const r = RINGS[i]; r.t += dt * 2.2; if (r.t > 1) { RINGS.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = 1 - r.t; ctx.strokeStyle = '#ffe6a8'; ctx.lineWidth = 2.2 * (1 - r.t) + .4; ctx.beginPath(); ctx.arc(r.x, r.y, 6 + easeOut(r.t) * 24, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
   if (BANNER) {
     const b = BANNER; b.t += dt; if (b.t > 1.9) { BANNER = null; return; }
-    const a = clamp(Math.min(b.t * 6, (1.9 - b.t) * 3), 0, 1), k = 1 + .35 * Math.pow(1 - clamp(b.t * 4, 0, 1), 2), y = H / 2 - 34, h = b.sub ? 46 : 34;
+    const a = clamp(Math.min(b.t * 6, (1.9 - b.t) * 3), 0, 1), k = 1 + .35 * Math.pow(1 - clamp(b.t * 4, 0, 1), 2), y = b.y, h = b.sub ? 46 : 34;
     const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(14,9,6,0)'); g.addColorStop(.2, 'rgba(14,9,6,.88)'); g.addColorStop(.8, 'rgba(14,9,6,.88)'); g.addColorStop(1, 'rgba(14,9,6,0)');
     ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(0, y - 23, W, h); ctx.fillStyle = 'rgba(224,184,110,.8)'; ctx.fillRect(24, y - 23, W - 48, .8); ctx.fillRect(24, y - 23 + h, W - 48, .8);
     ctx.translate(W / 2, y); ctx.scale(k, k); txt(b.text, 0, 0, { align: 'center', size: 17, italic: true, color: '#ffe0a0' }); ctx.restore();

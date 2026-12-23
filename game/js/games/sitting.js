@@ -7,7 +7,6 @@ GAMES.sitting = onWin => {
   let line = 0, n = 0, speed = 0, v = null, next = 3.2, visits = 0, sus = 0, still = 0, other = null, otherIn = 6, turn = 0, last = false, done = 0, quillT = 0, rel = 0, was = false, extra = 0; const lim = () => LEN + extra;
   // it has been well brought up, and has found that asking sometimes answers
   const ASKS = { 3: 'Charlotte? It is only Mama.', 5: 'Might I trouble you for a little sugar?', last: 'There is no hurry, my dear.' };
-  const total = LINES.reduce((s, l) => s + l.length, 0), written = () => LINES.slice(0, line).reduce((s, l) => s + l.length, 0) + n;
   const cfg = {
     id: 'sitting', title: 'Sitting Up', music: 'night', amb: 'clock', pauseAt: [W - 16, 4], composureBar: false,
     tips: ['Charlotte is writing out a receipt for her sister. HOLD your finger down to write. The longer you hold, the faster she goes.', 'Watch the light under the DOOR. When something stands in it, LET GO, and keep perfectly still until it has gone, whatever it may say.', 'Finish the receipt before the candle burns out.'],
@@ -21,7 +20,8 @@ GAMES.sitting = onWin => {
       if (G.t > lim()) return G.fail('The candle went out a line too soon. They sat the rest of the night by the light under the door, which was not always there.');
       if (was && !hold && v && v.k === 'near') rel = v.t / v.dur; if (hold) rel = 0; was = hold;
       // the visitor
-      if (!v) { next -= dt * (hold ? 1 : .55); if (next <= 0 || (last === false && line === LINES.length - 1 && n > 10)) { const L = line === LINES.length - 1 && n > 10; last = last || L; visits++; v = { k: 'near', t: 0, dur: L ? 1.5 : lerp(1.5, .85, clamp(visits / 8, 0, 1)) * rnd(.85, 1.2), side: Math.random() < .5 ? -1 : 1, stay: L ? 4.8 : ASKS[visits] ? 3.9 : rnd(1.5, 3.1), last: L, ask: L ? ASKS.last : ASKS[visits] }; AU.sfx('creakstep', .8, rnd(.8, 1)); } }
+      if (!v) { next -= dt * (hold ? 1 : .55); if (!last && (next <= 0 || line === LINES.length - 1 && n > 10)) { const L = line === LINES.length - 1 && n > 10; last = L; // after the last of them it is quiet, and she goes on with the sugar
+         visits++; v = { k: 'near', t: 0, dur: L ? 1.5 : lerp(1.5, .85, clamp(visits / 8, 0, 1)) * rnd(.85, 1.2), side: Math.random() < .5 ? -1 : 1, stay: L ? 4.8 : ASKS[visits] ? 3.9 : rnd(1.5, 3.1), last: L, ask: L ? ASKS.last : ASKS[visits] }; AU.sfx('creakstep', .8, rnd(.8, 1)); } }
       else {
         v.t += dt;
         if (v.k === 'near' && v.t >= v.dur) { v.k = 'there'; v.t = 0; still = 0; AU.music('none', .3); AU.sfx('deep', .5); if (v.last) AU.sfx('drycrack', .5, .6); if (rel > .62) { extra += 2; cheer('To the very last letter!', W / 2, 300, 4); pop('two more seconds of candle', W / 2, 318, GOLD, .9); } rel = 0; }

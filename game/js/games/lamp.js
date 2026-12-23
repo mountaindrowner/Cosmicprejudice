@@ -1,11 +1,11 @@
 // Chapter X: A Lamp for Miss de Bourgh. Across the lane she sits up by herself. Callers come for her in the dark; anybody who finds himself in a good light recollects an engagement.
 'use strict';
 GAMES.lamp = onWin => {
-  const WIN = { x: 113, y: 82 }, LAMP = { x: 108, y: 376 }, LEN = 72, IDS = ['partner', 'gent1b', 'lady1c', 'nobody', 'lady3b', 'gent2b', 'mrslong', 'harrington', 'lady4', 'gent3b'].filter(i => Guests.ids.includes(i));
+  const WIN = { x: 113, y: 82 }, LAMP = { x: 108, y: 376 }, LEN = 72, IDS = ['gent1b', 'lady1c', 'nobody', 'lady3b', 'gent2b', 'mrslong', 'harrington', 'lady4', 'gent3b'].filter(i => Guests.ids.includes(i));
   // how each of them pays his call. hat: comes back for something. pair: two together. first: she is engaged to him, and he does not go for a glance
   const PLAN = { 7: 'hat', 11: 'pair', 15: 'hat', 19: 'pair', 24: 'hat', 27: 'pair' };
   const SORRY = ['\u201cI beg your pardon.\u201d', '\u201cSome other evening.\u201d', '\u201cI mistook the house.\u201d', '\u201cI was only passing.\u201d', '\u201cMy compliments to her mother.\u201d', '\u201cPray do not get up.\u201d'], COL = [21, 41, 58];
-  let them = [], next = 1.2, lx = 108, ly = 270, on = 0, hers = 3, sent = 0, run = 0, runT = 0, col = null, ci = 0, talked = 0, flick = 0, dk = null, gone = 0, came = 0, firstAt = 63, spokeAt = -9, lastWord = -9;
+  let them = [], next = 1.2, lx = 108, ly = 270, on = 0, hers = 3, sent = 0, run = 0, runT = 0, col = null, ci = 0, talked = 0, flick = 0, dk = null, gone = 0, came = 0, firstAt = 61.6, spokeAt = -9, lastWord = -9;
   let note = null;
   const VOICED = ['\u201cI beg your pardon.\u201d', '\u201cI mistook the house.\u201d'], bare = s => s.replace(/[\u201c\u201d]/g, '');
   const tallAt = y => lerp(44, 66, clamp((y - 286) / 60, 0, 1));
@@ -23,9 +23,9 @@ GAMES.lamp = onWin => {
     update(G, dt) {
       const hush = talked > 0, held = inp.down && inp.grace <= 0 && !hush; on = lerp(on, held ? 1 : 0, Math.min(1, dt * 12)); if (held) { lx = lerp(lx, clamp(inp.x, 14, W - 14), Math.min(1, dt * 16)); ly = lerp(ly, clamp(inp.y - 6, 70, 340), Math.min(1, dt * 16)); }
       talked = Math.max(0, talked - dt); flick = Math.max(0, flick - dt); runT -= dt; if (runT < 0) run = 0;
-      if (G.t >= LEN) { gone += dt; for (const c of them) if (c.k !== 'home') { c.k = 'home'; } if (gone > 1.6) return G.win(); }
+      if (G.t >= LEN) { gone += dt; for (const c of them) if (c.k !== 'home') { c.k = 'home'; c.t = 0; c.side = c.x < WIN.x ? -1 : 1; } if (gone > 1.6) return G.win(); }
       else { next -= dt; const most = G.t < 7 ? 1 : G.t < 19 ? 2 : G.t < 34 ? 3 : G.t < 52 ? 4 : 5; if (next <= 0 && them.filter(c => c.k !== 'home' && c.k !== 'bow' && c.kind !== 'first').length < most) { come(G); next = lerp(3, 1, G.t / LEN) * rnd(.75, 1.2); } }
-      if (G.t > firstAt && firstAt) { firstAt = 0; them.push({ id: 'partner', kind: 'first', x: 26, y: 330, tx: WIN.x, ty: 290, k: 'lane', lit: 0, need: 2.6, v: 21, w: 0, p: 0, t: 0 }); const v = sayLine('She is engaged to me for the two first.'); note = { s: '\u201cShe is engaged to me for the two first.\u201d', t: v ? v.dur + .5 : 3 }; }
+      if (G.t > firstAt && firstAt) { firstAt = 0; them.push({ id: 'partner', kind: 'first', x: 26, y: 330, tx: WIN.x, ty: 290, k: 'lane', lit: 0, need: 2.6, v: 24, w: 0, p: 0, t: 0 }); const v = sayLine('She is engaged to me for the two first.'); note = { s: '\u201cShe is engaged to me for the two first.\u201d', t: v ? v.dur + .5 : 3 }; }
       if (note && (note.t -= dt) <= 0) note = null;
       // Mr. Collins
       if (!col && ci < COL.length && G.t > COL[ci] && G.t < LEN) { ci++; col = { t: 0, k: 'stairs' }; AU.sfx('stairs', .8); }

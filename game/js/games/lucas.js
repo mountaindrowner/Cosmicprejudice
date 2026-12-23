@@ -11,7 +11,7 @@ GAMES.lucas = onWin => {
   const SUITS = ['\u2665', '\u2666', '\u2660', '\u2663'], CW = 48, CH = 64;
   let voicedRoom = -1, room = 0, candles = 2, hand = [], hers = [], trick = 0, mine = 0, theirs = 0, shown = null, played = null, phase = 'news', T = 0, smoke = [], counters = 0, verdict = null, results = [], flying = [], run = 0;
   const beats = (a, b, r) => { if (r.ribbon && a.v === 'R') return true; if (r.ribbon && b.v === 'R') return false; return r.mode === 'low' ? a.v < b.v : a.v > b.v; };
-  const card = (v, s) => ({ v, s: s === undefined ? rint(0, 3) : s }), nm = c => c.v === 'R' ? 'The ribbon' : c.v === 8 || c.v === 1 && false ? 'An 8' : 'A ' + c.v, low = c => c.v === 'R' ? 'the ribbon' : c.v === 8 ? 'an 8' : 'a ' + c.v;
+  const card = (v, s) => ({ v, s: s === undefined ? rint(0, 3) : s }), nm = c => c.v === 'R' ? 'The ribbon' : c.v === 8 ? 'An 8' : 'A ' + c.v, low = c => c.v === 'R' ? 'the ribbon' : c.v === 8 ? 'an 8' : 'a ' + c.v;
   // a fair deal: some way of playing wins the first two, and some way loses the room
   function deal() {
     const r = ROOMS[room];
@@ -20,6 +20,7 @@ GAMES.lucas = onWin => {
       hers = vals.slice(0, 3).map(v => card(v)); hand = vals.slice(3).map(v => card(v));
       if (r.ribbon) { hers[rint(0, 2)] = card(10); hand[rint(0, 2)] = card('R', 0); }
       if (r.eight && !hand.some(c => c.v === 8) && !hers.some(c => c.v === 8)) hand[rint(0, 2)] = card(8);
+      if (new Set(hers.concat(hand).map(c => c.v)).size < 6) continue; // no two cards alike, or neither would be the better
       let win = false, lose = false;
       for (const perm of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
         const e = hand.findIndex(c => c.v === 8); if (r.eight && e >= 0 && perm[0] !== e) continue;
@@ -82,9 +83,9 @@ GAMES.lucas = onWin => {
         shown = played = null; verdict = null;
         if (mine >= 2) {
           if (room + 1 >= ROOMS.length) { phase = 'done'; spoken('g_ll_win'); G.win(); return; }
-          phase = 'go'; T = 0; grand('You win the room.', 'On to the next.'); spoken(room ? 'g_ll_win' : 'g_ll_on');
+          phase = 'go'; T = 0; grand('You win the room.', 'On to the next.', 214); spoken(room ? 'g_ll_win' : 'g_ll_on');
         } else if (theirs >= 2) {
-          candles--; counters = Math.max(0, counters - 2); smoke.push({ x: candles === 1 ? W - 22 : W - 42, y: 104, t: 0 }); AU.sfx('candle', .8);
+          candles--; counters = Math.max(0, counters - 2); smoke.push({ x: candles === 1 ? W - 42 : W - 22, y: 104, t: 0 }); AU.sfx('candle', .8);
           if (candles <= 0) { phase = 'done'; G.fail('The last candle went out. Lady Lucas went on dealing, by feel.'); return; }
           phase = 'again'; T = 0;
         } else { phase = 'her'; T = 0; }
@@ -109,14 +110,14 @@ GAMES.lucas = onWin => {
       // best of three, and who has had them
       const lab = (s, x) => txt(s, x, 172, { align: 'center', size: 9, sc: true, color: '#e8dcc0', halo: true }); lab('Hers', HERS.x + CW / 2); lab('Yours', YOURS.x + CW / 2);
       for (const p of [HERS, YOURS]) { ctx.save(); ctx.strokeStyle = 'rgba(240,226,190,.28)'; ctx.setLineDash([3, 3]); ctx.lineWidth = .8; ctx.strokeRect(p.x + .5, p.y + .5, CW - 1, CH - 1); ctx.restore(); }
+      txt('First to win two', W / 2 + 28, 256, { align: 'center', size: 7.5, sc: true, color: '#d0c2a4', halo: true });
+      for (let i = 0; i < 3; i++) { const x = W / 2 + 10 + i * 18, y = 265, v = results[i]; ctx.save(); ctx.fillStyle = v === undefined ? 'rgba(10,8,6,.5)' : v ? '#d8a840' : '#7a3a2c'; ctx.strokeStyle = 'rgba(240,226,190,.6)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); if (v !== undefined) txt(v ? '\u2713' : '\u2717', x, y + 3.4, { align: 'center', size: 9, color: '#fff4dc', shadow: false }); }
       const after = phase === 'after' && verdict;
       if (shown) { const k = phase === 'you' ? clamp(T / .3, 0, 1) : 1; drawCard(shown, lerp(W / 2 - CW / 2, HERS.x, easeOut(k)), lerp(100, HERS.y, easeOut(k)), { flip: k, dim: after && verdict.won, glow: after && !verdict.won ? '#ff9a80' : 0 }); }
       if (played) { const k = phase === 'judge' ? easeOut(clamp(T / .22, 0, 1)) : 1, f = played.from; drawCard(played, lerp(f.x, YOURS.x, k), lerp(f.y, YOURS.y, k), { rot: (1 - k) * .3, dim: after && !verdict.won, glow: after && verdict.won ? '#ffe080' : 0 }); }
       if (shown && !played && phase === 'you') txt('?', YOURS.x + CW / 2, YOURS.y + 42, { align: 'center', size: 26, italic: true, color: '#ffe8b0', a: .4 + .3 * Math.sin(t * 5) });
       // the spoon, and what is in it
       if (phase !== 'news' && phase !== 'done' && phase !== 'go') { const k = trick + (phase === 'you' || phase === 'judge' ? 1 : 0), nx = phase === 'again' ? null : hers[k]; drawSpoon(k < 3 && nx, t); if (k < 3 && nx) { rect(3, 230, 60, 24, '#0b0907', .78); txt('Her next card,', 6, 240, { size: 7.8, italic: true, color: '#ffe8c0' }); txt('in the spoon', 6, 250, { size: 7.8, italic: true, color: '#ffe8c0' }); } }
-      txt('First to win two', W / 2 + 28, 256, { align: 'center', size: 7.5, sc: true, color: '#d0c2a4', halo: true });
-      for (let i = 0; i < 3; i++) { const x = W / 2 + 10 + i * 18, y = 265, v = results[i]; ctx.save(); ctx.fillStyle = v === undefined ? 'rgba(10,8,6,.5)' : v ? '#d8a840' : '#7a3a2c'; ctx.strokeStyle = 'rgba(240,226,190,.6)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); if (v !== undefined) txt(v ? '\u2713' : '\u2717', x, y + 3.4, { align: 'center', size: 9, color: '#fff4dc', shadow: false }); }
       // your three
       const forced = r.eight ? hand.findIndex(c => !c.used && c.v === 8) : -1, teach = phase === 'you' && shown && (G.teach || trick === 0 && mine + theirs === 0 && room < 3), choose = phase === 'you';
       if (phase !== 'news' && phase !== 'go' && phase !== 'again') hand.forEach((c, i) => { if (c.used) return; const q = handRect(i), good = teach && beats(c, shown, r) && (forced < 0 || i === forced), hot = inp.down && inRect(inp.x, inp.y, q); drawCard(c, q.x, q.y - (choose ? (hot ? 6 : good ? 2 + Math.sin(t * 5) * 2 : 0) : 0), { dim: forced >= 0 && i !== forced && choose, lift: hot, glow: good ? `rgba(255,224,128,${.55 + .35 * Math.sin(t * 5)})` : 0 }); });

@@ -53,7 +53,7 @@ GAMES.sash = onWin => {
       for (const k of [0, 1]) { swat[k] = Math.max(0, swat[k] - dt); const away = roots.some(r => r.side === k && !r.gone); reach[k] = clamp(reach[k] + (phase === 'lift' && !away ? dt : -dt) * 4, 0, 1); }
       jam = Math.max(0, jam - dt); if (note && (note.t -= dt) <= 0) note = null;
       if (phase === 'open') { finale(G, dt); return; }
-      rise = Math.min(1, rise + dt / 62);
+      rise = Math.min(1, rise + dt / (rise < .55 ? 62 : 112)); // the nearer it comes, the more it takes its time: a slow hand still gets there
       if (!vh && G.t > 3.4) vh = AU.say('c4b_20');
       if (rise >= 1) { G.fail('The lawn came up to the top of the window. Miss Bingley said it wanted cutting.'); return; }
       if (phase === 'catch') { cam = Math.min(1, cam + dt / .8); catchTurn(dt); return; }
