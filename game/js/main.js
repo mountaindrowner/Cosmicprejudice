@@ -7,11 +7,11 @@
     draw() {
       rect(0, 0, W, H, '#0b0907');
       if (loaded) { ctx.save(); ctx.globalAlpha = clamp((TIME - loadedAt) * .4, 0, 1) * .3; drawScene('title', TIME * .5, { at: TIME }); ctx.restore(); }
-      txt('Things Not Spoken Of', W / 2, H / 2 - 16, { align: 'center', size: 13, italic: true, color: INK, shadow: false });
+      txt('Things Not Spoken Of', W / 2, H / 2 - 18, { align: 'center', size: 20, italic: true, color: INK, shadow: false });
       rect(W / 2 - 50, H / 2, 100, 1, 'rgba(201,164,106,.25)');
       rect(W / 2 - 50, H / 2, 100 * prog / total, 1, GOLD);
-      if (loaded) txt('Tap to begin', W / 2, H / 2 + 24, { align: 'center', size: 9, sc: true, color: GOLD, a: .5 + .5 * Math.sin(TIME * 4), shadow: false });
-      else txt('A candle is being lit...', W / 2, H / 2 + 20, { align: 'center', size: 7.5, italic: true, color: DIM, shadow: false });
+      if (loaded) txt('Tap to begin', W / 2, H / 2 + 30, { align: 'center', size: 16, sc: true, color: GOLD, a: .5 + .5 * Math.sin(TIME * 4), shadow: false });
+      else txt('A candle is being lit...', W / 2, H / 2 + 24, { align: 'center', size: 12, italic: true, color: DIM, shadow: false });
       drawPost();
     }
   };

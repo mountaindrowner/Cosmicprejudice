@@ -19,10 +19,27 @@ function cutAudioUrls(id) {
   return u;
 }
 
+// Subtitles: one size of type everywhere, never more than five lines at once. A long speech is
+// dealt out in pages that turn with the voice, broken at the ends of sentences where that can be done.
+const SUB = { N: { size: 13, italic: true }, say: { size: 13 } }, SUB_W = W - 25, SUB_LINES = 5, SUB_LH = 15.6;
+function subPages(text, style) {
+  const ws = text.split(' '), n = ws.length, best = [0], from = [0];
+  const brk = i => { const e = ws[i - 1].replace(/[\u201d\u2019"')]+$/, ''); return i === n || /[.!?]$/.test(e) && !/^(Mr|Mrs|Dr|St)\.$/.test(e) ? 0 : /[;:\u2014]$/.test(e) ? 2 : /,$/.test(e) ? 5 : /^(which|who|that|and|but|or|as|when|where|with|for)$/.test(ws[i]) ? 14 : 40; };
+  for (let j = 1; j <= n; j++) {
+    best[j] = Infinity;
+    for (let i = j - 1; i >= 0; i--) {
+      const k = wrap(ws.slice(i, j).join(' '), SUB_W, style).length; if (k > SUB_LINES) break;
+      const c = best[i] + 7 + (SUB_LINES - k) ** 2 * .5 + brk(j); if (c < best[j]) { best[j] = c; from[j] = i; }
+    }
+  }
+  const pages = []; for (let j = n; j > 0; j = from[j]) pages.unshift({ from: from[j], to: j, lines: wrap(ws.slice(from[j], j).join(' '), SUB_W, style) });
+  return pages;
+}
+
 function Cut(id, onDone) {
   const panels = DATA.script.cuts[id];
   let pi = -1, li = -1, pt = 0, lt = 0, line = null, voice = null, bg = null, prevBg = null, bgFade = 1, ready = false;
-  let revealAll = false, doneT = 0, locT = 0, locText = '', exiting = false;
+  let got = 0, pages = [], doneT = 0, locT = 0, locText = '', exiting = false;
   let sounds = [], pic = null, dark = 0, bare = false; // on this line: sounds waiting for their words; a close-up in place of the room; how far the daylight has failed; nobody's portrait
   let glimpse = null; // a short eldritch picture, shown on one word of a line: { img, word, dur, y, t }
   let shown = {}; // side -> who
@@ -42,7 +59,7 @@ function Cut(id, onDone) {
     const p = panels[pi];
     li++;
     if (li >= p.lines.length) { if (pi + 1 < panels.length) startPanel(pi + 1); else finish(); return; }
-    line = p.lines[li]; lt = 0; revealAll = false; doneT = 0;
+    line = p.lines[li]; lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
     const ex = line[4] || {};
     pic = ex.pic || null; bare = !!ex.bare; if (ex.bg) room = ex.bg; setBg(pic || room);
     if (ex.mus) AU.music(ex.mus);
@@ -69,16 +86,17 @@ function Cut(id, onDone) {
     if (exiting) return; exiting = true; AU.stopVoice(); onDone && onDone();
   }
   function revealedWords(words) {
-    if (revealAll || !voice) return words.length;
-    const v = DATA.vo[line[0]]; if (!v) return Math.ceil(words.length * clamp(lt / 3, 0, 1));
+    if (got >= words.length || !voice) return words.length;
+    const v = DATA.vo[line[0]]; if (!v) return Math.max(got, Math.ceil(words.length * clamp(lt / 3, 0, 1)));
     const t = voice.time(); let n = 0; for (const w of v.w) if (w[1] <= t + .05) n++;
-    return Math.min(words.length, Math.round(n * words.length / Math.max(1, v.w.length)));
+    return Math.max(got, Math.min(words.length, Math.round(n * words.length / Math.max(1, v.w.length))));
   }
+  const pageAt = n => pages.find(p => n <= p.to) || pages[pages.length - 1];
 
   // for the test harness: jump straight to the nth line of the scene, fully shown
-  S.dbgJump = n => {
+  S.dbgJump = (n, page) => {
     for (let i = 0; i < panels.length; i++) {
-      if (n < panels[i].lines.length) { startPanel(i); while (li < n) nextLine(); revealAll = true; bgFade = 1; return; }
+      if (n < panels[i].lines.length) { startPanel(i); while (li < n) nextLine(); got = page === undefined ? 1e9 : (pages[page] || pages[pages.length - 1]).to; bgFade = 1; return; }
       n -= panels[i].lines.length;
     }
   };
@@ -101,7 +119,8 @@ function Cut(id, onDone) {
     const vdone = !voice || voice.done();
     if (fully && vdone) doneT += dt;
     if (tapped() && !inRect(inp.x, inp.y, BTNS)) {
-      if (!fully) revealAll = true;
+      // a touch finishes the page, or turns it; at the end, the next line
+      const n = revealedWords(words), pg = pageAt(n); if (n < pg.to) got = pg.to; else if (!fully) got = pageAt(n + 1).to;
       else { AU.stopVoice(); nextLine(); }
     } else if (AUTO && fully && vdone && doneT > .9) nextLine();
   };
@@ -113,10 +132,10 @@ function Cut(id, onDone) {
     if (dark > .01) rect(0, 0, W, H, '#070b16', dark);
     drawPost();
     if (locText && locT < 4.5) {
-      const a = clamp(Math.min(locT * 1.5, (4.5 - locT) * 1.2), 0, .95), st = { size: 8, italic: true, color: INK, halo: true, a };
-      const g = ctx.createLinearGradient(0, 0, 0, 34); g.addColorStop(0, `rgba(8,6,4,${.72 * a})`); g.addColorStop(.6, `rgba(8,6,4,${.5 * a})`); g.addColorStop(1, 'rgba(8,6,4,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, 34); // a little shade, so it can be read over snow, sky and aprons
-      txt(locText, 8, 16, st);
+      const a = clamp(Math.min(locT * 1.5, (4.5 - locT) * 1.2), 0, .95), st = { size: 11, italic: true, color: INK, halo: true, a }, ls = even(locText, BTNS.x - 14, st);
+      const g = ctx.createLinearGradient(0, 0, 0, 44); g.addColorStop(0, `rgba(8,6,4,${.72 * a})`); g.addColorStop(.6, `rgba(8,6,4,${.5 * a})`); g.addColorStop(1, 'rgba(8,6,4,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, 44); // a little shade, so it can be read over snow, sky and aprons
+      ls.forEach((l, i) => txt(l, 8, 18 + i * 13, st));
     }
     if (!ready || pi < 0 || !line) { txt('...', W / 2, H - 40, { align: 'center', size: 10, a: .6 }); return; }
     const who = line[1], narr = who === 'N' || who === 'VOICE';
@@ -141,27 +160,21 @@ function Cut(id, onDone) {
     }
     // dialogue box
     box(4, BY, W - 8, H - BY - 6, { fill: 'rgba(12,9,7,.9)' });
-    const style = narr ? { size: 9, italic: true } : { size: 9.5 };
-    let lines = wrap(line[2], W - 26, style);
-    if (lines.length > 7) { style.size = 8.2; lines = wrap(line[2], W - 26, style); }
-    const words = line[2].split(' ');
-    let n = revealedWords(words);
-    let y = BY + (narr ? 15 : 22);
-    if (!narr) txt(NAMES[who] || who, 12, BY + 12, { size: 8.5, sc: true, color: GOLD });
-    const lh = style.size * 1.22;
-    for (const l of lines) {
+    const words = line[2].split(' '), style = narr ? SUB.N : SUB.say, shownTo = revealedWords(words), pg = pageAt(shownTo);
+    let n = shownTo - pg.from, y = BY + (narr ? 17 : 29);
+    if (!narr) txt(NAMES[who] || who, 13, BY + 14, { size: 11, sc: true, color: GOLD });
+    for (const l of pg.lines) {
       const lw = l.split(' ');
-      const vis = lw.slice(0, Math.max(0, n)).join(' ');
-      txt(vis, 13, y, Object.assign({ color: narr ? '#e6dcc4' : INK }, style));
-      n -= lw.length; y += lh; if (n <= 0) break;
+      txt(lw.slice(0, Math.max(0, n)).join(' '), 13, y, { color: narr ? '#eee4cc' : INK, ...style });
+      n -= lw.length; y += SUB_LH; if (n <= 0) break;
     }
-    const fully = revealedWords(words) >= words.length;
-    if (fully && (!voice || voice.done())) txt('\u25B8', W - 14, H - 12, { size: 9, color: GOLD, a: .5 + .5 * Math.sin(TIME * 5) });
+    const fully = shownTo >= words.length;
+    if (fully && (!voice || voice.done())) txt('\u25B8', W - 15, H - 11, { size: 13, color: GOLD, a: .5 + .5 * Math.sin(TIME * 5) });
     // top buttons
-    if (smallButton(BTN_SKIP, 'SKIP')) finish();
-    if (smallButton(BTN_AUTO, AUTO ? 'AUTO \u2713' : 'AUTO')) { AUTO = !AUTO; STORE.setItem('tnso_auto', AUTO ? '1' : '0'); }
+    if (smallButton(BTN_SKIP, 'SKIP', 10.5)) finish();
+    if (smallButton(BTN_AUTO, AUTO ? 'AUTO \u2713' : 'AUTO', 10.5)) { AUTO = !AUTO; STORE.setItem('tnso_auto', AUTO ? '1' : '0'); }
   };
   return S;
 }
-const BTNS = { x: W - 84, y: 0, w: 84, h: 24 }; // a thumb that just misses a button must not turn the page
-const BTN_SKIP = { x: W - 40, y: 6, w: 34, h: 13 }, BTN_AUTO = { x: W - 80, y: 6, w: 36, h: 13 };
+const BTNS = { x: W - 103, y: 0, w: 103, h: 32 }; // a thumb that just misses a button must not turn the page
+const BTN_SKIP = { x: W - 45, y: 5, w: 40, h: 20 }, BTN_AUTO = { x: W - 99, y: 5, w: 50, h: 20 };

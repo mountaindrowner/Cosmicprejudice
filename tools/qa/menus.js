@@ -23,7 +23,7 @@ const { chromium, devices } = require('playwright'); const sleep = ms => new Pro
       await p.press('BEGIN'); await sleep(2200); await p.at(108, 200); await p.waitForFunction(() => MODE.dbgJump, null, { timeout: 9000 }); ok((await p.store()).tnso_save === '0', 'the chapter is saved');
       await p.press('AUTO', 8); ok((await p.store()).tnso_auto === '0', 'auto off is remembered');
       await p.reload(); await p.open(); await p.title(); l = await p.labels(); ok(l.includes('CONTINUE') && l.includes('SOUND OFF'), 'next day: Continue, and still quiet');
-      await p.press('CHAPTERS'); await p.press('IV'); await sleep(900); ok((await p.labels()).includes('BACK'), 'a chapter not yet reached does not open'); await p.press('BACK', 9);
+      await p.press('CHAPTERS'); await sleep(200); await p.at(108, 140); await sleep(900); ok((await p.labels()).includes('BACK'), 'a chapter not yet reached does not open'); await p.press('BACK', 9);
       await p.press('CONTINUE'); await p.waitForFunction(() => MODE.dbgJump || !BT.length, null, { timeout: 9000 }); ok(!p.errs.length, 'no errors ' + p.errs); await p.context().close();
     },
     async () => { // a story game: skip, and back to the story; then a free game: to the list
@@ -38,8 +38,8 @@ const { chromium, devices } = require('playwright'); const sleep = ms => new Pro
     },
     async () => { // damaged saves
       for (const [s, m, best] of [['99', 'banana', '{bad'], ['abc', '-3', '[]'], ['2', '77', '{"meadow":5,"sash":{"n":9}}'], ['', '', 'null']]) {
-        const p = await phone(`localStorage.setItem('tnso_save','${s}');localStorage.setItem('tnso_max','${m}');localStorage.setItem('tnso_best','${best}')`); await p.open(); await p.title(); const l = await p.labels(); await p.press('PARLOUR'); await sleep(200); const n = (await p.labels()).length; await p.press('BACK');
-        ok(!p.errs.length && !l.includes('CONTINUE') && n > 12, `damaged save ${JSON.stringify([s, m, best])}: the title and the list still work ` + p.errs); await p.context().close(); }
+        const p = await phone(`localStorage.setItem('tnso_save','${s}');localStorage.setItem('tnso_max','${m}');localStorage.setItem('tnso_best','${best}')`); await p.open(); await p.title(); const l = await p.labels(); await p.press('GAMES'); await sleep(200); let n = (await p.labels()).length; await p.press('MORE'); await sleep(200); n += (await p.labels()).length; await p.press('BACK');
+        ok(!p.errs.length && !l.includes('CONTINUE') && n >= 21, `damaged save ${JSON.stringify([s, m, best])}: the title and the list still work ` + p.errs); await p.context().close(); }
     },
     async () => { // storage refused altogether; and the end of the story
       let p = await phone(() => Object.defineProperty(window, 'localStorage', { get() { throw new Error('refused'); } })); await p.open(); await p.title(); await p.press('BEGIN'); await sleep(2200); await p.at(108, 200); await p.waitForFunction(() => MODE.dbgJump, null, { timeout: 9000 }); ok(!p.errs.length, 'plays where saving is not allowed ' + p.errs); await p.context().close();
