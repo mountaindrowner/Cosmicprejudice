@@ -214,6 +214,7 @@
    {
     "bg": "longbourn_breakfast",
     "mus": "longbourn",
+    "amb": "clock",
     "cast": [
      "MRB"
     ],
@@ -268,6 +269,7 @@
    {
     "bg": "assembly",
     "mus": "none",
+    "amb": "murmur",
     "lines": [
      [
       "c2a_04",
@@ -293,6 +295,7 @@
    {
     "bg": "assembly_carpet",
     "mus": "dread",
+    "amb": "murmur",
     "cast": [
      "DARCY",
      "SIRW"
@@ -339,6 +342,7 @@
    {
     "bg": "assembly_carpet",
     "mus": "assembly",
+    "amb": "murmur",
     "cast": [
      "ELIZ",
      "DARCY",
@@ -396,6 +400,7 @@
    {
     "bg": "assembly_carpet",
     "mus": "assembly",
+    "amb": "murmur",
     "lines": [
      [
       "c2b_09",
@@ -558,6 +563,7 @@
    {
     "bg": "north_parlour",
     "mus": "dread",
+    "amb": "clock",
     "lines": [
      [
       "c3b_01",
@@ -592,6 +598,7 @@
    {
     "bg": "lucas_party",
     "mus": "none",
+    "amb": "clock",
     "cast": [
      "CHAR"
     ],
@@ -633,6 +640,7 @@
    {
     "bg": "longbourn_drawing",
     "mus": "longbourn",
+    "amb": "none",
     "cast": [
      "MRB",
      "MRSB"
@@ -672,6 +680,7 @@
    {
     "bg": "netherfield_drawing",
     "mus": "netherfield",
+    "amb": "clock",
     "cast": [
      "MISSB",
      "LOUISA",
@@ -758,6 +767,7 @@
    {
     "bg": "netherfield_drawing",
     "mus": "netherfield",
+    "amb": "clock",
     "cast": [
      "DARCY",
      "ELIZ",
@@ -820,6 +830,7 @@
    {
     "bg": "netherfield_window",
     "mus": "moon",
+    "amb": "none",
     "cast": [
      "DARCY"
     ],
@@ -867,6 +878,7 @@
    {
     "bg": "moon_window_low",
     "mus": "moon",
+    "amb": "wind",
     "cast": [
      "DARCY",
      "ELIZ"
@@ -1095,6 +1107,7 @@
    {
     "bg": "mary_desk",
     "mus": "night",
+    "amb": "none",
     "cast": [
      "MARY"
     ],
@@ -1135,6 +1148,7 @@
    {
     "bg": "longbourn_drawing",
     "mus": "longbourn",
+    "amb": "none",
     "cast": [
      "COLLINS",
      "MRSB"
@@ -3456,6 +3470,66 @@
    "COLLINS",
    "I am perfectly acquainted with this room.",
    "[in the dark, groping, pompous] I am perfectly acquainted with this room."
+  ],
+  "g_mrsb_cream2": [
+   "MRSB",
+   "The cream, Lizzy! My poor nerves!",
+   "[distracted, fretful] The cream, Lizzy! My poor nerves!"
+  ],
+  "g_mrsb_cream3": [
+   "MRSB",
+   "Cream, child. I have asked twice.",
+   "[impatient] Cream, child. I have asked twice."
+  ],
+  "g_mrsb_cream4": [
+   "MRSB",
+   "Lizzy, my love, the cream.",
+   "[distracted, coaxing] Lizzy, my love, the cream."
+  ],
+  "g_mrb_coffee2": [
+   "MRB",
+   "A little more coffee, Lizzy.",
+   "A little more coffee, Lizzy."
+  ],
+  "g_mrb_coffee3": [
+   "MRB",
+   "Coffee, my dear, and no news.",
+   "[dry] Coffee, my dear, and no news."
+  ],
+  "g_mrb_coffee4": [
+   "MRB",
+   "I believe I could bear more coffee.",
+   "[dry] I believe I could bear more coffee."
+  ],
+  "g_kitty_sugar2": [
+   "KITTY",
+   "Sugar, Lizzy! Lydia had it all.",
+   "[sulkily] Sugar, Lizzy! Lydia had it all."
+  ],
+  "g_kitty_sugar3": [
+   "KITTY",
+   "May I have the sugar now?",
+   "[sulkily] May I have the sugar now?"
+  ],
+  "g_kitty_sugar4": [
+   "KITTY",
+   "Nobody ever passes me the sugar.",
+   "[sulkily] Nobody ever passes me the sugar."
+  ],
+  "g_jane_tea2": [
+   "JANE",
+   "Might I have some tea, dearest?",
+   "[gently] Might I have some tea, dearest?"
+  ],
+  "g_jane_tea3": [
+   "JANE",
+   "Is there any tea left, Lizzy?",
+   "[gently] Is there any tea left, Lizzy?"
+  ],
+  "g_jane_tea4": [
+   "JANE",
+   "Tea, if it is no trouble.",
+   "[gently] Tea, if it is no trouble."
   ]
  },
  "extra_voices": {

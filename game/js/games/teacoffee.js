@@ -4,11 +4,20 @@ GAMES.teacoffee = onWin => {
   const ITEMS = [
     { k: 'tea', img: 'teapot', label: 'Tea' }, { k: 'coffee', img: 'coffeepot', label: 'Coffee' },
     { k: 'cream', img: 'creamjug', label: 'Cream' }, { k: 'sugar', img: 'sugarbowl', label: 'Sugar' }];
+  // each has four ways of asking: every one is heard before any is heard again
   const ASKS = [
-    { who: 'MRSB', item: 'cream', text: 'Lizzy, the cream.', vo: 'g_mrsb_cream' },
-    { who: 'MRB', item: 'coffee', text: 'Coffee, if you please.', vo: 'g_mrb_coffee' },
-    { who: 'KITTY', item: 'sugar', text: 'Pass the sugar, Lizzy.', vo: 'g_kitty_sugar' },
-    { who: 'JANE', item: 'tea', text: 'A little more tea, Lizzy?', vo: 'g_jane_tea' }];
+    { who: 'MRSB', item: 'cream', vo: 'g_mrsb_cream' }, { who: 'MRB', item: 'coffee', vo: 'g_mrb_coffee' },
+    { who: 'KITTY', item: 'sugar', vo: 'g_kitty_sugar' }, { who: 'JANE', item: 'tea', vo: 'g_jane_tea' }];
+  const said = {}; let before = {}; try { before = JSON.parse(localStorage.getItem('tnso_asked')) || {}; } catch (e) { }
+  // late in breakfast they ask quickly, and only the shorter ones will fit
+  function saying(a, room) {
+    const all = ['', 2, 3, 4].map(n => a.vo + n), long = id => (DATA.vo[id] || { d: 2 }).d, had = said[a.who] = said[a.who] || [];
+    const fits = all.filter((id, i) => long(id) <= room || [...all].sort((x, y) => long(x) - long(y)).indexOf(id) < 2), lately = had.length ? had[had.length - 1] : before[a.who];
+    let left = fits.filter(id => !had.includes(id) && id !== lately); if (!left.length) left = fits.filter(id => id !== lately);
+    const id = pick(left); if (all.every(x => x === id || had.includes(x))) had.length = 0; had.push(id);
+    before[a.who] = id; try { localStorage.setItem('tnso_asked', JSON.stringify(before)); } catch (e) { }
+    return id;
+  }
   const KNOCKS = [8, 20, 32], LEN = 42;
   const UNDER = { x: 36, y: 282, w: 80, h: 34 }; // stops short of the tray, so a careless reach for the teapot is not a look
   const slots = [{ y: 32 }, { y: 70 }];
@@ -32,7 +41,7 @@ GAMES.teacoffee = onWin => {
     score: { hi: true, marks: [.7, .92], how: 'serve everybody promptly, and answer every knock at once.',
       get: G => ({ v: G.composure, text: `${served} served. Composure ${Math.round(G.composure * 100)} out of 100` }) },
     near: G => G.t > LEN * .6 ? G.t > LEN - 2 ? 'Breakfast was all but over.' : `Breakfast was over in ${Math.ceil(LEN - G.t)} seconds.` : '',
-    init(G) { G.dbg = () => ({ asks: asks.map(a => a.item), knock: knock && !knock.answered, tray: ITEMS.map((it, i) => [it.k, trayRect(i)]), PROMPT, served }); },
+    init(G) { G.dbg = () => ({ asks: asks.map(a => a.item), said: asks.map(a => a.vo), knock: knock && !knock.answered, tray: ITEMS.map((it, i) => [it.k, trayRect(i)]), PROMPT, served }); },
     start(G) { AU.music('longbourn'); },
     update(G, dt) {
       const t = G.t;
@@ -61,10 +70,10 @@ GAMES.teacoffee = onWin => {
       // requests
       nextAsk -= dt;
       const rate = lerp(2.9, 1.6, t / LEN), timeout = lerp(5.6, 3.7, t / LEN) * G.kind;
-      if (nextAsk <= 0 && asks.length < 2 && t < LEN - 2) {
+      if (nextAsk <= 0 && asks.length < 2 && t < LEN - 2 && (!AU.voice || nextAsk < -1.2)) { // nobody is talked over, if it can be helped
         const free = slots.findIndex(s => !asks.some(a => a.slot === slots.indexOf(s)));
         let a = pick(ASKS.filter(x => x !== last && !asks.some(y => y.who === x.who)));
-        if (a && free >= 0) { last = a; asks.push({ ...a, slot: free, t: 0, max: timeout }); AU.say(a.vo); }
+        if (a && free >= 0) { const vo = saying(a, rate + .7); last = a; asks.push({ ...a, vo, text: DATA.script.game_lines[vo][1], slot: free, t: 0, max: timeout }); AU.say(vo); }
         nextAsk = rate;
       }
       for (const a of asks) a.t += dt;
@@ -99,7 +108,7 @@ GAMES.teacoffee = onWin => {
       ctx.restore();
       if (knock && !knock.answered) rect(0, 0, W, H, '#000', .25 * dark);
       // requests
-      for (const a of asks) { const q = bubble(a.who, a.text, 6, slots[a.slot].y, { w: 156, size: 11.5, timer: 1 - a.t / a.max }), it = ITEMS.find(i => i.k === a.item); img(it.img, q.x + q.w - 34, q.y + q.h / 2 - 15, { s: .23 }); }
+      for (const a of asks) { const q = bubble(a.who, a.text, 6, slots[a.slot].y, { w: 168, size: 11.5, timer: 1 - a.t / a.max }), it = ITEMS.find(i => i.k === a.item); img(it.img, q.x + q.w - 29, q.y + q.h / 2 - 15, { s: .23 }); }
       // tray
       box(4, 326, W - 8, 52, { fill: 'rgba(12,9,7,.82)' });
       ITEMS.forEach((it, i) => {

@@ -13,7 +13,7 @@ GAMES.meadow = onWin => {
   // ---------- state ----------
   let dist = 0, v = 0, ts = 1, clock = 0, ents = [], genAt = 0, beatN = 0, safe = 0, finished = false, extraAt = 0;
   let lane = 0, px = 0, from = 0, moveT = 1, air = -1, h = 0, duck = -1, drop = 0, fast = false, stag = 0, safeT = 0, buf = null, bufT = 0;
-  let mud = 0, streak = 0, best = 0, stumbles = 0, dry = 0, dryVis = 0, rain = 1, clear = 0, foot = -1, thud = 1;
+  let mud = 0, streak = 0, best = 0, stumbles = 0, dry = 0, dryVis = 0, rain = 1, swell = .5, clear = 0, foot = -1, thud = 1;
   let cam = 0, curve = 0, heading = 0, bolt = 0, nextBolt = 9, cap = null, said = {}, touch = null, stage = 0, drops = [], lesson = null, taught = null, sixth = false, civil = -9, civilN = 0;
   const once = k => said[k] ? false : (said[k] = true);
 
@@ -184,7 +184,7 @@ GAMES.meadow = onWin => {
     else if (had < .1) AU.sfx('hush', .4);
   }
   function caught(G) {
-    AU.sfx('hush', .8);
+    AU.sfx('hush', .8); AU.ambience('none'); // it has stopped raining
     if (finished) { G.win('It stopped raining. By that time she had been a very long way, and was not at all tired.'); return; }
     G.fail('It had quite stopped raining. Somebody begged that she would take his arm; and then his other arm; and then the others.');
   }
@@ -253,7 +253,7 @@ GAMES.meadow = onWin => {
     },
     update(G, dt0) {
       if (G.extra && !finished) {       // on past Netherfield
-        finished = true; extraAt = dist; ents = []; genAt = dist + 620; clear = 0; dry = 0; safe = lane; stage = 0; plan(); G.after(.6, () => speak('g_run_extra', 3.6));
+        finished = true; AU.ambience('rain', .3); extraAt = dist; ents = []; genAt = dist + 620; clear = 0; dry = 0; safe = lane; stage = 0; plan(); G.after(.6, () => speak('g_run_extra', 3.6));
       }
       // the first time a thing must be done, the world waits for her to do it, and stops altogether before she can come to harm
       if (lesson) ts = lerp(ts, .035 * clamp((taught.at - dist - 34) / 40, 0, 1), 1 - Math.pow(.0001, dt0)); else ts = lerp(ts, 1, 1 - Math.pow(.004, dt0));
@@ -273,7 +273,9 @@ GAMES.meadow = onWin => {
       if (clear > 0 && !finished) clear = Math.min(1, clear + dt / 2.2);
       rain = lerp(rain, clear > 0 ? 1 - clear : 1, 1 - Math.pow(.1, dt));
       dry = Math.max(0, dry - dt * .04); dryVis = lerp(dryVis, Math.max(dry, clear * .34), 1 - Math.pow(.08, dt));
-      AU.ambVol((1 - clamp(dryVis * .85, 0, .8)) * lerp(.12, 1, rain));
+      // the rain comes on and slackens as she runs, and is never quite silent until it stops for good
+      swell = .5 + .33 * Math.sin(G.t * .57) + .17 * Math.sin(G.t * 1.03 + 1);
+      AU.ambVol(Math.max(.2 * rain, (1 - clamp(dryVis * .85, 0, .8)) * lerp(.45, 1.15, swell) * lerp(.12, 1, rain)));
       if (dryVis > .3) { thud -= dt; if (thud <= 0) { AU.sfx('drywalk', clamp(dryVis, .3, 1) * .8, lerp(.9, 1.15, dryVis)); thud = lerp(3.4, 1.7, dryVis); } }
       nextBolt -= dt; if (nextBolt <= 0 && rain > .6) { bolt = 1; nextBolt = rnd(17, 26); } if (bolt === 1) { bolt = .999; flash('#dfe8f4', .22); G.after(.7, () => AU.sfx('thunder', .55, rnd(.85, 1.1))); } bolt = Math.max(0, bolt - dt * 1.5);
       if (turn.length && !AUbusy() && room(turn[0][0])) utter(...turn.shift());
@@ -287,7 +289,7 @@ GAMES.meadow = onWin => {
       }
       if (ents.length && ents[0].at < dist - F || ents.length > 260) ents = ents.filter(e => e.at > dist - F - (e.len || 0));
       plan();
-      if (!finished && dist >= TOTAL) G.win();
+      if (!finished && dist >= TOTAL) { G.win(); AU.ambience('none'); }
     },
     draw(G) { world(G); ctx.drawImage(bw, 0, 0, W, H); if (G.state === 'play') hud(G); },
   };
@@ -479,7 +481,7 @@ GAMES.meadow = onWin => {
     b.fillStyle = '#d5e3e6';
     streaks.forEach((s, i) => {
       s.y += s.v * dt; s.x -= s.v * dt * .1; if (s.y > H) { s.y = -s.l; s.x = rnd(0, W + 40); }
-      if (i > 120 * rain || s.y > edge - 14) return;
+      if (i > 120 * rain * lerp(.6, 1, swell) || s.y > edge - 14) return;
       for (const q of shade) if (Math.abs(s.x - q[0]) < q[1] && s.y < q[2]) return;
       b.globalAlpha = .1 + (s.v - 420) / 300 * .34; const n = Math.ceil(s.l / 6); for (let k = 0; k < n; k++) b.fillRect(Math.round(s.x + (n - k) * .8), Math.round(s.y + k * 6), 1, 6);
     });

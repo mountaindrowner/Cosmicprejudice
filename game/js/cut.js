@@ -55,7 +55,7 @@ function Cut(id, onDone, at = {}) {
   function startPanel(i) {
     pi = i; li = -1; pt = 0; const p = panels[pi]; shown = {}; props = [];
     room = p.bg; // the first line puts it up, or the close-up it opens on
-    if (p.mus) AU.music(p.mus); if (p.amb !== undefined) AU.ambience(p.amb || 'none');
+    if (p.mus) AU.music(p.mus); AU.ambience(p.amb || 'none'); // a room without a sound of its own is quiet: the last game's rain does not follow us in
     nextLine();
   }
   function nextLine() {
@@ -78,9 +78,9 @@ function Cut(id, onDone, at = {}) {
   function resumeAt(id) {
     let mus, amb;
     for (let i = 0; i < panels.length; i++) {
-      const p = panels[i]; shown = {}; props = []; pi = i; room = p.bg; if (p.mus) mus = p.mus; if (p.amb !== undefined) amb = p.amb || 'none';
+      const p = panels[i]; shown = {}; props = []; pi = i; room = p.bg; if (p.mus) mus = p.mus; amb = p.amb || 'none';
       for (let j = 0; j < p.lines.length; j++) {
-        if (p.lines[j][0] === id) { if (mus) AU.music(mus); if (amb !== undefined) AU.ambience(amb); pt = 0; li = j - 1; nextLine(); return true; }
+        if (p.lines[j][0] === id) { if (mus) AU.music(mus); AU.ambience(amb); pt = 0; li = j - 1; nextLine(); return true; }
         const [past, who, , , ex = {}] = p.lines[j]; if (TOUCH[past] && TOUCH[past].stays) props.push({ d: TOUCH[past], t: 99 }); if (ex.bg) room = ex.bg; if (ex.mus) mus = ex.mus; if (who !== 'N' && who !== 'VOICE') shown[sideOf(who)] = who;
       }
     }
