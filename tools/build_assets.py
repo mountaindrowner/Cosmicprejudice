@@ -22,7 +22,7 @@ scenes = ["title", "longbourn_ext", "longbourn_drawing", "longbourn_breakfast", 
           "g_spoon", "g_hand", "g_rooms", "g_seat", "g_place",
           "meryton", "phillips_party", "nf_ball", "library", "char_room", "grosvenor", "gracechurch", "hunsford", "phaeton",
           "g_eye", "g_glass", "g_sill", "g_aunt", "g_lane", "nd_street", "rl_glass", "st_room", "gr_corner", "lm_lane",
-          "i_letter", "i_book", "i_fire", "i_shop", "i_compass", "i_riders", "i_watch", "i_mary", "i_jane", "i_ribbon", "i_jletter", "i_lamp", "i_anne", "i_parcel", "i_tied", "i_silk", "x_hens", "x_hens_b", "s_teabell",
+          "i_letter", "i_book", "i_fire", "i_shop", "i_compass", "i_riders", "i_watch", "i_mary", "i_jane", "i_ribbon", "i_jletter", "i_lamp", "i_anne", "i_parcel", "i_tied", "i_silk", "x_hens", "x_hens_b", "s_teabell", "k_drawer",
           "cr_candle", "cr_picture", "cr_sitter", "cr_cards", "cr_stick"]  # made by make_parlour_patches.py
 # the Lower Meadows (made by make_runner.py)
 scenes += ["run_" + n for n in ("eliz", "ground", "sky", "house", "rail", "rail2", "log", "log2", "arch", "bough", "sheep0", "sheep1", "sheep2", "sheepdry", "sheepup",
@@ -51,6 +51,8 @@ for i, v in enumerate([0, 1, 2, 5, 7, 9, 13, 15]): sprites[f"crowd_l{i}"] = f"cr
 for i, v in enumerate([0, 1, 3, 4, 5, 9, 11, 15]): sprites[f"crowd_g{i}"] = f"crowd_gent_{v}"
 sprites.update({"crowd_l_jane": "crowd_lady_12", "s_footstool": "s_footstool_5", "s_tureen": "s_tureen_0",
                 "s_fish": "s_fish_1", "s_dish": "s_dish_0", "s_cloche": "s_cloche_0", "lucas_bust": "lucas_bust_3"})
+# the keepsakes, one from every game (tools/make_keeps.py)
+for k in "teacoffee yesmama matchmaking tableau parlour meadow sash devotions needle reel sitting corner lamp everybody lucas soup ceremonies list".split(): sprites["k_" + k] = "keep_" + k
 # Rule: a sprite never shows anything cut off at the edge of its own image (see tools/edge_clean.py).
 # Separate pieces touching the edge are removed; a main object touching it is reported unless listed here.
 import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

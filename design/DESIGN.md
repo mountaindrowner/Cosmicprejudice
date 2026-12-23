@@ -151,3 +151,11 @@ Rules that follow for the games and pictures:
 - **The last picture of X** (`STILL`): silence, the hen-yard, and one hen. Nothing is said about it, ever.
 - **The place** is saved by name with its line (`c4b c4b_07`, `meadow`, `card3`), so steps may be added to `FLOW` without losing anybody's place.
 - **Panels** (`game/js/panels.js`): the story menu, Look Back, Sound, and questions. Whatever is behind a panel is drawn but does not move.
+
+## Rewards: the keepsake drawer, and the games between chapters
+
+- Every game puts one small thing in a drawer (`game/js/keepsakes.js`, `KEEPS`). Won with any number of candles, it is there with its first line, which is ordinary. With all three candles it has a second line, which is not. Nothing is explained, and no line gives away anything the story has not said by then.
+- The drawer is on the title page as soon as there is something in it. What is not there yet shows as a mark in the lining. When all seventeen are in, there is an eighteenth, which nobody won.
+- What is in the drawer is worked out from the candles already kept (`tnso_best`), so old players find theirs there; nothing new is saved.
+- The four games that are not in the story are offered between chapters (`INVITES`; `{ ask }` steps in `FLOW`): Where Is Everybody? after II, Lady Lucas Deals after III, A Little Soup after V, The Master of Ceremonies after VI (not VII: that ball is at Netherfield, and Miss Bingley would hardly be shown in at her own door). Each may be declined, is not offered again once won, and is always open in the list of games. Nothing is locked.
+- Pictures: `assets/art16_manifest.json`, made ready by `tools/make_keeps.py`. Check: `node tools/qa/keeps.js`.

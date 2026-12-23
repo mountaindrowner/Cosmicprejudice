@@ -222,6 +222,10 @@
   "deep": {
    "prompt": "something large turning over slowly under water, one deep muffled bubble",
    "seconds": 1.5
+  },
+  "drawer": {
+   "prompt": "a small old wooden desk drawer sliding open smoothly on wooden runners, soft, close, then a gentle stop",
+   "seconds": 1.4
   }
  }
 }

@@ -9,6 +9,7 @@ const Q = (process.argv[2] || '.') + '/';
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
   return p; };
+  const at = (p, key) => p.evaluate(k => FLOW.findIndex(s => stepKey(s) === k), key);
   const walk = async (p, to) => {
   const log = []; log.push = x => { if (process.env.V) console.log(to, x); return Array.prototype.push.call(log, x); };
   for (let guard = 0; guard < 80; guard++) {
@@ -27,11 +28,15 @@ const Q = (process.argv[2] || '.') + '/';
     } else if (kind === 'game') {
       const id = await p.evaluate(() => { window.__lastG = __G; return __G.cfg.id; });
       await p.evaluate(() => { __G.state = 'play'; __G.st = 0; if (__G.cfg.start) __G.cfg.start(__G); });
-      await sleep(400); await p.evaluate(() => __G.win()); await sleep(3000); const y = 303; await p.mouse.click(154 * k, y * k); log.push('game ' + id + ' won, GO ON'); await sleep(2200);
+      await sleep(400); await p.evaluate(() => __G.win()); await sleep(3000); const y = 303; await p.mouse.click(154 * k, y * k); log.push('game ' + id + ' won, GO ON'); await sleep(1500); // what it has brought is shown, and put in the drawer
+      for (let i = 0; i < 3 && await p.evaluate(() => !!(OVER && OVER.dbg)); i++) { log.push((await p.evaluate(() => OVER.dbg().k)) + ' put in the drawer'); await p.mouse.click(180, 332 * k); await sleep(1500); }
+      await sleep(900);
     } else {
       const isEnd = await p.evaluate(() => !localStorage.getItem('tnso_save') && !MODE.dbgJump);
       const card = await p.evaluate(() => SAVE.step);
       if (isEnd) { log.push('END'); break; }
+      const ask = await p.evaluate(() => FLOW[SAVE.step] && FLOW[SAVE.step].ask); // an invitation: every other one is accepted
+      if (ask) { const go = ask === 'lucas' || ask === 'ceremonies'; await p.mouse.click(180, (go ? 314 : 352) * k); log.push(ask + (go ? ' accepted' : ' declined')); await sleep(2600); continue; }
       await p.mouse.click(180, 320); log.push('step ' + card); await sleep(2600);
     }
   }
@@ -45,9 +50,9 @@ const Q = (process.argv[2] || '.') + '/';
   const t0 = await p.evaluate(() => MODE && MODE.update && typeof Title); 
   // BEGIN button: W/2-50.., y 246..268 in logical; logical->css factor 360/216
   await p.mouse.click(108 * k, 253 * k); await sleep(2500);
-  console.log((await walk(p, 12)).join(' | ')); await p.close();
-  })(), ...[[12, 26], [26, 38], [38, 0]].map(async ([from, to]) => {
-  const p = await page(); await p.goto('http://localhost:8765/?step=' + from); await p.waitForFunction(() => localStorage.getItem('tnso_save'), null, { timeout: 60000 }); await sleep(500); const log = await walk(p, to);
+  console.log((await walk(p, await at(p, 'card2'))).join(' | ')); await p.close();
+  })(), ...[['card2', 'card5'], ['card5', 'card8'], ['card8', 0]].map(async ([from, to]) => {
+  const p = await page(); await p.goto('http://localhost:8765/'); await p.waitForFunction(() => typeof FLOW !== 'undefined'); to = to && await at(p, to); await p.goto('http://localhost:8765/?step=' + await at(p, from)); await p.waitForFunction(() => localStorage.getItem('tnso_save'), null, { timeout: 60000 }); await sleep(500); const log = await walk(p, to);
   if (!to) await p.screenshot({ path: Q + 'flow_end.png' }); console.log(log.join(' | ')); if (!to && log[log.length - 1] !== 'END') errs.push('never reached the end'); if (to && !/^reached/.test(log[log.length - 1])) errs.push('stuck after ' + from); await p.close();
   }), (async () => {
   const p = await page();

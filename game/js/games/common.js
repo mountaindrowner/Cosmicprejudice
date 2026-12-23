@@ -44,6 +44,7 @@ function MiniGame(cfg, onWin) {
     const n = ok(s.marks[1]) ? 3 : ok(s.marks[0]) ? 2 : 1;
     const old = BEST.get(cfg.id), better = !old || n > old.n || (n === old.n && (s.hi ? v > old.v : v < old.v));
     if (better) BEST.put(cfg.id, { n, v, text });
+    if (G.keep !== 'new') G.keep = Keep.since(cfg.id, old, n) || G.keep; // something for the drawer
     return { n, text, isBest: better && !!old, old, how: n < 3 ? s.how : '' };
   }
   G.win = text => {
@@ -157,10 +158,11 @@ function MiniGame(cfg, onWin) {
     }
     if (G.state !== 'win' || G.st < 1.1 + (r ? r.n * .38 : 0)) return;
     const L = { x: 10, y: 290, w: 94, h: 28 }, R = { x: W / 2 + 4, y: 290, w: 94, h: 28 };
-    if (button(L, 'AGAIN', { size: 12 })) again();
-    else if (FREE ? button(R, 'NEXT GAME', { size: 12, pulse: true }) : button(R, 'GO ON', { size: 12, pulse: true })) { if (FREE) nextGame(cfg.id); else leave(); }
+    const then = fn => { const why = G.keep; G.keep = null; if (why) putAway(cfg.id, why, fn); else fn(); };
+    if (button(L, 'AGAIN', { size: 12 })) then(again);
+    else if (FREE ? button(R, 'NEXT GAME', { size: 12, pulse: true }) : button(R, 'GO ON', { size: 12, pulse: true })) then(FREE ? () => nextGame(cfg.id) : leave);
     else if (cfg.playOn && !G.extra && button({ x: 10, y: 323, w: W - 20, h: 24 }, cfg.playOn, { size: 10.5, sc: false })) { G.extra = true; G.resume(); }
-    else if (FREE && smallButton({ x: W / 2 - 34, y: 354, w: 68, h: 20 }, 'THE LIST', 10)) leave();
+    else if (FREE && smallButton({ x: W / 2 - 34, y: 354, w: 68, h: 20 }, 'THE LIST', 10)) then(leave);
   }
   function drawLose() {
     const a = clamp(G.st * 1.2, 0, 1);

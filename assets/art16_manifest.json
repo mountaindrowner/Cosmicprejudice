@@ -1,0 +1,299 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art,",
+ "items": [
+  {
+   "id": "k_cup",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "an empty white china teacup with a thin gilt rim and small blue sprig pattern standing on its matching saucer, seen slightly from above",
+   "seed": 41
+  },
+  {
+   "id": "k_salts",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a small cut-glass smelling-salts bottle with a chased silver stopper on a short fine chain",
+   "seed": 42
+  },
+  {
+   "id": "k_fan",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a lady's folding hand fan spread half open, cream silk leaf painted with faded roses, ivory sticks, one stick broken",
+   "seed": 43
+  },
+  {
+   "id": "k_carpet",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a small ragged square scrap cut from an old Turkey carpet, deep red and navy pattern, frayed edges, one corner curling up from the ground",
+   "seed": 44
+  },
+  {
+   "id": "k_handle",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "an old brass door knob with its round back plate and square iron spindle, taken off a door, lying on its side",
+   "seed": 45
+  },
+  {
+   "id": "k_boot",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "one single lady's brown leather ankle half-boot, standing upright, thickly caked in wet mud halfway up, no laces in the eyelets",
+   "seed": 46
+  },
+  {
+   "id": "k_catch",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "an antique brass sash-window catch with a curved lever and a small round knob, with two loose screws beside it",
+   "seed": 47
+  },
+  {
+   "id": "k_pen",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a single white goose-feather quill pen lying diagonally, its cut nib black with ink, a tiny drop of ink at the tip",
+   "seed": 48
+  },
+  {
+   "id": "k_pins",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a small folded sheet of cream paper with one neat row of steel dressmaking pins stuck through it, all pointing the same way",
+   "seed": 49
+  },
+  {
+   "id": "k_rose",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a white silk ribbon rosette for a dancing shoe, a full round ruffled bow with a small pearl button at its centre",
+   "seed": 50
+  },
+  {
+   "id": "k_candle",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a short burnt-down stub of a white wax candle in a small brass chamberstick with a ring handle, unlit, black wick, wax drips",
+   "seed": 51
+  },
+  {
+   "id": "k_card",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "one small plain cream visiting card lying flat, blank, gilt edge, one corner turned down",
+   "seed": 52
+  },
+  {
+   "id": "k_snuffers",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a pair of antique steel candle snuffers, scissor-shaped with a small square box on one blade and round finger loops, lying diagonally, closed",
+   "seed": 53
+  },
+  {
+   "id": "k_glass",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a Regency quizzing glass, one single round magnifying lens in a gold rim with a short ornate gold handle and a loop of black ribbon",
+   "seed": 54
+  },
+  {
+   "id": "k_pack",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "one single old playing card seen from the back, plain back with a small blue diamond lattice pattern and worn soft corners, lying at a slight angle",
+   "seed": 55
+  },
+  {
+   "id": "k_bone",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "one single small thin curved fish bone, clean ivory white, lying on a small round white china plate",
+   "seed": 56
+  },
+  {
+   "id": "k_glove",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "one single gentleman's white kid evening glove, empty and lying flat, palm down, four fingers and a thumb, small pearl button at the wrist",
+   "seed": 57
+  },
+  {
+   "id": "k_list",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a sheet of old writing paper folded in three and half open, with rows of tiny illegible brown handwriting, and a broken red wax seal",
+   "seed": 58
+  },
+  {
+   "id": "k_drawer",
+   "w": 216,
+   "h": 384,
+   "seed": 3,
+   "desc": "the inside of one single large empty shallow wooden drawer seen from directly above, filling the whole picture, plain dark polished mahogany sides along all four edges, the flat bottom lined with one sheet of faded grey-green paper with a very faint small sprig pattern, completely empty, soft window light from the upper left, no objects, no dividers, no handle, straight on, symmetrical"
+  },
+  {
+   "id": "k_drawerb",
+   "w": 216,
+   "h": 384,
+   "seed": 17,
+   "desc": "the inside of one single large empty shallow wooden drawer seen from directly above, filling the whole picture, plain dark polished mahogany sides along all four edges, the flat bottom lined with one sheet of faded grey-green paper with a very faint small sprig pattern, completely empty, soft window light from the upper left, no objects, no dividers, no handle, straight on, symmetrical"
+  },
+  {
+   "id": "k_cupb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "an empty white china teacup with a thin gilt rim and small blue sprig pattern standing on its matching saucer, seen slightly from above",
+   "seed": 101
+  },
+  {
+   "id": "k_saltsb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a small cut-glass smelling-salts bottle with a chased silver stopper on a short fine chain",
+   "seed": 102
+  },
+  {
+   "id": "k_fanb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a lady's folding hand fan spread half open, cream silk leaf painted with faded roses, ivory sticks, one stick broken",
+   "seed": 103
+  },
+  {
+   "id": "k_carpetb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a small ragged square scrap cut from an old Turkey carpet, deep red and navy pattern, frayed edges, one corner curling up from the ground",
+   "seed": 104
+  },
+  {
+   "id": "k_handleb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "an old brass door knob with its round back plate and square iron spindle, taken off a door, lying on its side",
+   "seed": 105
+  },
+  {
+   "id": "k_catchb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "an antique brass sash-window catch with a curved lever and a small round knob, with two loose screws beside it",
+   "seed": 107
+  },
+  {
+   "id": "k_candleb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a short burnt-down stub of a white wax candle in a small brass chamberstick with a ring handle, unlit, black wick, wax drips",
+   "seed": 111
+  },
+  {
+   "id": "k_snuffersb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a pair of antique steel candle snuffers, scissor-shaped with a small square box on one blade and round finger loops, lying diagonally, closed",
+   "seed": 113
+  },
+  {
+   "id": "k_glassb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a Regency quizzing glass, one single round magnifying lens in a gold rim with a short ornate gold handle, lying diagonally, a short loop of black ribbon through the end of the handle",
+   "seed": 114
+  },
+  {
+   "id": "k_boneb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "one single small thin curved bone like a fine rib, clean ivory white, lying by itself, no plate",
+   "seed": 116
+  },
+  {
+   "id": "k_gloveb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "one single gentleman's white kid evening glove, empty and lying flat, palm down, four fingers and a thumb, small pearl button at the wrist",
+   "seed": 117
+  },
+  {
+   "id": "k_listb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a sheet of old writing paper folded in three and half open, with rows of tiny illegible brown handwriting, and a broken red wax seal",
+   "seed": 118
+  },
+  {
+   "id": "k_bootb",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, one single object, drawn small in the exact middle of the picture and taking up only about two thirds of its width and height, a wide band of empty space on all four sides, nothing touching the edges, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "one single lady's brown leather ankle half-boot standing upright, no laces in the eyelets, the whole lower half of the boot buried in thick wet dark mud, lumps of mud and bits of grass stuck to the toe and heel, clean leather only at the top",
+   "seed": 131
+  }
+ ]
+}

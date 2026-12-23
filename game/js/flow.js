@@ -23,24 +23,24 @@ const CHAPTERS = [
 ];
 const FLOW = [
   { card: 0 }, { cut: 'c1a' }, { game: 'teacoffee' }, { cut: 'c1b' }, { game: 'yesmama' },
-  { card: 1 }, { cut: 'c2a' }, { game: 'matchmaking' }, { cut: 'c2m' }, { cut: 'c2b' }, { game: 'tableau' }, { cut: 'c2t' },
-  { card: 2 }, { cut: 'c3a' }, { game: 'parlour' }, { cut: 'c3b' },
+  { card: 1 }, { cut: 'c2a' }, { game: 'matchmaking' }, { cut: 'c2m' }, { cut: 'c2b' }, { game: 'tableau' }, { cut: 'c2t' }, { ask: 'everybody' },
+  { card: 2 }, { cut: 'c3a' }, { game: 'parlour' }, { cut: 'c3b' }, { ask: 'lucas' },
   { card: 3 }, { cut: 'c4a' }, { game: 'meadow' }, { cut: 'c4b' }, { game: 'sash' }, { cut: 'c4c' },
-  { card: 4 }, { cut: 'c5a' }, { game: 'devotions' }, { cut: 'c5b' },
-  { card: 5 }, { cut: 'c6a' }, { game: 'needle' }, { cut: 'c6b' },
+  { card: 4 }, { cut: 'c5a' }, { game: 'devotions' }, { cut: 'c5b' }, { ask: 'soup' },
+  { card: 5 }, { cut: 'c6a' }, { game: 'needle' }, { cut: 'c6b' }, { ask: 'ceremonies' },
   { card: 6 }, { cut: 'c7a' }, { game: 'reel' }, { cut: 'c7b' },
   { card: 7 }, { cut: 'c8a' }, { game: 'sitting' }, { cut: 'c8b' },
   { card: 8 }, { cut: 'c9a' }, { game: 'corner' }, { cut: 'c9b' },
   { card: 9 }, { cut: 'c10a' }, { game: 'lamp' }, { cut: 'c10b' },
   { end: true },
 ];
-const stepKey = s => s.card !== undefined ? 'card' + s.card : s.cut || s.game || '';
+const stepKey = s => s.card !== undefined ? 'card' + s.card : s.cut || s.game || (s.ask ? 'ask_' + s.ask : '');
 const SAVE = {
   // the place, by name, so that it is still right if steps are added to the story: 'card3', 'meadow', or a scene and its line, 'c4b c4b_07'.
   // Older saves hold the number of a chapter card.
   read() {
     const s = STORE.getItem('tnso_save') || '', [k, line] = s.split(' ');
-    if (/^\d+$/.test(s)) return { step: FLOW[+s] && FLOW[+s].card !== undefined ? +s : -1 };
+    if (/^\d+$/.test(s)) { const f = FLOW.filter(q => !q.ask)[+s]; return { step: f && f.card !== undefined ? FLOW.indexOf(f) : -1 }; } // counted before there were invitations
     return { step: k ? FLOW.findIndex(f => stepKey(f) === k) : -1, line };
   },
   get step() { return SAVE.read().step; },
@@ -55,6 +55,8 @@ function stepMode(i, from) {
   if (s.card !== undefined) { SAVE.max = s.card; return Card(s.card, next); }
   if (s.cut) return Cut(s.cut, next, { step: i, from, onLine: id => SAVE.put(i, id) });
   if (s.game) { FREE = false; return GAMES[s.game](next); }
+  // an invitation: not made again to somebody who has already won it
+  if (s.ask) return BEST.get(s.ask) ? stepMode(i + 1) : Invite(s.ask, () => go(() => { FREE = false; return GAMES[s.ask](next); }), next);
   STORE.removeItem('tnso_save');
   return End();
 }
@@ -133,7 +135,8 @@ function Title(open) {
     if (t < 1.2) return;
     if (sub === 'chapters') return drawChapters();
     if (sub === 'games') return drawGames();
-    const place = SAVE.read(), has = place.step >= 0, x = 28, w = W - 56; let y = has ? 206 : 236;
+    if (sub === 'drawer') return drawDrawer(() => { sub = null; });
+    const place = SAVE.read(), has = place.step >= 0, x = 28, w = W - 56; const kept = Keep.count(); let y = kept ? has ? 183 : 214 : has ? 206 : 236;
     if (has) {
       const c = chapterOf(place.step), g = FLOW[place.step].game, name = 'Chapter ' + ROMAN[c] + ': ' + (g ? GAME_LIST.find(q => q && q[0] === g)[2] : CHAPTERS[c].title), f = { size: 11.5, italic: true };
       if (button({ x, y, w, h: 44 }, '', { pulse: true })) { AU.unlock(); go(() => stepMode(place.step, place.line)); }
@@ -142,7 +145,8 @@ function Title(open) {
     if (button({ x, y, w, h: 34 }, has ? 'BEGIN AGAIN' : 'BEGIN', { pulse: !has, size: has ? 14 : 16 })) { AU.unlock(); startAsk(0); } y += 41;
     const chs = SAVE.max > 0 || has, half = chs ? (w - 7) / 2 : w;
     if (chs && button({ x, y, w: half, h: 32 }, 'CHAPTERS', { size: 11.5 })) sub = 'chapters';
-    if (button({ x: x + w - half, y, w: half, h: 32 }, 'GAMES', { size: 11.5 })) sub = 'games';
+    if (button({ x: x + w - half, y, w: half, h: 32 }, 'GAMES', { size: 11.5 })) sub = 'games'; y += 39;
+    if (kept && button({ x, y, w, h: 30 }, 'KEEPSAKES', { size: 12.5, pulse: !STORE.getItem('tnso_drawer') })) { AU.unlock(); AU.sfx('drawer', .9); STORE.setItem('tnso_drawer', '1'); sub = 'drawer'; }
     if (smallButton({ x: W - 84, y: H - 30, w: 78, h: 22 }, AU.muted ? 'SOUND OFF' : 'SOUND', 11)) over(soundPanel(() => over(null)));
     txt('After Jane Austen', 8, H - 15, { size: 11, italic: true, color: '#c8b896' });
   };
