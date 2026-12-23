@@ -57,7 +57,7 @@ GAMES.ceremonies = onWin => {
   const WHY = { unlisted: 'The name was not on the list.', damp: 'The card was wet at the corner.', twice: 'That face was already inside.', reversed: 'The name was written backwards.' };
   const BTN_YES = { x: 5, y: 346, w: 100, h: 34 }, BTN_NO = { x: W - 105, y: 346, w: 100, h: 34 };
   // the hall: guests come up from the steps on the right and stand on the carpet; the ballroom door is on the left
-  const LIVES = FAILS.ceremonies ? 4 : 3; // one more mistake forgiven, after a loss
+  const LIVES = FAILS.ceremonies ? 5 : 4; // one more mistake forgiven, after a loss
   const UP = 24, STAND = { x: 146, y: 222 }, QUEUE = [{ x: 183, y: 214 }, { x: 207, y: 210 }], DOOR = { x: 79, y: 214 };
   function face(g, x, y, sz, a = 1, talk = null) {
     ctx.save(); ctx.globalAlpha *= a; if (g.mirror) { ctx.translate(x + sz, y); ctx.scale(-1, 1); x = 0; y = 0; }
@@ -90,8 +90,8 @@ GAMES.ceremonies = onWin => {
     id: 'ceremonies', title: 'The Master of Ceremonies', music: 'assembly', amb: 'murmur',
     how: { goal: 'You keep the door at the ball.', rows: [
       [(x, y, t) => { const ok = t % 3 < 1.5; paper(x - 23, y - 18, 46, 20); txt(ok ? 'Mr. Darcy' : 'Mr. Jones', x, y - 4, { align: 'center', size: 10.5, italic: true, color: '#24160a', shadow: false }); txt(ok ? '\u2713' : '\u2717', x, y + 19, { align: 'center', size: 20, color: ok ? '#a8dc90' : '#ff9a80' }); }, 'Is the name on the card also on your LIST?'],
-      [(x, y, t) => { const ok = t % 3 < 1.5; [['IN', '#8ac07a', -23], ['OUT', '#e08068', 0]].forEach(([s, c, dx], i) => { rect(x + dx, y - 12, 23, 16, '#100c09'); ctx.save(); ctx.strokeStyle = c; ctx.strokeRect(x + dx + .5, y - 11.5, 22, 15); ctx.restore(); txt(s, x + dx + 11, y, { align: 'center', size: 9.5, color: c }); }); tapping(x + (ok ? -10 : 14), y + 3, t); }, 'Yes: LET THEM IN. No: TURN THEM AWAY.'],
-      [(x, y) => { for (let i = 0; i < 3; i++) { rect(x - 21 + i * 15, y - 6, 12, 12, '#1c150f'); ctx.save(); ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 19 + i * 15, y - 4); ctx.lineTo(x - 11 + i * 15, y + 4); ctx.moveTo(x - 11 + i * 15, y - 4); ctx.lineTo(x - 19 + i * 15, y + 4); ctx.stroke(); ctx.restore(); } }, 'New RULES are added as you go. ' + (LIVES > 3 ? 'Four' : 'Three') + ' mistakes, and you lose.'],
+      [(x, y, t) => { const ok = t % 3 < 1.5; [['IN', '#8ac07a', -23], ['OUT', '#e08068', 0]].forEach(([s, c, dx], i) => { rect(x + dx, y - 12, 23, 16, '#100c09'); ctx.save(); ctx.strokeStyle = c; ctx.strokeRect(x + dx + .5, y - 11.5, 22, 15); ctx.restore(); txt(s, x + dx + 11, y, { align: 'center', size: 9.5, color: c }); }); tapping(x + (ok ? -10 : 14), y + 3, t); }, 'If YES, let them in. If NO, turn them away.'],
+      [(x, y) => { for (let i = 0; i < 4; i++) { const u = x - 23 + i * 12; rect(u, y - 5, 10, 10, '#1c150f'); ctx.save(); ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(u + 2, y - 3); ctx.lineTo(u + 8, y + 3); ctx.moveTo(u + 8, y - 3); ctx.lineTo(u + 2, y + 3); ctx.stroke(); ctx.restore(); } }, 'New RULES are added as you go. ' + (LIVES > 4 ? 'Five' : 'Four') + ' mistakes, and you lose.'],
     ] },
     hint: 'There is no hurry. Read the NAME, look at the CARD, and check who is INSIDE.',
     winText: 'Everybody who ought to be at the assembly was at the assembly. Very nearly.',
@@ -131,7 +131,7 @@ GAMES.ceremonies = onWin => {
       rect(0, 0, W, 34, '#0b0907', .86);
       txt('Guest ' + Math.min(idx + 1, LINE.length) + ' of ' + LINE.length, 6, 13, { size: 10.5, sc: true, color: '#f0e2c4' });
       txt('Mistakes', 98, 13, { size: 10.5, sc: true, color: mistakes ? '#ffb09a' : '#d0c2a4' });
-      for (let i = 0; i < LIVES; i++) { const x = 149 + i * 11.5; rect(x, 4, 9, 9, '#1c150f'); ctx.save(); ctx.strokeStyle = 'rgba(201,164,106,.5)'; ctx.lineWidth = .75; ctx.strokeRect(x + .5, 4.5, 8, 8); if (i < mistakes) { ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 1.75; ctx.beginPath(); ctx.moveTo(x + 2, 6); ctx.lineTo(x + 7, 11); ctx.moveTo(x + 7, 6); ctx.lineTo(x + 2, 11); ctx.stroke(); } ctx.restore(); }
+      for (let i = 0; i < LIVES; i++) { const x = 147 + i * (LIVES > 4 ? 10 : 11.5); rect(x, 4, 9, 9, '#1c150f'); ctx.save(); ctx.strokeStyle = 'rgba(201,164,106,.5)'; ctx.lineWidth = .75; ctx.strokeRect(x + .5, 4.5, 8, 8); if (i < mistakes) { ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 1.75; ctx.beginPath(); ctx.moveTo(x + 2, 6); ctx.lineTo(x + 7, 11); ctx.moveTo(x + 7, 6); ctx.lineTo(x + 2, 11); ctx.stroke(); } ctx.restore(); }
       txt('Inside', 6, 29, { size: 10.5, sc: true, color: '#c8b896' });
       inside.slice(-12).forEach((p, i) => { const x = 38 + i * 14.7; rect(x, 18, 14, 14.5, '#2a1d14'); ctx.save(); ctx.beginPath(); ctx.rect(x, 18, 14, 14.5); ctx.clip(); face(p, x - 3.5, 17, 21); ctx.restore(); });
       // the guest close to, and the card

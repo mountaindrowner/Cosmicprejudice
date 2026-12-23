@@ -137,7 +137,7 @@ function MiniGame(cfg, onWin) {
   const MARK_X = i => W / 2 - 26 + i * 26;
   function drawWin() {
     const a = clamp(G.st * 2, 0, 1), r = G.result;
-    rect(0, 0, W, H, '#060403', .9 * a);
+    rect(0, 0, W, H, '#060403', .94 * a);
     const wl = even(G.msg, 190, { size: 13, italic: true });
     const y0 = 152 - wl.length * 16;
     wl.forEach((l, i) => txt(l, W / 2, y0 + i * 16, { align: 'center', size: 13, italic: true, color: INK, a }));
@@ -161,7 +161,7 @@ function MiniGame(cfg, onWin) {
   }
   function drawLose() {
     const a = clamp(G.st * 1.2, 0, 1);
-    rect(0, 0, W, H, '#060403', .86 * a);
+    rect(0, 0, W, H, '#060403', .94 * a);
     const ml = even(G.msg, 190, { size: 13, italic: true });
     ml.forEach((l, i) => txt(l, W / 2, H / 2 - 26 - (ml.length - 1 - i) * 16, { align: 'center', size: 13, italic: true, color: '#e8d9bd', a }));
     if (G.near) txt(G.near, W / 2, H / 2 - 7, { align: 'center', size: 10.5, italic: true, color: GOLD, a: clamp(G.st * 2 - 1, 0, 1) });
