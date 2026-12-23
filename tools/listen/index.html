@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hear every voice line</title>
+<meta name="claude:search" content="A listening room for the recorded voices of a gothic Regency pixel-art game. Every spoken line is listed by chapter with the speaker's portrait and words; press a line to hear it, play a chapter straight through, and mark any line to be recorded again with a note. Dark, candle-lit, set in an old book typeface. Also known as a voice-over review or audio approval page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Fell;src:url(fell.woff2) format("woff2")}
+@font-face{font-family:Fell;font-style:italic;src:url(fell-italic.woff2) format("woff2")}
+@font-face{font-family:FellSC;src:url(fell-sc.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#14100c;--deep:#0c0907;--ink:#f2e8d2;--soft:#c4b594;--gold:#e0b46a;--line:#3b3024;--red:#d9614a;--on:#2b2117}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding:120px 0 130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.4 Fell,Georgia,serif;overflow-x:clip;padding-bottom:104px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;background:var(--deep);border:1px solid var(--gold);padding:4px 16px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:relative;min-height:clamp(210px,34vw,330px);background:linear-gradient(#0c090733,#14100c 96%),url(room.png) center/cover;image-rendering:pixelated;display:flex;align-items:end;padding:24px max(16px,calc(50vw - 480px)) 18px}
+h1{font-weight:400;font-style:italic;font-size:clamp(36px,7vw,52px);line-height:1.05;margin:0 0 8px;text-shadow:0 2px 8px #000}
+header p{margin:0;max-width:54ch;text-shadow:0 1px 5px #000}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,calc(50vw - 480px));display:flex;flex-wrap:wrap;gap:10px}
+select{min-height:44px;background:var(--deep);border:1px solid var(--gold);padding:4px 10px;flex:1 1 200px}
+#all{flex:0 1 auto}
+main{max-width:992px;margin:auto;padding:0 16px}
+h2{font:400 24px/1.2 FellSC,Georgia,serif;color:var(--gold);margin:30px 0 8px}
+ol{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:start}
+.hear{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;text-align:start;border:0;background:none;padding:4px 0;align-items:start}
+.hear img,.hear i{width:56px;height:56px;background:var(--on);image-rendering:pixelated;display:block;border:1px solid var(--line)}
+.hear i{display:grid;place-items:center;font-size:26px;color:var(--soft)}
+.hear b{font:400 17px/1.3 FellSC,Georgia,serif;color:var(--gold);display:block}
+.hear small{font:italic 16px Fell,Georgia,serif;color:var(--soft);margin-inline-start:8px}
+li.heard .hear small::after{content:", heard"}
+li.now{background:var(--on);box-shadow:-16px 0 var(--on),16px 0 var(--on)}
+li.now img,li.now i{border-color:var(--gold)}
+.mark{font-size:17px;border-color:#7b6547;margin-top:4px;padding:4px 12px}
+.mark[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.note{grid-column:1/-1;width:100%;min-height:44px;background:var(--deep);border:1px solid var(--red);padding:6px 12px;font-size:17px}
+.flag{grid-column:1/-1;margin:0;font-size:17px;font-style:italic;color:#f0b9a4}
+#bar{position:fixed;inset:auto 0 0;background:var(--deep);border-top:1px solid var(--gold);padding:10px max(16px,calc(50vw - 480px)) max(10px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;z-index:3}
+#say{flex:1;font-size:17px;line-height:1.25;color:var(--soft)}
+#bar button{flex:none;min-width:48px}#go{min-width:96px!important}
+#note0{color:var(--soft);font-size:17px}
+#list{margin:12px 0 0;padding:0}
+.empty{padding:26px 0;color:var(--soft);font-style:italic}
+@media(max-width:560px){.hear{grid-template-columns:46px minmax(0,1fr)}.hear img,.hear i{width:46px;height:46px}#prev{display:none}}
+</style></head><body>
+<header><div><h1>Hear every voice line</h1><p>Press a line to hear it. If it is not right, press <b>Redo</b> and say what is wrong. Nothing is recorded again until you say so.</p></div></header>
+<nav><select id="pick" aria-label="Chapter"></select><select id="who" aria-label="Who is speaking"></select><button id="all">Play them all</button></nav>
+<main><p id="note0" role="status">Fetching the lines…</p><div id="out"></div></main>
+<div id="bar"><button id="prev" aria-label="Previous line">Back</button><button id="go">Play</button><button id="next" aria-label="Next line">Next</button><div id="say" aria-live="polite">Nothing has been played yet.</div></div>
+<script>{
+const $=i=>document.getElementById(i), au=new Audio(), packs={}, urls={}, KEY='tnso_listen_v1';
+let secs=[], byId={}, shown=[], now=null, run=false, db=null, marks={}, heard={}, asked=0, timers={};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({marks,heard,pick:$('pick').value}))}catch(e){}};
+let was={};try{was=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+heard=was.heard||{};marks=was.marks||{};
+const count=()=>Object.values(marks).filter(m=>m&&m.redo).length;
+function tell(){const n=count(),h=Object.keys(heard).filter(i=>byId[i]).length,all=Object.keys(byId).length;$('note0').textContent=`${h} of ${all} lines heard. ${n?n+' to record again.':'None marked to record again.'}`;const o=$('pick').querySelector('[value=redo]');if(o)o.textContent=`Marked to redo (${n})`;}
+function pack(p){return packs[p]??=fetch('voice/'+p+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete packs[p];throw e});}
+async function url(l){return urls[l.id]??=URL.createObjectURL(new Blob([(await pack(l.p)).slice(l.o,l.o+l.l)],{type:'audio/mpeg'}));}
+const row=id=>document.querySelector(`li[data-id="${id}"]`);
+async function play(id,follow){
+  const l=byId[id];if(!l)return;const k=++asked;au.pause();if(now)row(now)?.classList.remove('now');now=id;const r=row(id);r?.classList.add('now');
+  if(follow&&r)r.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  $('say').textContent=l.n+': '+(l.t.length>60?l.t.slice(0,57)+'…':l.t);$('go').textContent='Pause';
+  try{const u=await url(l);if(k!==asked)return;au.src=u;await au.play();}catch(e){if(k!==asked||e.name==='AbortError')return;run=false;$('go').textContent='Play';$('say').textContent=e.name==='NotAllowedError'?'Press Play once more to start the sound.':'That line did not load. Press it again.';}
+}
+const step=(d,f)=>{const i=shown.indexOf(now)+d;if(shown[i])play(shown[i],f);else{run=false;$('go').textContent='Play';$('say').textContent='That was the last of these.';}};
+au.onended=()=>{heard[now]=1;row(now)?.classList.add('heard');store();tell();if(run)step(1,true);else $('go').textContent='Play';};
+au.onpause=()=>{if(!au.ended)$('go').textContent='Play';};au.onplay=()=>{$('go').textContent='Pause';};
+async function save(id){const m=marks[id];m.sent=0;store();tell();if(!db)return;try{m.redo||m.note?await db.doc('marks/'+id).set({redo:!!m.redo,note:m.note||'',who:byId[id].n,line:byId[id].t}):await db.doc('marks/'+id).delete();m.sent=1;store();}catch(e){$('note0').textContent='That mark is kept on this device, but could not be sent. Try it again in a moment.';}}
+function note(li,id){const i=document.createElement('input');i.className='note';i.id='note-'+id;i.maxLength=300;i.placeholder='What should change?';i.setAttribute('aria-label','What should change');i.value=marks[id].note||'';
+  i.oninput=()=>{marks[id].note=i.value;marks[id].sent=0;store();clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id),700)};li.append(i);return i;}
+function paint(li,id){const on=!!marks[id]?.redo,b=li.querySelector('.mark');b.setAttribute('aria-pressed',on);b.textContent=on?'Redo ✓':'Redo';const n=li.querySelector('.note');if(on&&!n)note(li,id);if(!on&&n)n.remove();}
+function draw(){
+  const pick=$('pick').value,w=$('who').value,out=$('out');out.textContent='';shown=[];
+  for(const s of secs){if(pick!=='redo'&&pick!==s.id)continue;for(const p of s.parts){const ls=p.lines.filter(l=>(!w||l.n===w)&&(pick!=='redo'||marks[l.id]?.redo));if(!ls.length)continue;
+    const h=document.createElement('h2');h.textContent=pick==='redo'?s.name+(p.name==='The story'?'':', '+p.name.replace('Game: ','')):p.name;out.append(h);const ol=document.createElement('ol');out.append(ol);
+    for(const l of ls){shown.push(l.id);const li=document.createElement('li');li.dataset.id=l.id;if(heard[l.id])li.classList.add('heard');if(l.id===now)li.classList.add('now');
+      const b=document.createElement('button');b.className='hear';let f;if(l.pic){f=document.createElement('img');f.src='face/'+l.pic+'.png';f.alt='';f.width=f.height=56;f.loading='lazy'}else{f=document.createElement('i');f.textContent='❦'}
+      const d=document.createElement('span'),n=document.createElement('b'),sm=document.createElement('small'),t=document.createElement('span');n.textContent=l.n;sm.textContent=Math.max(1,Math.round(l.d))+' sec';n.append(sm);t.textContent=l.t;d.append(n,t);b.append(f,d);b.onclick=()=>{run=false;play(l.id)};
+      const m=document.createElement('button');m.className='mark';m.onclick=()=>{const o=marks[l.id]||{};marks[l.id]={...o,redo:!o.redo,sent:0};if(!marks[l.id].redo)marks[l.id].note='';paint(li,l.id);save(l.id);if(marks[l.id].redo)li.querySelector('.note').focus({preventScroll:true})};li.append(b,m);
+      if(l.f){const q=document.createElement('p');q.className='flag';q.textContent='Worth a listen: '+l.f;li.append(q)}
+      ol.append(li);paint(li,l.id);}}}
+  if(!shown.length){const p=document.createElement('p');p.className='empty';p.textContent=pick==='redo'?'You have not marked any lines yet. Press Redo beside a line, and it will be listed here.':'Nobody by that name speaks in this chapter.';out.append(p)}
+  $('all').textContent=pick==='redo'?'Play these':'Play them all';tell();
+  if(pick!=='redo'){const s=secs.find(s=>s.id===pick);if(s)for(const p of new Set(s.parts.flatMap(p=>p.lines.map(l=>l.p))))pack(p).catch(()=>{});} // fetched ahead, so that a press is answered at once
+}
+$('all').onclick=()=>{run=true;if(shown[0])play(shown[0],true)};
+$('go').onclick=()=>{if(!now){run=true;return shown[0]&&play(shown[0],true)}if(au.paused||au.ended){au.src&&!au.ended?au.play():play(now)}else{au.pause()}};
+$('next').onclick=()=>step(1,true);$('prev').onclick=()=>step(-1,true);
+$('pick').onchange=()=>{draw();store();scrollTo({top:0})};$('who').onchange=draw;
+(async()=>{
+  try{secs=await(await fetch('lines.json')).json()}catch(e){$('note0').textContent='The list did not load. Please open the page again.';return}
+  const names=new Set;for(const s of secs)for(const p of s.parts)for(const l of p.lines){byId[l.id]=l;names.add(l.n)}
+  const opt=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;return o};
+  $('pick').append(...secs.map(s=>opt(s.id,s.name)),opt('redo','Marked to redo'));$('who').append(opt('','Everybody'),...[...names].sort((a,b)=>a.localeCompare(b)).map(n=>opt(n,n)));
+  if([...$('pick').options].some(o=>o.value===was.pick))$('pick').value=was.pick;draw();
+  db=await(self.claude?.use?.('db')??null);if(!db)return;
+  for(const id in marks)if(marks[id].sent===0&&byId[id])save(id); // made before the page could reach its store
+  db.collection('marks').onSnapshot(q=>{if(q.metadata?.fromCache&&!q.docs.length)return;const got={};q.docs.forEach(d=>{const v=d.data();got[d.id]={redo:!!v.redo,note:String(v.note||''),sent:1}});
+    for(const id of new Set([...Object.keys(got),...Object.keys(marks)])){if(!byId[id])continue;const li=row(id),n=li?.querySelector('.note');if(n&&n===document.activeElement||marks[id]?.sent===0)continue;marks[id]=got[id]||{};if(li){paint(li,id);const m=li.querySelector('.note');if(m)m.value=marks[id].note||''}}store();tell();},()=>{});
+})();
+}</script></body></html>

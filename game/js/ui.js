@@ -136,6 +136,7 @@ function tag(text, x, y, o = {}) {
 // wrapped so that the lines are of a length, and no word is left by itself
 const EVEN = new Map();
 function even(s, maxW, o) {
+  s = s.replace(/\b(Mr|Mrs|Dr|St)\. /g, '$1.\u00a0').replace(/LET GO/g, 'LET\u00a0GO'); // never parted at the end of a line
   const k = [s, maxW, o.size, o.italic].join('|'); if (EVEN.has(k)) return EVEN.get(k); const two = s.match(/^([^.!?]*[.!?]) ([^.!?]*[.!?])$/); if (two && measure(s, o) > maxW && [two[1], two[2]].every(q => measure(q, o) <= maxW)) return [two[1], two[2]]; // a sentence to a line, where it will go
   const n = wrap(s, maxW, o).length; let w = maxW; while (n > 1 && w > 40 && wrap(s, w - 4, o).length === n) w -= 4;
   const l = wrap(s, w, o); if (EVEN.size > 200) EVEN.clear(); if (document.fonts.status === 'loaded') EVEN.set(k, l); return l;
