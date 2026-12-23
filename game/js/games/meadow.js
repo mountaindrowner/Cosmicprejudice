@@ -117,7 +117,11 @@ GAMES.meadow = onWin => {
 
   // ---------- telling ----------
   const caption = (text, d = 2.6) => { cap = { text, t: 0, d }; };
-  function speak(id, d) { AU.say(id); voiceTill = TIME + ((DATA.vo[id] || {}).d || 2); const l = DATA.script.game_lines[id]; caption(l[0] === 'VOICE' ? '\u201c' + l[1] + '\u201d' : l[1], d || Math.max(2.6, ((DATA.vo[id] || {}).d || 2) + .5)); }
+  // nobody is cut off: the narrator waits for her turn, and a voice from the lane waits if the narrator has all but done
+  const turn = [], CUE = { ditch: 1050, gent: 1300, clearing: 0 };                   // how far off each of these has something said about it
+  const room = id => id !== 'g_run_mud' || !ents.some(e => e.k in CUE && e.at > dist && e.at - dist - CUE[e.k] < v * ((DATA.vo[id] || {}).d + .4)); // the long one is kept for a quiet stretch
+  function speak(id, d) { const left = voiceTill - TIME; if (left > 0 && (left < 1.6 || DATA.script.game_lines[id][0] !== 'VOICE') || !room(id)) id === 'g_run_mud' ? turn.push([id, d]) : turn.unshift([id, d]); else utter(id, d); }
+  function utter(id, d) { AU.say(id); voiceTill = TIME + ((DATA.vo[id] || {}).d || 2); const l = DATA.script.game_lines[id]; caption(l[0] === 'VOICE' ? '\u201c' + l[1] + '\u201d' : l[1], d || Math.max(2.6, ((DATA.vo[id] || {}).d || 2) + .5)); }
 
   // ---------- moving ----------
   const aloft = () => air >= 0 || h > 0;
@@ -176,7 +180,7 @@ GAMES.meadow = onWin => {
     if (dry >= 1) { caught(G); return; }
     pop(LINES[e.k], W / 2, 214, '#f0d0a8');
     if (once('dry')) G.after(.9, () => { AU.sfx('hush', .6); speak('g_run_dry'); });
-    else if (once('beg')) AU.say('g_run_beg');
+    else if (!AUbusy() && once('beg')) { AU.say('g_run_beg'); voiceTill = TIME + 1.4; }
     else if (had < .1) AU.sfx('hush', .4);
   }
   function caught(G) {
@@ -189,7 +193,7 @@ GAMES.meadow = onWin => {
     AU.sfx(streak % 2 ? 'splash1' : 'splash2', .55, .85 + Math.min(streak, 16) * .035);
     for (let i = 0; i < 9; i++) drops.push({ x: SX(e.x, 0) + rnd(-9, 9), y: PY + rnd(-3, 3), vx: rnd(-46, 46), vy: rnd(-95, -35), t: rnd(.35, .6), c: pick(['#b9cdd2', '#8ea5ab', '#6a5238', '#5a4430']) });
     if (streak % 12 === 0) pop(['A very good pace.', 'She sprang over nothing. She went through it.', 'Dirty stockings, and a very good colour.'][(streak / 12 - 1) % 3], W / 2, 214, GOLD);
-    if (!sixth && mud >= 6) { sixth = true; if (!AUbusy()) speak('g_run_mud'); else caption('Six inches deep in mud.'); burst(W - 42, 16, 14); AU.sfx('good', .5); }
+    if (!sixth && mud >= 6) { sixth = true; speak('g_run_mud'); if (turn.length) caption('Six inches deep in mud.'); burst(W - 42, 16, 14); AU.sfx('good', .5); }
   }
   let voiceTill = 0; const AUbusy = () => TIME < voiceTill;
   function cleared(e) { run++; AU.sfx('good', .45, 1 + Math.min(run, 8) * .06); burst(SX(px, 0), PY - h - 30, 6); if (run % 5 === 0) pop(['Beautifully done!', 'Not a leaf out of place.', 'Miss Bingley will be shocked.'][(run / 5 - 1) % 3], W / 2, 214, GOLD); }
@@ -205,7 +209,7 @@ GAMES.meadow = onWin => {
     else hit = dx < (e.k === 'gent' ? 32 : 31) && !over;
     if (hit) { if ((TOP[e.k] && air < 0 && h <= 0 || e.k === 'arch') && !late) late = { e, t: .11 }; else stumble(G, e); } // a leap or a curtsey made just as she reaches it is in time
     else if (over && !flat[e.k] && dx < 40 || (e.k === 'bough' || e.k === 'arch' && dx < 34) && duck >= 0) cleared(e);
-    else if (e.k === 'gent') { AU.say('g_sorry'); caption('\u201c' + DATA.script.game_lines.g_sorry[1] + '\u201d', 3); }
+    else if (e.k === 'gent') { AU.say('g_sorry'); voiceTill = TIME + ((DATA.vo.g_sorry || {}).d || 2); caption('\u201c' + DATA.script.game_lines.g_sorry[1] + '\u201d', 3); }
     else if (e.k === 'ditch') { AU.sfx('deep', .4); }
     else if (GRAVE[e.k] && dx < 70 && e.k !== 'dry' && clock - civil > 9) { civil = clock; pop(['Not today, she thanked it.', 'She had not been introduced.', 'Civilly declined.', 'It said that it quite understood.', 'She was expected elsewhere.'][civilN++ % 5], W / 2, 222, '#cfe0dc'); }
   }
@@ -269,6 +273,7 @@ GAMES.meadow = onWin => {
       AU.ambVol((1 - clamp(dryVis * .85, 0, .8)) * lerp(.12, 1, rain));
       if (dryVis > .3) { thud -= dt; if (thud <= 0) { AU.sfx('drywalk', clamp(dryVis, .3, 1) * .8, lerp(.9, 1.15, dryVis)); thud = lerp(3.4, 1.7, dryVis); } }
       nextBolt -= dt; if (nextBolt <= 0 && rain > .6) { bolt = 1; nextBolt = rnd(17, 26); } if (bolt === 1) { bolt = .999; flash('#dfe8f4', .22); G.after(.7, () => AU.sfx('thunder', .55, rnd(.85, 1.1))); } bolt = Math.max(0, bolt - dt * 1.5);
+      if (turn.length && !AUbusy() && room(turn[0][0])) utter(...turn.shift());
       if (cap) { cap.t += dt0; if (cap.t > cap.d) cap = null; }
       drops = drops.filter(p => { p.t -= dt; p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.t > 0; });
       const step = v * dt; lessonFor(G);

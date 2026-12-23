@@ -74,11 +74,11 @@ for key, idx in picks.items():
 def enc(src, dst, args):
     if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(src): return
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src] + args + [dst], check=True)
-vo = {}
+vo = {}; LIFT = {"g_run_after": 5, "g_run_after2": 8}  # spoken softly, and it is raining
 for f in sorted(glob.glob(os.path.join(A, "vo/*.json"))):
     j = json.load(open(f)); i = j["id"]
     if not os.path.exists(os.path.join(A, "vo", i + ".mp3")): continue
-    enc(os.path.join(A, "vo", i + ".mp3"), os.path.join(E if i.startswith("g_") else G, "vo", i + ".mp3"), ["-ac", "1", "-b:a", "64k"])
+    enc(os.path.join(A, "vo", i + ".mp3"), os.path.join(E if i.startswith("g_") else G, "vo", i + ".mp3"), (["-af", f"volume={LIFT[i]}dB"] if i in LIFT else []) + ["-ac", "1", "-b:a", "64k"])
     vo[i] = {"d": round(j["dur"], 2), "w": [[w[0], round(w[1], 2), round(w[2], 2)] for w in j["words"]]}
 music = [os.path.basename(f)[:-7] for f in glob.glob(os.path.join(A, "music/*_t1.mp3"))]
 for m in music:
