@@ -74,7 +74,7 @@ for key, idx in picks.items():
 def enc(src, dst, args):
     if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(src): return
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src] + args + [dst], check=True)
-vo = {}; LIFT = {"g_run_after": 5, "g_run_after2": 8, "g_missbennet": 18}  # spoken softly, and it is raining
+vo = {}; LIFT = {"g_run_after": 5, "g_run_after2": 8, "g_missbennet": 18, "g_ditch": 17}  # spoken softly, and it is raining
 for f in sorted(glob.glob(os.path.join(A, "vo/*.json"))):
     j = json.load(open(f)); i = j["id"]
     if not os.path.exists(os.path.join(A, "vo", i + ".mp3")): continue
