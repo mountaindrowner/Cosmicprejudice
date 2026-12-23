@@ -96,7 +96,7 @@ GAMES.devotions = onWin => {
           // rubbing an unaltered direction smudges the print
           for (const e of ENTRIES) if (!e.ink && y > e.y0 && y < e.y1 && x > TX - 4 && x < TX + TW) {
             e.smudge += dist;
-            if (!e.smudged && e.smudge > 140) { e.smudged = true; penalty += 6; AU.sfx('ui_bad', .5); pop('Oh, Lizzy! The print!', W / 2, e.y0 - 4, '#ffb09a'); }
+            if (!e.smudged && e.smudge > 140) { e.smudged = true; penalty += 6; AU.sfx('wrong', .5); pop('Oh, Lizzy! The print!', W / 2, e.y0 - 4, '#ffb09a'); }
           }
         }
         lx = x; ly = y;

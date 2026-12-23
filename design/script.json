@@ -51,6 +51,14 @@
   "MARY": {
    "name": "Mary",
    "voice": "fnyyj2MZuLPiVJWZA0ER"
+  },
+  "LADYL": {
+   "name": "Lady Lucas",
+   "voice": "kkPJzQOWz2Oz9cUaEaQd"
+  },
+  "LADYC": {
+   "name": "Lady Catherine",
+   "voice": "aAsWcN5jdLdiYG7Hq0YL"
   }
  },
  "cuts": {
@@ -1175,23 +1183,23 @@
   ],
   "g_ll_1": [
    "LADYL",
-   "Shall we have a little game, Miss Eliza? Only for counters.",
-   "[kindly] Shall we have a little game, Miss Eliza? Only for counters."
+   "Shall we have a little game, Miss Eliza? The highest card wins. It is only for counters.",
+   "[warmly, serenely, unhurried] Shall we have a little game, Miss Eliza? The highest card wins. It is only for counters."
   ],
   "g_ll_2": [
    "LADYL",
-   "In this room the ribbon beats all. Everybody knows that.",
-   "[pleasantly] In this room the ribbon beats all. Everybody knows that."
+   "In this room, my dear, the ribbon beats every other card. It is a pretty custom.",
+   "[serenely, gently] In this room, my dear, the ribbon beats every other card. It is a pretty custom."
   ],
   "g_ll_3": [
    "LADYL",
-   "Here the low card wins. It always has. Your mother knew.",
-   "[softly] Here the low card wins. It always has. Your mother knew."
+   "And in this room the lowest card wins. One grows quite used to it.",
+   "[serenely, gently] And in this room the lowest card wins. One grows quite used to it."
   ],
   "g_ll_4": [
    "LADYL",
-   "You may not hold the eight, my dear. It is not done.",
-   "[very quietly, sweetly] You may not hold the eight, my dear. It is not done."
+   "If you have an eight, my dear, play it first. We do not like to keep an eight in here.",
+   "[serenely, warmly] If you have an eight, my dear, play it first. We do not like to keep an eight in here."
   ],
   "g_door_sirw": [
    "SIRW",
@@ -1492,6 +1500,121 @@
    "N",
    "She found that she did not particularly wish to stop.",
    "[dryly, after a small pause] She found that she did not particularly wish to stop."
+  ],
+  "g_ll_win": [
+   "LADYL",
+   "Well played, Miss Eliza.",
+   "[warmly, pleased] Well played, Miss Eliza."
+  ],
+  "g_ll_lose": [
+   "LADYL",
+   "That one is mine, I think, my dear.",
+   "[mildly, kindly] That one is mine, I think, my dear."
+  ],
+  "g_ll_on": [
+   "LADYL",
+   "Come through to the next room, my dear. I am already there.",
+   "[warmly, serenely] Come through to the next room, my dear. I am already there."
+  ],
+  "g_lc_hush": [
+   "LADYC",
+   "Be still. I am speaking. I was always very particular about spoons.",
+   "[imperious, sharp] Be still. I am speaking. [slower, grandly] I was always very particular about spoons."
+  ],
+  "g_lc_hush2": [
+   "LADYC",
+   "Be still. I never learnt to stir. If I had, I should have been a great proficient.",
+   "[imperious] Be still. [grandly] I never learnt to stir. If I had, I should have been a great proficient."
+  ],
+  "g_lc_other": [
+   "LADYC",
+   "Now the other way. I have always preferred it the other way.",
+   "[imperious] Now the other way. I have always preferred it the other way."
+  ],
+  "g_lc_eye": [
+   "LADYC",
+   "Something in it is looking at me. Go on.",
+   "[imperious, unimpressed] Something in it is looking at me. [pause] Go on."
+  ],
+  "g_lc_bones": [
+   "LADYC",
+   "I shall count the bones. I expect to count none.",
+   "[imperious] I shall count the bones. I expect to count none."
+  ],
+  "g_lc_good": [
+   "LADYC",
+   "Tolerable. You may bring the next.",
+   "[imperious, grudging] Tolerable. You may bring the next."
+  ],
+  "g_lc_end": [
+   "LADYC",
+   "I shall have exactly the same on Thursday.",
+   "[imperious, satisfied] I shall have exactly the same on Thursday."
+  ],
+  "g_soup_add": [
+   "COLLINS",
+   "Now put in what I call for, cousin, and nothing else.",
+   "[solemnly, eagerly] Now put in what I call for, cousin, and nothing else."
+  ],
+  "g_soup_two": [
+   "COLLINS",
+   "The second soup. At Rosings there is always a second soup.",
+   "[pompously] The second soup. At Rosings there is always a second soup."
+  ],
+  "g_soup_three": [
+   "COLLINS",
+   "And the third soup. I have never been told what is in it.",
+   "[nervously, lowering his voice] And the third soup. I have never been told what is in it."
+  ],
+  "g_or_who": [
+   "COLLINS",
+   "Who is there? I am sure I heard a page turn.",
+   "[suspicious, hushed] Who is there? I am sure I heard a page turn."
+  ],
+  "g_or_caught": [
+   "COLLINS",
+   "Ah, cousin! You could not sleep. Allow me to read to you.",
+   "[delighted, pompous] Ah, cousin! You could not sleep. Allow me to read to you."
+  ],
+  "g_or_house": [
+   "COLLINS",
+   "Nobody. It is only the house.",
+   "[mildly, to himself] Nobody. It is only the house."
+  ],
+  "g_lc_soup": [
+   "LADYC",
+   "There are few people in England, I suppose, who have more true enjoyment of soup than myself.",
+   "[imperious, aristocratic, slow] There are few people in England, I suppose, who have more true enjoyment of soup than myself."
+  ],
+  "g_so_lemon": [
+   "COLLINS",
+   "Lemon, if you please.",
+   "[solemnly] Lemon, if you please."
+  ],
+  "g_so_salt": [
+   "COLLINS",
+   "Salt. Her ladyship approves of salt.",
+   "[solemnly] Salt. Her ladyship approves of salt."
+  ],
+  "g_so_parsley": [
+   "COLLINS",
+   "Parsley! A quantity of parsley.",
+   "[eagerly] Parsley! A quantity of parsley."
+  ],
+  "g_so_three": [
+   "COLLINS",
+   "Carrot. Onion. Pepper. In that order, cousin.",
+   "[solemnly, reciting a list, pausing between each] Carrot. [pause] Onion. [pause] Pepper. In that order, cousin."
+  ],
+  "g_soup_fish2": [
+   "COLLINS",
+   "The second fish. The first was only to encourage it.",
+   "[pompously] The second fish. The first was only to encourage it."
+  ],
+  "g_so_not": [
+   "COLLINS",
+   "Not that, cousin. Not at Rosings.",
+   "[pained, polite] Not that, cousin. Not at Rosings."
   ]
  },
  "extra_voices": {

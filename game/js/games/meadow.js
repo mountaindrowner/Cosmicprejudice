@@ -189,7 +189,7 @@ GAMES.meadow = onWin => {
     AU.sfx(streak % 2 ? 'splash1' : 'splash2', .55, .85 + Math.min(streak, 16) * .035);
     for (let i = 0; i < 9; i++) drops.push({ x: SX(e.x, 0) + rnd(-9, 9), y: PY + rnd(-3, 3), vx: rnd(-46, 46), vy: rnd(-95, -35), t: rnd(.35, .6), c: pick(['#b9cdd2', '#8ea5ab', '#6a5238', '#5a4430']) });
     if (streak % 12 === 0) pop(['A very good pace.', 'She sprang over nothing. She went through it.', 'Dirty stockings, and a very good colour.'][(streak / 12 - 1) % 3], W / 2, 214, GOLD);
-    if (!sixth && mud >= 6) { sixth = true; if (!AUbusy()) speak('g_run_mud'); else caption('Six inches deep in mud.'); burst(W - 42, 16, 14); AU.sfx('ui_good', .5); }
+    if (!sixth && mud >= 6) { sixth = true; if (!AUbusy()) speak('g_run_mud'); else caption('Six inches deep in mud.'); burst(W - 42, 16, 14); AU.sfx('good', .5); }
   }
   let voiceTill = 0; const AUbusy = () => TIME < voiceTill;
   function meet(G, e) {

@@ -1,0 +1,9 @@
+{ "style_image": "assets/raw/art/lucas_bust_3.png", "prefix": "finely detailed pixel art, rich texture and shading, isolated single object, whole object visible with margin all round, Regency England 1810s:",
+  "items": [
+  {"id":"lu_spoon","w":80,"h":192,"seed":21,"nobg":true,"desc":"one large antique silver tablespoon lying vertical seen from above, big oval polished convex bowl at the top shining like a mirror, slender fiddle pattern handle with engraved crest at the bottom, tarnish and bright highlights"},
+  {"id":"lu_back","w":48,"h":64,"seed":22,"nobg":false,"style":false,"pre":"pixel art,","desc":"back of an antique playing card filling the whole picture edge to edge, dark crimson with an intricate symmetrical gold damask pattern and thin cream border, flat, straight on"},
+  {"id":"lu_ribbon","w":40,"h":40,"seed":23,"nobg":true,"desc":"one crimson silk ribbon tied in a neat bow with two tails, folds and highlights"},
+  {"id":"lu_counter","w":32,"h":32,"seed":24,"nobg":true,"desc":"one mother of pearl fish-shaped gaming counter, engraved, iridescent"},
+  {"id":"lc_port","w":128,"h":128,"seed":25,"pre":"finely detailed pixel art portrait, head and shoulders, dark plain background, Regency England 1810s:","desc":"Lady Catherine de Bourgh, a tall large imperious elderly noblewoman with strongly marked features, black lace, pearls, high grey hair with a black feather, looking down her nose, mouth closed"},
+  {"id":"lc_port_open","w":128,"h":128,"seed":25,"pre":"finely detailed pixel art portrait, head and shoulders, dark plain background, Regency England 1810s:","desc":"Lady Catherine de Bourgh, a tall large imperious elderly noblewoman with strongly marked features, black lace, pearls, high grey hair with a black feather, looking down her nose, mouth open speaking"}
+  ]}

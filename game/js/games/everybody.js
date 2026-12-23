@@ -1,144 +1,166 @@
-// Bonus: Where Is Everybody? The Meryton assembly from the gallery, much bigger than the screen.
+// Bonus: Where Is Everybody? The Meryton assembly from the gallery, much bigger than the screen, and nobody in it standing still:
+// a set of seven couples dancing, and the rest hurrying about between the wall, the punch and the card tables.
 // Drag to look about; tap the people on the list. Twenty-nine came in. There are thirty.
-// Everybody stands somewhere else each time it is played.
 'use strict';
 GAMES.everybody = onWin => {
   const WW = 448, WH = 600, BAR = 50;           // world size; list bar at the bottom
   const VH = H - BAR;                            // visible height of the room
   const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
-  // the gossip of the room, for anybody tapped who is not on the list
   const GOSSIP = ['\u201cFive thousand a year!\u201d', '\u201cIs the floor quite safe?\u201d', '\u201cI never dance before supper.\u201d',
     '\u201cTolerable, he said. Tolerable!\u201d', '\u201cMrs. Long had very good cards.\u201d', '\u201cWho is that by the wall?\u201d',
-    '\u201cThe punch is quite warm.\u201d', '\u201cTwice! He danced with her twice!\u201d', '\u201cI am sure I counted them in.\u201d', '\u201cMind the carpet.\u201d'];
-  // the guests
-  const people = [];
-  function place(spr, x, y, o = {}) { const p = { spr, x, y, ...o }; people.push(p); return p; }
-  // the crowd, in two dancing lines and loose groups (positions are on the floor of assembly_wide)
-  const couple = rint(0, 6);                       // which couple in the set is Jane and Mr. Bingley
-  for (let i = 0; i < 7; i++) if (i !== couple) { place('crowd_l' + i % 8, 174 + i * 26, 322); place('crowd_g' + (i + 3) % 8, 174 + i * 26, 358, { flip: true }); }
-  const spots = shuffle([[130, 404], [160, 416], [136, 446], [330, 278], [356, 292], [312, 296], [214, 446], [244, 466], [304, 440], [272, 496], [150, 300], [380, 520], [330, 484], [196, 280], [352, 400]]);
-  const [sirw, ...rest] = spots.sort((a, b) => (b[1] > 430) - (a[1] > 430)); // Sir William is always well forward
-  rest.slice(0, 12).forEach(([x, y], i) => place((i % 2 ? 'crowd_g' + (i * 5) % 8 : 'crowd_l' + (i * 3) % 8), x + rnd(-5, 5), y + rnd(-4, 4), { flip: Math.random() < .5 }));
-  // the list
-  const EAR = pick([[116, 566], [250, 560], [330, 556], [210, 522], [356, 330]]), STOOL = pick([[300, 198, .5], [246, 204, .5], [360, 200, .5]]);
+    '\u201cThe punch is quite warm.\u201d', '\u201cTwice! He danced with her twice!\u201d', null, '\u201cMind the carpet.\u201d'];
+  // how tall a gentleman is at that place on the floor: the room's own chairs are 22 high under the gallery and 45 at the front
+  const tall = y => 37 + 36 * clamp((y - 230) / 330, 0, 1);
+  const people = [], BEAT = .62;                 // seconds to a step of the dance
+  const add = (id, o) => { const p = { id, x: 0, y: 0, dir: 'S', ph: Math.random(), walk: false, ...o }; people.push(p); return p; };
+
+  // ---------- the dance: ladies along the top of the set, gentlemen along the bottom ----------
+  const couple = rint(1, 5);                     // which couple in the set is Jane and Mr. Bingley
+  const LADIES = shuffle(['partner', 'missb', 'lydia', 'lady1', 'lady4', 'lady1b', 'lady3b', 'partnerb', 'lady1c']), GENTS = shuffle(['officer', 'officer', 'gent1', 'gent2', 'gent3', 'gent1b', 'gent2b', 'gent3b']);
+  const set = [];
+  for (let i = 0; i < 7; i++) { const me = i === couple; set.push([add(me ? 'jane' : LADIES.pop(), { set: i }), add(me ? 'bingley' : GENTS.pop(), { set: i })]); }
+  const MIDY = 338, GAP = 25;
+  // sixteen beats: forward and back; both hands round; along the set and back again
+  function danceTo(T) {
+    const b = (T / BEAT) % 16;
+    set.forEach(([l, g], i) => {
+      const cx = 250 + (i - 3) * GAP; let half = 21, a = -Math.PI / 2, ld = 'S', gd = 'N', mv = true, dx = 0;
+      if (b < 2) half = lerp(21, 9, ease(b / 2)); else if (b < 4) half = lerp(9, 21, ease((b - 2) / 2));
+      else if (b < 5) half = lerp(21, 11, b - 4);
+      else if (b < 9) { half = 11; a += ease((b - 5) / 4) * Math.PI * 2 * (i % 2 ? 1 : -1); }
+      else if (b < 10) half = lerp(11, 21, b - 9);
+      else if (b < 12) { dx = ease((b - 10) / 2) * GAP / 2; ld = 'E'; gd = 'W'; } else if (b < 13) { dx = GAP / 2; mv = false; }
+      else if (b < 15) { dx = (1 - ease((b - 13) / 2)) * GAP / 2; ld = 'W'; gd = 'E'; } else mv = false;
+      const px = l.x, py = l.y, qx = g.x, qy = g.y;
+      l.x = cx + Math.cos(a) * half * .95 + dx; l.y = MIDY + Math.sin(a) * half; g.x = cx - Math.cos(a) * half * .95 - dx; g.y = MIDY - Math.sin(a) * half;
+      if (b >= 5 && b < 9) { ld = Guests.quarter(l.x - px, l.y - py); gd = Guests.quarter(g.x - qx, g.y - qy); }
+      l.dir = ld; g.dir = gd; l.walk = g.walk = mv; l.hop = g.hop = mv ? Math.abs(Math.sin(b * Math.PI)) * 1.6 : 0;
+      if (!mv) { l.dir = 'S'; g.dir = 'N'; if (b >= 15 || b < 13) l.dip = g.dip = Math.sin(clamp(b >= 15 ? b - 15 : b - 12, 0, 1) * Math.PI) * 2; } else l.dip = g.dip = 0;
+    });
+  }
+
+  // ---------- everybody else: from place to place round the edge of the dance, in a hurry ----------
+  const N = [[196, 268], [246, 258], [300, 256], [352, 268], [352, 318], [350, 372], [346, 426], [300, 414], [246, 412], [192, 410], [134, 396], [112, 372], [138, 330], [168, 296], [262, 452], [318, 470], [290, 520], [334, 552], [272, 566], [108, 424], [252, 494]];
+  const E = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 0], [7, 14], [8, 14], [6, 15], [14, 15], [15, 16], [16, 17], [16, 18], [17, 18], [10, 19], [11, 19], [14, 20], [20, 16], [20, 15], [9, 14]];
+  const NEXT = N.map((_, i) => E.filter(e => e.includes(i)).map(e => e[0] === i ? e[1] : e[0]));
+  const starts = shuffle(N.map((_, i) => i));
+  function roam(p, at, speed, o = {}) { Object.assign(p, { at, from: at, x: N[at][0] + rnd(-6, 6), y: N[at][1] + rnd(-5, 5), speed, wait: rnd(0, 1.5), roam: true, ...o }); aim(p); return p; }
+  function aim(p) { const c = NEXT[p.at].filter(n => n !== p.from && (!p.keep || p.keep.includes(n))), n = c.length ? pick(c) : p.from; p.from = p.at; p.at = n; p.tx = N[n][0] + rnd(-9, 9); p.ty = N[n][1] + rnd(-7, 7); }
+  const CROWD = ['footman', 'footman', 'footman', 'lady2', LADIES.pop(), LADIES.pop(), GENTS.pop(), GENTS.pop(), 'mrslong', 'eliz', 'lady1d', 'lady3'];
+  CROWD.forEach((id, i) => roam(add(id), starts[i], id === 'footman' ? rnd(46, 54) : id.startsWith('lady3') || id === 'mrslong' ? rnd(17, 21) : rnd(25, 36), { rest: id === 'footman' ? .3 : 1.4 }));
+  const sirw = roam(add('sirw'), pick([14, 15, 16, 20]), 38, { rest: 1.1, bows: true }), darcy = roam(add('darcy'), pick([3, 0, 11]), 16, { rest: 5, keep: [2, 3, 4, 0, 1, 13, 12, 11] }), long = roam(add('lady3c'), pick([9, 10, 19]), 21, { rest: 1, keep: [8, 9, 10, 19, 11, 14], looks: true });
+  // the one who did not come in: he does not dance, and he does not hurry
+  const LURK = shuffle([[222, 236], [334, 242], [378, 282], [94, 402], [330, 512], [228, 442], [300, 440], [160, 312]]);
+  const him = add('nobody', { x: LURK[0][0], y: LURK[0][1], extra: true, k: 0, gone: 0 });
+  const EAR = pick([[116, 566], [250, 582], [330, 574], [126, 446], [356, 340]]), STOOL = pick([[206, 246], [262, 244], [372, 262]]);
+  const stool = { item: true, x: STOOL[0], y: STOOL[1] }, ear = { earring: true, x: EAR[0], y: EAR[1] };
   const FIND = [
-    { id: 'jane', name: 'Jane', p: place('crowd_l_jane', 174 + couple * 26, 322) },
-    { id: 'bingley', name: 'Mr. Bingley', p: place('s_bingley', 174 + couple * 26, 360, { flip: true }) },
-    { id: 'darcy', name: 'Mr. Darcy, by himself', p: place('s_darcy', ...pick([[392, 266], [112, 344], [236, 258]])) },
-    { id: 'sirw', name: 'Sir William', p: place('s_sirw', sirw[0], sirw[1]) },
-    { id: 'long', name: 'Mrs. Long', p: place('s_mrslong', ...pick([[40, 492], [410, 572]])) },
-    { id: 'stool', name: "Sir William's footstool", p: place('s_footstool', STOOL[0], STOOL[1], { item: true, s: STOOL[2] }) },
-    { id: 'earring', name: "Mrs. Long's earring", p: { x: EAR[0], y: EAR[1], earring: true, w: 6, h: 6 } },
-    { id: 'extra', name: 'The one who did not come in', p: place('crowd_g6', ...pick([[272, 234], [300, 240], [96, 372], [330, 238]]), { extra: true }), last: true },
+    { id: 'jane', name: 'Jane', p: set[couple][0] }, { id: 'bingley', name: 'Mr. Bingley', p: set[couple][1] },
+    { id: 'darcy', name: 'Mr. Darcy, by himself', p: darcy }, { id: 'sirw', name: 'Sir William', p: sirw }, { id: 'long', name: 'Mrs. Long', p: long },
+    { id: 'stool', name: 'Sir William\u2019s footstool', p: stool }, { id: 'earring', name: 'Mrs. Long\u2019s lost earring', p: ear },
+    { id: 'extra', name: 'The one who did not come in', p: him, last: true },
   ];
-  // proportion: the room's own chairs are about 22px tall under the gallery and 45px at the front,
-  // so a standing guest is drawn about 1.7 chairs tall for wherever they stand on the floor.
-  // VIS is the visible height of each sprite, so the crowd and the named guests come out matched.
-  const VIS = { s_bingley: 77, s_darcy: 84, s_sirw: 72, s_mrslong: 70, crowd_l_jane: 51 };
-  const tall = y => 34 + 36 * clamp((y - 230) / 330, 0, 1);
-  for (const p of people) if (!p.item) p.s = tall(p.y) / (VIS[p.spr] || (p.spr.startsWith('crowd_g') ? 58 : 52));
-  // sizes for hit-testing
-  for (const p of people) { const im = IMG[p.spr]; p.w = im ? im.width * p.s : 20; p.h = im ? im.height * p.s : 30; }
-  let camX = WW / 2 - W / 2, camY = 200, found = {}, lastX = 0, lastY = 0, moved = 0, hintT = 0, hint = null, hints = 0, ringT = 0, ring = null, idle = 0;
-  const count = () => FIND.filter(f => found[f.id]).length;
-  const unlocked = () => FIND.filter(f => !f.last).every(f => found[f.id]);
-  function hitPerson(wx, wy) {
-    // somebody on the list, if the finger is well on them: the dancers stand shoulder to shoulder
-    for (const f of FIND) { const p = f.p; if (!p.earring && !found[f.id] && (!f.last || unlocked()) && Math.abs(wx - p.x) < Math.max(9, p.w * .3) && wy > p.y - p.h - 3 && wy < p.y - p.h * .4) return p; }
-    let best = null;
+  const height = p => p.earring ? 6 : p.item ? 13 : Guests.height(p.id, tall(p.y)), width = p => p.earring ? 8 : p.item ? 18 : tall(p.y) * .42;
+  let camX = WW / 2 - W / 2, camY = 200, found = {}, lastX = 0, lastY = 0, moved = 0, hintT = 0, hint = null, hints = 0, idle = 0, bubbles = [], stooped = 0;
+  const count = () => FIND.filter(f => found[f.id]).length, unlocked = () => FIND.filter(f => !f.last).every(f => found[f.id]);
+  const seen = p => p.x > camX - 20 && p.x < camX + W + 20 && p.y > camY - 5 && p.y - 60 < camY + VH;
+  function move(T, dt) {
+    const hurry = 1 + count() * .07; danceTo(T);
     for (const p of people) {
-      const x0 = p.x - p.w / 2, y0 = p.y - p.h;
-      if (wx >= x0 - 3 && wx <= x0 + p.w + 3 && wy >= y0 - 3 && wy <= p.y + 3 && (!best || p.y > best.y)) best = p;
+      p.ph += dt * (p.set !== undefined ? 1.55 : (p.speed || 0) / 21) * (p.roam ? hurry : 1);
+      if (!p.roam) continue;
+      if (p.wait > 0) {
+        p.wait -= dt; p.walk = false; p.look = (p.look || 0) - dt;
+        if (p.look <= 0) { p.look = rnd(.35, 1); p.dir = pick(p.looks ? ['S', 'SE', 'SW', 'E', 'W'] : ['S', 'SE', 'SW', 'S', 'E', 'W']); }
+        p.dip = p.bows ? Math.max(0, Math.sin(p.wait * 7)) * 2.4 : 0; continue;
+      }
+      p.dip = 0; const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy * 1.4), v = p.speed * hurry * (.75 + .5 * (p.y - 230) / 330) * dt;
+      if (d < Math.max(2, v)) { aim(p); if (Math.random() < .55 || p.rest > 3) p.wait = rnd(.4, 1) * p.rest; continue; }
+      // round anybody who has stopped in the way
+      let ox = 0; for (const q of people) if (q !== p && q.roam && Math.abs(q.y - p.y) < 9 && Math.abs(q.x - p.x) < 13) ox += (p.x >= q.x ? 1 : -1) * 13 * dt;
+      p.x += dx / d * v + ox; p.y += dy / d * v; p.walk = true; p.dir = Guests.quarter(dx, dy);
     }
-    return best;
+    // he is never seen to move. But if nobody is looking he has moved
+    him.gone = seen(him) ? 0 : him.gone + dt; if (him.gone > 2.5 && !unlocked()) { him.gone = 0; him.k = (him.k + 1) % LURK.length; [him.x, him.y] = LURK[him.k]; }
+  }
+  function hitPerson(wx, wy) {
+    // somebody on the list, if the finger is on them at all: they are moving, and the dancers stand shoulder to shoulder
+    const on = (p, m) => Math.abs(wx - p.x) < Math.max(p.earring ? 11 : 9, width(p) * .5) + m && wy > p.y - height(p) - 4 - m && wy < p.y + (p.earring ? 11 : 4) + m;
+    for (const m of [0, 5]) { const c = FIND.filter(f => !found[f.id] && (!f.last || unlocked()) && on(f.p, m)); if (c.length) return c.sort((a, b) => Math.abs(wx - a.p.x) - Math.abs(wx - b.p.x))[0].p; }
+    return people.filter(p => on(p, 1)).sort((a, b) => b.y - a.y)[0] || null;
   }
   function drawEarring(x, y, t) {
-    const g = .6 + .4 * Math.sin(t * 5);
-    rect(x - 1, y - 2, 2, 2, '#d8b060'); rect(x - .5, y, 1, 3, '#e8c878'); rect(x - 1.5, y + 2.5, 3, 2.5, `rgba(240,210,140,${g})`);
+    const g = Math.pow(Math.max(0, Math.sin(t * 2.6)), 6);
+    rect(x - 1.5, y - .5, 4, 1.4, '#0a0503', .4); rect(x - 1, y - 3, 2, 1, '#8a6428'); rect(x - 1.5, y - 2, 1, 1, '#e8c070'); rect(x + .5, y - 2, 1, 1, '#b88838'); rect(x - .5, y - 1, 1, 1, '#f0d890'); rect(x - 1, y, 2, 2, '#e8ecf4'); rect(x - 1, y, 1, 1, '#ffffff'); rect(x, y + 1, 1, 1, '#a8b0c4');
+    if (g > .05) { rect(x - 3, y, 7, .7, '#fff8e0', g); rect(x, y - 3.5, .7, 7.5, '#fff8e0', g); }
   }
   function drawPerson(p, t) {
-    if (p.earring) return drawEarring(p.x, p.y, t);
-    const im = IMG[p.spr]; if (!im) return;
-    const bob = p.item ? 0 : Math.sin(t * 2 + p.x * .1) * .4;
-    if (p.extra) {
-      // just like everybody else, only not quite: darker, and no face to speak of
-      ctx.save(); ctx.filter = 'brightness(.45) saturate(.3)';
-      img(im, p.x - p.w / 2, p.y - p.h + bob, { s: p.s, flip: p.flip }); ctx.restore();
-      ctx.save(); ctx.fillStyle = '#b8ab98'; ctx.beginPath(); ctx.ellipse(p.x, p.y - p.h + 9 + bob, 3.2, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      return;
-    }
-    img(im, p.x - p.w / 2, p.y - p.h + bob, { s: p.s, flip: p.flip });
+    if (p.earring) return; if (p.item) return img('s_footstool', p.x - 9, p.y - 13, { w: 18, h: 13 });
+    const T = tall(p.y), y = p.y - (p.hop || 0) + (p.dip || 0);
+    if (p.extra) return Guests.draw('nobody', p.x, p.y, { tall: T, walk: Math.floor(t * 7) / 6 + .01, dir: 'S' });        // six drawings of nothing but his face
+    Guests.draw(p.id, p.x, y, { tall: T, dir: p.dir, walk: p.walk ? p.ph : undefined });
   }
   function icon(f, x, y, sz, t) {
-    rect(x, y, sz, sz, '#1c150f'); ctx.save(); ctx.strokeStyle = found[f.id] ? GOLD : 'rgba(201,164,106,.4)'; ctx.lineWidth = .75; ctx.strokeRect(x + .5, y + .5, sz - 1, sz - 1); ctx.restore();
+    const now = next() === f; rect(x, y, sz, sz, now ? '#3a2a1a' : '#1c150f'); ctx.save(); ctx.strokeStyle = found[f.id] || now ? GOLD : 'rgba(201,164,106,.4)'; ctx.lineWidth = now ? 1.25 : .75; ctx.strokeRect(x + .5, y + .5, sz - 1, sz - 1); ctx.restore();
     if (f.last && !unlocked()) { txt('?', x + sz / 2, y + sz / 2 + 4, { align: 'center', size: 11, color: DIM }); return; }
-    if (f.p.earring) { ctx.save(); ctx.translate(x + sz / 2, y + sz / 2 - 2); ctx.scale(2, 2); drawEarring(0, 0, t); ctx.restore(); }
-    else {
-      const im = IMG[f.p.spr]; if (im) {
-        const k = Math.min((sz - 4) / im.width, (sz - 4) / im.height);
-        ctx.save(); if (f.p.extra) ctx.filter = 'brightness(.45) saturate(.3)';
-        ctx.drawImage(im, x + (sz - im.width * k) / 2, y + (sz - im.height * k) / 2, im.width * k, im.height * k); ctx.restore();
-      }
-    }
-    if (found[f.id]) { rect(x, y, sz, sz, '#000', .45); txt('\u2713', x + sz / 2, y + sz / 2 + 4, { align: 'center', size: 11, color: GOLD }); }
+    ctx.save(); ctx.beginPath(); ctx.rect(x + 1, y + 1, sz - 2, sz - 2); ctx.clip();
+    if (f.p.earring) { ctx.translate(x + sz / 2 - 1, y + sz / 2 - 1); ctx.scale(2.2, 2.2); drawEarring(0, 0, t); }
+    else if (f.p.item) img('s_footstool', x + 2, y + 6, { w: 18, h: 13 });
+    else Guests.draw(f.p.id, x + sz / 2, y + sz + 24, { tall: 44, shadow: false, ...(f.p.extra ? { walk: Math.floor(t * 7) / 6 + .01 } : {}) });         // head and shoulders, in a frame
+    ctx.restore();
+    if (found[f.id]) { rect(x, y, sz, sz, '#000', .5); txt('\u2713', x + sz / 2, y + sz / 2 + 4, { align: 'center', size: 12, color: '#ffe0a0' }); }
   }
+  const next = () => FIND.find(f => !found[f.id] && (!f.last || unlocked()));
   const HINT_BTN = { x: W - 42, y: 4, w: 36, h: 14 };
 
   const cfg = {
     id: 'everybody', title: 'Where Is Everybody?', music: 'assembly', amb: 'murmur',
-    tips: ['The Meryton assembly, seen from the gallery. DRAG to look about the room.',
-      'TAP the people on the list at the bottom. Twenty-nine came in. You may count them, if you like.'],
+    tips: ['A crowded ball, seen from above. Find everybody in the row of pictures at the bottom.',
+      'DRAG to look round the room. TAP a person when you see them. They will not stand still for you.', 'Twenty-nine people came in.'],
     winText: 'Everybody was accounted for, including one more than came in. Mrs. Long had her earring back, and was quite satisfied.',
     composureBar: false, pauseAt: [W - 15, VH + 34],
     score: { hi: false, marks: [90, 50], how: 'find them faster, without a hint.',
       get: G => ({ v: Math.round(G.t + hints * 15), text: `${Math.round(G.t)} seconds${hints ? `, and ${hints} hint${hints > 1 ? 's' : ''}` : ', without a hint'}` }) },
-    init(G) { G.cam = (x, y) => { camX = x; camY = y; }; G.dbg = () => ({ found, camX, camY, FIND: FIND.map(f => ({ id: f.id, x: f.p.x, y: f.p.y, h: f.p.h || 6, last: !!f.last })), unlocked: unlocked() }); },
+    init(G) { G.cam = (x, y) => { camX = x; camY = y; }; for (let i = 0; i < 60; i++) move(i * .05, .05); G.dbg = () => ({ found, camX, camY, n: people.length, FIND: FIND.map(f => ({ id: f.id, x: f.p.x, y: f.p.y, h: height(f.p), last: !!f.last })), unlocked: unlocked() }); },
     update(G, dt) {
-      idle += dt; ringT = Math.max(0, ringT - dt); hintT = Math.max(0, hintT - dt);
+      idle += dt; hintT = Math.max(0, hintT - dt); move(3 + G.t, dt); bubbles.forEach(b => b.t += dt); bubbles = bubbles.filter(b => b.t < 2.4);
       if (inp.tap) { lastX = inp.x; lastY = inp.y; moved = 0; }
       if (inp.down) {
         const dx = inp.x - lastX, dy = inp.y - lastY; moved += Math.abs(dx) + Math.abs(dy); if (moved > 40) G.learned(); if (moved > 6) hint = null;
         camX = clamp(camX - dx, 0, WW - W); camY = clamp(camY - dy, 0, WH - VH); lastX = inp.x; lastY = inp.y;
       }
+      const kx = (inp.keys.ArrowRight ? 1 : 0) - (inp.keys.ArrowLeft ? 1 : 0), ky = (inp.keys.ArrowDown ? 1 : 0) - (inp.keys.ArrowUp ? 1 : 0); if (kx || ky) { G.learned(); camX = clamp(camX + kx * dt * 170, 0, WW - W); camY = clamp(camY + ky * dt * 170, 0, WH - VH); }
       if (hint && hintT > 1.2) { camX = lerp(camX, clamp(hint.x - W / 2, 0, WW - W), dt * 4); camY = lerp(camY, clamp(hint.y - VH / 2, 0, WH - VH), dt * 4); }
-      if (inp.rel && moved < 6 && inp.sy < VH && !inRect(inp.sx, inp.sy, grow(HINT_BTN, 4)) && inp.grace <= 0) {
-        const wx = inp.x + camX, wy = inp.y + camY;
-        // the earring is small: be generous
-        const ear = FIND.find(f => f.p.earring); const nearEar = Math.hypot(wx - ear.p.x, wy - ear.p.y) < 10;
-        const p = nearEar ? ear.p : hitPerson(wx, wy);
-        const f = p && FIND.find(f => f.p === p);
+      if (inp.rel && moved < 8 && inp.sy < VH && !inRect(inp.sx, inp.sy, grow(HINT_BTN, 4)) && inp.grace <= 0) {
+        const p = hitPerson(inp.x + camX, inp.y + camY), f = p && FIND.find(f => f.p === p);
         if (f && !found[f.id] && (!f.last || unlocked())) {
-          found[f.id] = true; idle = 0; ring = { x: p.x, y: p.earring ? p.y : p.y - p.h / 2 }; ringT = 1; AU.sfx('quill', .8, .85 + count() * .05); burst(inp.x, inp.y, 10);
-          pop(f.name + '!', inp.x, inp.y - 14, GOLD);
+          found[f.id] = true; idle = 0; hint = null; cheer(f.name + '!', inp.x, inp.y, count() - 1); if (p.roam) p.wait = 1.2;
           if (f.last) AU.sfx('knock1', .6);
-          if (count() === FIND.length) G.win();
-          else if (unlocked() && !found.extra && f.id !== 'extra') pop('Twenty-nine came in. Count again.', W / 2, 60, '#e0b090');
-        } else if (f && f.last) { pop('\u201cHe is not on anybody\u2019s list.\u201d', inp.x, inp.y - 14, DIM); AU.sfx('whisper', .5); }
-        else if (p && !p.item) { const gi = rint(0, GOSSIP.length - 1); pop(GOSSIP[gi], clamp(inp.x, 50, W - 50), inp.y - 14, INK); AU.say('g_gos_' + gi); AU.sfx('ui_tap', .3); }
+          if (count() === FIND.length) G.after(.9, () => G.win());
+          else if (unlocked()) G.after(1, () => { grand('One more.', 'Twenty-nine came in. There are thirty here.'); });
+        } else if (f && f.last && !found.extra) { bubbles.push({ p, text: '\u201cHe is not on anybody\u2019s list.\u201d', t: 0 }); AU.sfx('hush', .5); }
+        else if (p && !p.item && !p.earring && !bubbles.some(b => b.p === p)) { let gi = rint(0, GOSSIP.length - 1); if (!GOSSIP[gi]) gi = 0; bubbles.push({ p, text: GOSSIP[gi], t: 0 }); AU.say('g_gos_' + gi); if (p.roam) p.wait = Math.max(p.wait, 1.2); }
       }
     },
     draw(G) {
-      const t = G.t + (G.state === 'intro' ? G.st : 0);
+      const t = G.t + (G.state === 'intro' ? G.st : 0); if (G.state === 'intro') move(3 + G.st % 600, 1 / 60);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, VH); ctx.clip();
       ctx.translate(-Math.round(camX), -Math.round(camY));
       if (IMG.assembly_wide) ctx.drawImage(Live.get('assembly_wide', t), 0, 0, WW, WH); else rect(0, 0, WW, WH, '#3a2a1a');
-      people.slice().sort((a, b) => a.y - b.y).forEach(p => drawPerson(p, t));
-      drawEarring(FIND[6].p.x, FIND[6].p.y, t);
-      if (ringT > 0 && ring) { ctx.save(); ctx.strokeStyle = `rgba(240,210,140,${ringT})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(ring.x, ring.y, 10 + (1 - ringT) * 14, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
-      if (hint && hintT > 0) { const a = .5 + .5 * Math.sin(t * 8); ctx.save(); ctx.strokeStyle = `rgba(240,210,140,${a})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(hint.x, hint.y, 26, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+      drawEarring(ear.x, ear.y, t);
+      people.concat([stool]).sort((a, b) => a.y - b.y).forEach(p => drawPerson(p, t));
+      for (const f of FIND) if (found[f.id] && !f.p.earring) { const y = f.p.y - height(f.p) - 5 + Math.sin(t * 3) * .8; txt('\u2713', f.p.x, y, { align: 'center', size: 9, color: '#ffe0a0', halo: true }); }
+      if (hint && hintT > 0) { const a = .5 + .5 * Math.sin(t * 8), q = hint.p; ctx.save(); ctx.strokeStyle = `rgba(255,226,150,${a})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(q.x, q.y - height(q) / 2, 22, Math.max(18, height(q) * .62), 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); hint.x = q.x; hint.y = q.y; }
+      for (const b of bubbles) { const y = b.p.y - height(b.p) - 9, a = clamp(Math.min(b.t * 8, (2.4 - b.t) * 3), 0, 1), w = measure(b.text, { size: 8.5, italic: true }) / 2 + 7; tag(b.text, clamp(b.p.x, camX + w, camX + W - w), y, { a }); }
       ctx.restore();
       // the list
       rect(0, VH, W, BAR, '#0d0a08', .95); rect(0, VH, W, .75, GOLD, .6);
-      const sz = 22; FIND.forEach((f, i) => icon(f, 7 + i * 25.5, VH + 6, sz, t));
-      const next = FIND.find(f => !found[f.id] && (!f.last || unlocked()));
-      txt(next ? 'Find: ' + next.name : '', W / 2, VH + 42, { align: 'center', size: 8.5, italic: true, color: INK });
+      FIND.forEach((f, i) => icon(f, 7 + i * 25.5, VH + 6, 22, t)); const nx = next();
+      txt(nx ? 'Find: ' + nx.name : '', W / 2, VH + 42, { align: 'center', size: 9.5, italic: true, color: '#ffe8c0' });
       if (G.state === 'play') {
         tag(count() + ' of ' + FIND.length + ' found', 0, 13, { size: 8, sc: true });
         if (G.teach && G.t > 1) coach('drag', 150, 190, 80, 150);
-        if (idle > 12 && button(HINT_BTN, 'HINT', { size: 7, pulse: true, pad: 4 })) {
-          const f = FIND.find(f => !found[f.id] && !f.last) || FIND.find(f => !found[f.id]);
-          if (f) { hint = { x: f.p.x, y: f.p.earring ? f.p.y : f.p.y - f.p.h / 2 }; hintT = 3; idle = 0; hints++; }
-        }
+        if (idle > 12 && nx && button(HINT_BTN, 'HINT', { size: 7, pulse: true, pad: 4 })) { hint = { p: nx.p, x: nx.p.x, y: nx.p.y }; hintT = 3.5; idle = 0; hints++; }
       }
     }
   };

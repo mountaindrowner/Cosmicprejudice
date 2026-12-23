@@ -96,12 +96,24 @@ function meter(x, y, w, v, label, o = {}) {
 }
 
 // speech bubble with a head icon (used in mini-games)
+// is this person speaking at this moment, and what is the mouth doing?  (null when silent)
+function speaking(ch) {
+  const v = AU.voice; if (!v) return null; const l = (DATA.script.game_lines || {})[v.id];
+  return l && l[0] === ch ? visemeAt(v.id, v.time()) : null;
+}
+// rings of sound going out from somebody who is speaking
+function speakRings(x, y, r) {
+  ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1;
+  for (let i = 0; i < 2; i++) { const k = (TIME * 1.3 + i / 2) % 1; ctx.globalAlpha = (1 - k) * .75; ctx.beginPath(); ctx.arc(x, y, r + k * 6, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.restore();
+}
 function bubble(ch, text, x, y, o = {}) {
   const lines = wrap(text, o.w || 120, { size: 8, italic: true });
   const w = (o.w || 120) + 36, h = Math.max(30, lines.length * 10 + 12);
   const a = o.a === undefined ? 1 : o.a;
   box(x, y, w, h, { a });
-  headIcon(ch, x + 4, y + (h - 26) / 2, 26, o.vis);
+  const sp = o.vis ? null : speaking(ch); if (sp) speakRings(x + 17, y + h / 2, 13);
+  headIcon(ch, x + 4, y + (h - 26) / 2 + (sp ? Math.sin(TIME * 11) * .5 : 0), 26, o.vis || sp || 'rest');
   lines.forEach((l, i) => txt(l, x + 34, y + 13 + i * 10, { size: 8, italic: true, a }));
   if (o.timer !== undefined) rect(x + 2, y + h - 3, (w - 4) * clamp(o.timer, 0, 1), 1.5, o.timer < .35 ? '#c0503c' : GOLD, a);
   return { x, y, w, h };
@@ -109,9 +121,9 @@ function bubble(ch, text, x, y, o = {}) {
 
 // ---------- feedback: floating words, sparks, and the gloved hand that shows what to do ----------
 const POPS = [], SPARKS = [];
-function pop(text, x, y, color) {
+function pop(text, x, y, color, big = 1) {
   for (const p of POPS) if (Math.abs(p.y - y) < 40) p.y -= 13; // older words make room
-  POPS.push({ text, x, y, t: 0, color: color || INK });
+  POPS.push({ text, x, y, t: 0, color: color || INK, big });
 }
 // a line of small italic on its own dark slip, readable over anything
 function tag(text, x, y, o = {}) {
@@ -122,7 +134,30 @@ function tag(text, x, y, o = {}) {
 function burst(x, y, n = 10, color = GOLD) {
   for (let i = 0; i < n; i++) { const a = rnd(Math.PI * 2), v = rnd(14, 46); SPARKS.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 12, t: 0, life: rnd(.35, .8), color, s: rnd(.8, 1.8) }); }
 }
-function clearPops() { POPS.length = SPARKS.length = 0; }
+// ---------- well done ----------
+// something done right: the word in gold, a ring, sparks, and two notes that climb each time running (n)
+const RINGS = [], CLIMB = [0, 2, 4, 7, 9, 12, 14, 16];
+function cheer(text, x, y, n = 0) {
+  AU.sfx('good', .75, Math.pow(2, CLIMB[Math.min(CLIMB.length - 1, Math.max(0, n))] / 12)); if (text) pop(text, x, y - 12, GOLD, 1.35);
+  burst(x, y, 14, '#ffe6a8'); RINGS.push({ x, y, t: 0 });
+}
+// a whole part of the game done: a banner across the room
+let BANNER = null;
+function grand(text, sub = '') { AU.sfx('grand', .8); BANNER = { text, sub, t: 0, good: true }; for (let i = 0; i < 5; i++) burst(W / 2 + rnd(-70, 70), H / 2 - 30 + rnd(-14, 14), 8, pick(['#ffe6a8', '#ffd070', '#fff6e0'])); }
+// not that one: said plainly, and not unkindly
+function oops(text, x, y) { AU.sfx('wrong', .7); shake(.8, .18); if (text) pop(text, x, y - 12, '#ffb09a', 1.15); }
+function drawCheer(dt) {
+  for (let i = RINGS.length - 1; i >= 0; i--) { const r = RINGS[i]; r.t += dt * 2.2; if (r.t > 1) { RINGS.splice(i, 1); continue; } ctx.save(); ctx.globalAlpha = 1 - r.t; ctx.strokeStyle = '#ffe6a8'; ctx.lineWidth = 2.2 * (1 - r.t) + .4; ctx.beginPath(); ctx.arc(r.x, r.y, 6 + easeOut(r.t) * 24, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+  if (BANNER) {
+    const b = BANNER; b.t += dt; if (b.t > 1.9) { BANNER = null; return; }
+    const a = clamp(Math.min(b.t * 6, (1.9 - b.t) * 3), 0, 1), k = 1 + .35 * Math.pow(1 - clamp(b.t * 4, 0, 1), 2), y = H / 2 - 34, h = b.sub ? 46 : 34;
+    const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(14,9,6,0)'); g.addColorStop(.2, 'rgba(14,9,6,.88)'); g.addColorStop(.8, 'rgba(14,9,6,.88)'); g.addColorStop(1, 'rgba(14,9,6,0)');
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(0, y - 23, W, h); ctx.fillStyle = 'rgba(224,184,110,.8)'; ctx.fillRect(24, y - 23, W - 48, .8); ctx.fillRect(24, y - 23 + h, W - 48, .8);
+    ctx.translate(W / 2, y); ctx.scale(k, k); txt(b.text, 0, 0, { align: 'center', size: 17, italic: true, color: '#ffe0a0' }); ctx.restore();
+    if (b.sub) txt(b.sub, W / 2, y + 14, { align: 'center', size: 8.5, italic: true, color: INK, a });
+  }
+}
+function clearPops() { RINGS.length = 0; BANNER = null; POPS.length = SPARKS.length = 0; }
 function drawPops(dt) {
   for (let i = SPARKS.length - 1; i >= 0; i--) {
     const p = SPARKS[i]; p.t += dt; p.vy += 60 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -131,7 +166,7 @@ function drawPops(dt) {
   }
   for (let i = POPS.length - 1; i >= 0; i--) {
     const p = POPS[i]; p.t += dt;
-    tag(p.text, p.x, p.y - easeOut(clamp(p.t / 1.7, 0, 1)) * 14, { color: p.color, a: clamp(Math.min(p.t * 10, (1.7 - p.t) * 2.5), 0, 1) });
+    tag(p.text, p.x, p.y - easeOut(clamp(p.t / 1.7, 0, 1)) * 14, { size: 8.5 * p.big * (1 + .3 * Math.pow(1 - clamp(p.t * 5, 0, 1), 2)), color: p.color, a: clamp(Math.min(p.t * 10, (1.7 - p.t) * 2.5), 0, 1) });
     if (p.t > 1.7) POPS.splice(i, 1);
   }
 }

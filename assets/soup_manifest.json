@@ -1,0 +1,21 @@
+{ "style_image": "assets/raw/art/kitchen_close.png", "prefix": "finely detailed pixel art, rich texture and shading, seen from directly above, isolated single object, whole object visible with margin all round, Regency England 1810s:",
+  "items": [
+  {"id":"sp_ladle","w":64,"h":176,"seed":3,"nobg":true,"desc":"one antique silver soup ladle lying vertical, deep round bowl at the bottom, long slender engraved handle going straight up, tarnished highlights"},
+  {"id":"sp_white","w":144,"h":144,"seed":4,"nobg":true,"desc":"round white porcelain tureen with blue floral rim and two side handles, full of creamy white almond soup with flakes of almond, specks of herb and swirls of cream"},
+  {"id":"sp_pea","w":144,"h":144,"seed":5,"nobg":true,"desc":"round white porcelain tureen with blue floral rim and two side handles, full of thick green pea soup with whole peas, golden croutons and mint leaves"},
+  {"id":"sp_turtle","w":144,"h":144,"seed":6,"nobg":true,"desc":"round white porcelain tureen with blue floral rim and two side handles, full of dark brown mock turtle soup with glossy fat droplets, chunks of meat, sliced boiled egg and carrots"},
+  {"id":"sp_trout","w":192,"h":104,"seed":7,"nobg":true,"desc":"a whole poached trout lying on an oval silver platter, head to the left, tail to the right, speckled silver skin, lemon slices and parsley round it"},
+  {"id":"sp_fillet","w":192,"h":104,"seed":7,"nobg":true,"desc":"a poached fish on an oval silver platter, head to the left, tail to the right, the skin taken off so that flaky pale pink flesh is exposed along the whole body, a dark seam down the middle, lemon slices and parsley round it"},
+  {"id":"sp_spine","w":144,"h":56,"seed":8,"nobg":true,"desc":"clean ivory white fish backbone lying horizontal, a jointed spine with many fine curved ribs above and below getting shorter towards the tail fin, no head"},
+  {"id":"sp_bone","w":32,"h":32,"seed":9,"nobg":true,"desc":"one tiny curved ivory fish rib bone, forked at one end, thin"},
+  {"id":"sp_raw","w":32,"h":32,"seed":10,"nobg":true,"desc":"one glistening raw reddish pink morsel of something like an oyster, wet highlights, veins"},
+  {"id":"sp_dish","w":112,"h":112,"seed":11,"nobg":true,"desc":"one empty round white porcelain plate with an intricate blue willow pattern"},
+  {"id":"sp_salt","w":48,"h":48,"seed":12,"nobg":true,"desc":"small silver open salt cellar heaped with salt and a tiny spoon"},
+  {"id":"sp_lemon","w":48,"h":48,"seed":13,"nobg":true,"desc":"half a cut lemon, juicy segments, yellow"},
+  {"id":"sp_parsley","w":48,"h":48,"seed":14,"nobg":true,"desc":"a sprig of curly green parsley"},
+  {"id":"sp_onion","w":48,"h":48,"seed":15,"nobg":true,"desc":"a sliced onion showing rings, purple and white"},
+  {"id":"sp_carrot","w":48,"h":48,"seed":16,"nobg":true,"desc":"a little heap of sliced orange carrot rounds"},
+  {"id":"sp_tooth","w":48,"h":48,"seed":17,"nobg":true,"desc":"a small old bone-handled pepper pot, silver top with holes"},
+  {"id":"sp_eye","w":32,"h":32,"seed":18,"nobg":true,"desc":"one pale round eyeball floating in soup looking up, brown iris"},
+  {"id":"sp_cloche","w":112,"h":96,"seed":19,"nobg":true,"pre":"finely detailed pixel art, isolated single object, side view, Regency England 1810s:","desc":"a polished silver dome dish cover with a round knob handle, reflections of candlelight"}
+  ]}

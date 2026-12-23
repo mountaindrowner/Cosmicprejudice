@@ -1,0 +1,6 @@
+{ "style_image": "assets/raw/cast/harrington/r_south.png", "prefix": "detailed pixel art, isolated single subject, whole subject visible with margin all round, low top-down view, Regency England 1810s:",
+  "items": [
+  {"id":"tb_fall","w":96,"h":96,"seed":61,"nobg":true,"desc":"a young gentleman with brown hair and a plum tailcoat who has fallen up to his waist through a jagged hole in a brown wooden plank floor, broken splintered floorboards all round his waist, both arms flung up, mouth open in surprise"},
+  {"id":"tb_roll","w":96,"h":48,"seed":62,"nobg":true,"desc":"one rolled up patterned red carpet lying horizontally, spiral end visible, fringe, no people"},
+  {"id":"tb_hand","w":32,"h":32,"seed":63,"nobg":true,"desc":"one pale grey long-fingered hand reaching up out of a small dark hole in a wooden floor, thin wrist, just the hand"}
+  ]}

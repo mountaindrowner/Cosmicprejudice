@@ -45,7 +45,7 @@ function MiniGame(cfg, onWin) {
   }
   G.win = text => {
     if (G.state !== 'play') return;
-    clear(); G.state = 'win'; G.st = 0; G.msg = text || cfg.winText || ''; G.result = judge(); G.lit = 0; AU.sfx('ui_good', .7);
+    clear(); G.state = 'win'; G.st = 0; G.msg = text || cfg.winText || ''; G.result = judge(); G.lit = 0; AU.sfx('flourish', .9);
   };
   G.fail = text => {
     if (G.state !== 'play') return;
@@ -87,7 +87,7 @@ function MiniGame(cfg, onWin) {
     cfg.draw(G);
     inp.tap = tap; inp.down = down;
     drawPost();
-    if (!G.paused && G.state === 'play') drawPops(dt);
+    if (!G.paused && G.state === 'play') { drawPops(dt); drawCheer(dt); }
     if (G.state === 'play' && cfg.composureBar !== false) meter(8, 12, 70, G.composure, 'Composure', { labelColor: '#e0d2b4', back: true });
     if (G.paused) drawPause();
     else if (G.state === 'play') drawPauseButton();

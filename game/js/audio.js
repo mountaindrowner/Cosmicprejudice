@@ -73,6 +73,6 @@ const AU = (() => {
   }
   function stopVoice() { if (voice && voice.src) { try { voice.src.onended = null; voice.src.stop(); } catch (e) { } } if (voice) { voice.ended = true; setDuck(false); } voice = null; }
   function setMuted(m) { muted = m; STORE.setItem('tnso_mute', m ? '1' : '0'); master.gain.setValueAtTime(m ? 0 : 1, AC.currentTime); }
-  return { AC, load, preload, unlock, sfx, music, ambience, ambVol, say, stopVoice, setMuted, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
+  return { AC, load, preload, unlock, sfx, music, ambience, ambVol, say, stopVoice, setMuted, get voice() { return voice && !voice.done() ? voice : null; }, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
 })();
 window.AU = AU;

@@ -1,0 +1,82 @@
+{
+ "size": 88,
+ "prefix": "Full-length standing figure at an 1812 Regency England country ball, Jane Austen period, head to shoes entirely visible, realistic adult proportions, small head, slim, muted period colours, finely detailed pixel art, arms at sides:",
+ "men": "own natural short hair, no wig, no ponytail, cutaway tailcoat with high collar, white cravat",
+ "women": "simple high-waisted empire gown, narrow straight skirt falling in soft folds to the ankles, no hoop, no crinoline, slim silhouette",
+ "cast": {
+  "bingley": {
+   "m": 1,
+   "d": "a tall cheerful young man with short curly golden blond hair, bright navy blue tailcoat, buff cream breeches, white stockings, black shoes"
+  },
+  "darcy": {
+   "m": 1,
+   "d": "a very tall handsome grave young man with short tousled black hair, black tailcoat, dark grey waistcoat, black breeches, white stockings, black shoes"
+  },
+  "sirw": {
+   "m": 1,
+   "d": "a stout jolly elderly man with short white hair and rosy cheeks, royal blue tailcoat, gold medal on a ribbon, cream breeches, white stockings, black shoes"
+  },
+  "harrington": {
+   "m": 1,
+   "d": "a young man with messy chestnut brown hair, plum purple tailcoat, buff breeches, white stockings, black shoes"
+  },
+  "officer": {
+   "m": 1,
+   "d": "a young militia officer with short brown hair, scarlet red military coat with gold epaulettes, white breeches, black boots"
+  },
+  "gent1": {
+   "m": 1,
+   "d": "a man with short brown hair and side whiskers, bottle green tailcoat, cream breeches, white stockings, black shoes"
+  },
+  "gent2": {
+   "m": 1,
+   "d": "a middle-aged man with short grey hair, chocolate brown tailcoat, mustard waistcoat, cream breeches, white stockings, black shoes"
+  },
+  "gent3": {
+   "m": 1,
+   "d": "a young man with short ginger red hair, slate grey blue tailcoat, cream breeches, white stockings, black shoes"
+  },
+  "footman": {
+   "m": 1,
+   "d": "a servant footman with powdered white hair, green livery coat with gold braid, green breeches, white stockings, black shoes"
+  },
+  "jane": {
+   "d": "a beautiful gentle young lady with golden blonde hair pinned up, pale lavender muslin gown, short sleeves, long white gloves, white slippers"
+  },
+  "eliz": {
+   "d": "a lively slender young lady with dark brown hair pinned up with loose curls, white muslin gown with a thin green ribbon under the bust, long white gloves"
+  },
+  "mrslong": {
+   "d": "a plump elderly lady in a purple turban with one tall white ostrich feather, mustard gold silk gown, dark red shawl, one pearl earring"
+  },
+  "partner": {
+   "d": "a young lady with light brown hair in ringlets, cream white gown with a rose pink sash, long white gloves"
+  },
+  "missb": {
+   "d": "a haughty elegant lady with auburn hair and an orange feather headband, burnt orange satin gown, long white gloves"
+  },
+  "lydia": {
+   "d": "a laughing plump girl with light brown curls, pale yellow gown with a red ribbon"
+  },
+  "lady1": {
+   "d": "a young lady with black hair pinned up, sky blue gown, long white gloves"
+  },
+  "lady2": {
+   "d": "a young lady with red hair pinned up, sage green gown, long white gloves"
+  },
+  "lady3": {
+   "d": "a middle-aged lady with grey hair under a white lace cap, dusty rose pink gown, white shawl"
+  },
+  "lady4": {
+   "d": "a young lady with brown hair and a white headband, pale peach gown, long white gloves"
+  },
+  "collins": {
+   "m": 1,
+   "d": "a tall heavy solemn young clergyman with flat dark hair, plain long black coat, white clerical bands at the neck, black breeches, black stockings, black shoes"
+  },
+  "nobody": {
+   "m": 1,
+   "d": "a very thin man with flat black hair, plain charcoal grey tailcoat, grey waistcoat, dark grey breeches, dark stockings, black shoes, pale smooth face"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{ "style_image": "assets/raw/art/kitchen_top.png", "prefix": "finely detailed pixel art, seen from directly above, top-down view of one whole room, Regency England country house 1810s, night, dim, no people, open clear floor to walk on between the furniture,",
+  "items": [
+  {"id":"hs_library","w":216,"h":384,"seed":51,"desc":"a gentleman's library: bookshelves along the top wall and both side walls, a big desk in the upper middle with papers and a candle, a round table with a globe lower down, two leather armchairs, green carpet, doorway in the middle of the bottom edge"},
+  {"id":"hs_hall","w":216,"h":384,"seed":52,"desc":"an entrance hall: dark wooden floorboards, long patterned runner carpet down the middle, staircase at the top left, a tall longcase clock on the right wall, a side table with a vase, a bench, coats on pegs, doorways left and right"},
+  {"id":"hs_drawing","w":216,"h":384,"seed":53,"desc":"a drawing room: fireplace with low embers on the top wall, pianoforte at the left, sofa and two armchairs round a small tea table in the middle, blue carpet, curtained windows on the right wall with moonlight, wooden floor round the edge"},
+  {"id":"hs_dining","w":216,"h":384,"seed":54,"desc":"a dining room: one long mahogany table in the middle with chairs along both sides and a white runner, sideboard with silver on the top wall, red carpet under the table, dark floorboards all round, moonlit window at the right"},
+  {"id":"hs_leaf","w":32,"h":32,"seed":55,"nobg":true,"pre":"finely detailed pixel art, isolated,","desc":"one loose old book page with printed lines, curled corner, cream paper"}
+  ]}

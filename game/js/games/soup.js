@@ -1,174 +1,202 @@
-// Bonus: A Little Soup, a Little Fish. Her ladyship's dinner, exactly as Mr. Collins dictates.
-// Stir the soup (the right way round), bone the fish, and serve a small dish of something raw.
+// Bonus: A Little Soup, a Little Fish. Her ladyship's dinner, exactly as Mr. Collins dictates: three soups, two fish, and a small dish of something raw.
+// Stir round and round; put in what he calls for; stop when her ladyship speaks. Then draw the backbones, pick out the small ones, and serve what is left.
 'use strict';
 GAMES.soup = onWin => {
-  const C = { x: W / 2, y: 196 };
-  let step = 0, T = 0, said = null;
-  // soup
-  let stir = 0, ang = null, swirl = 0, eyeT = -1, eyeDone = false, wrongWay = 0;
-  // her ladyship speaks (hold still), and then her ladyship changes her mind (stir the other way)
-  let dir = 1, hush = 0, hushDone = false, turned = false, fidget = 0, scolds = 0;
-  // fish
-  let boneX = 0, boning = false, small = [], fishDone = false;
-  // the raw dish
-  let bits = [], held = null, covered = 0;
-  const HUSH = 5.2; // seconds her ladyship speaks for
-  const FISH = { x: W / 2 - 83, y: 166, w: 166, h: 83 }, SPINE_Y = 207, HEAD_X = 64, TAIL_X = 160;
-  const DISH = { x: W / 2, y: 206, r: 30 };
-  function say(text) { said = text; sayLine(text); }
-  function stamp(text) { pop(text, W / 2, 120, GOLD); AU.sfx('ui_good', .6); }
-  function nextStep() {
-    step++; T = 0;
-    if (step === 1) { say('Now the fish. Her ladyship cannot abide a bone. Draw it out from the head to the tail.'); }
-    if (step === 2) {
-      say('And a small dish of something raw. I never enquire what. Put it all on the dish.');
-      bits = []; for (let i = 0; i < 5; i++) bits.push({ x: [40, 176, 34, 182, 108][i], y: [130, 140, 290, 284, 128][i], on: false, ph: rnd(0, 6) });
-    }
+  const C = { x: W / 2, y: 184 }, R = 38;                              // the middle of the tureen, and how far the soup goes
+  // each soup: what happens, and how far through the stirring it happens
+  const SOUPS = [
+    { pic: 'white', name: 'The white soup', turns: 3.4, line: 'g_soup_start', at: [[.4, 'add', ['parsley'], 'g_so_parsley']] },
+    { pic: 'pea', name: 'The second soup', turns: 3.8, line: 'g_soup_two', at: [[.22, 'add', ['lemon'], 'g_so_lemon'], [.5, 'hush', 'g_lc_hush'], [.75, 'add', ['salt'], 'g_so_salt']] },
+    { pic: 'turtle', name: 'The third soup', turns: 4.4, line: 'g_soup_three', at: [[.2, 'add', ['carrot', 'onion', 'pepper'], 'g_so_three'], [.45, 'turn', 'g_lc_other'], [.66, 'eye', 'g_lc_eye'], [.82, 'hush', 'g_lc_hush2']] }];
+  const FISH = [
+    { pic: 'so_fish1', name: 'The first fish', x: 33, y: 134, spine: 'so_spine1', head: 66, tail: 160, sy: 184, line: 'g_soup_fish', from: 1, n: 5, bw: 104 },
+    { pic: 'so_fish2', name: 'The second fish', x: 20, y: 134, spine: 'so_spine2', head: 72, tail: 164, sy: 186, line: 'g_soup_fish2', from: -1, n: 7, bw: 104, lively: true }];
+  const JARS = ['salt', 'lemon', 'parsley', 'onion', 'carrot', 'pepper'], jar = i => ({ x: 4 + i * 34.9, y: 262, w: 33, h: 46 });
+  const DISH = { x: W / 2, y: 192, r: 34 }, COURSES = SOUPS.length + FISH.length + 1;
+  const words = id => ((DATA.script.game_lines || {})[id] || ['', ''])[1];
+  let step = 0, T = 0, said = null, scolds = 0, run = 0, over = 0;
+  let stir = 0, ang = null, swirl = 0, dir = 1, done = 0, want = [], wantAll = [], ask = 0, hush = 0, fidget = 0, wrongWay = 0, eyeT = -1, floats = [], drops = [], her = '', herT = 0, lad = [C.x + 14, C.y - 6], nag = 0;
+  let pull = 0, pulling = false, drawn = false, away = 0, small = [], bits = [], held = null, covered = 0;
+  const soup = () => SOUPS[step], fish = () => FISH[step - SOUPS.length];
+  function collins(id) { said = words(id); AU.say(id); }
+  function lady(id) { her = words(id); herT = (DATA.vo[id] || { d: 3 }).d + .5; AU.say(id); return herT; }
+  function begin() {
+    T = 0; stir = 0; ang = null; swirl = 0; dir = 1; done = 0; want = []; hush = 0; floats = []; eyeT = -1; pull = 0; pulling = drawn = false; away = 0; small = [];
+    if (step < SOUPS.length) collins(soup().line);
+    else if (fish()) collins(fish().line);
+    else { collins('g_soup_raw'); bits = Array.from({ length: 6 }, (_, i) => ({ k: i, x: [32, 184, 28, 188, 70, 148][i], y: [118, 124, 256, 250, 284, 288][i], on: false, ph: rnd(0, 6), a: rnd(0, 6) })); }
   }
-  function drawBit(b, t) {
-    const q = 1 + Math.sin(t * 6 + b.ph) * .12;
-    ctx.save(); ctx.translate(b.x, b.y);
-    ctx.fillStyle = '#c87880'; ctx.beginPath(); ctx.ellipse(0, 0, 7 * q, 5 / q, Math.sin(t + b.ph) * .4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#e8a0a8'; ctx.beginPath(); ctx.ellipse(-2, -1.5, 3 * q, 2 / q, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#7a3840'; ctx.fillRect(2, 1, 1.5, 1.5);
+  function next(G) {
+    if (over) return; over = 1; const last = step === SOUPS.length + FISH.length - 1; run = 0;
+    grand(['Perfectly stirred.', 'Her ladyship approves.', 'Nobody asked what it was.', 'Not a bone in it.', 'Not one bone.'][step], `Course ${step + 1} of ${COURSES} is ready`);
+    G.after(.55, () => { if (step === 1 || step === 3) lady('g_lc_good'); }); G.after(step === 1 || step === 3 ? 2.6 : 1.7, () => { step++; over = 0; begin(); if (last) her = ''; });
+  }
+  const scold = (text, id) => { scolds++; run = 0; oops(text, W / 2, 124); if (id) collins(id); };
+  // the soup goes round, the middle faster than the edge, in rings: what is in it goes round with it
+  function drawSoup(s, t) {
+    const im = IMG['so_' + s.pic]; if (!im) return; const cx = 72, cy = s.pic === 'white' ? 73 : 72; ctx.drawImage(im, C.x - cx, C.y - cy);
+    for (const [r, k] of [[R, .55], [30, .8], [22, 1.05], [13, 1.35]]) { ctx.save(); ctx.beginPath(); ctx.arc(C.x, C.y, r, 0, Math.PI * 2); ctx.clip(); ctx.translate(C.x, C.y); ctx.rotate(swirl * k * .5); ctx.drawImage(im, -cx, -cy); ctx.restore(); }
+  }
+  function drawWake(s) {      // the furrow behind the ladle
+    if (!inp.down || ang === null || hush > 0) return; const d = clamp(Math.hypot(inp.x - C.x, inp.y - C.y), 10, 27), a0 = Math.atan2(lad[1] - C.y, lad[0] - C.x); ctx.save(); ctx.beginPath(); ctx.arc(C.x, C.y, R - 1, 0, Math.PI * 2); ctx.clip();
+    for (let i = 1; i < 12; i++) { const a = a0 - dir * i * .13, r = d + Math.sin(i * 1.7) * 1.4; rect(C.x + Math.cos(a) * r - 1, C.y + Math.sin(a) * r - .5, 2.4, 1.2, s.pic === 'white' ? '#fffaf0' : s.pic === 'pea' ? '#c2d878' : '#c08a58', (1 - i / 12) * .8); rect(C.x + Math.cos(a) * (r + 3.4) - 1, C.y + Math.sin(a) * (r + 3.4), 2, 1, '#1a1008', (1 - i / 12) * .25); }
     ctx.restore();
+  }
+  // the ladle: its bowl goes down into the soup, and the handle leans out over the edge to the right
+  function drawLadle(s, t) {
+    const [x, y] = lad, lean = .62 + (x - C.x) * .006 + Math.sin(t * 7) * (inp.down && !hush ? .012 : 0); const put = () => { ctx.translate(x, y); ctx.rotate(lean); img('so_ladle', -19, -95); };
+    ctx.save(); ctx.globalAlpha = .3; ctx.filter = 'brightness(0)'; ctx.translate(5, 6); put(); ctx.restore(); ctx.save(); put(); ctx.restore();
+    // the soup comes up over the front of the bowl
+    ctx.save(); ctx.beginPath(); ctx.ellipse(x - 2, y + 15, 22, 12 + Math.sin(t * 5) * .6, -.12, 0, Math.PI * 2); ctx.clip(); ctx.beginPath(); ctx.arc(C.x, C.y, R, 0, Math.PI * 2); ctx.clip(); ctx.globalAlpha = .82; ctx.translate(C.x, C.y); ctx.rotate(swirl * .4); const im = IMG['so_' + s.pic]; if (im) ctx.drawImage(im, -72, s.pic === 'white' ? -73 : -72); ctx.restore();
   }
 
   const cfg = {
     id: 'soup', title: 'A Little Soup, a Little Fish', music: 'collins', amb: 'fire',
-    tips: ["Mr. Collins will tell you exactly how her ladyship's dinner is prepared at Rosings.",
-      'First, STIR the soup by drawing circles round the tureen: clockwise, as at Rosings.',
-      'If her ladyship is speaking, STOP. One does not stir while her ladyship is speaking.'],
-    winText: "Dinner was served exactly as her ladyship directs. The small dish was eaten by nobody, and was empty by morning.",
-    composureBar: false, pauseAt: [W / 2 + 4, 3],
-    score: { hi: false, marks: [60, 40], how: 'do exactly as Mr. Collins says, and at once.',
-      get: G => ({ v: Math.round(G.t + scolds * 5), text: `Dinner in ${Math.round(G.t)} seconds${scolds ? `, scolded ${scolds === 1 ? 'once' : scolds + ' times'}` : ', and not one reproof'}` }) },
-    init(G) { G.dbg = () => ({ dir, hush, scolds, step, stir, boneX, small, bits: bits.map(b => ({ x: b.x, y: b.y, on: b.on })), DISH, covered, fishDone }); },
-    start() { say('A little soup, a little fish. Stir it clockwise, if you please. At Rosings it is always clockwise.'); },
+    tips: ['You are making dinner for Lady Catherine. Mr. Collins tells you how.', 'STIR the soup by going round and round it with your finger. When he calls for something, TAP it.',
+      'When Lady Catherine speaks, STOP. Then take the bones out of the fish.'],
+    winText: 'Dinner was served exactly as her ladyship directs. The small dish was eaten by nobody, and was empty by morning.',
+    composureBar: false, pauseAt: [W - 15, 3],
+    score: { hi: false, marks: [150, 100], how: 'do exactly as Mr. Collins says, and at once.',
+      get: G => ({ v: Math.round(G.t + scolds * 6), text: `Six courses in ${Math.round(G.t)} seconds${scolds ? `, scolded ${scolds === 1 ? 'once' : scolds + ' times'}` : ', and not one reproof'}` }) },
+    init(G) { G.dbg = s => { if (s !== undefined) { step = s; over = 0; begin(); } return { step, soups: SOUPS.length, C, stir, dir, hush, want, over, scolds, jars: JARS.map((n, i) => ({ n, x: jar(i).x + 16, y: jar(i).y + 18 })), fish: fish() || null, pull, drawn, small, bits: bits.map(b => ({ x: b.x, y: b.y, on: b.on })), DISH, covered, COVER: [COVER.x + COVER.w / 2, COVER.y + COVER.h / 2] }; }; },
+    start() { begin(); },
     update(G, dt) {
-      T += dt;
-      if (step === 0) {
+      T += dt; herT = Math.max(0, herT - dt); nag = Math.max(0, nag - dt); drops.forEach(d => { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 240 * dt; }); drops = drops.filter(d => d.t < .5);
+      floats.forEach(f => { f.t += dt; if (f.t >= .4 && !f.in) { f.in = true; AU.sfx('plop', .8); for (let i = 0; i < 12; i++) drops.push({ x: f.tx, y: f.ty, vx: rnd(-55, 55), vy: rnd(-95, -35), t: 0 }); } });
+      if (over) return;
+      if (step < SOUPS.length) {
+        const s = soup(); if (eyeT >= 0) eyeT += dt;
+        if (want.length) {                                              // something is called for: nothing else goes on until it is in
+          ask += dt; ang = null;
+          if (tapped()) JARS.forEach((n, i) => {
+            if (!inRect(inp.x, inp.y, jar(i)) || !want.length) return;
+            if (n === want[0]) { want.shift(); const a = rnd(0, 6.28); floats.push({ n, x: jar(i).x + 16, y: jar(i).y + 14, tx: C.x + Math.cos(a) * 17, ty: C.y + Math.sin(a) * 14, a, r: rnd(12, 24), t: 0 }); cheer('', jar(i).x + 16, jar(i).y + 16, run++); if (!want.length) { said = 'Very good. Now stir again.'; ang = null; } }
+            else { scold('Not that!', 'g_so_not'); ask = 0; }
+          });
+          return;
+        }
+        if (hush > 0) hush -= dt;
         if (inp.down) {
-          const a = Math.atan2(inp.y - C.y, inp.x - C.x), d = Math.hypot(inp.x - C.x, inp.y - C.y);
-          if (ang !== null && d > 12 && d < 90) {
-            let da = a - ang; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2;
-            swirl += da;
-            if (hush > 0) {
-              if (hush < HUSH - .7) fidget += Math.abs(da); // a moment's grace to stop
-              if (fidget > .7) { fidget = 0; scolds++; hush = Math.max(hush, 1.6); stir = Math.max(0, stir - .06); AU.sfx('ui_bad', .5); shake(.6, .2); pop('Mr. Collins closed his eyes in pain.', W / 2, 120, '#ffb09a'); }
-            } else if (da * dir > 0) {
-              stir = Math.min(1, stir + Math.abs(da) / (Math.PI * 2 * 4.5)); wrongWay = 0; if (stir > .05) G.learned();
-              if (Math.random() < dt * 4) AU.sfx('pour', .15, rnd(1.3, 1.6));
-            } else if (Math.abs(da) > .02) {
-              wrongWay += Math.abs(da);
-              if (wrongWay > 2.5) { wrongWay = 0; scolds++; if (dir > 0) say('Widdershins! Her ladyship would be very much distressed.'); else pop('The other way, cousin. The OTHER way.', W / 2, 120, '#ffb09a'); AU.sfx('ui_bad', .4); stir = Math.max(0, stir - .05); }
-            }
+          const dx = inp.x - C.x, dy = inp.y - C.y, a = Math.atan2(dy, dx), d = Math.hypot(dx, dy);
+          if (ang !== null && d > 6 && d < 105) {
+            let da = a - ang; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2; da = clamp(da, -.6, .6);
+            if (hush > 0) { if (herT > .4 && T > .7) fidget += Math.abs(da); if (fidget > .8) { fidget = 0; T = 0; hush = Math.max(hush, 1.4); stir = Math.max(.02, stir - .05); scold('STOP. She is speaking.'); } }
+            else if (da * dir > 0) { swirl += da; wrongWay = 0; if (floats.every(f => f.in)) stir = Math.min(1, stir + Math.abs(da) / (Math.PI * 2 * s.turns)); if (stir > .08) G.learned(); if (Math.random() < dt * 5) AU.sfx('pour', .16, rnd(1.2, 1.6)); }
+            else if (Math.abs(da) > .015) { wrongWay += Math.abs(da); swirl += da * .3; if (wrongWay > 2.6 && nag <= 0) { wrongWay = 0; nag = 1.6; if (dir > 0) scold('The other way!', 'g_soup_widder'); else scold('The OTHER way!'); } }
           }
-          ang = a;
+          ang = a; const k = Math.min(1, 24 / Math.max(1, d)), tx = C.x + dx * k, ty = C.y + dy * k * .85; if (hush <= 0) { lad[0] = lerp(lad[0], tx, Math.min(1, dt * 18)); lad[1] = lerp(lad[1], ty, Math.min(1, dt * 18)); }
         } else ang = null;
-        if (hush > 0) { hush -= dt; if (hush <= 0) pop('You may go on.', W / 2, 120, GOLD); }
-        if (!hushDone && stir > .28) { hushDone = true; hush = HUSH; fidget = 0; say('Hush! Her ladyship is speaking. One does not stir while her ladyship is speaking.'); }
-        if (!turned && stir > .64) { turned = true; dir = -1; wrongWay = -2; say('Her ladyship now prefers it the other way. It has always been the other way.'); AU.sfx('page', .6); }
-        if (!eyeDone && stir > .45) { eyeDone = true; eyeT = 0; AU.sfx('squelch', .6); }
-        if (eyeT >= 0) { eyeT += dt; if (eyeT > .5 && eyeT - dt <= .5) pop('Only a crouton.', W / 2, 150, INK); }
-        if (stir >= 1) { stamp('Very good!'); nextStep(); }
-      } else if (step === 1) {
-        if (!fishDone) {
-          if (inp.tap && Math.abs(inp.y - SPINE_Y) < 16 && inp.x < HEAD_X + 30) boning = true;
-          if (!inp.down) boning = false;
-          if (boning) { if (Math.abs(inp.y - SPINE_Y) > 24) { boning = false; pop('Gently, along the backbone.', W / 2, 260, '#e0b090'); } else boneX = Math.max(boneX, clamp((inp.x - HEAD_X) / (TAIL_X - HEAD_X), 0, 1)); }
-          if (boneX >= 1) {
-            fishDone = true; boning = false; AU.sfx('quill', .8); stamp('Very good!');
-            say('There will be a few small bones. Her ladyship counts them. Tap each one.');
-            small = [80, 102, 124, 146].map((x, i) => ({ x: x + rnd(-5, 5), y: (i % 2 ? 218 : 196) + rnd(-3, 3), got: false }));
+        const e = s.at[done];
+        if (e && stir >= e[0]) {
+          done++; fidget = 0; T = 0;
+          if (e[1] === 'add') { want = e[2].slice(); wantAll = e[2]; ask = 0; collins(e[3]); }
+          else if (e[1] === 'hush') { hush = lady(e[2]) - .2; AU.sfx('hush', .4); }
+          else if (e[1] === 'turn') { dir = -dir; wrongWay = -3; lady(e[2]); said = 'Her ladyship now prefers it the other way. It has always been the other way.'; AU.sfx('page', .6); }
+          else if (e[1] === 'eye') { eyeT = 0; AU.sfx('squelch', .6); G.after(.5, () => lady(e[2])); G.after(3.4, () => { said = 'Only a crouton.'; }); }
+        }
+        if (stir >= 1 && done >= s.at.length && hush <= 0) next(G);
+      } else if (fish()) {
+        const f = fish(), from = f.from > 0 ? f.head : f.tail, len = f.tail - f.head;
+        if (!drawn) {
+          if (tapped() && Math.abs(inp.y - f.sy) < 26 && Math.abs(inp.x - from - (pull * len) * f.from) < 34) pulling = true; if (!inp.down) pulling = false;
+          if (pulling) {
+            if (Math.abs(inp.y - f.sy) > 42) { pulling = false; pop('Gently. Along the middle.', W / 2, 262, '#ffb09a'); }
+            else { const q = clamp((inp.x - from) * f.from / len, 0, 1); if (q > pull) { if (Math.floor(q * 12) > Math.floor(pull * 12)) AU.sfx('drycrack', .22, 1.4 + q * .6); pull = Math.min(q, pull + dt * 1.7); } }
           }
-        } else if (tapped()) {
-          for (const b of small) if (!b.got && Math.hypot(inp.x - b.x, inp.y - b.y) < 12) { b.got = true; AU.sfx('clink', .5, 1.1 + small.filter(b => b.got).length * .1); burst(b.x, b.y, 6, '#fff6e0'); }
-          if (small.every(b => b.got)) { stamp('Excellent!'); nextStep(); }
+          if (pull >= 1) { drawn = true; pulling = false; G.learned(); cheer('Out it comes!', W / 2, f.sy - 6, run++); lady('g_lc_bones'); said = 'There will be a few small bones. Her ladyship counts them. Tap each one.';
+            const L = f.head + 8, w = len - 20; small = Array.from({ length: f.n }, (_, i) => ({ k: i, x: L + w * (i + .5) / f.n + rnd(-3, 3), y: f.sy + (i % 2 ? 10 : -11) * (1 - .45 * i / f.n) + rnd(-2, 2), got: false, a: rnd(-.7, .7), dip: 0, next: rnd(1.6, 4) })); }
+        } else {
+          away += dt;
+          // the bones of the second fish are not all resigned to it
+          if (f.lively) for (const b of small) if (!b.got) { b.next -= dt; if (b.next < 0) { if (b.dip === 0) { b.dip = 1; b.next = .7; } else { b.dip = 0; b.next = rnd(1.5, 3.2); b.x = clamp(b.x + rnd(-13, 13), f.head + 8, f.tail - 12); AU.sfx('squelch', .2, 1.5); } } }
+          small.forEach(b => { if (b.got) b.t += dt; });
+          if (tapped() && away > .3) {
+            const b = small.filter(b => !b.got && !b.dip).sort((p, q) => Math.hypot(inp.x - p.x, inp.y - p.y) - Math.hypot(inp.x - q.x, inp.y - q.y))[0];
+            if (b && Math.hypot(inp.x - b.x, inp.y - b.y) < 15) { b.got = true; b.t = 0; b.x0 = b.x; b.y0 = b.y; AU.sfx('clink', .5, 1.2); cheer('', b.x, b.y, small.filter(b => b.got).length - 1); if (small.every(b => b.got)) next(G); }
+          }
         }
-      } else if (step === 2) {
-        if (covered > 0) { covered += dt; if (covered > 1.4 && G.state === 'play') G.win(); return; }
-        if (inp.tap) {
-          // the nearest one under the finger, and one that has got off the dish before one that is still on it
-          const d = b => Math.hypot(inp.x - b.x, inp.y - b.y) + (b.on ? 8 : 0);
-          held = bits.filter(b => Math.hypot(inp.x - b.x, inp.y - b.y) < 16).sort((a, b) => d(a) - d(b))[0] || null; if (held) held.on = false;
-        }
-        if (held && inp.down) { held.x = clamp(inp.x, 10, W - 10); held.y = clamp(inp.y, 28, H - 76); } // never where it could not be picked up again
-        if (held && !inp.down) {
-          held.on = Math.hypot(held.x - DISH.x, held.y - DISH.y) < DISH.r - 6;
-          if (held.on) { AU.sfx('squelch', .4, 1.2); burst(held.x, held.y, 5, '#e8a0a8'); } held = null;
-        }
+      } else {
+        if (covered > 0) { covered += dt; if (covered > 1 && covered - dt <= 1) lady('g_lc_end'); if (covered > 3.4 && G.state === 'play') G.win(); return; }
+        if (tapped()) { const d = b => Math.hypot(inp.x - b.x, inp.y - b.y) + (b.on ? 8 : 0); held = bits.filter(b => Math.hypot(inp.x - b.x, inp.y - b.y) < 20).sort((a, b) => d(a) - d(b))[0] || null; if (held) { held.on = false; AU.sfx('squelch', .3, 1.3); } }
+        if (held && inp.down) { held.x = clamp(inp.x, 14, W - 14); held.y = clamp(inp.y, 96, H - 92); }
+        if (held && !inp.down) { held.on = Math.hypot(held.x - DISH.x, held.y - DISH.y) < DISH.r + 2; if (held.on) cheer('', held.x, held.y, bits.filter(b => b.on).length - 1); held = null; }
         // whatever it is, it does not care to stay on the dish
         for (const b of bits) if (b.on && b !== held) {
-          const a = Math.atan2(b.y - DISH.y, b.x - DISH.x) + Math.sin(T + b.ph) * .6;
-          b.x += Math.cos(a) * dt * 1.6; b.y += Math.sin(a) * dt * 1.6;
-          if (Math.hypot(b.x - DISH.x, b.y - DISH.y) > DISH.r) { b.on = false; b.x += Math.cos(a) * 6; b.y += Math.sin(a) * 6; AU.sfx('squelch', .3, .8); }
+          const a = Math.atan2(b.y - DISH.y, b.x - DISH.x) + Math.sin(T + b.ph) * .6; b.x += Math.cos(a) * dt * 2.1; b.y += Math.sin(a) * dt * 2.1;
+          if (Math.hypot(b.x - DISH.x, b.y - DISH.y) > DISH.r + 6) { b.on = false; b.x += Math.cos(a) * 9; b.y += Math.sin(a) * 9; AU.sfx('squelch', .4, .8); pop('It has got off.', b.x, b.y - 10, '#ffb09a'); }
         }
       }
     },
     draw(G) {
-      const t = G.t + (G.state === 'intro' ? G.st : 0);
+      const t = G.t + (G.state === 'intro' ? G.st : 0), play = G.state === 'play';
       if (IMG.kitchen_close) ctx.drawImage(Live.get('kitchen_close', t), 0, 0, W, H); else rect(0, 0, W, H, '#8a6a48');
-      if (step === 0) {
-        img('s_tureen', C.x - 67, C.y - 67, { s: 1.4 });
-        // the swirl
-        ctx.save(); ctx.beginPath(); ctx.arc(C.x, C.y, 40, 0, Math.PI * 2); ctx.clip();
-        ctx.strokeStyle = 'rgba(255,248,230,.35)'; ctx.lineWidth = 1;
-        for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(C.x, C.y, 10 + k * 8, swirl + k, swirl + k + 1.6); ctx.stroke(); }
-        if (eyeT >= 0 && eyeT < 1.4) {
-          const a = Math.min(1, eyeT * 3) * Math.max(0, 1 - (eyeT - .9) * 2), ex = C.x + 12, ey = C.y - 6;
-          ctx.globalAlpha = a; ctx.fillStyle = '#f0ead8'; ctx.beginPath(); ctx.ellipse(ex, ey, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); ctx.arc(ex + 1, ey, 2.2, 0, Math.PI * 2); ctx.fill();
+      const shade = (x, y, rx, ry) => { ctx.save(); ctx.globalAlpha = .4; ctx.fillStyle = '#120a06'; ctx.beginPath(); ctx.ellipse(x + 3, y + 5, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
+      if (step < SOUPS.length) {
+        const s = soup(); shade(C.x, C.y, 54, 54); drawSoup(s, t);
+        // whatever has been put in goes round with the rest
+        for (const f of floats) { const k = clamp(f.t / .4, 0, 1); if (!f.in) img('so_' + f.n, lerp(f.x, f.tx, k) - 15, lerp(f.y, f.ty, k) - 15 - Math.sin(k * Math.PI) * 46, {}); else { const a = f.a + swirl * .5, bob = Math.sin(t * 3 + f.a) * .6; ctx.save(); ctx.beginPath(); ctx.arc(C.x, C.y, R - 1, 0, Math.PI * 2); ctx.clip(); ctx.translate(C.x + Math.cos(a) * f.r, C.y + Math.sin(a) * f.r + bob); ctx.rotate(a); img('so_' + f.n, -9, -9, { s: .6 }); ctx.restore(); } }
+        if (eyeT >= 0 && eyeT < 4.2) {      // it comes up, looks at whoever is stirring, and thinks better of it
+          const k = clamp(Math.min(eyeT * 2.5, (4.2 - eyeT) * 2), 0, 1), ex = C.x - 15, ey = C.y - 13; ctx.save(); ctx.beginPath(); ctx.arc(ex, ey - 3, 9, 0, Math.PI * 2); ctx.clip(); ctx.globalAlpha = k; img('so_eye', ex - 7 + clamp((lad[0] - ex) * .04, -1, 1), ey - 7 + (1 - k) * 8, {}); ctx.restore();
+          ctx.save(); ctx.globalAlpha = k * .5; ctx.strokeStyle = '#e0b080'; ctx.lineWidth = .8; ctx.beginPath(); ctx.ellipse(ex, ey + 1, 9 + Math.sin(t * 4), 6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         }
-        ctx.restore();
-        // the ladle follows the finger
-        if (inp.down && G.state === 'play') { ctx.save(); ctx.strokeStyle = '#c8c0b0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(C.x, C.y); ctx.lineTo(inp.x, inp.y); ctx.stroke(); ctx.restore(); }
-        meter(W / 2 - 40, 262, 80, stir, 'Stirred', { color: GOLD, labelColor: '#e0d2b4', back: true }); // above the napkin
-        if (G.state === 'play') { 
-          if (hush > 0) {
-            rect(0, 86, W, 26, '#0b0907', .75);
-            txt('Hush. Hold quite still.', W / 2, 103, { align: 'center', size: 13, italic: true, color: '#ffd890' });
-            rect(W / 2 - 40, 108, 80 * hush / HUSH, 1.5, GOLD);
-          } else {
-            // which way round, going round
-            ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.globalAlpha = .75; const a0 = t * 2.4 * dir, a1 = a0 + 1.3 * dir;
-            ctx.beginPath(); ctx.arc(C.x, C.y, 74, a0, a1, dir < 0); ctx.stroke();
-            ctx.translate(C.x + Math.cos(a1) * 74, C.y + Math.sin(a1) * 74); ctx.rotate(a1 + (dir > 0 ? Math.PI / 2 : -Math.PI / 2));
-            ctx.fillStyle = GOLD; ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-3, -5); ctx.lineTo(-3, 5); ctx.fill(); ctx.restore();
-            if (G.teach) coach('circle', C.x, C.y, 48);
-          }
+        drawWake(s); if (G.state !== 'intro') drawLadle(s, t);
+        // steam
+        for (let i = 0; i < 5; i++) { const k = (t * .28 + i * .2) % 1; ctx.save(); ctx.globalAlpha = .13 * Math.sin(k * Math.PI); ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.ellipse(C.x - 22 + i * 11 + Math.sin(t + i * 2) * 5, C.y - 18 - k * 46, 6 + k * 7, 4 + k * 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+        drops.forEach(d => rect(d.x, d.y, 1.8, 1.8, s.pic === 'white' ? '#f4ead4' : s.pic === 'pea' ? '#8aa83c' : '#7a4424'));
+        if (play) {
+          // round the edge, how far it is stirred, and which way
+          const a0 = -Math.PI / 2; ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(12,8,5,.55)'; ctx.beginPath(); ctx.arc(C.x, C.y, 60, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = hush > 0 ? '#c04a38' : '#ffd070'; ctx.beginPath(); ctx.arc(C.x, C.y, 60, a0, a0 + dir * Math.PI * 2 * stir, dir < 0); ctx.stroke(); ctx.restore();
+          if (hush <= 0 && !want.length && !over) for (let i = 0; i < 3; i++) { const a = t * 2 * dir + i * Math.PI * 2 / 3; ctx.save(); ctx.translate(C.x + Math.cos(a) * 68, C.y + Math.sin(a) * 68); ctx.rotate(a + dir * Math.PI / 2); ctx.fillStyle = '#ffe6a8'; ctx.strokeStyle = '#2a1a0c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-4, -5.5); ctx.lineTo(-1, 0); ctx.lineTo(-4, 5.5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
+          // the jars
+          rect(0, 258, W, 54, '#120c08', .62);
+          JARS.forEach((n, i) => { const r = jar(i), on = want[0] === n && (want.length === 1 && wantAll.length === 1 || ask < 4 || ask > 9), glow = .5 + .5 * Math.sin(t * 7); if (on) { rect(r.x, r.y - 2, r.w, r.h + 3, '#ffd070', .18 + .25 * glow); ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1.25; ctx.strokeRect(r.x + .5, r.y - 1.5, r.w - 1, r.h + 2); ctx.restore(); } img('so_' + n, r.x + 1.5, r.y + 2 + (on ? -glow * 2 : 0), { a: want.length ? 1 : .7 }); txt(n, r.x + r.w / 2, r.y + 42, { align: 'center', size: 8.5, italic: true, color: on ? '#ffe8b0' : '#e0d2b4' }); });
+          if (want.length) { const gone = wantAll.length - want.length; tag('Put in: ' + wantAll.map((n, i) => i < gone ? '\u2713' : ask < 6 || i === gone && ask > 9 || wantAll.length === 1 ? n : '?').join(',  '), W / 2, 116, { size: 11.5, color: '#ffe0a0' }); if (G.teach) { const i = JARS.indexOf(want[0]); coach('tap', jar(i).x + 16, jar(i).y + 20); } }
+          else if (hush > 0) { const b = .5 + .5 * Math.sin(t * 9); rect(0, 102, W, 20, '#5a140c', .8 + .15 * b); txt('STOP. Do not stir while she speaks.', W / 2, 116, { align: 'center', size: 11, italic: true, color: '#ffe0d0' }); }
+          else if (!over) { tag(dir > 0 ? 'Stir: round and round' : 'Stir the OTHER way', W / 2, 116, { size: 10.5, color: '#ffe0a0' }); if (G.teach) coach('circle', C.x, C.y, 34); }
         }
-      } else if (step === 1) {
-        img('s_fish', FISH.x, FISH.y, { s: 1.3 });
-        if (!fishDone) {
-          // the backbone, dotted where it has not yet come out
-          for (let x = HEAD_X; x <= TAIL_X; x += 6) if ((x - HEAD_X) / (TAIL_X - HEAD_X) > boneX) { rect(x - .5, SPINE_Y - .5, 4.5, 2.5, 'rgba(30,20,10,.5)'); rect(x, SPINE_Y, 3.5, 1.5, `rgba(255,240,200,${.6 + .4 * Math.sin(t * 5 - x * .1)})`); }
-          if (boneX > 0) { const bx = HEAD_X + boneX * (TAIL_X - HEAD_X); rect(HEAD_X, SPINE_Y - 14, bx - HEAD_X, 1.5, '#f4eee0'); for (let x = HEAD_X + 4; x < bx; x += 6) rect(x, SPINE_Y - 18, 1, 9, '#f4eee0'); }
-          if (G.state === 'play' && boneX < .1) coach('drag', HEAD_X, SPINE_Y, TAIL_X, SPINE_Y);
+      } else if (fish()) {
+        const f = fish(), im = IMG[f.pic], len = f.tail - f.head; shade(f.x + im.width / 2, f.y + im.height / 2, im.width / 2, im.height / 2 - 2); img(f.pic, f.x, f.y);
+        const sp = IMG[f.spine], k = f.bw / sp.width, sh = sp.height * k, flip = f.from < 0;
+        if (!drawn) {
+          // the backbone comes up out of the fish behind your finger; the rest of it is still a line in the flesh
+          const x0 = f.from > 0 ? f.head : f.tail, xe = x0 + pull * len * f.from;
+          for (let x = f.head; x < f.tail; x += 5) if ((x - xe) * f.from > 0) { rect(x, f.sy - .5, 3, 1.4, '#fff4d8', .5 + .5 * Math.sin(t * 6 - x * .12 * f.from)); }
+          if (pull > .01) { const lift = 5 + pull * 9, sw = sp.width * pull; ctx.save(); ctx.globalAlpha = .35; ctx.filter = 'brightness(0)'; const dx = f.from > 0 ? f.head : f.tail - sw * k; const sx = f.from > 0 ? 0 : sp.width - sw; ctx.drawImage(sp, sx, 0, sw, sp.height, dx + 2, f.sy - sh / 2 + 3, sw * k, sh); ctx.restore(); ctx.drawImage(sp, sx, 0, sw, sp.height, dx, f.sy - sh / 2 - lift, sw * k, sh); }
+          if (play && !over) { const hx = xe, b = .5 + .5 * Math.sin(t * 6); ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1.5; ctx.globalAlpha = .5 + .5 * b; ctx.beginPath(); ctx.arc(hx, f.sy, 8 + b * 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); tag(f.from > 0 ? 'Hold here, and slide to the tail' : 'This one the other way: tail to head', W / 2, 116, { size: 10.5, color: '#ffe0a0' }); if (pull < .1) coach('drag', x0, f.sy, x0 + len * f.from, f.sy); }
         } else {
-          rect(HEAD_X, 120, TAIL_X - HEAD_X, 1.5, '#f4eee0');
-          for (const b of small) if (!b.got) { ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(.6); rect(-4, -.5, 8, 1.2, '#fbf6ea'); ctx.restore(); }
+          const u = clamp(away * 1.6, 0, 1), y = lerp(f.sy - sh / 2 - 14, 262, ease(u)); shade(W / 2, y + sh / 2, f.bw / 2, 7); img(f.spine, lerp(f.head, W / 2 - f.bw / 2, u), y, { s: k });
+          for (const b of small) {
+            if (b.got) { const q = clamp(b.t * 2.4, 0, 1), px = lerp(b.x0, 34 + b.k * 24, ease(q)), py = lerp(b.y0, 252, ease(q)) - Math.sin(q * Math.PI) * 30; ctx.save(); ctx.translate(px, py); ctx.rotate(b.a + q * 5); img('so_bone' + b.k, -9, -9, { s: .85 }); ctx.restore(); continue; }
+            if (b.dip) { rect(b.x - 3, b.y, 6, 1, '#7a3a34', .4); continue; }
+            const g = Math.max(0, Math.sin(t * 3 + b.k * 1.4)); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a + (f.lively ? Math.sin(t * 9 + b.k) * .14 : 0)); ctx.save(); ctx.globalAlpha = .4; ctx.filter = 'brightness(0)'; img('so_bone' + b.k, -8, -7); ctx.restore(); img('so_bone' + b.k, -9, -9); ctx.restore(); if (g > .85) { rect(b.x - 3, b.y - 6, 7, .8, '#fff'); rect(b.x, b.y - 9, .8, 7, '#fff'); }
+          }
+          if (play && !over) tag(`Tap the small bones: ${small.filter(b => b.got).length} of ${small.length}`, W / 2, 116, { size: 10.5, color: '#ffe0a0' });
         }
       } else {
-        img('s_dish', DISH.x - 42, DISH.y - 42, { s: 1.75 });
-        for (const b of bits) if (b !== held) drawBit(b, t);
-        if (held) drawBit(held, t);
-        if (covered > 0) { const k = Math.min(1, covered * 3); img('s_cloche', DISH.x - 40, lerp(40, DISH.y - 52, k), { s: 1.25 }); }
+        shade(DISH.x, DISH.y, 48, 48); img('so_dish', DISH.x - 49, DISH.y - 48);
+        const one = b => { const q = 1 + Math.sin(t * (b.on ? 7 : 3) + b.ph) * .06; ctx.save(); ctx.globalAlpha = .4; ctx.fillStyle = '#1a0a08'; ctx.beginPath(); ctx.ellipse(b.x + 1, b.y + 7, 11, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); ctx.save(); ctx.translate(b.x, b.y - (b === held ? 5 : 0)); ctx.rotate(Math.sin(t * 1.4 + b.ph) * .25); ctx.scale(q, 2 - q); const im = IMG['so_raw' + b.k]; if (im) ctx.drawImage(im, -im.width / 2, -im.height / 2); ctx.restore(); };
+        for (const b of bits) if (b !== held) one(b); if (held) one(held);
+        if (covered > 0) { const k = easeOut(Math.min(1, covered * 2.6)); img('so_cloche', DISH.x - 56, lerp(10, DISH.y - 66, k)); if (covered > .4 && covered < 2.4 && Math.sin(covered * 26) > .55) img('so_cloche', DISH.x - 56, DISH.y - 67.5); }
         const on = bits.filter(b => b.on).length;
-        if (G.state === 'play' && covered === 0) {
-          tag(on + ' of 5 on the dish', W / 2, 270, { size: 9, sc: true });
-          if (!on && !held) coach('drag', bits[0].x, bits[0].y, DISH.x, DISH.y);
-          if (on === 5 && button({ x: W / 2 - 40, y: 280, w: 80, h: 20 }, 'COVER IT', { pulse: true })) { covered = .01; AU.sfx('clink', .9, .7); }
+        if (play && covered === 0) {
+          tag(on < bits.length ? `Drag it all on to the plate: ${on} of ${bits.length}` : 'Quickly!', W / 2, 116, { size: 10.5, color: '#ffe0a0' }); if (!on && !held) coach('drag', bits[0].x, bits[0].y, DISH.x, DISH.y);
+          if (on === bits.length && button(COVER, 'COVER IT', { pulse: true, size: 12 })) { covered = .01; AU.sfx('clink', .9, .7); grand('Dinner is served.'); }
         }
       }
-      // Mr. Collins dictates
-      if (G.state === 'play') {
-        rect(0, 0, W, 18, '#0b0907', .7);
-        txt(['The soup', 'The fish', 'Something raw'][step], 8, 12, { size: 8, sc: true, color: GOLD });
-        txt('Step ' + (step + 1) + ' of 3', W - 8, 12, { align: 'right', size: 7, sc: true, color: DIM });
-        if (said) bubble('COLLINS', said, 4, H - 64, { w: 164 });
-      }
+      if (G.state === 'intro') return;
+      // Lady Catherine, at the head of the table: when she is speaking there is no mistaking it
+      const talk = speaking('LADYC'), on = talk || hush > 0 || herT > .3, b = .5 + .5 * Math.sin(t * 8);
+      rect(0, 0, W, 98, '#0d0a08', .93); rect(0, 97, W, .8, on ? '#ffd070' : GOLD, .8);
+      ctx.save(); ctx.beginPath(); ctx.rect(6, 19, 72, 76); ctx.clip(); rect(6, 19, 72, 76, on ? '#33201a' : '#17120e'); ctx.filter = on ? 'none' : 'brightness(.62)'; const lim = IMG['port/LADYC_' + (talk || 'rest')] || IMG['port/LADYC']; if (lim) ctx.drawImage(lim, 14, 0, 100, 100, 6, 19 + (talk ? Math.sin(t * 11) * .7 : 0), 76, 76); ctx.restore();
+      ctx.save(); ctx.strokeStyle = on ? '#ffd070' : 'rgba(201,164,106,.5)'; ctx.lineWidth = on ? 1.5 + b : .8; ctx.strokeRect(6.5, 19.5, 71, 75); ctx.restore();
+      if (talk) for (let i = 0; i < 3; i++) { const k = (t * 1.4 + i / 3) % 1; ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.globalAlpha = 1 - k; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(60, 68, 12 + k * 22, -.6, .6); ctx.stroke(); ctx.restore(); }
+      txt('Lady Catherine', 88, 30, { size: 9.5, sc: true, color: on ? '#ffd890' : DIM });
+      if (on && her) wrap('\u201c' + her + '\u201d', 118, { size: 10.5, italic: true }).forEach((l, i) => txt(l, 88, 44 + i * 12.5, { size: 10.5, italic: true, color: '#fff0d4' })); else txt('is waiting for her dinner.', 88, 44, { size: 9.5, italic: true, color: DIM });
+      rect(0, 0, W, 16, '#0b0907', .9); txt(step < SOUPS.length ? soup().name : fish() ? fish().name : 'Something raw', 8, 11, { size: 9, sc: true, color: GOLD });
+      for (let i = 0; i < COURSES; i++) { ctx.save(); ctx.fillStyle = i < step ? '#ffd890' : i === step ? '#fff0d4' : 'rgba(239,228,204,.2)'; ctx.beginPath(); ctx.arc(136 + i * 9, 8, i === step ? 3.2 : 2.6, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+      if (play && said) bubble('COLLINS', said, 6, 322, { w: 168 });
     }
   };
+  const COVER = { x: W / 2 - 52, y: 282, w: 104, h: 26 };
   return MiniGame(cfg, onWin);
 };

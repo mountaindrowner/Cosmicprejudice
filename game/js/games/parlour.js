@@ -128,12 +128,12 @@ GAMES.parlour = onWin => {
         const hit = diffs.find(d => !found[d] && on(d));
         if (hit) {
           found[hit] = true; const n = diffs.filter(d => found[d]).length, r = KINDS[hit].r;
-          AU.sfx('ui_good', .5, .9 + n * .1); if (hit === 'figure' || hit === 'window') { AU.sfx('whisper', .8); shake(1, .3); }
+          AU.sfx('good', .5, .9 + n * .1); if (hit === 'figure' || hit === 'window') { AU.sfx('whisper', .8); shake(1, .3); }
           burst(r.x + r.w / 2, PANE[1].y + r.y + r.h / 2, 10); pop(KINDS[hit].say, W / 2, PANE[1].y - 6, GOLD);
           if (n === diffs.length) { round++; turning = 1.3; AU.sfx('creakstep', .4, 1.2); }
         } else if (diffs.some(d => found[d] && on(d))) { /* already found: nothing to add */ }
         else if (pi === 1 && near > 0 && on('figure')) pop('Better not to encourage it.', W / 2, PANE[1].y - 6, INK);
-        else { misses++; AU.sfx('ui_bad', .4); nearT += 2.5; flashT = .5; flashR = { x: lx - 8, y: PANE[pi].y + ly - 8 }; pop('That is just as it was.', W / 2, PANE[1].y - 6, '#d8a080'); }
+        else { misses++; AU.sfx('wrong', .4); nearT += 2.5; flashT = .5; flashR = { x: lx - 8, y: PANE[pi].y + ly - 8 }; pop('That is just as it was.', W / 2, PANE[1].y - 6, '#d8a080'); }
       } else {
         // the door: drag it shut, gently, and do not stop
         if (inp.tap || !holding || bangT > 0) lastX = inp.x; // a finger already down when the door appears, or still moving after a bang, starts from where it is

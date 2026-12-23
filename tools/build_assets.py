@@ -24,6 +24,9 @@ scenes += ["run_" + n for n in ("eliz", "ground", "sky", "house", "rail", "rail2
            "bush0", "bush1", "reeds0", "reeds1", "reedarm", "willow", "elm", "gent", "hat", "hand", "scare", "scaref", "shadow", "gateL", "gateR", "eye")]
 # The Sash (made by make_sash.py)
 scenes += ["sash_" + n for n in ("frame", "upper", "lower", "sky", "elm", "lawn", "darcy", "eliz", "root", "plate", "lever", "keeper", "handle", "close2", "prints", "mist")]
+# the company, at five sizes (made by make_cast.py), and the kitchen, card-table and night-house props (made by make_props.py)
+made = ["cast_%d" % n for n in (36, 44, 52, 62, 80)] + [os.path.basename(f)[:-4] for g in ("so_", "lu_", "mm_", "hs_", "mc_", "tb_") for f in sorted(glob.glob(os.path.join(G, "img", g + "*.png")))]
+made = [m for m in made if m not in scenes and os.path.exists(os.path.join(G, "img", m + ".png"))]
 for s in scenes:
     src = os.path.join(A, "art", s + ".png") if s != "longbourn_breakfast" else os.path.join(A, "style_anchor.png")
     cp(src, os.path.join(G, "img", s + ".png"))
@@ -79,6 +82,7 @@ for m in music:
 sfx = [os.path.basename(f)[:-4] for f in glob.glob(os.path.join(A, "sfx/*.wav"))]
 for s in sfx:
     enc(os.path.join(A, "sfx", s + ".wav"), os.path.join(G, "sfx", s + ".mp3"), ["-ac", "1", "-b:a", "80k"])
+scenes += made
 data = {"script": S, "vo": vo, "scenes": scenes, "sprites": list(sprites),
         "ports": ports, "music": sorted(music), "sfx": sorted(sfx)}
 open(os.path.join(R, "game/js/data.js"), "w").write("window.DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")

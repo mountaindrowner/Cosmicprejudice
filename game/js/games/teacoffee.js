@@ -77,7 +77,7 @@ GAMES.teacoffee = onWin => {
             AU.sfx(it.k === 'tea' || it.k === 'coffee' ? 'pour' : 'clink', .8, .94 + Math.min(streak, 8) * .03);
             const r = trayRect(i); burst(r.x + r.w / 2, r.y + 12, 7);
             pop(streak === 5 ? 'How well you manage, Lizzy.' : streak === 9 ? 'Even Mrs. Bennet had nothing to add.' : 'Thank you.', W / 2, slots[a.slot].y + 20, GOLD); }
-          else { G.composure -= .08; streak = 0; AU.sfx('ui_bad', .5); pop('Not that, Lizzy!', W / 2, 160, '#d08a70'); }
+          else { G.composure -= .08; streak = 0; AU.sfx('wrong', .5); pop('Not that, Lizzy!', W / 2, 160, '#d08a70'); }
         }
       });
       if (tapIn(UNDER)) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; }

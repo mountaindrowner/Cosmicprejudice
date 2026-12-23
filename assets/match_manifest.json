@@ -1,0 +1,15 @@
+{ "style_image": "assets/raw/art/t_officer_0.png", "prefix": "detailed pixel art bust portrait, head and shoulders filling the picture, facing forward, plain dark brown background, Regency England 1812,",
+  "items": [
+  {"id":"mm_m0","w":64,"h":64,"seed":31,"desc":"a thin earnest young curate with mousy hair, plain black coat, white bands at the neck"},
+  {"id":"mm_m1","w":64,"h":64,"seed":32,"desc":"a cheerful young militia officer with brown hair, scarlet coat, gold epaulettes"},
+  {"id":"mm_m2","w":64,"h":64,"seed":33,"desc":"a balding attorney with small round spectacles, dark brown coat, white cravat"},
+  {"id":"mm_m3","w":64,"h":64,"seed":34,"desc":"a ruddy country squire with grey side whiskers, green coat, laughing"},
+  {"id":"mm_m4","w":64,"h":64,"seed":35,"desc":"an elegant baronet with silver hair, purple velvet coat, star medal"},
+  {"id":"mm_f0","w":64,"h":64,"seed":36,"desc":"a plain sweet young woman in a simple grey dress and white mob cap"},
+  {"id":"mm_f1","w":64,"h":64,"seed":37,"desc":"a merry young woman with brown curls, red ribbon, white muslin dress"},
+  {"id":"mm_f2","w":64,"h":64,"seed":38,"desc":"a neat young woman with black hair, brown silk dress, lace collar"},
+  {"id":"mm_f3","w":64,"h":64,"seed":39,"desc":"a rosy country young lady with red hair, green riding habit and small hat"},
+  {"id":"mm_f4","w":64,"h":64,"seed":40,"desc":"an elegant young lady with fair hair, purple gown, pearl necklace, tiara"},
+  {"id":"mm_f5","w":64,"h":64,"seed":41,"desc":"a magnificent heiress with dark hair, gold satin gown, diamonds, tall white feather"},
+  {"id":"mm_f6","w":64,"h":64,"seed":42,"desc":"a proud duchess-like young lady with black hair, midnight blue gown, diamond tiara"}
+  ]}

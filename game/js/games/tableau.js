@@ -1,179 +1,122 @@
 // Chapter 2: The Harrington Tableau. Elizabeth relates the adventure afterwards, with great spirit.
-// Look: tap what you remember in the frozen moment. Tell: fill in her account with what you found.
+// Look: tap the people in the frozen moment, and each gives her a word. Tell: put the words into the gaps in her account.
 'use strict';
 GAMES.tableau = onWin => {
-  // things in the picture. word: what it gives; key: needed for the account
+  // how tall a gentleman is at that place on the floor: the room's own chairs are 15 high at the far wall, and 36 at the near tables
+  const tall = y => 28 + 37 * clamp((y - 150) / 140, 0, 1);
+  // things in the picture. word: what it gives her; key: needed for the account; who, and which way they are turned; x, y: where the feet are
   const SPOTS = [
-    { id: 'hole', word: 'foot', key: true, x: 118, y: 168, w: 32, h: 54, spr: 's_harrington', s: .56, label: 'Mr. Harrington' },
-    { id: 'partner', word: 'partner', key: true, x: 150, y: 150, w: 30, h: 56, spr: 's_partner', s: .56, label: 'his partner' },
-    { id: 'sirw', word: 'Sir William', key: true, x: 82, y: 138, w: 32, h: 56, spr: 's_sirw', s: .56, label: 'Sir William' },
-    { id: 'footmen', word: 'carpet', key: true, x: 72, y: 230, w: 60, h: 38, spr: 's_footmen', s: .62, label: 'two footmen' },
-    { id: 'long', word: 'card-tables', key: true, x: 14, y: 178, w: 38, h: 46, spr: 's_mrslong', s: .58, label: 'Mrs. Long' },
-    { id: 'darcy', word: 'tolerable', key: true, x: 178, y: 104, w: 30, h: 56, spr: 's_darcy', s: .56, label: 'Mr. Darcy' },
-    { id: 'hand', word: 'hand', key: true, x: 128, y: 212, w: 24, h: 16, label: 'a hand, uninvited' },
-    { id: 'bingley', word: 'twice', key: false, x: 124, y: 96, w: 30, h: 56, spr: 's_bingley', s: .52, label: 'Mr. Bingley' },
-    { id: 'eliz', word: 'Elizabeth', key: false, x: 176, y: 196, w: 32, h: 50, spr: 'eliz_seated', s: .5, label: 'herself' },
+    { id: 'hole', word: 'foot', key: true, x: 123, y: 262, label: 'Mr. Harrington, through the floor', spr: 'tb_fall', w: 46, h: 46 },
+    { id: 'partner', word: 'partner', key: true, x: 161, y: 247, who: 'partner', dir: 'W', label: 'His partner. She let go.' },
+    { id: 'sirw', word: 'Sir William', key: true, x: 80, y: 238, who: 'sirw', dir: 'SE', label: 'Sir William, delighted' },
+    { id: 'footmen', word: 'carpet', key: true, x: 77, y: 312, label: 'Two footmen, with a carpet', w: 92, h: 66, group: true },
+    { id: 'long', word: 'card-tables', key: true, x: 53, y: 216, who: 'lady3c', dir: 'SW', label: 'Mrs. Long, at the card-tables' },
+    { id: 'darcy', word: 'tolerable', key: true, x: 160, y: 205, who: 'darcy', dir: 'SE', label: 'Mr. Darcy, who had been speaking of her' },
+    { id: 'hand', word: 'hand', key: true, x: 155, y: 284, label: 'A hand. Nobody had asked for it.', spr: 'tb_hand', w: 14, h: 22 },
+    { id: 'bingley', word: 'twice', x: 126, y: 198, who: 'bingley', dir: 'W', label: 'Mr. Bingley, dancing with Jane again' },
+    { id: 'jane', word: 'twice', x: 107, y: 197, who: 'jane', dir: 'E', label: 'Jane, dancing with Mr. Bingley again' },
+    { id: 'eliz', word: 'Elizabeth', x: 189, y: 262, who: 'eliz', dir: 'W', label: 'Elizabeth herself' },
   ];
-  // proportions: a figure's height follows how far down the floor its feet are (the back wall is small, the front large)
-  // VIS: each sprite's visible height in pixels; seated figures stand about three-quarters as tall
-  const VIS = { s_harrington: 75, s_partner: 94, s_sirw: 70, s_footmen: 47 / .9, s_mrslong: 69 / .75, s_darcy: 93 / 1.06, s_bingley: 77, eliz_seated: 73 / .75 };
-  const tall = y => 40 + 11 * clamp((y - 150) / 110, 0, 1);
-  for (const sp of SPOTS) {
-    if (!sp.spr || !VIS[sp.spr]) continue;
-    const cx = sp.x + sp.w / 2, by = sp.y + sp.h;
-    sp.s = tall(by) / VIS[sp.spr];
-    const h = sp.s * (sp.spr === 's_mrslong' || sp.spr === 'eliz_seated' ? VIS[sp.spr] * .75 : sp.spr === 's_darcy' ? VIS[sp.spr] * 1.06 : VIS[sp.spr]);
-    const w = Math.max(28, (sp.spr === 's_footmen' ? 80 : 42) * sp.s);
-    sp.x = cx - w / 2; sp.w = w; sp.y = by - h; sp.h = h;
-  }
-  // the account; [word] is a blank
+  // the rest of the company, a good way off, holding quite still
+  const OTHERS = [['lady1', 74, 172, 'E'], ['gent1', 86, 172, 'W'], ['lady4', 100, 168, 'E'], ['officer', 113, 168, 'W'], ['lydia', 128, 172, 'SW'], ['gent2', 140, 178, 'SW']];
+  for (const s of SPOTS) if (s.who) { s.h = Guests.height(s.who, tall(s.y)); s.w = tall(s.y) * .46; }
+  // where a finger counts as being on it
+  const area = s => ({ x: s.x - s.w / 2, y: s.y - s.h, w: s.w, h: s.h }), mid = s => [s.x, s.y - s.h * .55];
+  // the account; [word] is a gap
   const ACCOUNT = 'In the second set, Mr. Harrington put his [foot] through the floor. His [partner] had the presence of mind to let go his hand. [Sir William] supplied his place. A [carpet] was brought, and the [card-tables] had to be moved. Something put out a [hand] from beneath it. And Mr. Darcy thought me [tolerable].';
   // what the family says when she puts the wrong word in; the wrong word stands in the gap long enough to be enjoyed
   const HECKLES = [['MRSB', 'No, no, Lizzy, you are telling it all wrong!'], ['KITTY', 'That is not how Lydia tells it.'], ['MRB', 'I like it better that way. Pray go on.']];
-  let wrongs = 0, heckle = null;
-  let phase = 'look', found = {}, chips = [], toks = [], blanks = [], cur = 0, wrongT = 0, wrongChip = -1, lookT = 0, tellT = 0, lastLabel = null;
+  let wrongs = 0, heckle = null, phase = 'look', found = {}, chips = [], toks = [], blanks = [], cur = 0, wrongT = 0, wrongChip = -1, lookT = 0, quiet = 0, last = null, doneT = 0;
 
   function layout() {
-    toks = []; blanks = [];
-    const o = { size: 9.5, italic: true };
-    const parts = ACCOUNT.match(/\[[^\]]+\]|[^\s\[]+/g);
-    let x = 22, y = 0, line = 0; const maxX = W - 22;
-    for (const p of parts) {
-      const blank = p.startsWith('[');
-      const word = blank ? p.slice(1, -1) : p;
-      const w = blank ? Math.max(40, measure(word, o) + 10) : measure(word, o);
-      if (x + w > maxX && x > 22) { x = 22; line++; }
-      const tk = { word, blank, x, line, w };
-      toks.push(tk); if (blank) blanks.push(tk);
-      x += w + measure(' ', o);
+    toks = []; blanks = []; const o = { size: 10, italic: true }, maxX = W - 20; let x = 20, line = 0;
+    for (const p of ACCOUNT.match(/\[[^\]]+\][.,]?|[^\s\[]+/g)) {
+      const m = p.match(/^\[([^\]]+)\]([.,]?)$/), word = m ? m[1] : p, w = m ? Math.max(42, measure(word, o) + 10) : measure(word, o), end = m ? m[2] : '';
+      if (x + w + (end ? 3 : 0) > maxX && x > 20) { x = 20; line++; }
+      const tk = { word, blank: !!m, x, line, w }; toks.push(tk); if (m) blanks.push(tk); x += w;
+      if (end) { toks.push({ word: end, x: x + .5, line, w: 3 }); x += 3; } x += measure(' ', o);
     }
   }
-  function drawSpot(sp, t) {
-    if (sp.spr && IMG[sp.spr]) {
-      const im = IMG[sp.spr], w = im.width * sp.s, h = im.height * sp.s;
-      const cx = sp.x + sp.w / 2, by = sp.y + sp.h;
-      img(sp.spr, cx - w / 2, by - h, { s: sp.s });
-    }
-    if (sp.id === 'hand') {
-      // pale fingers at the broken edge of the floor
-      const a = .55 + .25 * Math.sin(t * 1.7);
-      ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#d8c8b0';
-      for (let f = 0; f < 4; f++) { ctx.beginPath(); ctx.ellipse(sp.x + 6 + f * 3.2, sp.y + 6 + (f % 2) * 1.2, 1.1, 3.2, -.2 + f * .12, 0, Math.PI * 2); ctx.fill(); }
-      ctx.restore();
-    }
+  function drawSpot(s, t) {
+    if (s.who) return Guests.draw(s.who, s.x, s.y, { tall: tall(s.y), dir: s.dir });
+    if (s.id === 'hand') { const k = .5 + .5 * Math.sin(t * .9); ctx.save(); ctx.fillStyle = '#0a0503'; ctx.beginPath(); ctx.ellipse(s.x, s.y - 2.5, 8, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.rect(s.x - 10, s.y - 30, 20, 28.5); ctx.clip(); img('tb_hand', s.x - 7, s.y - 21 + k * 2, { w: 14, h: 22 }); ctx.restore(); return; }
+    if (s.spr) return img(s.spr, s.x - s.w / 2, s.y - s.h + 6);
+    // the footmen, one at each end of it
+    Guests.draw('footman', s.x - 27, s.y - 4, { tall: tall(300), dir: 'E' }); Guests.draw('footman', s.x + 27, s.y - 4, { tall: tall(300), dir: 'W' }); img('tb_roll', s.x - 24, s.y - 37, { w: 48, h: 28 });
   }
 
   const cfg = {
     id: 'tableau', title: "Elizabeth's Account", music: 'cards', amb: 'murmur',
-    tips: ['The moment the floor gave way, held still. First, LOOK: tap the people and things you remember.',
-      'Then TELL it: fill in Elizabeth\'s account by tapping the words you found, in order.'],
+    tips: ['The floor has just given way at the ball. Elizabeth means to tell everybody about it.',
+      'FIRST: tap each person in the picture. Each gives her a word.', 'THEN: put the words into the gaps in her story.'],
     winText: 'She related the adventure with great spirit, and nobody thought of asking what had become of Mr. Harrington.',
-    composureBar: false,
+    composureBar: false, pauseAt: [W - 15, 3],
     score: { hi: false, marks: [3, 0], how: 'tell it through without one wrong word.',
       get: () => ({ v: wrongs, text: wrongs ? `Told with ${wrongs} thing${wrongs > 1 ? 's' : ''} misremembered` : 'Told without one wrong word' }) },
-    init(G) { G.dbg = () => ({ wrongT, phase, found, chips, cur, SPOTS, blanks, toks }); },
+    init(G) { G.dbg = () => ({ wrongT, phase, found, chips, cur, SPOTS: SPOTS.map(s => ({ ...s, ...area(s), mid: mid(s) })), blanks, toks, chipAt: chips.map((_, i) => { const r = chipRect(i); return [r.x + r.w / 2, r.y + r.h / 2]; }), TELL: [BTN_TELL.x + BTN_TELL.w / 2, BTN_TELL.y + BTN_TELL.h / 2] }); },
     update(G, dt) {
-      if (!toks.length) layout();
-      wrongT = Math.max(0, wrongT - dt); if (heckle && (heckle.t += dt) > 3.4) heckle = null;
+      if (!toks.length) layout(); wrongT = Math.max(0, wrongT - dt); if (heckle && (heckle.t += dt) > 3.4) heckle = null; if (last) last.t += dt;
       if (phase === 'look') {
-        lookT += dt;
-        if (tapped()) {
-          // smallest spot under the finger wins
-          const hit = SPOTS.filter(s => inRect(inp.x, inp.y, { x: s.x - 4, y: s.y - 4, w: s.w + 8, h: s.h + 8 })).sort((a, b) => a.w * a.h - b.w * b.h)[0];
-          if (hit && !found[hit.id]) {
-            found[hit.id] = true; chips.push(hit.word); G.learned(); AU.sfx('quill', .6, .9 + chips.length * .03); burst(hit.x + hit.w / 2, hit.y + hit.h / 2, 8); lastLabel = { sp: hit, t: 0 };
-            if (hit.id === 'hand') { AU.sfx('knock1', .5); shake(.6, .2); }
-          } else if (hit) lastLabel = { sp: hit, t: 0 };
-          else if (inp.y > 50) pop(pick(['Only the floor.', 'She does not recall that.', 'Nothing there worth telling.']), inp.x, inp.y - 6, INK);
-        }
-        if (lastLabel) lastLabel.t += dt;
+        lookT += dt; quiet += dt; if (!tapped()) return;
         const keys = SPOTS.filter(s => s.key).every(s => found[s.id]);
-        if (keys && inp.tap && inRect(inp.x, inp.y, BTN_TELL) && tapped()) { phase = 'tell'; AU.sfx('page', .8); chips.sort(() => Math.random() - .5); }
-      } else {
-        tellT += dt;
-        if (tapped() && wrongT <= 0) {
-          chips.forEach((c, i) => {
-            const r = chipRect(i);
-            if (!inRect(inp.x, inp.y, r) || c === null) return;
-            const want = blanks[cur].word;
-            if (c === want) {
-              blanks[cur].filled = true; chips[i] = null; cur++; AU.sfx('quill', .9, .9 + cur * .05); burst(blanks[cur - 1].x + 20, 64 + blanks[cur - 1].line * 14, 7);
-              if (cur >= blanks.length) { AU.sfx('laugh', .5); G.win(); }
-            } else {
-              wrongT = 1.3; wrongChip = i; const h = HECKLES[wrongs++ % HECKLES.length]; heckle = { who: h[0], text: h[1], t: 0 };
-              AU.sfx('ui_bad', .5); sayLine(h[1]);
-            }
-          });
-        }
-      }
+        if (keys && inRect(inp.x, inp.y, grow(BTN_TELL, 4))) { phase = 'tell'; AU.sfx('page', .8); chips.sort(() => Math.random() - .5); clearPops(); return; }
+        // whoever is nearest under the finger
+        const hit = SPOTS.filter(s => inRect(inp.x, inp.y, grow(area(s), 4))).sort((a, b) => Math.hypot(inp.x - a.x, inp.y - mid(a)[1]) - Math.hypot(inp.x - b.x, inp.y - mid(b)[1]))[0];
+        if (hit && !found[hit.id]) {
+          found[hit.id] = true; quiet = 0; const isNew = !chips.includes(hit.word); if (isNew) chips.push(hit.word); G.learned(); last = { s: hit, t: 0 };
+          cheer('', mid(hit)[0], mid(hit)[1], hit.key ? SPOTS.filter(s => s.key && found[s.id]).length - 1 : 0); if (hit.id === 'hand') { AU.sfx('knock1', .6); shake(.6, .2); }
+          if (hit.key && SPOTS.filter(s => s.key).every(s => found[s.id])) G.after(.7, () => { last = null; grand('She has it all.', 'Now to tell it.'); });
+        } else if (hit) last = { s: hit, t: 0 };
+        else if (inp.y > 50 && inp.y < 330) pop(pick(['Only the floor.', 'She does not recall that.', 'Nothing there worth telling.']), inp.x, inp.y - 6, INK);
+      } else if (cur >= blanks.length) { doneT += dt; if (doneT > 1 && G.state === 'play') { AU.sfx('laugh', .5); G.win(); } }
+      else if (tapped() && wrongT <= 0) chips.forEach((c, i) => {
+        if (c === null || !inRect(inp.x, inp.y, chipRect(i)) || cur >= blanks.length || wrongT > 0) return;
+        const b = blanks[cur]; if (c === b.word) { b.filled = true; b.t = TIME; chips[i] = null; cheer('', b.x + b.w / 2, TY + b.line * LH - 3, cur++); }
+        else { wrongT = 1.3; wrongChip = i; const h = HECKLES[wrongs++ % HECKLES.length]; heckle = { who: h[0], text: h[1], t: 0 }; oops('', inp.x, inp.y); sayLine(h[1]); }
+      });
     },
     draw(G) {
-      const t = G.t + (G.state === 'intro' ? G.st : 0);
-      if (!toks.length) layout();
-      // the frozen moment
-      const im = Live.get('ballroom_top', t * .2);
-      if (im) ctx.drawImage(im, 0, 0, W, H);
-      candleLight(null);
-      const byY = SPOTS.slice().sort((a, b) => (a.y + a.h) - (b.y + b.h));
-      for (const sp of byY) drawSpot(sp, t);
+      const t = G.t + (G.state === 'intro' ? G.st : 0); if (!toks.length) layout();
+      const im = Live.get('ballroom_top', t * .2); if (im) ctx.drawImage(im, 0, 0, W, H);
+      const all = OTHERS.map(o => ({ y: o[2], d: () => Guests.draw(o[0], o[1], o[2], { tall: tall(o[2]), dir: o[3] }) })).concat(SPOTS.map(s => ({ y: s.id === 'hole' ? 244 : s.y, d: () => drawSpot(s, t) })));
+      all.sort((a, b) => a.y - b.y).forEach(o => o.d());
       // a held breath: everything slightly sepia
-      ctx.save(); ctx.globalCompositeOperation = 'color'; rect(0, 0, W, H, '#8a6a40', .25); ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = 'color'; rect(0, 0, W, H, '#8a6a40', .16); ctx.restore();
       if (phase === 'look') {
-        // found marks
-        for (const sp of SPOTS) if (found[sp.id]) {
-          ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = .7; ctx.globalAlpha = .8;
-          ctx.beginPath(); ctx.arc(sp.x + sp.w / 2, sp.y - 3, 2.5, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-        } else if (lookT > 18) {
-          const a = .25 + .25 * Math.sin(t * 4);
-          ctx.save(); ctx.strokeStyle = `rgba(239,228,204,${a})`; ctx.lineWidth = .6; ctx.strokeRect(sp.x - 2, sp.y - 2, sp.w + 4, sp.h + 4); ctx.restore();
+        for (const s of SPOTS) {
+          const [mx, my] = mid(s), y = s.y - s.h - 4;
+          if (found[s.id]) txt('\u2713', s.x, y, { align: 'center', size: 10, color: '#ffe0a0', halo: true });
+          else if (s.key && G.state === 'play') { const k = quiet > 7 ? .5 + .5 * Math.sin(t * 5) : .32 + .2 * Math.sin(t * 2.4 + s.x); ctx.save(); ctx.globalAlpha = k; ctx.strokeStyle = '#ffe6b0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(s.x, s.y - (s.group ? 5 : s.spr === 'tb_fall' ? 14 : 1), s.w * .52, 4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
         }
-        if (lastLabel && lastLabel.t < 1.6) {
-          const sp = lastLabel.sp, a = clamp(1.6 - lastLabel.t, 0, 1);
-          const lab = sp.label + (found[sp.id] && sp.label !== sp.word ? ': \u201c' + sp.word + '\u201d' : '');
-          const w = measure(lab, { size: 8, italic: true }) + 10;
-          const lx = clamp(sp.x + sp.w / 2 - w / 2, 4, W - w - 4), ly = Math.max(46, sp.y - 16);
-          box(lx, ly - 9, w, 13, { a });
-          txt(lab, lx + 5, ly + 1, { size: 8, italic: true, a });
+        if (last && last.t < 2.6) {
+          const s = last.s, a = clamp(Math.min(last.t * 8, (2.6 - last.t) * 3), 0, 1), w = Math.max(measure(s.label, { size: 9, italic: true }), 60) + 14, x = clamp(s.x - w / 2, 4, W - w - 4), y = Math.max(50, s.y - s.h - 38);
+          box(x, y, w, 28, { a }); txt(s.label, x + w / 2, y + 11, { align: 'center', size: 9, italic: true, a }); txt('\u201c' + s.word + '\u201d', x + w / 2, y + 23, { align: 'center', size: 11, italic: true, color: '#ffe0a0', a });
         }
         if (G.state === 'play') {
-          rect(0, 0, W, 44, '#0b0907', .8);
-          const nk = SPOTS.filter(s => s.key && found[s.id]).length, tot = SPOTS.filter(s => s.key).length;
-          txt('Look. What does she remember?', 8, 15, { size: 9, italic: true, color: INK });
-          txt(`${nk} of ${tot} remembered`, 8, 30, { size: 7.5, sc: true, color: nk >= tot ? GOLD : '#d0c2a4' });
-          // chips so far
-          let cx = 100;
-          for (const c of chips) { const w = measure(c, { size: 7 }) + 8; if (cx + w > W - 4) break; rect(cx, 23, w, 11, 'rgba(201,164,106,.18)'); txt(c, cx + 4, 31, { size: 7, color: INK }); cx += w + 3; }
-          if (G.teach && G.t > 1) { const sp = SPOTS.find(s => s.id === 'hole'); coach('tap', sp.x + sp.w / 2, sp.y + sp.h / 2); }
-          if (nk >= tot) button(BTN_TELL, 'Tell it', { pulse: true, size: 10 });
+          const nk = SPOTS.filter(s => s.key && found[s.id]).length, tot = SPOTS.filter(s => s.key).length; rect(0, 0, W, 36, '#0b0907', .84);
+          txt(nk < tot ? 'Tap each person to see what Elizabeth remembers' : 'She has every word she needs', 8, 13, { size: 8.6, italic: true, color: '#ffe8c0' });
+          for (let i = 0; i < tot; i++) { ctx.save(); ctx.fillStyle = i < nk ? '#ffd890' : 'rgba(239,228,204,.2)'; ctx.beginPath(); ctx.arc(12 + i * 11, 25, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } txt(`${nk} of ${tot}`, 14 + tot * 11, 28, { size: 8, sc: true, color: nk >= tot ? '#ffd890' : '#d0c2a4' });
+          if (G.teach && G.t > .8) coach('tap', SPOTS[0].x, SPOTS[0].y - 26);
+          if (nk >= tot) button(BTN_TELL, 'TELL THE STORY', { pulse: true, size: 11 });
         }
-      } else {
-        // the account, on paper over the dimmed picture
-        rect(0, 0, W, H, '#0b0907', .55);
-        const PY = 58, LH = 14;
-        const nLines = toks[toks.length - 1].line + 1;
-        paper(10, PY - 22, W - 20, nLines * LH + 32);
-        txt("Elizabeth's account", W / 2, PY - 8, { align: 'center', size: 9, sc: true, color: '#5a3a1a', shadow: false });
-        for (const tk of toks) {
-          const y = PY + 10 + tk.line * LH;
-          if (!tk.blank) { txt(tk.word, tk.x, y, { size: 9.5, italic: true, color: '#24160a', shadow: false }); continue; }
-          const isCur = blanks[cur] === tk;
-          if (tk.filled) txt(tk.word, tk.x + 5, y, { size: 9.5, italic: true, color: '#7a4a10', shadow: false });
-          rect(tk.x, y + 2, tk.w, .8, isCur ? '#a0602a' : '#5a3a1a');
-          if (isCur && wrongT > 0) { txt(chips[wrongChip], tk.x + tk.w / 2, y, { align: 'center', size: 9.5, italic: true, color: '#b03020', shadow: false }); rect(tk.x + 3, y - 3.5, tk.w - 6, .8, '#b03020', clamp(1 - wrongT, 0, 1)); }
-          else if (isCur) rect(tk.x, y - 9, tk.w, 13, '#c9a46a', .25 + .15 * Math.sin(t * 5));
-        }
-        // the words she found
-        txt('Tap the word that goes in the gap', W / 2, 228, { align: 'center', size: 8.5, italic: true, color: INK });
-        if (heckle) bubble(heckle.who, heckle.text, 14, 328, { w: 138, a: clamp(Math.min(heckle.t * 5, (3.4 - heckle.t) * 3), 0, 1) });
-        chips.forEach((c, i) => {
-          if (c === null) return;
-          const r = chipRect(i), shakeX = wrongChip === i && wrongT > .8 ? Math.sin(wrongT * 40) * 2 : 0;
-          button({ x: r.x + shakeX, y: r.y, w: r.w, h: r.h }, c, { size: 9, sc: false });
-        });
+        return;
       }
+      // the account, on paper over the dimmed picture
+      rect(0, 0, W, H, '#0b0907', .6); const n = toks[toks.length - 1].line + 1; paper(8, TY - 34, W - 16, n * LH + 40);
+      txt("Elizabeth's Account", W / 2, TY - 18, { align: 'center', size: 11, sc: true, color: '#5a3a1a', shadow: false });
+      for (const k of toks) {
+        const y = TY + k.line * LH; if (!k.blank) { txt(k.word, k.x, y, { size: 10, italic: true, color: '#24160a', shadow: false }); continue; }
+        const now = blanks[cur] === k; rect(k.x, y + 2.5, k.w, 1, now ? '#a0602a' : '#5a3a1a');
+        if (k.filled) { const g = clamp(1 - (TIME - k.t) * 1.2, 0, 1); if (g > 0) rect(k.x, y - 9.5, k.w, 13, '#ffd070', g * .8); txt(k.word, k.x + k.w / 2, y, { align: 'center', size: 10, italic: true, color: '#8a3a10', shadow: false }); }
+        else if (now && wrongT > 0) { txt(chips[wrongChip], k.x + k.w / 2, y, { align: 'center', size: 10, italic: true, color: '#b03020', shadow: false }); rect(k.x - 2, y - 3.5, k.w + 4, 1, '#b03020', clamp(1 - wrongT, 0, 1)); }
+        else if (now) { rect(k.x, y - 9.5, k.w, 13, '#e0a040', .35 + .25 * Math.sin(t * 5)); txt('?', k.x + k.w / 2, y, { align: 'center', size: 10, italic: true, color: '#7a4a10', shadow: false }); }
+      }
+      if (G.state === 'play' && cur < blanks.length) txt('Which word goes in the glowing gap?', W / 2, CY - 8, { align: 'center', size: 10, italic: true, color: '#ffe8c0', halo: true });
+      chips.forEach((c, i) => { if (c === null) return; const r = chipRect(i), sx = wrongChip === i && wrongT > .8 ? Math.sin(wrongT * 40) * 2 : 0; button({ ...r, x: r.x + sx }, c, { size: 10, sc: false }); });
+      if (heckle) bubble(heckle.who, heckle.text, 14, 346, { w: 152, a: clamp(Math.min(heckle.t * 5, (3.4 - heckle.t) * 3), 0, 1) });
     }
   };
-  const BTN_TELL = { x: W - 70, y: 4, w: 62, h: 16 };
-  function chipRect(i) { const col = i % 3, row = Math.floor(i / 3); return { x: 10 + col * 66, y: 240 + row * 26, w: 62, h: 20 }; }
+  const TY = 52, LH = 15.5, CY = 256, BTN_TELL = { x: W / 2 - 62, y: 342, w: 124, h: 26 };
+  function chipRect(i) { const col = i % 3, row = Math.floor(i / 3); return { x: 8 + col * 67.5, y: CY + row * 28, w: 65, h: 24 }; }
   return MiniGame(cfg, onWin);
 };
