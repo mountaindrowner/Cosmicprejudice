@@ -1,0 +1,56 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art,",
+ "items": [
+  {
+   "id": "x_hens",
+   "desc": "a small parsonage hen-yard at grey dawn seen from behind a flock of hens, about twenty plump brown and white hens standing perfectly still in three straight orderly rows like a congregation in church, every hen seen from behind, all facing away from us toward a very large pale country mansion far off across a misty park, one tall window of the mansion faintly lit, low wooden fence, damp grass, the hens and the mansion all in the upper two thirds, plain grass in the lower third, quiet, no people, nothing cut off",
+   "seed": 11,
+   "w": 216,
+   "h": 384
+  },
+  {
+   "id": "x_hens2",
+   "desc": "a small parsonage hen-yard at grey dawn seen from behind a flock of hens, about twenty plump brown and white hens standing perfectly still in three straight orderly rows like a congregation in church, every hen seen from behind, all facing away from us toward a very large pale country mansion far off across a misty park, one tall window of the mansion faintly lit, low wooden fence, damp grass, the hens and the mansion all in the upper two thirds, plain grass in the lower third, quiet, no people, nothing cut off",
+   "seed": 29,
+   "w": 216,
+   "h": 384
+  },
+  {
+   "id": "i_silk",
+   "desc": "close view down onto a Regency work table by window light, a woman's two hands in plain long sleeves sewing a dull grey silk ribbon sash onto a folded cream muslin gown, needle and thread, small scissors, a pincushion, a glass tumbler of water standing beside the gown, the ribbon lying broad and flat across the middle of the picture, hands correct with five fingers each, subject in the upper two thirds, no face",
+   "seed": 5,
+   "w": 216,
+   "h": 384
+  },
+  {
+   "id": "i_silk2",
+   "desc": "close view down onto a Regency work table by window light, a woman's two hands in plain long sleeves sewing a dull grey silk ribbon sash onto a folded cream muslin gown, needle and thread, small scissors, a pincushion, a glass tumbler of water standing beside the gown, the ribbon lying broad and flat across the middle of the picture, hands correct with five fingers each, subject in the upper two thirds, no face",
+   "seed": 19,
+   "w": 216,
+   "h": 384
+  },
+  {
+   "id": "i_tied",
+   "desc": "close view of a woman's two hands holding on her white apron a small closed parcel wrapped in brown paper and tied crosswise with string in a bow, the parcel in the centre of the upper half, dark sleeves, white apron below, no face, hands correct with five fingers each",
+   "seed": 7,
+   "w": 216,
+   "h": 384
+  },
+  {
+   "id": "i_tied2",
+   "desc": "close view of a woman's two hands holding on her white apron a small closed parcel wrapped in brown paper and tied crosswise with string in a bow, the parcel in the centre of the upper half, dark sleeves, white apron below, no face, hands correct with five fingers each",
+   "seed": 23,
+   "w": 216,
+   "h": 384
+  },
+  {
+   "id": "s_teabell",
+   "w": 32,
+   "h": 32,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin,",
+   "desc": "a small silver hand bell for ringing for tea with a short dark wooden handle, standing upright on its rim"
+  }
+ ]
+}

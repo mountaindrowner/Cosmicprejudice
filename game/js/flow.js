@@ -1,7 +1,7 @@
 // flow.js: title, chapter cards, story order, saving, the end
 'use strict';
 let MODE = null;
-function setMode(m) { MODE = m; inp.grace = .3; clearPops(); }
+function setMode(m) { MODE = m; OVER = null; inp.grace = .3; clearPops(); }
 // fade out, switch, fade in
 function go(make) {
   if (FX.fadeCb) return;
@@ -34,22 +34,37 @@ const FLOW = [
   { card: 9 }, { cut: 'c10a' }, { game: 'lamp' }, { cut: 'c10b' },
   { end: true },
 ];
+const stepKey = s => s.card !== undefined ? 'card' + s.card : s.cut || s.game || '';
 const SAVE = {
-  get step() { const v = +(STORE.getItem('tnso_save') || -1); return FLOW[v] && FLOW[v].card !== undefined ? v : -1; }, // only ever the start of a chapter
-  set step(v) { STORE.setItem('tnso_save', v); },
+  // the place, by name, so that it is still right if steps are added to the story: 'card3', 'meadow', or a scene and its line, 'c4b c4b_07'.
+  // Older saves hold the number of a chapter card.
+  read() {
+    const s = STORE.getItem('tnso_save') || '', [k, line] = s.split(' ');
+    if (/^\d+$/.test(s)) return { step: FLOW[+s] && FLOW[+s].card !== undefined ? +s : -1 };
+    return { step: k ? FLOW.findIndex(f => stepKey(f) === k) : -1, line };
+  },
+  get step() { return SAVE.read().step; },
+  put(i, line) { STORE.setItem('tnso_save', stepKey(FLOW[i]) + (line ? ' ' + line : '')); },
   get max() { return Math.min(+(STORE.getItem('tnso_max') || -1) || 0, CHAPTERS.length - 1); },
   set max(v) { STORE.setItem('tnso_max', Math.max(v, SAVE.max)); },
 };
 
-function stepMode(i) {
+function stepMode(i, from) {
   const s = FLOW[i]; const next = () => go(() => stepMode(i + 1));
-  if (s.card !== undefined) { SAVE.step = i; SAVE.max = s.card; return Card(s.card, next); }
-  if (s.cut) return Cut(s.cut, next);
+  if (!s.end) SAVE.put(i, s.cut && from);
+  if (s.card !== undefined) { SAVE.max = s.card; return Card(s.card, next); }
+  if (s.cut) return Cut(s.cut, next, { step: i, from, onLine: id => SAVE.put(i, id) });
   if (s.game) { FREE = false; return GAMES[s.game](next); }
   STORE.removeItem('tnso_save');
   return End();
 }
 function startAt(i) { go(() => stepMode(i)); }
+const chapterOf = i => { while (FLOW[i].card === undefined) i--; return FLOW[i].card; };
+// going anywhere else gives up the saved place: ask first
+function startAsk(i) {
+  const at = SAVE.step; if (at < 0 || at === i) return startAt(i);
+  over(askPanel({ head: i ? `Go to Chapter ${ROMAN[chapterOf(i)]}?` : 'Begin again?', body: [`Your place in Chapter\u00a0${ROMAN[chapterOf(at)]} will be lost.`, 'Your chapters and candles are kept.'], no: 'KEEP MY PLACE', yes: i ? 'GO TO CHAPTER ' + ROMAN[chapterOf(i)] : 'BEGIN AGAIN', onYes: () => startAt(i) }));
+}
 function cardStep(c) { return FLOW.findIndex(s => s.card === c); }
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -118,13 +133,17 @@ function Title(open) {
     if (t < 1.2) return;
     if (sub === 'chapters') return drawChapters();
     if (sub === 'games') return drawGames();
-    const has = SAVE.step >= 0, x = 28, w = W - 56; let y = has ? 214 : 236;
-    if (has) { if (button({ x, y, w, h: 34 }, 'CONTINUE', { pulse: true, size: 16 })) { AU.unlock(); startAt(SAVE.step); } y += 41; }
-    if (button({ x, y, w, h: 34 }, has ? 'BEGIN AGAIN' : 'BEGIN', { pulse: !has, size: has ? 14 : 16 })) { AU.unlock(); startAt(0); } y += 41;
+    const place = SAVE.read(), has = place.step >= 0, x = 28, w = W - 56; let y = has ? 206 : 236;
+    if (has) {
+      const c = chapterOf(place.step), g = FLOW[place.step].game, name = 'Chapter ' + ROMAN[c] + ': ' + (g ? GAME_LIST.find(q => q && q[0] === g)[2] : CHAPTERS[c].title), f = { size: 11.5, italic: true };
+      if (button({ x, y, w, h: 44 }, '', { pulse: true })) { AU.unlock(); go(() => stepMode(place.step, place.line)); }
+      txt('CONTINUE', W / 2, y + 20, { align: 'center', size: 16, sc: true }); txt(name, W / 2, y + 35, { align: 'center', ...f, size: Math.min(11.5, 11.5 * (w - 12) / measure(name, f)), color: '#d8c8a8' }); y += 51;
+    }
+    if (button({ x, y, w, h: 34 }, has ? 'BEGIN AGAIN' : 'BEGIN', { pulse: !has, size: has ? 14 : 16 })) { AU.unlock(); startAsk(0); } y += 41;
     const chs = SAVE.max > 0 || has, half = chs ? (w - 7) / 2 : w;
     if (chs && button({ x, y, w: half, h: 32 }, 'CHAPTERS', { size: 11.5 })) sub = 'chapters';
     if (button({ x: x + w - half, y, w: half, h: 32 }, 'GAMES', { size: 11.5 })) sub = 'games';
-    if (smallButton({ x: W - 84, y: H - 30, w: 78, h: 22 }, AU.muted ? 'SOUND OFF' : 'SOUND ON', 11)) AU.setMuted(!AU.muted);
+    if (smallButton({ x: W - 84, y: H - 30, w: 78, h: 22 }, AU.muted ? 'SOUND OFF' : 'SOUND', 11)) over(soundPanel(() => over(null)));
     txt('After Jane Austen', 8, H - 15, { size: 11, italic: true, color: '#c8b896' });
   };
   // the list of games, on two pages, so that every line of it is large enough for a thumb
@@ -157,7 +176,7 @@ function Title(open) {
       const open = i <= SAVE.max, r = { x: 13, y: 37 + i * 30, w: W - 26, h: 27 }, a = open ? 1 : .4;
       const hit = button(r, '', { a });
       txt(ROMAN[i], r.x + 16, r.y + 18, { align: 'center', size: 11.5, sc: true, color: GOLD, a }); txt(open ? ch.title : 'Not reached yet', r.x + 33, r.y + 18, { size: open ? 13 : 11.5, italic: !open, color: INK, a });
-      if (hit && open) { AU.unlock(); startAt(cardStep(i)); }
+      if (hit && open) { AU.unlock(); startAsk(cardStep(i)); }
     });
     if (button({ x: W / 2 - 40, y: 344, w: 80, h: 27 }, 'BACK', { size: 12, color: '#d0c2a4' })) sub = null;
   }

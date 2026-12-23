@@ -36,13 +36,16 @@ function subPages(text, style) {
   return pages;
 }
 
-function Cut(id, onDone) {
+// at: { step, from: the line to begin at, onLine(id): told of every line as it starts }
+function Cut(id, onDone, at = {}) {
   const panels = DATA.script.cuts[id];
   let pi = -1, li = -1, pt = 0, lt = 0, line = null, voice = null, bg = null, prevBg = null, bgFade = 1, ready = false;
   let got = 0, pages = [], doneT = 0, locT = 0, locText = '', exiting = false;
   let sounds = [], pic = null, dark = 0, bare = false; // on this line: sounds waiting for their words; a close-up in place of the room; how far the daylight has failed; nobody's portrait
   let glimpse = null; // a short eldritch picture, shown on one word of a line: { img, word, dur, y, t }
   let shown = {}; // side -> who
+  let touch = null, asked = null, props = []; // the small thing to be touched on this line: { d, t: -1 while it waits, w: how long, miss }; the line it was last done for; what stays in the room
+  const cam = { at: [W / 2, 140], z: 1, u: 0, d: null }; let still = null;
   const S = { t: 0 };
   AU.preload(cutAudioUrls(id)).then(() => { ready = true; });
   setTimeout(() => { ready = true; }, 5000);
@@ -50,26 +53,40 @@ function Cut(id, onDone) {
   let room = null; // where we are, whatever picture is held up in front of it
   function setBg(b) { if (b === bg) return; prevBg = bg; bg = b; bgFade = prevBg ? 0 : 1; const l = LOC[b] || LOC[room]; if (l && l !== locText) { locText = l; locT = 0; } }
   function startPanel(i) {
-    pi = i; li = -1; pt = 0; const p = panels[pi]; shown = {};
+    pi = i; li = -1; pt = 0; const p = panels[pi]; shown = {}; props = [];
     room = p.bg; // the first line puts it up, or the close-up it opens on
     if (p.mus) AU.music(p.mus); if (p.amb !== undefined) AU.ambience(p.amb || 'none');
     nextLine();
   }
   function nextLine() {
-    const p = panels[pi];
-    li++;
+    const p = panels[pi]; if (line && STILL[line[0]] && !still) { holdStill(); return; }
+    li++; touch = null;
     if (li >= p.lines.length) { if (pi + 1 < panels.length) startPanel(pi + 1); else finish(); return; }
-    line = p.lines[li]; lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
+    line = p.lines[li]; if (at.onLine) at.onLine(line[0]); lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
     const ex = line[4] || {};
     pic = ex.pic || null; bare = !!ex.bare; if (ex.bg) room = ex.bg; setBg(pic || room);
     if (ex.mus) AU.music(ex.mus);
     sounds = Array.isArray(ex.fx) ? ex.fx.map(f => ({ ...f, t: f.at ? wordAt(line[0], f.at) : 0 })) : [];
     if (ex.fx && !Array.isArray(ex.fx)) { if (ex.fx === 'knock3') { AU.sfx('knock3', 1); setTimeout(() => shake(1, .3), 900); } else { AU.sfx(ex.fx, 1); if (ex.fx === 'crack') shake(2.5, .4); } }
     voice = AU.say(line[0]);
+    const d = TOUCH[line[0]]; if (d && d.stays) props.push({ d, t: -1 }); if (cam.d && !(cam.d.hold || []).includes(line[0])) cam.d = null;
     glimpse = ex.glimpse ? Object.assign({ dur: 2.2, y: 0 }, ex.glimpse, { t: -1, at: wordAt(line[0], ex.glimpse.word) }) : null;
     const who = line[1];
     if (who !== 'N' && who !== 'VOICE') shown[sideOf(who)] = who;
   }
+  // take the scene up at one line: the room, the tune and the people are as the lines before it left them
+  function resumeAt(id) {
+    let mus, amb;
+    for (let i = 0; i < panels.length; i++) {
+      const p = panels[i]; shown = {}; props = []; pi = i; room = p.bg; if (p.mus) mus = p.mus; if (p.amb !== undefined) amb = p.amb || 'none';
+      for (let j = 0; j < p.lines.length; j++) {
+        if (p.lines[j][0] === id) { if (mus) AU.music(mus); if (amb !== undefined) AU.ambience(amb); pt = 0; li = j - 1; nextLine(); return true; }
+        const [past, who, , , ex = {}] = p.lines[j]; if (TOUCH[past] && TOUCH[past].stays) props.push({ d: TOUCH[past], t: 99 }); if (ex.bg) room = ex.bg; if (ex.mus) mus = ex.mus; if (who !== 'N' && who !== 'VOICE') shown[sideOf(who)] = who;
+      }
+    }
+    pi = -1; return false;
+  }
+  function openMenu() { const h = AU.hold(); AU.sfx('page', .5); over(storyMenu({ step: at.step === undefined ? FLOW.findIndex(s => s.cut === id) : at.step, line: line && line[0], resume: () => AU.release(h) })); }
   // when a word is spoken (seconds into the line); without timings, a second in
   function wordAt(id, word) {
     const v = DATA.vo[id], key = (word || '').toLowerCase();
@@ -82,7 +99,30 @@ function Cut(id, onDone) {
     if (i === 0) return 'L'; if (i > 0) return 'R';
     return who === 'ELIZ' ? 'L' : 'R';
   }
+  // the scene waits for one touch
+  function askTouch() {
+    const d = TOUCH[line[0]]; AU.stopVoice(); asked = line[0]; got = 1e9; touch = { d, t: -1, w: 0, miss: 0, done: 0 }; inp.grace = Math.max(inp.grace, .25);
+    if (d.face) shown[sideOf(d.face)] = d.face; if (d.pic) setBg(d.pic);
+  }
+  function touchSpot() {
+    const d = touch.d; if (d.face) return { x: sideOf(d.face) === 'L' ? 42 : W - 42, y: 228, r: 52 };
+    return { x: CAM.x + d.at[0] * CAM.z, y: CAM.y + d.at[1] * CAM.z, r: d.r * CAM.z };
+  }
+  function doTouch() { touch.t = 0; const p = props.find(p => p.d === touch.d); if (p) p.t = 0; if (touch.d.push) { cam.d = touch.d; cam.at = touch.d.at; cam.z = touch.d.push; } }
+  function updateTouch(dt) {
+    const T = touch, d = T.d;
+    if (T.t < 0) {
+      T.w += dt; if (inp.hit.Space || inp.hit.Enter) doTouch(); else if (tapped() && !inRect(inp.x, inp.y, BTNS)) { const q = touchSpot(); if (Math.hypot(inp.x - q.x, inp.y - q.y) < q.r || ++T.miss > 1) doTouch(); else AU.sfx('ui_tap', .3); } // a touch somewhere else twice over will do as well
+      else if (AUTO && T.w > 14) doTouch(); // and if nobody touches it, the story does not wait for ever
+      return;
+    }
+    T.t += dt; (d.fx || []).forEach(([s, at, v = .8, r = 1], i) => { if (T.done <= i && T.t >= at) { T.done = i + 1; AU.sfx(s, v, r); } });
+    if (d.hush && T.t >= d.hush && !T.hushed) { T.hushed = true; AU.music('none', .05); AU.ambience('none'); }
+    if (T.t >= d.dur || T.t > .5 && tapped() && !inRect(inp.x, inp.y, BTNS)) nextLine();
+  }
+  function holdStill() { AU.stopVoice(); AU.music('none', .5); AU.ambience('none'); still = { ...STILL[line[0]], t: 0 }; glimpse = null; }
   function finish() {
+    if (!still && STILL[panels[panels.length - 1].lines.slice(-1)[0][0]] && line) { line = panels[panels.length - 1].lines.slice(-1)[0]; holdStill(); return; } // skipping leaves out the words, not the last picture
     if (exiting) return; exiting = true; AU.stopVoice(); onDone && onDone();
   }
   function revealedWords(words) {
@@ -100,13 +140,18 @@ function Cut(id, onDone) {
       n -= panels[i].lines.length;
     }
   };
+  S.dbgTouch = go => { if (go === undefined) return touch && { id: line[0], t: touch.t, spot: touchSpot() }; if (go) { if (!touch) askTouch(); doTouch(); } else askTouch(); };
+  S.dbgStill = () => still && still.t;
   S.dbgGlimpse = () => { if (glimpse) glimpse.t = .6; };
   S.update = dt => {
     S.t += dt; pt += dt; lt += dt; locT += dt;
     if (bgFade < 1) bgFade = Math.min(1, bgFade + dt * 1.4);
     if (!ready) return;
-    if (pi < 0) { startPanel(0); return; }
+    if (pi < 0) { if (!at.from || !resumeAt(at.from)) startPanel(0); return; }
     if (exiting) return;
+    if (still) { still.t += dt; if (still.t > still.dur || still.t > 2.5 && tapped()) finish(); return; }
+    cam.u = lerp(cam.u, cam.d ? 1 : 0, 1 - Math.exp(-dt * (cam.d ? 3.4 : 2.2))); for (const p of props) if (p.t >= 0) p.t += dt;
+    if (touch) { dark = lerp(dark, touch.t >= 0 && touch.d.dark || (line[4] || {}).dark || 0, Math.min(1, dt * 1.6)); updateTouch(dt); return; }
     // top buttons handled in draw (need layout), but taps here:
     if (glimpse) {
       if (glimpse.t < 0 && (voice ? voice.time() : lt) >= glimpse.at) { glimpse.t = 0; AU.sfx('sting', .55); shake(1.2, .25); }
@@ -118,17 +163,28 @@ function Cut(id, onDone) {
     const fully = revealedWords(words) >= words.length;
     const vdone = !voice || voice.done();
     if (fully && vdone) doneT += dt;
+    const ask = TOUCH[line[0]] && asked !== line[0]; if (ask && fully && vdone && doneT > .25) { askTouch(); return; }
     if (tapped() && !inRect(inp.x, inp.y, BTNS)) {
       // a touch finishes the page, or turns it; at the end, the next line
       const n = revealedWords(words), pg = pageAt(n); if (n < pg.to) got = pg.to; else if (!fully) got = pageAt(n + 1).to;
-      else { AU.stopVoice(); nextLine(); }
+      else if (ask) askTouch(); else { AU.stopVoice(); nextLine(); }
     } else if (AUTO && fully && vdone && doneT > .9) nextLine();
   };
 
+  // what is touched, and what stays in the room, drawn on the picture
+  function drawTouched() {
+    const T = touch && !props.some(p => p.d === touch.d) ? [{ d: touch.d, t: touch.t }] : []; if (pic && !T.length) return;
+    for (const p of (pic ? [] : props).concat(T)) if (p.d.draw) { ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); p.d.draw(p.t); ctx.restore(); }
+  }
+  function drawStill() {
+    const s = still, a = clamp((s.t - .5) / 1.2, 0, 1), im = IMG[s.then && s.t > s.turn ? s.then : s.pic]; rect(0, 0, W, H, '#060403'); if (!im) return;
+    const z = 1.03 + s.t * .004; ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im, (W - W * z) / 2, (H - H * z) * .4, W * z, H * z); ctx.restore(); drawPost();
+  }
   S.draw = () => {
-    const t = S.t;
-    if (prevBg && bgFade < 1) { drawScene(prevBg, t, { at: TIME }); ctx.save(); ctx.globalAlpha = ease(bgFade); drawScene(bg, t, { at: TIME }); ctx.restore(); }
-    else if (bg) drawScene(bg, t, { lt, at: TIME });
+    if (still) { drawStill(); return; }
+    const t = S.t, push = cam;
+    if (prevBg && bgFade < 1) { drawScene(prevBg, t, { at: TIME }); ctx.save(); ctx.globalAlpha = ease(bgFade); drawScene(bg, t, { at: TIME, push }); drawTouched(); ctx.restore(); }
+    else if (bg) { drawScene(bg, t, { lt, at: TIME, push }); drawTouched(); }
     if (dark > .01) rect(0, 0, W, H, '#070b16', dark);
     drawPost();
     if (locText && locT < 4.5) {
@@ -143,9 +199,9 @@ function Cut(id, onDone) {
     // portraits
     const vt = voice ? voice.time() : 0;
     for (const side of ['L', 'R']) {
-      const ch = shown[side], active = ch === who && !narr; if (!ch || bare || pic && !active) continue; // over a close-up, only whoever is speaking
-      const talking = active && voice && !voice.done();
-      const vis = talking ? visemeAt(line[0], vt) : 'rest';
+      const ch = shown[side], face = touch && touch.d.face === ch, active = face || !touch && ch === who && !narr; if (!ch || touch && !face || bare || pic && !active) continue; // over a close-up, only whoever is speaking
+      const talking = active && !face && voice && !voice.done();
+      const vis = talking ? visemeAt(line[0], vt) : face && touch.t >= 0 ? touch.d.vis : 'rest';
       const x = side === 'L' ? -6 : W - 90;
       portrait(ch, x, BY - 92, { s: .75, flip: side === 'L', vis, dim: !active, talking, a: active ? 1 : .85 });
     }
@@ -159,7 +215,8 @@ function Cut(id, onDone) {
       if (g.t < .08) rect(0, 0, W, H, '#e8e0d0', .5 * (1 - g.t / .08));
     }
     // dialogue box
-    box(4, BY, W - 8, H - BY - 6, { fill: 'rgba(12,9,7,.9)' });
+    box(4, BY, W - 8, H - BY - 6, { fill: 'rgba(12,9,7,.9)', a: touch && touch.t >= 0 && !touch.d.face ? clamp(1 - touch.t * 3, clamp((touch.t - touch.d.dur + .25) * 4, 0, 1), 1) : 1 }); // out of the way while the thing is seen
+    if (touch) { drawAsk(BY); topButtons(); return; }
     const words = line[2].split(' '), style = narr ? SUB.N : SUB.say, shownTo = revealedWords(words), pg = pageAt(shownTo);
     let n = shownTo - pg.from, y = BY + (narr ? 17 : 29);
     if (!narr) txt(NAMES[who] || who, 13, BY + 14, { size: 11, sc: true, color: GOLD });
@@ -170,11 +227,22 @@ function Cut(id, onDone) {
     }
     const fully = shownTo >= words.length;
     if (fully && (!voice || voice.done())) txt('\u25B8', W - 15, H - 11, { size: 13, color: GOLD, a: .5 + .5 * Math.sin(TIME * 5) });
-    // top buttons
-    if (smallButton(BTN_SKIP, 'SKIP', 10.5)) finish();
-    if (smallButton(BTN_AUTO, AUTO ? 'AUTO \u2713' : 'AUTO', 10.5)) { AUTO = !AUTO; STORE.setItem('tnso_auto', AUTO ? '1' : '0'); }
+    topButtons();
   };
+  function topButtons() {
+    if (smallButton(BTN_SKIP, 'SKIP', 10.5)) finish();
+    else if (smallButton(BTN_MENU, 'MENU', 10.5) || inp.hit.Escape) openMenu();
+  }
+  // what is to be done, in words; and where, with the glove
+  function drawAsk(BY) {
+    const T = touch, a = T.t < 0 ? clamp(T.w * 4, 0, 1) : clamp(1 - T.t * 3, 0, 1), f = { size: 19, italic: true }, ls = even(T.d.say, W - 34, f);
+    ls.forEach((l, i) => txt(l, W / 2, BY + 52 - (ls.length - 1) * 11 + i * 23, { align: 'center', ...f, color: GOLD, a }));
+    if (T.t >= 0) return; txt('One touch will do', W / 2, H - 17, { align: 'center', size: 11, italic: true, color: DIM, a: a * .9 });
+    const q = touchSpot(), k = T.w % 1.3 / 1.3, near = T.miss ? 1.5 : 1;
+    for (const o of [0, .5]) { const r = (k + o) % 1; ctx.save(); ctx.globalAlpha = a * (1 - r) * .9; ctx.strokeStyle = '#ffe2a0'; ctx.lineWidth = 1.2 * near; ctx.beginPath(); ctx.arc(q.x, q.y, (6 + r * 20) * near, 0, 7); ctx.stroke(); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha = a; const [gx, gy] = T.d.tip || [2, 2]; tapping(q.x + gx, q.y + gy, T.w); ctx.restore();
+  }
   return S;
 }
 const BTNS = { x: W - 103, y: 0, w: 103, h: 32 }; // a thumb that just misses a button must not turn the page
-const BTN_SKIP = { x: W - 45, y: 5, w: 40, h: 20 }, BTN_AUTO = { x: W - 99, y: 5, w: 50, h: 20 };
+const BTN_SKIP = { x: W - 45, y: 5, w: 40, h: 20 }, BTN_MENU = { x: W - 99, y: 5, w: 50, h: 20 };

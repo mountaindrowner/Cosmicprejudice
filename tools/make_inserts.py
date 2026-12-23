@@ -30,3 +30,14 @@ for y in range(80):
         c = np.where(sky)[0]; c = c[np.argsort(abs(c - x))[:9]]
         if len(c): a[y, x] = np.median(row[c], 0)
 Image.fromarray(a.astype("uint8")).save(R + "longbourn_ext_red.png")
+
+# the tea bell, at the size of the tea things it stands among (assets/art15_manifest.json)
+im = Image.open(R + "s_teabell.png").convert("RGBA"); im = im.crop(im.getbbox()); w, h = round(im.width * .56), round(im.height * .56)
+a = np.asarray(im.resize((w, h), Image.BOX)).copy(); a[..., 3] = np.where(a[..., 3] > 110, 255, 0); a[a[..., 3] == 0] = 0; Image.fromarray(a).save(R + "s_teabell_red.png")
+# the last picture of Chapter X, and the one hen who looks round: her face, over her own back
+im = Image.open(R + "x_hens.png").convert("RGB"); p = im.load()
+FACE = {222: "..RrR...", 223: ".kRRRk..", 224: "kcccccck", 225: "kcccccck", 226: "kEcYcEck", 227: "kccYYcck", 228: "kcrYrcck", 229: "kcrRrcck", 230: ".kcrcck."}
+for y, row in FACE.items():
+    for i, c in enumerate(row):
+        if c != ".": p[104 + i, y] = {"k": (9, 8, 12), "c": (146, 121, 92), "E": (12, 9, 10), "Y": (222, 178, 84), "R": (158, 44, 34), "r": (112, 30, 26)}[c]
+im.save(R + "x_hens_b.png")

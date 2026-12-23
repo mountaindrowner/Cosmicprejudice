@@ -12,7 +12,7 @@ const Q = (process.argv[2] || '.') + '/';
   const walk = async (p, to) => {
   const log = []; log.push = x => { if (process.env.V) console.log(to, x); return Array.prototype.push.call(log, x); };
   for (let guard = 0; guard < 80; guard++) {
-    const st = await p.evaluate(() => ({ save: +(localStorage.getItem('tnso_save') || -1), cut: !!(MODE && MODE.dbgJump), game: !!(window.__G && MODE && MODE.draw && __G.state !== 'out' && __G.__mode === MODE), end: typeof MODE.draw === 'function' && !MODE.dbgJump }));
+    const st = await p.evaluate(() => ({ save: SAVE.step, cut: !!(MODE && MODE.dbgJump), game: !!(window.__G && MODE && MODE.draw && __G.state !== 'out' && __G.__mode === MODE), end: typeof MODE.draw === 'function' && !MODE.dbgJump }));
     if (to && st.save >= to) { log.push('reached step ' + st.save); break; }
     const kind = await p.evaluate(() => MODE.dbgJump ? 'cut' : (window.__G && window.__lastG !== __G && __G.state === 'intro') ? 'game' : 'other');
     if (kind === 'cut') {
@@ -30,9 +30,9 @@ const Q = (process.argv[2] || '.') + '/';
       await sleep(400); await p.evaluate(() => __G.win()); await sleep(3000); const y = 303; await p.mouse.click(154 * k, y * k); log.push('game ' + id + ' won, GO ON'); await sleep(2200);
     } else {
       const isEnd = await p.evaluate(() => !localStorage.getItem('tnso_save') && !MODE.dbgJump);
-      const card = await p.evaluate(() => +(localStorage.getItem('tnso_save') || -1));
+      const card = await p.evaluate(() => SAVE.step);
       if (isEnd) { log.push('END'); break; }
-      await p.mouse.click(180, 320); log.push('card at step ' + card); await sleep(2600);
+      await p.mouse.click(180, 320); log.push('step ' + card); await sleep(2600);
     }
   }
   return log; };
@@ -44,7 +44,7 @@ const Q = (process.argv[2] || '.') + '/';
   await p.mouse.click(180, 320); await sleep(2500);                 // tap to begin -> title
   const t0 = await p.evaluate(() => MODE && MODE.update && typeof Title); 
   // BEGIN button: W/2-50.., y 246..268 in logical; logical->css factor 360/216
-  await p.mouse.click(108 * k, 257 * k); await sleep(2500);
+  await p.mouse.click(108 * k, 253 * k); await sleep(2500);
   console.log((await walk(p, 12)).join(' | ')); await p.close();
   })(), ...[[12, 26], [26, 38], [38, 0]].map(async ([from, to]) => {
   const p = await page(); await p.goto('http://localhost:8765/?step=' + from); await p.waitForFunction(() => localStorage.getItem('tnso_save'), null, { timeout: 60000 }); await sleep(500); const log = await walk(p, to);

@@ -144,3 +144,10 @@ Rules that follow for the games and pictures:
 3. `game/` is the playable build: `index.html`, `js/`, `assets/`.
 4. Headless Chromium sweeps every chapter after each change. Zero console
    errors before anything ships.
+
+## Touches in the scenes, and the frame round the story
+
+- **Touches** (`game/js/touches.js`): one touch on a thing in the picture, asked for when a line has been said. No score, no failing; a second touch anywhere will do, and with AUTO on it happens by itself after 14 seconds. The first comes about 25 seconds into the game, and no stretch without something to do is longer than about two minutes. Keep it so in new chapters. An effect moves or recolours the painting's own pixels; nothing is explained by it.
+- **The last picture of X** (`STILL`): silence, the hen-yard, and one hen. Nothing is said about it, ever.
+- **The place** is saved by name with its line (`c4b c4b_07`, `meadow`, `card3`), so steps may be added to `FLOW` without losing anybody's place.
+- **Panels** (`game/js/panels.js`): the story menu, Look Back, Sound, and questions. Whatever is behind a panel is drawn but does not move.

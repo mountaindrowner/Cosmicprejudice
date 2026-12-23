@@ -8,6 +8,13 @@ const AU = (() => {
   const voiceBus = AC.createGain(); voiceBus.gain.value = 1; voiceBus.connect(master);
   const ambBus = AC.createGain(); ambBus.gain.value = .45; ambBus.connect(master);
   const duck = AC.createGain(); duck.connect(musicBus);
+  // three levels the player sets, from 0 to 5; 5 is the mix as it was made
+  const LEVEL = [0, .12, .28, .5, .75, 1], MIX = { voice: [[voiceBus, 1]], music: [[musicBus, .55]], sfx: [[sfxBus, .9], [ambBus, .45]] };
+  const levels = { voice: 5, music: 5, sfx: 5 };
+  try { const s = JSON.parse(STORE.getItem('tnso_vol') || '{}') || {}; for (const k in levels) if (Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= 5) levels[k] = s[k]; } catch (e) { }
+  const applyLevel = k => MIX[k].forEach(([bus, full]) => { bus.gain.value = full * LEVEL[levels[k]]; });
+  Object.keys(levels).forEach(applyLevel);
+  function setLevel(k, v) { levels[k] = v; STORE.setItem('tnso_vol', JSON.stringify(levels)); applyLevel(k); }
   const cache = {};
   let muted = STORE.getItem('tnso_mute') === '1';
   master.gain.value = muted ? 0 : 1;
@@ -63,24 +70,34 @@ const AU = (() => {
     const t = AC.currentTime; duck.gain.cancelScheduledValues(t); duck.gain.setValueAtTime(duck.gain.value, t);
     duck.gain.linearRampToValueAtTime(on ? .32 : 1, t + (on ? .25 : .8));
   }
+  function play(h, b, from) {
+    const s = AC.createBufferSource(); s.buffer = b; s.connect(voiceBus); s.start(0, from);
+    h.src = s; h.t0 = AC.currentTime - from; s.onended = () => { h.ended = true; if (voice === h) setDuck(false); };
+    setDuck(true);
+  }
+  // stop in the middle of a word, and go on from it later: other lines may be heard in between
+  function hold() {
+    const h = voice; if (!h || h.done()) return null;
+    h.at = h.time(); h.held = true; if (h.src) { h.src.onended = null; try { h.src.stop(); } catch (e) { } } voice = null; setDuck(false); return h;
+  }
+  function release(h) {
+    if (!h || !h.held) return; stopVoice(); h.held = false; voice = h; const b = got[voUrl(h.id)];
+    if (h.src && b) play(h, b, Math.max(0, h.at - .15)); else h.t0 = AC.currentTime - h.at;
+  }
   // voice: returns a handle with time() in seconds since start
   function say(id) {
     stopVoice();
     const u = voUrl(id), b = got[u];
     const h = { id, t0: AC.currentTime, dur: (DATA.vo[id] || {}).d || 2, ended: false, src: null };
-    if (b) {
-      const s = AC.createBufferSource(); s.buffer = b; s.connect(voiceBus); s.start();
-      h.src = s; h.dur = b.duration; s.onended = () => { h.ended = true; if (voice === h) setDuck(false); };
-      setDuck(true);
-    } else { if (DATA.vo[id]) load(u).then(x => got[u] = x); h.silent = true; h.t0 = AC.currentTime; }
-    h.time = () => AC.currentTime - h.t0;
-    h.done = () => h.ended || (h.silent && h.time() > h.dur) || (!h.src && !h.silent);
+    if (b) { h.dur = b.duration; play(h, b, 0); } else { if (DATA.vo[id]) load(u).then(x => got[u] = x); h.silent = true; h.t0 = AC.currentTime; }
+    h.time = () => h.held ? h.at : AC.currentTime - h.t0;
+    h.done = () => h.held ? false : h.ended || (h.silent && h.time() > h.dur) || (!h.src && !h.silent);
     voice = h; return h;
   }
   function stopVoice() { if (voice && voice.src) { try { voice.src.onended = null; voice.src.stop(); } catch (e) { } } if (voice) { voice.ended = true; setDuck(false); } voice = null; }
   function setMuted(m) { muted = m; STORE.setItem('tnso_mute', m ? '1' : '0'); master.gain.setValueAtTime(m ? 0 : 1, AC.currentTime); }
   // how far into the tune we are (for keeping step with it), and how loud it is
   const musicAt = n => cur && cur.n === n ? (AC.currentTime - cur.t0) % cur.s.buffer.duration : null, musicVol = (v, T = .2) => { if (cur) { cur.low = v < 1; const t = AC.currentTime; cur.g.gain.cancelScheduledValues(t); cur.g.gain.setTargetAtTime(v, t, T); } };
-  return { AC, musicAt, musicVol, load, preload, unlock, sfx, music, ambience, ambVol, say, stopVoice, setMuted, get voice() { return voice && !voice.done() ? voice : null; }, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
+  return { AC, musicAt, musicVol, load, preload, unlock, sfx, music, ambience, ambVol, say, stopVoice, hold, release, setMuted, setLevel, level: k => levels[k], get voice() { return voice && !voice.done() ? voice : null; }, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
 })();
 window.AU = AU;

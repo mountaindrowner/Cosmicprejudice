@@ -18,6 +18,7 @@ const MIST = Array.from({ length: 7 }, (_, i) => ({ x: rnd(W), y: rnd(250, 360),
 
 
 // draws a scene; t = time on this panel, o = extra (lt = line time, li = line index, z = extra zoom)
+const CAM = { x: 0, y: 0, z: 1 }; // where the last picture was put: a point (px, py) of it is on the screen at (x + px * z, y + py * z)
 function drawScene(name, t, o = {}) {
   const c = SCN[name] || {};
   if (c.special === 'moon') return drawMoonWindow(t, o, c.low);
@@ -26,10 +27,15 @@ function drawScene(name, t, o = {}) {
   // slow camera: gentle zoom + drift, never still
   let z = 1.045 + .02 * Math.sin(t * .07) + (o.z || 0);
   if (c.push) z += Math.min(t * .006, .35);
-  const w = W * z, h = H * z;
+  let w = W * z, h = H * z;
   const dx = Math.sin(t * .11) * 2.5, dy = Math.cos(t * .09) * 2;
   const cx = c.push ? W * .5 : W / 2, cy = c.push ? H * .36 : H / 2;
-  const x = cx - w * (cx / W) + dx, y = cy - h * (cy / H) + dy - (c.up || 0);
+  let x = cx - w * (cx / W) + dx, y = cy - h * (cy / H) + dy - (c.up || 0);
+  if (o.push && o.push.u > .001) { // going in to look at something: it comes to the middle of the space above the words
+    const { at: [fx, fy], z: Z, u } = o.push, k = 1 + (Z - 1) * u, px = x + fx * z, py = y + fy * z; w *= k; h *= k;
+    x = clamp(lerp(px, W / 2, u) - fx * z * k, W - w, 0); y = clamp(lerp(py, 140, u) - fy * z * k, H - h, 0);
+  }
+  CAM.x = x; CAM.y = y; CAM.z = w / W;
   if (c.up) rect(0, H - c.up - 8, W, c.up + 8, '#0b0907');
   ctx.drawImage(im, x, y, w, h);
   if (c.up) { const e = H - c.up - 12, g = ctx.createLinearGradient(0, e - 46, 0, e); g.addColorStop(0, 'rgba(11,9,7,0)'); g.addColorStop(1, '#0b0907'); ctx.fillStyle = g; ctx.fillRect(0, e - 46, W, H - e + 46); } // no hard edge where the picture stops, behind the words

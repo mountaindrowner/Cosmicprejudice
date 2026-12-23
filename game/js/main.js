@@ -20,9 +20,12 @@
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; TIME += dt;
     try {
-      MODE.update(dt);
+      if (OVER) { if (OVER.update) OVER.update(dt); } else MODE.update(dt);
       beginFrame(); clipFrame();
-      MODE.draw(dt);
+      if (OVER) { // what is behind the panel is seen, and waits
+        const { tap, down, rel, hit } = inp; inp.tap = inp.down = inp.rel = false; inp.hit = {}; const p = OVER; MODE.draw(0);
+        Object.assign(inp, { tap, down, rel, hit }); if (OVER === p) p.draw(dt);
+      } else MODE.draw(dt);
       ctx.restore();
     } catch (e) { console.error(e); }
     fxUpdate(dt); inputEndFrame(dt);

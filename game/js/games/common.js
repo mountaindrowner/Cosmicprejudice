@@ -105,13 +105,16 @@ function MiniGame(cfg, onWin) {
   }
   function drawPause() {
     rect(0, 0, W, H, '#060403', .78);
-    box(24, 106, W - 48, 166);
+    box(24, 106, W - 48, FREE ? 164 : 198);
     txt(cfg.title, W / 2, 127, { align: 'center', size: 13, sc: true, color: GOLD });
     const b = (y, label, o) => button({ x: 38, y, w: W - 76, h: 27 }, label, { size: 12, ...o });
     if (b(139, 'RESUME', { pulse: true })) { G.paused = false; settle(); }
     else if (b(171, 'START OVER')) again();
     else if (b(203, FREE ? 'TO THE LIST' : 'SKIP THIS GAME')) { G.paused = false; leave(); }
-    if (smallButton({ x: W / 2 - 40, y: 240, w: 80, h: 21 }, AU.muted ? 'SOUND IS OFF' : 'SOUND IS ON', 10)) AU.setMuted(!AU.muted);
+    else if (FREE) { if (b(235, 'SOUND')) over(soundPanel(() => over(null))); }
+    else if (button({ x: 38, y: 235, w: 80, h: 27 }, 'LOOK BACK', { size: 11 })) over(lookPanel(FLOW.findIndex(s => s.game === cfg.id), null, () => over(null)));
+    else if (button({ x: 123, y: 235, w: W - 161, h: 27 }, 'SOUND', { size: 11 })) over(soundPanel(() => over(null)));
+    else if (b(267, 'TO THE TITLE')) go(Title);
   }
   function drawIntro() {
     rect(0, 0, W, H, '#000', .55);

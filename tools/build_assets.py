@@ -22,7 +22,7 @@ scenes = ["title", "longbourn_ext", "longbourn_drawing", "longbourn_breakfast", 
           "g_spoon", "g_hand", "g_rooms", "g_seat", "g_place",
           "meryton", "phillips_party", "nf_ball", "library", "char_room", "grosvenor", "gracechurch", "hunsford", "phaeton",
           "g_eye", "g_glass", "g_sill", "g_aunt", "g_lane", "nd_street", "rl_glass", "st_room", "gr_corner", "lm_lane",
-          "i_letter", "i_book", "i_fire", "i_shop", "i_compass", "i_riders", "i_watch", "i_mary", "i_jane", "i_ribbon", "i_jletter", "i_lamp", "i_anne", "i_parcel",
+          "i_letter", "i_book", "i_fire", "i_shop", "i_compass", "i_riders", "i_watch", "i_mary", "i_jane", "i_ribbon", "i_jletter", "i_lamp", "i_anne", "i_parcel", "i_tied", "i_silk", "x_hens", "x_hens_b", "s_teabell",
           "cr_candle", "cr_picture", "cr_sitter", "cr_cards", "cr_stick"]  # made by make_parlour_patches.py
 # the Lower Meadows (made by make_runner.py)
 scenes += ["run_" + n for n in ("eliz", "ground", "sky", "house", "rail", "rail2", "log", "log2", "arch", "bough", "sheep0", "sheep1", "sheep2", "sheepdry", "sheepup",
