@@ -174,16 +174,10 @@
       "[sulkily] I do not cough for my own amusement."
      ],
      [
-      "c1a_15a",
+      "c1a_15c",
       "MRSB",
-      "You would not cough at all had you not been standing about in the garden half the night with Lydia, looking at that ridiculous comet. I am sure we have had very little comfort in this house since its appearance.",
-      "[irritably] You would not cough at all had you not been standing about in the garden half the night with Lydia, looking at that ridiculous comet. I am sure we have had very little comfort in this house since its appearance."
-     ],
-     [
-      "c1a_15",
-      "MRSB",
-      "No, my love, I know you do not. Hush!",
-      "[sharply, then whispering] No, my love, I know you do not. Hush!"
+      "Then I wish you would find some other amusement for the evening than standing about with Lydia in the wet grass to look at the comet. I am sure we have had very little comfort in this house since—Hush!",
+      "[irritably] Then I wish you would find some other amusement for the evening than standing about with Lydia in the wet grass to look at the comet. I am sure we have had very little comfort in this house since— [sharply, whispering] Hush!"
      ],
      [
       "c1a_16",
@@ -714,6 +708,42 @@
       "c4b_07",
       "N",
       "He had had no intention of defending her, and was vexed to find how naturally it had been imputed to him."
+     ],
+     [
+      "c4b_07a",
+      "BINGLEY",
+      "You must take him to Pemberley, Caroline. You may say what you please of anybody there, and he will be quite good-humoured about it. I never knew a man so much the better for being at home.",
+      "[cheerfully] You must take him to Pemberley, Caroline. You may say what you please of anybody there, and he will be quite good-humoured about it. I never knew a man so much the better for being at home."
+     ],
+     [
+      "c4b_07b",
+      "MISSB",
+      "I suppose you would have us believe him quite insupportable in Scotland.",
+      "[archly] I suppose you would have us believe him quite insupportable in Scotland."
+     ],
+     [
+      "c4b_07c",
+      "BINGLEY",
+      "Upon my word, the farther north we went the less we saw of him. At Edinburgh there were two days together when we could not get him to appear at dinner.",
+      "[good-humoured, earnest] Upon my word, the farther north we went the less we saw of him. At Edinburgh there were two days together when we could not get him to appear at dinner."
+     ],
+     [
+      "c4b_07d",
+      "DARCY",
+      "I was at dinner both days.",
+      "[flatly] I was at dinner both days."
+     ],
+     [
+      "c4b_07e",
+      "N",
+      "Bingley considered a little.",
+      "[drily] Bingley considered a little."
+     ],
+     [
+      "c4b_07f",
+      "BINGLEY",
+      "So you were, to be sure. You carved.",
+      "[remembering, pleasantly] So you were, to be sure. [slight pause] You carved."
      ]
     ]
    },
@@ -894,10 +924,10 @@
       "The remainder of the letter suggested an expedient still more agreeable. He was unmarried, and anxious to make amends."
      ],
      [
-      "c5a_02b",
+      "c5a_02c",
       "N",
-      "He was a clergyman of the Church of England, lately presented to the living of Hunsford, in Kent, by Lady Catherine de Bourgh, to whose excellent judgment he was indebted for his situation, his opinions, and a considerable portion of his sermons.",
-      "He was a clergyman of the Church of England, lately presented to the living of Hunsford, in Kent, by Lady Catherine de Bourgh, to whose excellent judgment he was indebted for his situation, his opinions, and a considerable portion of his sermons."
+      "Mr. Collins was a clergyman of the Church of England, lately presented to the living of Hunsford, in Kent, by Lady Catherine de Bourgh, to whose excellent judgment he was indebted for his situation, his opinions, and a considerable portion of his sermons.",
+      "Mr. Collins was a clergyman of the Church of England, lately presented to the living of Hunsford, in Kent, by Lady Catherine de Bourgh, to whose excellent judgment he was indebted for his situation, his opinions, and a considerable portion of his sermons."
      ],
      [
       "c5a_03r",

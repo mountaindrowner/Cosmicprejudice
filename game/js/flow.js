@@ -166,7 +166,7 @@ function End() {
     txt('End of Part One', W / 2, 110, { align: 'center', size: 18, italic: true, color: INK, a });
     rect(W / 2 - 26, 122, 52, .6, GOLD, a * .7);
     txt('Volume the First continues with', W / 2, 142, { align: 'center', size: 7.5, italic: true, color: DIM, a });
-    txt('Not To-day · The Northern Reel', W / 2, 155, { align: 'center', size: 7.5, sc: true, color: GOLD, a });
+    txt('At This Distance · The Northern Reel', W / 2, 155, { align: 'center', size: 7.5, sc: true, color: GOLD, a });
     txt('The Disposal of the Key', W / 2, 166, { align: 'center', size: 7.5, sc: true, color: GOLD, a });
     CRED.forEach((l, i) => txt(l, W / 2, 196 + i * 11, { align: 'center', size: 7.5, italic: true, color: DIM, a: clamp(t * .5 - .8, 0, 1) }));
     drawPost();

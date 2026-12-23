@@ -1,6 +1,6 @@
 # Things Not Spoken Of — game design
 
-*A portrait-mode, voiced, pixel-art game made from Mark Abrego's novella
+*A portrait-mode, voiced, pixel-art game made from the novella
 "Pride and Prejudice and Things Not Spoken Of" (after Jane Austen).*
 
 ## The idea in one line
@@ -67,15 +67,16 @@ Checkpoint at every chapter card.
 | 3 | The North Parlour | III | **The Repeating Rooms.** Room after identical room of card-tables. Spot what is different in each before the stooping thing reaches the nearest door. |
 | 4 | The Lower Meadows | IV | **The Lower Meadows.** Run to Netherfield in the rain, three paths abreast: swipe aside, leap, curtsey. The rain falls on everything that is safe; still pools, dry ground, dry sheep and dry gentlemen are not. Puddles are mud, and mud is a protection. Stumble, and the place where it is not raining comes up behind. Then: raise the sash while the lawn rises. |
 | 5 | The Patron's Place | V | **Original Readings.** Help Mary copy the Devotions. Find every word someone altered in ink and restore it. (Plants "*by a friend*" for Vol III.) |
-| 6 | Not To-day | VI | **The Watch.** Meryton, the eye over the church, Wickham's heel on the grating. Note the time on his watch. It matters later. |
+| 6 | At This Distance | VI | One game, at the grating in Meryton. Wickham's brass compass, not his watch, is the instrument: the needle goes twice round, rises at one end, and stands upright. (The watch, stopped at a quarter to four, is only seen in the cutscene.) |
 | 7 | The Northern Reel | VII | **The Northern Reel.** Dance on the beat. In the great glass a black interval opens. *"Do not look there. Look at me."* Keep your eyes on Darcy. |
-| 8 | The Disposal of the Key | VIII | **Sitting Up.** The night before Charlotte's birthday. The handle turns. Stay perfectly still. |
+| 8 | The Disposal of the Key | VIII | **Sitting Up.** The night before Charlotte's wedding. The handle turns. Stay perfectly still. |
 
 ### Volume II — Rosings
 
 | # | Chapter | Source | Mini-game |
 |---|---|---|---|
-| 9 | A Lamp for Miss de Bourgh | IX–X | (cutscene) |
+| 9 | Thirteen Minutes | IX | One game: Jane calls in Grosvenor Street, and sits by the person in the corner. |
+| 9b | A Lamp for Miss de Bourgh | X | One game: the lamp in the back-room window. |
 | 10 | Two Hundred Feet | XI | **Manners at Rosings.** Lady Catherine watches. Curtsey to the lake, pass the salt, do not read the paper. |
 | 11 | Come Away from the Glass | XII | **The Glass.** The first proposal. Every sharp answer runs the crack further. When he asks, step away in time. |
 | 12 | The Plan of Pemberley | XIII | **The Plan.** Read the letter. Tilt the plan of the ground floor until the lines go down into the paper. Find the wet footprint. |
@@ -93,14 +94,41 @@ Checkpoint at every chapter card.
 | 19 | Miss Darcy's Ball | XXII | **The Finale.** The Reel again; the ribbon trailing out onto the lake; the long walk across the room without turning round; ask him to dance; the old country dance, in which the stranger is quite overlooked. |
 | — | Epilogue | XXIII | Darcy listens at the floor. |
 
+### What the player should discover, and when (from the revised manuscript)
+
+Never explained by the narrator, a caption, a tip or a glossary. No game may state it early.
+
+| Chapter | What may be noticed |
+|---|---|
+| IV | Bingley: Darcy is better for being at home, and the farther north they went the less they saw of him. "I was at dinner both days." |
+| VI | Wickham's compass. "They seldom venture so far from their principal." His father kept an account of Darcy's sleep. The steel point is **not** shown. |
+| X | Mr. Collins's congregation grows while his parish shrinks. |
+| XIII | Darcy's letter: his father told him it was asleep. He believes it. He is not lying. Georgiana was told to watch his shadow. |
+| XV | First physical evidence: in the water Elizabeth sees the others exactly and Darcy hardly at all; he lifts his hat and the opposite shore moves. "A great deal of him is." |
+| XVIII | The Collector cannot find when Darcy's years began. Wickham makes his case; the steel point is seen in the compass lid. |
+| XIX | At Longbourn Darcy is more as he was in Hertfordshire. There might be considerably more of him at Pemberley. |
+| XX | "My dear Miss Bennet, who do you suppose is asleep?" The chapter ends on the line. |
+| XXI | He admits it. Elizabeth chooses knowing it. |
+| XXII | The compass case is empty; the point is in Lady Catherine's ring; Anne throws the ring out of the window. "You were at the instrument, and you were obliged to begin again." Never say whether he woke. |
+| XXIII | Wickham's publication. His watch goes on. The last line is unchanged. |
+
+Rules that follow for the games and pictures:
+
+- Darcy's pride is real, and so is his belief that he guards something. He never hints, winks or knows more than he says.
+- Wickham is charming, right about the danger, kind to the apprentice, and using everybody. No game makes him an obvious villain before XIII.
+- The lady with the teacup (his mother's likeness) is not the sleeper. Do not connect them.
+- The compass and the stopped watch are two different objects. Draw them so they cannot be confused: a brass box with a needle, a watch on a chain.
+- The comet is mentioned twice, in I and VI, and never drawn or explained.
+- After every strong strange moment, ordinary social business.
+
 ## Systems
 
 - **Composure.** A shared idea across games: acknowledging the unspoken
   (looking, stopping, answering) costs composure. Lose it all and the
   chapter ends with a quiet line ("She looked.") and an instant retry.
 - **Callbacks.** What the player notices is remembered (`localStorage`): the
-  time on Wickham's watch, the words in the Devotions. They come back as
-  answers in Vol III.
+  time on Wickham's watch, the needle of his compass, the words in the
+  Devotions. They come back as answers in Vol III.
 - **Voiced cutscenes.** Each line plays its recording; the portrait's mouth
   follows the word timings; subtitles stay on; music ducks under speech;
   tap to finish a line, tap again to go on; SKIP skips the scene.
