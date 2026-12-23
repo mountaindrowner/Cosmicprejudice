@@ -88,7 +88,7 @@ function headIcon(ch, x, y, size = 26, vis = 'rest') {
 // ---------- meters ----------
 function meter(x, y, w, v, label, o = {}) {
   if (o.back) rect(x - 5, y - 11, w + 10, 19, '#0b0806', .72); // over a pale picture
-  txt(label, x, y - 2, { size: o.size || 6.5, sc: true, color: o.labelColor || DIM, halo: true });
+  txt(label, x, y - 2, { size: o.size || 9.5, sc: true, color: o.labelColor || '#d8c8a8', halo: true });
   rect(x, y, w, 3, 'rgba(0,0,0,.6)');
   const c = o.color || (v < .3 ? '#b04a3a' : GOLD);
   rect(x, y, w * clamp(v, 0, 1), 3, c);
@@ -129,7 +129,7 @@ function pop(text, x, y, color, big = 1) {
 // a line of small italic on its own dark slip, readable over anything
 function tag(text, x, y, o = {}) {
   const f = { size: o.size || 9.5, italic: !o.sc, sc: o.sc }, w0 = measure(text, f); if (w0 > W - 16) f.size *= (W - 16) / w0; // never wider than the picture
-  const w = Math.min(w0, W - 16) + 10, cx = clamp(x, w / 2 + 2, Math.max(w / 2 + 2, W - w / 2 - 2)), h = f.size + 4;
+  const w = Math.min(w0, W - 16) + 10, cx = o.free ? x : clamp(x, w / 2 + 2, Math.max(w / 2 + 2, W - w / 2 - 2)), h = f.size + 4;
   rect(cx - w / 2, y - f.size + .5, w, h, '#0b0806', .72 * (o.a === undefined ? 1 : o.a));
   txt(text, cx, y, { ...f, align: 'center', color: o.color || INK, a: o.a });
 }

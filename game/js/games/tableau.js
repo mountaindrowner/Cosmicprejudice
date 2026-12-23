@@ -29,10 +29,10 @@ GAMES.tableau = onWin => {
   let wrongs = 0, heckle = null, phase = 'look', found = {}, chips = [], toks = [], blanks = [], cur = 0, wrongT = 0, wrongChip = -1, lookT = 0, quiet = 0, last = null, doneT = 0;
 
   function layout() {
-    toks = []; blanks = []; const o = { size: 10, italic: true }, maxX = W - 20; let x = 20, line = 0;
+    toks = []; blanks = []; const o = { size: 11, italic: true }, maxX = W - 17; let x = 17, line = 0;
     for (const p of ACCOUNT.match(/\[[^\]]+\][.,]?|[^\s\[]+/g)) {
       const m = p.match(/^\[([^\]]+)\]([.,]?)$/), word = m ? m[1] : p, w = m ? Math.max(42, measure(word, o) + 10) : measure(word, o), end = m ? m[2] : '';
-      if (x + w + (end ? 3 : 0) > maxX && x > 20) { x = 20; line++; }
+      if (x + w + (end ? 3 : 0) > maxX && x > 17) { x = 17; line++; }
       const tk = { word, blank: !!m, x, line, w }; toks.push(tk); if (m) blanks.push(tk); x += w;
       if (end) { toks.push({ word: end, x: x + .5, line, w: 3 }); x += 3; } x += measure(' ', o);
     }
@@ -47,8 +47,10 @@ GAMES.tableau = onWin => {
 
   const cfg = {
     id: 'tableau', title: "Elizabeth's Account", music: 'cards', amb: 'murmur',
-    tips: ['The floor has just given way at the ball. Elizabeth means to tell everybody about it.',
-      'FIRST: tap each person in the picture. Each gives her a word.', 'THEN: put the words into the gaps in her story.'],
+    how: { goal: 'The floor has given way at the ball. Elizabeth means to tell everybody.', rows: [
+      [(x, y, t) => { ctx.save(); ctx.strokeStyle = '#ffe6b0'; ctx.globalAlpha = .5 + .4 * Math.sin(t * 4); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x - 6, y + 17, 14, 4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); Guests.draw('sirw', x - 6, y + 18, { tall: 37, dir: 'SE' }); tapping(x + 5, y + 4, t); }, 'FIRST, tap everybody with a ring. Each gives her a WORD.'],
+      [(x, y, t) => { paper(x - 22, y - 18, 44, 36); const k = ease(clamp((t % 2.4) / .9, 0, 1)); rect(x - 17, y - 9, 34, 1, '#7a5a3a'); rect(x - 17, y + 12, 34, 1, '#7a5a3a'); rect(x - 13, y - 2, 26, 10, '#e0a040', .5); txt('foot', x, lerp(y + 34, y + 6, k), { align: 'center', size: 11, italic: true, color: '#8a3a10', shadow: false }); }, 'THEN tap the word that belongs in each GAP of her story.'],
+    ] },
     winText: 'She related the adventure with great spirit, and nobody thought of asking what had become of Mr. Harrington.',
     composureBar: false, pauseAt: [W - 15, 3],
     score: { hi: false, marks: [3, 0], how: 'tell it through without one wrong word.',
@@ -86,37 +88,37 @@ GAMES.tableau = onWin => {
         for (const s of SPOTS) {
           const [mx, my] = mid(s), y = s.y - s.h - 4;
           if (found[s.id]) txt('\u2713', s.x, y, { align: 'center', size: 10, color: '#ffe0a0', halo: true });
-          else if (s.key && G.state === 'play') { const k = quiet > 7 ? .5 + .5 * Math.sin(t * 5) : .32 + .2 * Math.sin(t * 2.4 + s.x); ctx.save(); ctx.globalAlpha = k; ctx.strokeStyle = '#ffe6b0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(s.x, s.y - (s.group ? 5 : s.spr === 'tb_fall' ? 14 : 1), s.w * .52, 4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+          else if (s.key && G.state === 'play') { const k = quiet > 7 ? .55 + .45 * Math.sin(t * 5) : .6 + .25 * Math.sin(t * 2.4 + s.x); ctx.save(); ctx.globalAlpha = k; ctx.strokeStyle = '#ffe6b0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(s.x, s.y - (s.group ? 5 : s.spr === 'tb_fall' ? 14 : 1), s.w * .52, 4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
         }
         if (last && last.t < 2.6) {
-          const s = last.s, a = clamp(Math.min(last.t * 8, (2.6 - last.t) * 3), 0, 1), w = Math.max(measure(s.label, { size: 9, italic: true }), 60) + 14, x = clamp(s.x - w / 2, 4, W - w - 4), y = Math.max(50, s.y - s.h - 38);
-          box(x, y, w, 28, { a }); txt(s.label, x + w / 2, y + 11, { align: 'center', size: 9, italic: true, a }); txt('\u201c' + s.word + '\u201d', x + w / 2, y + 23, { align: 'center', size: 11, italic: true, color: '#ffe0a0', a });
+          const s = last.s, a = clamp(Math.min(last.t * 8, (2.6 - last.t) * 3), 0, 1), w = Math.max(measure(s.label, { size: 11, italic: true }), 60) + 14, x = clamp(s.x - w / 2, 4, W - w - 4), y = Math.max(42, s.y - s.h - 46);
+          box(x, y, w, 35, { a }); txt(s.label, x + w / 2, y + 13, { align: 'center', size: 11, italic: true, a }); txt('\u201c' + s.word + '\u201d', x + w / 2, y + 28, { align: 'center', size: 13.5, italic: true, color: '#ffe0a0', a });
         }
         if (G.state === 'play') {
           const nk = SPOTS.filter(s => s.key && found[s.id]).length, tot = SPOTS.filter(s => s.key).length; rect(0, 0, W, 36, '#0b0907', .84);
-          txt(nk < tot ? 'Tap each person to see what Elizabeth remembers' : 'She has every word she needs', 8, 13, { size: 8.6, italic: true, color: '#ffe8c0' });
-          for (let i = 0; i < tot; i++) { ctx.save(); ctx.fillStyle = i < nk ? '#ffd890' : 'rgba(239,228,204,.2)'; ctx.beginPath(); ctx.arc(12 + i * 11, 25, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } txt(`${nk} of ${tot}`, 14 + tot * 11, 28, { size: 8, sc: true, color: nk >= tot ? '#ffd890' : '#d0c2a4' });
+          txt(nk < tot ? 'Tap everybody who has a ring' : 'She has every word she needs', 8, 14, { size: 11.5, italic: true, color: '#ffe8c0' });
+          for (let i = 0; i < tot; i++) { ctx.save(); ctx.fillStyle = i < nk ? '#ffd890' : 'rgba(239,228,204,.2)'; ctx.beginPath(); ctx.arc(12 + i * 12, 26, 4, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } txt(`${nk} of ${tot}`, 14 + tot * 12, 29.5, { size: 10.5, sc: true, color: nk >= tot ? '#ffd890' : '#d0c2a4' });
           if (G.teach && G.t > .8) coach('tap', SPOTS[0].x, SPOTS[0].y - 26);
-          if (nk >= tot) button(BTN_TELL, 'TELL THE STORY', { pulse: true, size: 11 });
+          if (nk >= tot) button(BTN_TELL, 'TELL THE STORY', { pulse: true, size: 13 });
         }
         return;
       }
       // the account, on paper over the dimmed picture
       rect(0, 0, W, H, '#0b0907', .6); const n = toks[toks.length - 1].line + 1; paper(8, TY - 34, W - 16, n * LH + 40);
-      txt("Elizabeth's Account", W / 2, TY - 18, { align: 'center', size: 11, sc: true, color: '#5a3a1a', shadow: false });
+      txt("Elizabeth's Account", W / 2 - 6, TY - 17, { align: 'center', size: 12, sc: true, color: '#5a3a1a', shadow: false });
       for (const k of toks) {
-        const y = TY + k.line * LH; if (!k.blank) { txt(k.word, k.x, y, { size: 10, italic: true, color: '#24160a', shadow: false }); continue; }
+        const y = TY + k.line * LH; if (!k.blank) { txt(k.word, k.x, y, { size: 11, italic: true, color: '#24160a', shadow: false }); continue; }
         const now = blanks[cur] === k; rect(k.x, y + 2.5, k.w, 1, now ? '#a0602a' : '#5a3a1a');
-        if (k.filled) { const g = clamp(1 - (TIME - k.t) * 1.2, 0, 1); if (g > 0) rect(k.x, y - 9.5, k.w, 13, '#ffd070', g * .8); txt(k.word, k.x + k.w / 2, y, { align: 'center', size: 10, italic: true, color: '#8a3a10', shadow: false }); }
-        else if (now && wrongT > 0) { txt(chips[wrongChip], k.x + k.w / 2, y, { align: 'center', size: 10, italic: true, color: '#b03020', shadow: false }); rect(k.x - 2, y - 3.5, k.w + 4, 1, '#b03020', clamp(1 - wrongT, 0, 1)); }
-        else if (now) { rect(k.x, y - 9.5, k.w, 13, '#e0a040', .35 + .25 * Math.sin(t * 5)); txt('?', k.x + k.w / 2, y, { align: 'center', size: 10, italic: true, color: '#7a4a10', shadow: false }); }
+        if (k.filled) { const g = clamp(1 - (TIME - k.t) * 1.2, 0, 1); if (g > 0) rect(k.x, y - 9.5, k.w, 13, '#ffd070', g * .8); txt(k.word, k.x + k.w / 2, y, { align: 'center', size: 11, italic: true, color: '#8a3a10', shadow: false }); }
+        else if (now && wrongT > 0) { txt(chips[wrongChip], k.x + k.w / 2, y, { align: 'center', size: 11, italic: true, color: '#b03020', shadow: false }); rect(k.x - 2, y - 3.5, k.w + 4, 1, '#b03020', clamp(1 - wrongT, 0, 1)); }
+        else if (now) { rect(k.x, y - 9.5, k.w, 13, '#e0a040', .35 + .25 * Math.sin(t * 5)); txt('?', k.x + k.w / 2, y, { align: 'center', size: 11, italic: true, color: '#7a4a10', shadow: false }); }
       }
-      if (G.state === 'play' && cur < blanks.length) txt('Which word goes in the glowing gap?', W / 2, CY - 8, { align: 'center', size: 10, italic: true, color: '#ffe8c0', halo: true });
-      chips.forEach((c, i) => { if (c === null) return; const r = chipRect(i), sx = wrongChip === i && wrongT > .8 ? Math.sin(wrongT * 40) * 2 : 0; button({ ...r, x: r.x + sx }, c, { size: 10, sc: false }); });
-      if (heckle) bubble(heckle.who, heckle.text, 14, 346, { w: 152, a: clamp(Math.min(heckle.t * 5, (3.4 - heckle.t) * 3), 0, 1) });
+      if (G.state === 'play' && cur < blanks.length) txt('Which word goes in the GLOWING gap?', W / 2, CY - 9, { align: 'center', size: 12, italic: true, color: '#ffe8c0', halo: true });
+      chips.forEach((c, i) => { if (c === null) return; const r = chipRect(i), sx = wrongChip === i && wrongT > .8 ? Math.sin(wrongT * 40) * 2 : 0; button({ ...r, x: r.x + sx }, c, { size: 12, sc: false }); });
+      if (heckle) bubble(heckle.who, heckle.text, 6, 344, { w: 168, size: 11, a: clamp(Math.min(heckle.t * 5, (3.4 - heckle.t) * 3), 0, 1) });
     }
   };
-  const TY = 52, LH = 15.5, CY = 256, BTN_TELL = { x: W / 2 - 62, y: 342, w: 124, h: 26 };
-  function chipRect(i) { const col = i % 3, row = Math.floor(i / 3); return { x: 8 + col * 67.5, y: CY + row * 28, w: 65, h: 24 }; }
+  const TY = 48, LH = 17, CY = 250, BTN_TELL = { x: W / 2 - 72, y: 338, w: 144, h: 32 };
+  function chipRect(i) { const col = i % 3, row = Math.floor(i / 3); return { x: 6 + col * 68.5, y: CY + row * 31, w: 66, h: 28 }; }
   return MiniGame(cfg, onWin);
 };

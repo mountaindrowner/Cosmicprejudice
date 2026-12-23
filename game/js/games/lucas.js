@@ -4,12 +4,13 @@
 GAMES.lucas = onWin => {
   const ROOMS = [
     { name: 'The nearest room', rule: 'The HIGHER card wins.', news: ['The higher card wins.', 'A 9 beats a 6.'], ex: [{ v: 9, s: 0 }, { v: 6, s: 2 }], mode: 'high' },
-    { name: 'The next room', rule: 'The higher card wins. The RIBBON beats everything.', news: ['The higher card wins.', 'But the RIBBON beats every other card.'], ex: [{ v: 'R', s: 0 }, { v: 10, s: 2 }], mode: 'high', ribbon: true },
+    { name: 'The next room', rule: 'HIGHER wins. The RIBBON beats all.', news: ['The higher card wins.', 'But the RIBBON beats every other card.'], ex: [{ v: 'R', s: 0 }, { v: 10, s: 2 }], mode: 'high', ribbon: true },
     { name: 'The room after that', rule: 'In here the LOWER card wins.', news: ['Everything is the other way about.', 'In here the LOWER card wins.'], ex: [{ v: 2, s: 1 }, { v: 9, s: 3 }], mode: 'low' },
-    { name: 'The furthest room', rule: 'The HIGHER card wins. If you have an 8, play it FIRST.', news: ['The higher card wins again.', 'If you have an 8, you must play it first.'], ex: [{ v: 8, s: 3 }], mode: 'high', eight: true },
+    { name: 'The furthest room', rule: 'HIGHER wins. Play an 8 FIRST.', news: ['The higher card wins again.', 'If you have an 8, you must play it first.'], ex: [{ v: 8, s: 3 }], mode: 'high', eight: true },
   ];
   const SUITS = ['\u2665', '\u2666', '\u2660', '\u2663'], CW = 48, CH = 64;
   let voicedRoom = -1, room = 0, candles = 2, hand = [], hers = [], trick = 0, mine = 0, theirs = 0, shown = null, played = null, phase = 'news', T = 0, smoke = [], counters = 0, verdict = null, results = [], flying = [], run = 0;
+  let easy = 1; // after a loss, kinder hands
   const beats = (a, b, r) => { if (r.ribbon && a.v === 'R') return true; if (r.ribbon && b.v === 'R') return false; return r.mode === 'low' ? a.v < b.v : a.v > b.v; };
   const card = (v, s) => ({ v, s: s === undefined ? rint(0, 3) : s }), nm = c => c.v === 'R' ? 'The ribbon' : c.v === 8 ? 'An 8' : 'A ' + c.v, low = c => c.v === 'R' ? 'the ribbon' : c.v === 8 ? 'an 8' : 'a ' + c.v;
   // a fair deal: some way of playing wins the first two, and some way loses the room
@@ -21,12 +22,12 @@ GAMES.lucas = onWin => {
       if (r.ribbon) { hers[rint(0, 2)] = card(10); hand[rint(0, 2)] = card('R', 0); }
       if (r.eight && !hand.some(c => c.v === 8) && !hers.some(c => c.v === 8)) hand[rint(0, 2)] = card(8);
       if (new Set(hers.concat(hand).map(c => c.v)).size < 6) continue; // no two cards alike, or neither would be the better
-      let win = false, lose = false;
+      let win = false, lose = false, ways = 0;
       for (const perm of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
         const e = hand.findIndex(c => c.v === 8); if (r.eight && e >= 0 && perm[0] !== e) continue;
-        const w = perm.map((h, i) => beats(hand[h], hers[i], r)); if (w[0] && w[1]) win = true; else if (w.filter(Boolean).length < 2) lose = true;
+        const w = perm.map((h, i) => beats(hand[h], hers[i], r)); if (w.filter(Boolean).length > 1) ways++; if (w[0] && w[1]) win = true; else if (w.filter(Boolean).length < 2) lose = true;
       }
-      if (win && lose) break;
+      if (win && lose && (easy <= 1 || ways >= (easy > 1.3 ? 4 : 3))) break;
     }
     trick = mine = theirs = 0; shown = played = null; results = []; T = 0; hand.forEach(c => { c.used = false; });
   }
@@ -53,14 +54,17 @@ GAMES.lucas = onWin => {
 
   const cfg = {
     id: 'lucas', title: 'Lady Lucas Deals', music: 'cards', amb: 'clock', pauseAt: [W - 15, 3],
-    tips: ['A card game against Lady Lucas. She puts down a card. You TAP one of yours to answer it. The better card wins.',
-      'Win 2 out of 3 and you go on to the next room. There are four rooms, and each has its own rule.',
-      'The spoon shows which card she will play NEXT, so you can save a good one for it.'],
+    how: { goal: 'Four rooms, and Lady Lucas is dealing in all of them.', rows: [
+      [(x, y, t) => { const c = (v, s, X, Y, o) => { ctx.save(); ctx.translate(X, Y); ctx.scale(.56, .56); drawCard(card(v, s), -CW / 2, -CH / 2, o); ctx.restore(); }; c(6, 2, x - 11, y - 2, { dim: true }); c(9, 0, x + 11, y - 2, {}); tapping(x + 14, y + 8, t); }, 'She plays a card. TAP one of yours that BEATS it.'],
+      [(x, y) => { for (let i = 0; i < 3; i++) { ctx.save(); ctx.fillStyle = i < 2 ? '#d8a840' : '#2a2018'; ctx.strokeStyle = 'rgba(240,226,190,.7)'; ctx.beginPath(); ctx.arc(x - 15 + i * 15, y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); if (i < 2) txt('\u2713', x - 15 + i * 15, y + 3.6, { align: 'center', size: 10, color: '#fff4dc', shadow: false }); } }, 'Win TWO out of three to pass. Each room has its own RULE.'],
+      [(x, y, t) => { ctx.save(); ctx.translate(x - 25, y - 22); ctx.beginPath(); ctx.rect(0, 0, 50, 44); ctx.clip(); ctx.translate(4 - 5 * .85 + 3, -166 * .85 + 1); ctx.scale(.85, .85); drawSpoon(card(7, 1), t); ctx.restore(); }, 'The SPOON shows the card she will play next.'],
+    ] },
+    hint: 'Look in the SPOON before you play. Save your best card for her best card.',
     winText: 'Elizabeth rose from the table four rooms ahead of the company. In the nearest room, Lady Lucas said it had been a very pleasant rubber.',
     composureBar: false,
     score: { hi: true, marks: [10, 14], how: 'win the first two cards in every room.', get: () => ({ v: counters, text: `${counters} counters won, of 16` }) },
     near: () => `She had got as far as room ${room + 1} of 4.`,
-    init(G) { deal(); G.dbg = r => { if (r !== undefined) { room = r; deal(); phase = 'news'; voicedRoom = -1; } return { room, candles, hand, hers, trick, phase, shown, mode: ROOMS[room].mode, ribbon: !!ROOMS[room].ribbon, eight: !!ROOMS[room].eight, handAt: hand.map((_, i) => [handRect(i).x + CW / 2, handRect(i).y + CH / 2]) }; }; },
+    init(G) { easy = G.kind; deal(); G.dbg = r => { if (r !== undefined) { room = r; deal(); phase = 'news'; voicedRoom = -1; } return { room, candles, hand, hers, trick, phase, shown, mode: ROOMS[room].mode, ribbon: !!ROOMS[room].ribbon, eight: !!ROOMS[room].eight, handAt: hand.map((_, i) => [handRect(i).x + CW / 2, handRect(i).y + CH / 2]) }; }; },
     update(G, dt) {
       T += dt; smoke.forEach(s => { s.t += dt; s.y -= dt * 10; }); smoke = smoke.filter(s => s.t < 2); flying.forEach(f => { f.t += dt; if (f.t > .55 && !f.in) { f.in = true; AU.sfx('counter', .5, 1 + (f.i || 0) * .08); } }); flying = flying.filter(f => f.t < .6);
       const r = ROOMS[room];
@@ -70,7 +74,7 @@ GAMES.lucas = onWin => {
         const forced = r.eight ? hand.findIndex(c => !c.used && c.v === 8) : -1;
         hand.forEach((c, i) => {
           if (c.used || played || !inRect(inp.x, inp.y, grow(handRect(i), 4))) return;
-          if (forced >= 0 && i !== forced) { oops('Your 8 first', W / 2, 288); return; }
+          if (forced >= 0 && i !== forced) { oops('Your 8 first', W / 2, 270); return; }
           c.used = true; played = c; c.from = handRect(i); AU.sfx('cardturn', .8); phase = 'judge'; T = 0;
         });
       } else if (phase === 'judge' && T > .45) {
@@ -102,40 +106,40 @@ GAMES.lucas = onWin => {
       rect(0, 0, W, H, '#050403', .06 + room * .09);
       if (talk) speakRings(W / 2 + 20, 92, 14);
       drawCandle(W - 42, 106, candles >= 2, t); drawCandle(W - 22, 106, candles >= 1, t); smoke.forEach(s => rect(s.x - 1, s.y, 2, 2, '#bbb', .5 * (1 - s.t / 2)));
-      rect(0, 0, W, 35, '#0b0907', .88); txt(`Room ${room + 1} of 4`, 8, 12, { size: 8.5, sc: true, color: GOLD }); img('lu_counter', 134, 2, { w: 17, h: 12 }); txt(counters + ' won', 154, 12, { size: 8.5, sc: true, color: '#ffe0a0' });
-      txt(r.rule, 8, 28, { size: Math.min(11.5, 11.5 * 200 / measure(r.rule, { size: 11.5, italic: true })), italic: true, color: '#fff0d0' });
+      rect(0, 0, W, 35, '#0b0907', .88); txt(`Room ${room + 1} of 4`, 8, 13, { size: 10.5, sc: true, color: GOLD }); img('lu_counter', 122, 2, { w: 19, h: 13 }); txt(counters + ' won', 145, 13, { size: 10.5, sc: true, color: '#ffe0a0' });
+      txt(r.rule, 8, 29, { size: Math.min(13, 13 * 202 / measure(r.rule, { size: 13, italic: true })), italic: true, color: '#fff0d0' });
       if (G.state === 'intro') return;
       // the last thing she said
-      const line = AU.voice && /^g_ll/.test(AU.voice.id || '') ? ((DATA.script.game_lines || {})[AU.voice.id] || [])[1] : ''; if (line) { const ls = wrap('\u201c' + line + '\u201d', 176, { size: 9.5, italic: true }); rect(14, 126, W - 28, ls.length * 12 + 6, '#0b0907', .72); ls.forEach((l, i) => txt(l, W / 2, 137 + i * 12, { align: 'center', size: 9.5, italic: true, color: '#ffeccc' })); }
+      const line = AU.voice && /^g_ll/.test(AU.voice.id || '') ? ((DATA.script.game_lines || {})[AU.voice.id] || [])[1] : ''; if (line) { const ls = even('\u201c' + line + '\u201d', 194, { size: 11, italic: true }); rect(6, 124, W - 12, ls.length * 13 + 6, '#0b0907', .78); ls.forEach((l, i) => txt(l, W / 2, 136 + i * 13, { align: 'center', size: 11, italic: true, color: '#ffeccc' })); }
       // best of three, and who has had them
-      const lab = (s, x) => txt(s, x, 172, { align: 'center', size: 9, sc: true, color: '#e8dcc0', halo: true }); lab('Hers', HERS.x + CW / 2); lab('Yours', YOURS.x + CW / 2);
+      const lab = (s, x) => txt(s, x, 172, { align: 'center', size: 11, sc: true, color: '#e8dcc0', halo: true }); lab('Hers', HERS.x + CW / 2); lab('Yours', YOURS.x + CW / 2);
       for (const p of [HERS, YOURS]) { ctx.save(); ctx.strokeStyle = 'rgba(240,226,190,.28)'; ctx.setLineDash([3, 3]); ctx.lineWidth = .8; ctx.strokeRect(p.x + .5, p.y + .5, CW - 1, CH - 1); ctx.restore(); }
-      txt('First to win two', W / 2 + 28, 256, { align: 'center', size: 7.5, sc: true, color: '#d0c2a4', halo: true });
+      txt('First to win two', W / 2 + 30, 253, { align: 'center', size: 10.5, sc: true, color: '#e8dcc0', halo: true });
       for (let i = 0; i < 3; i++) { const x = W / 2 + 10 + i * 18, y = 265, v = results[i]; ctx.save(); ctx.fillStyle = v === undefined ? 'rgba(10,8,6,.5)' : v ? '#d8a840' : '#7a3a2c'; ctx.strokeStyle = 'rgba(240,226,190,.6)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); if (v !== undefined) txt(v ? '\u2713' : '\u2717', x, y + 3.4, { align: 'center', size: 9, color: '#fff4dc', shadow: false }); }
       const after = phase === 'after' && verdict;
       if (shown) { const k = phase === 'you' ? clamp(T / .3, 0, 1) : 1; drawCard(shown, lerp(W / 2 - CW / 2, HERS.x, easeOut(k)), lerp(100, HERS.y, easeOut(k)), { flip: k, dim: after && verdict.won, glow: after && !verdict.won ? '#ff9a80' : 0 }); }
       if (played) { const k = phase === 'judge' ? easeOut(clamp(T / .22, 0, 1)) : 1, f = played.from; drawCard(played, lerp(f.x, YOURS.x, k), lerp(f.y, YOURS.y, k), { rot: (1 - k) * .3, dim: after && !verdict.won, glow: after && verdict.won ? '#ffe080' : 0 }); }
       if (shown && !played && phase === 'you') txt('?', YOURS.x + CW / 2, YOURS.y + 42, { align: 'center', size: 26, italic: true, color: '#ffe8b0', a: .4 + .3 * Math.sin(t * 5) });
       // the spoon, and what is in it
-      if (phase !== 'news' && phase !== 'done' && phase !== 'go') { const k = trick + (phase === 'you' || phase === 'judge' ? 1 : 0), nx = phase === 'again' ? null : hers[k]; drawSpoon(k < 3 && nx, t); if (k < 3 && nx) { rect(3, 230, 60, 24, '#0b0907', .78); txt('Her next card,', 6, 240, { size: 7.8, italic: true, color: '#ffe8c0' }); txt('in the spoon', 6, 250, { size: 7.8, italic: true, color: '#ffe8c0' }); } }
+      if (phase !== 'news' && phase !== 'done' && phase !== 'go') { const k = trick + (phase === 'you' || phase === 'judge' ? 1 : 0), nx = phase === 'again' ? null : hers[k]; drawSpoon(k < 3 && nx, t); if (k < 3 && nx) { rect(3, 226, 48, 28, '#0b0907', .85); txt('Her next', 27, 238, { align: 'center', size: 11, italic: true, color: '#ffe8c0' }); txt('card', 27, 250, { align: 'center', size: 11, italic: true, color: '#ffe8c0' }); } }
       // your three
       const forced = r.eight ? hand.findIndex(c => !c.used && c.v === 8) : -1, teach = phase === 'you' && shown && (G.teach || trick === 0 && mine + theirs === 0 && room < 3), choose = phase === 'you';
       if (phase !== 'news' && phase !== 'go' && phase !== 'again') hand.forEach((c, i) => { if (c.used) return; const q = handRect(i), good = teach && beats(c, shown, r) && (forced < 0 || i === forced), hot = inp.down && inRect(inp.x, inp.y, q); drawCard(c, q.x, q.y - (choose ? (hot ? 6 : good ? 2 + Math.sin(t * 5) * 2 : 0) : 0), { dim: forced >= 0 && i !== forced && choose, lift: hot, glow: good ? `rgba(255,224,128,${.55 + .35 * Math.sin(t * 5)})` : 0 }); });
       if (!play) return;
       if (phase === 'you') {
-        const any = hand.some(c => !c.used && beats(c, shown, r)), say = forced >= 0 ? 'You have the 8. Play it first.' : teach ? any ? `Tap a card ${r.mode === 'low' ? 'LOWER' : 'HIGHER'} than ${low(shown)}` + (r.ribbon && hand.some(c => c.v === 'R' && !c.used) ? ', or the ribbon' : '') : 'None of yours beats it. Throw away your worst.' : any ? 'Tap a card to answer hers' : 'None of yours beats it. Throw away your worst.';
-        tag(say, W / 2, 290, { size: 10, color: '#ffe8c0' }); if (G.teach) { const i = hand.findIndex(c => !c.used && beats(c, shown, r)); if (i >= 0) { const q = handRect(i); coach('tap', q.x + CW / 2, q.y + 30); } }
+        const any = hand.some(c => !c.used && beats(c, shown, r)), say = forced >= 0 ? 'You have the 8. Play it first.' : teach ? any ? `Tap a card ${r.mode === 'low' ? 'LOWER' : 'HIGHER'} than ${low(shown)}` + (r.ribbon && hand.some(c => c.v === 'R' && !c.used) ? ', or the ribbon' : '') : 'None of yours can win. Lose your worst.' : any ? 'Tap a card to answer hers' : 'None of yours can win. Lose your worst.';
+        tag(say, W / 2, 291, { size: 12, color: '#ffe8c0' }); if (G.teach) { const i = hand.findIndex(c => !c.used && beats(c, shown, r)); if (i >= 0) { const q = handRect(i); coach('tap', q.x + CW / 2, q.y + 30); } }
       }
-      if (after) { const v = verdict, a = clamp(T * 8, 0, 1), s = 1 + .4 * Math.pow(1 - a, 2), col = v.won ? '#a8dc90' : '#ff9a80'; rect(0, 276, W, 44, v.won ? '#10180d' : '#210d09', .94 * a); rect(0, 276, W, 1, col, a); rect(0, 319, W, 1, col, a); ctx.save(); ctx.translate(W / 2, 294); ctx.scale(s, s); txt(v.won ? '\u2713 You win this one' : '\u2717 She wins this one', 0, 0, { align: 'center', size: 15, italic: true, color: col, a }); ctx.restore(); txt(v.why, W / 2, 311, { align: 'center', size: 10, italic: true, color: '#fff0d4', a }); }
+      if (after) { const v = verdict, a = clamp(T * 8, 0, 1), s = 1 + .4 * Math.pow(1 - a, 2), col = v.won ? '#a8dc90' : '#ff9a80'; rect(0, 276, W, 44, v.won ? '#10180d' : '#210d09', .94 * a); rect(0, 276, W, 1, col, a); rect(0, 319, W, 1, col, a); ctx.save(); ctx.translate(W / 2, 294); ctx.scale(s, s); txt(v.won ? '\u2713 You win this one' : '\u2717 She wins this one', 0, 0, { align: 'center', size: 15, italic: true, color: col, a }); ctx.restore(); txt(v.why, W / 2, 311, { align: 'center', size: 11.5, italic: true, color: '#fff0d4', a }); }
       for (const f of flying) { if (f.t < 0) continue; const k = ease(clamp(f.t / .55, 0, 1)); img('lu_counter', lerp(f.x, 142, k) - 15, lerp(f.y, 8, k) - 11 - Math.sin(k * Math.PI) * 20, { s: 1 - k * .4 }); }
       // the rule of the room, before anything else
       const sheet = (h, y) => { rect(0, 0, W, H, '#060403', .5 * clamp(T * 5, 0, 1)); ctx.save(); ctx.shadowColor = '#000'; ctx.shadowBlur = 12; paper(14, y, W - 28, h); ctx.restore(); };
       if (phase === 'news') {
         const y = 164 - (1 - easeOut(clamp(T * 4, 0, 1))) * 12; sheet(172, y); txt(r.name, W / 2, y + 19, { align: 'center', size: 11, sc: true, color: '#8a2a1a', shadow: false });
         const n = r.ex.length, x0 = W / 2 - (n > 1 ? CW + 22 : CW / 2); r.ex.forEach((c, i) => drawCard(c, x0 + i * (CW + 44), y + 30 + (i ? 5 : 0), { dim: i > 0, glow: i ? 0 : '#e0a030' })); if (n > 1) txt('beats', W / 2, y + 66, { align: 'center', size: 11, italic: true, color: '#5a3a1a', shadow: false });
-        r.news.forEach((l, i) => txt(l, W / 2, y + 119 + i * 16, { align: 'center', size: Math.min(12.5, 12.5 * 172 / measure(l, { size: 12.5, italic: true })), italic: true, color: '#24160a', shadow: false })); if (T > .6) txt('Tap to play', W / 2, y + 160, { align: 'center', size: 8.5, sc: true, color: '#6a4a2a', shadow: false, a: .6 + .4 * Math.sin(t * 5) });
+        r.news.forEach((l, i) => txt(l, W / 2, y + 119 + i * 16, { align: 'center', size: Math.min(13.5, 13.5 * 174 / measure(l, { size: 13.5, italic: true })), italic: true, color: '#24160a', shadow: false })); if (T > .6) txt('Tap to play', W / 2, y + 161, { align: 'center', size: 12, sc: true, color: '#6a4a2a', shadow: false, a: .6 + .4 * Math.sin(t * 5) });
       }
-      if (phase === 'again') { sheet(92, 176); txt('She wins the room', W / 2, 197, { align: 'center', size: 12, sc: true, color: '#8a2a1a', shadow: false }); wrap('One of your two candles has gone out. Lady Lucas did not seem to notice. Try this room again.', 168, { size: 10.5, italic: true }).forEach((l, i) => txt(l, W / 2, 214 + i * 13, { align: 'center', size: 10.5, italic: true, color: '#24160a', shadow: false })); txt('Tap to deal again', W / 2, 260, { align: 'center', size: 8.5, sc: true, color: '#6a4a2a', shadow: false, a: .6 + .4 * Math.sin(t * 5) }); }
+      if (phase === 'again') { sheet(106, 172); txt('She wins the room', W / 2, 194, { align: 'center', size: 14, sc: true, color: '#8a2a1a', shadow: false }); even('One of your two candles has gone out. Lady Lucas did not seem to notice. Try this room again.', 172, { size: 12, italic: true }).forEach((l, i) => txt(l, W / 2, 213 + i * 14.5, { align: 'center', size: 12, italic: true, color: '#24160a', shadow: false })); txt('Tap to deal again', W / 2, 267, { align: 'center', size: 12, sc: true, color: '#6a4a2a', shadow: false, a: .6 + .4 * Math.sin(t * 5) }); }
     }
   };
   return MiniGame(cfg, onWin);

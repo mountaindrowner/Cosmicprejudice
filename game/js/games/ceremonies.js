@@ -7,10 +7,10 @@ GAMES.ceremonies = onWin => {
     'Miss Kitty Bennet', 'Miss Lydia Bennet', 'Mr. Denny', 'Mr. Goulding', 'Mr. Phillips'];
   // the reasons for turning somebody away, given out one at a time; the short name; what it looks like when it is explained
   const RULES = [
-    { text: 'their name is not on the list', news: 'Turn away anybody whose name is NOT ON THE LIST.' },
-    { text: 'their card has a wet corner', news: 'Now also turn away anybody whose card is WET at the corner.' },
-    { text: 'they have already come in once', news: 'Now also turn away anybody who is ALREADY INSIDE. Those faces are along the top.' },
-    { text: 'their name is written backwards', news: 'Now also turn away anybody whose name is written BACKWARDS.' }];
+    { text: 'a name not listed', news: 'Turn away anybody whose name is NOT ON THE LIST.' },
+    { text: 'a wet card', news: 'Turn away anybody whose card is WET at the corner.' },
+    { text: 'a face already inside', news: 'Turn away anybody who is ALREADY INSIDE. Their faces are at the top.' },
+    { text: 'a name backwards', news: 'Turn away anybody whose name is written BACKWARDS.' }];
   // listed guests: [face, what they say, voice, the name the wrong way round, that voice, who walks up]
   const GUESTS = {
     'Sir William Lucas': ['SIRW', 'A very good evening to you! A very good evening!', 'g_door_sirw', null, null, 'sirw'],
@@ -55,9 +55,10 @@ GAMES.ceremonies = onWin => {
   const okay = g => !g.kind || (g.kind === 'twice' && !inside.some(p => p.name === g.name));
   const guest = (i = idx) => { const g = LINE[Math.min(i, LINE.length - 1)]; return { ...g, ok: okay(g) }; };
   const WHY = { unlisted: 'The name was not on the list.', damp: 'The card was wet at the corner.', twice: 'That face was already inside.', reversed: 'The name was written backwards.' };
-  const BTN_YES = { x: 10, y: 348, w: 95, h: 28 }, BTN_NO = { x: W - 105, y: 348, w: 95, h: 28 };
+  const BTN_YES = { x: 5, y: 346, w: 100, h: 34 }, BTN_NO = { x: W - 105, y: 346, w: 100, h: 34 };
   // the hall: guests come up from the steps on the right and stand on the carpet; the ballroom door is on the left
-  const STAND = { x: 146, y: 222 }, QUEUE = [{ x: 183, y: 214 }, { x: 207, y: 210 }], DOOR = { x: 79, y: 214 };
+  const LIVES = FAILS.ceremonies ? 4 : 3; // one more mistake forgiven, after a loss
+  const UP = 24, STAND = { x: 146, y: 222 }, QUEUE = [{ x: 183, y: 214 }, { x: 207, y: 210 }], DOOR = { x: 79, y: 214 };
   function face(g, x, y, sz, a = 1, talk = null) {
     ctx.save(); ctx.globalAlpha *= a; if (g.mirror) { ctx.translate(x + sz, y); ctx.scale(-1, 1); x = 0; y = 0; }
     const pim = IMG['port/' + g.face + '_' + (talk || 'rest')] || IMG['port/' + g.face];
@@ -78,7 +79,7 @@ GAMES.ceremonies = onWin => {
       verdict = { admit, right, head: 'A mistake.', what: `${g.name} was ${admit ? 'let in' : 'turned away'}.`, why: admit ? WHY[g.kind] : 'The name was on the list, and nothing was wrong with the card.', tail: admit ? g.bad : 'All Meryton has heard about it since.' };
     }
     going = { g, admit, t: 0 }; phase = 'stamp'; T = 0; holdFor = right ? (admit ? 1.15 : 2.4) : 99;        // a mistake waits to be read
-    if (mistakes >= 3) G.after(3.2, () => G.fail('By supper there were more guests than chairs. Sir William said it was a capital ball.'));
+    if (mistakes >= LIVES) G.after(3.2, () => G.fail('By supper there were more guests than chairs. Sir William said it was a capital ball.'));
   }
   function walker(g, x, y, dir, moving, t, tall = 78, a = 1) {
     Guests.draw(g.walk, x, y, { tall, dir: g.faceless && !moving ? 'S' : dir, walk: g.faceless && !moving ? Math.floor(t * 8) / 6 + .01 : moving ? t * 1.7 : undefined, a });
@@ -87,8 +88,12 @@ GAMES.ceremonies = onWin => {
 
   const cfg = {
     id: 'ceremonies', title: 'The Master of Ceremonies', music: 'assembly', amb: 'murmur',
-    tips: ['You are at the door of the ball. You decide who comes in.', 'Each guest hands you a card with a name on it. If the name is on your list, LET THEM IN. If it is not, TURN THEM AWAY.',
-      'As the night goes on there will be more reasons to turn people away. Three mistakes, and the ball is spoiled.'],
+    how: { goal: 'You keep the door at the ball.', rows: [
+      [(x, y, t) => { const ok = t % 3 < 1.5; paper(x - 23, y - 18, 46, 20); txt(ok ? 'Mr. Darcy' : 'Mr. Jones', x, y - 4, { align: 'center', size: 10.5, italic: true, color: '#24160a', shadow: false }); txt(ok ? '\u2713' : '\u2717', x, y + 19, { align: 'center', size: 20, color: ok ? '#a8dc90' : '#ff9a80' }); }, 'Is the name on the card also on your LIST?'],
+      [(x, y, t) => { const ok = t % 3 < 1.5; [['IN', '#8ac07a', -23], ['OUT', '#e08068', 0]].forEach(([s, c, dx], i) => { rect(x + dx, y - 12, 23, 16, '#100c09'); ctx.save(); ctx.strokeStyle = c; ctx.strokeRect(x + dx + .5, y - 11.5, 22, 15); ctx.restore(); txt(s, x + dx + 11, y, { align: 'center', size: 9.5, color: c }); }); tapping(x + (ok ? -10 : 14), y + 3, t); }, 'Yes: LET THEM IN. No: TURN THEM AWAY.'],
+      [(x, y) => { for (let i = 0; i < 3; i++) { rect(x - 21 + i * 15, y - 6, 12, 12, '#1c150f'); ctx.save(); ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 19 + i * 15, y - 4); ctx.lineTo(x - 11 + i * 15, y + 4); ctx.moveTo(x - 11 + i * 15, y - 4); ctx.lineTo(x - 19 + i * 15, y + 4); ctx.stroke(); ctx.restore(); } }, 'New RULES are added as you go. ' + (LIVES > 3 ? 'Four' : 'Three') + ' mistakes, and you lose.'],
+    ] },
+    hint: 'There is no hurry. Read the NAME, look at the CARD, and check who is INSIDE.',
     winText: 'Everybody who ought to be at the assembly was at the assembly. Very nearly.',
     composureBar: false, pauseAt: [W - 16, 3],
     score: { hi: false, marks: [1.5, .5], how: 'an evening without one mistake.',
@@ -100,7 +105,7 @@ GAMES.ceremonies = onWin => {
       if (phase === 'news') { if (T > .5 && tapped()) { phase = 'enter'; T = 0; AU.sfx('ui_tap', .5); } return; }
       if (phase === 'enter' && voicedGuest !== idx && T > .35) { voicedGuest = idx; const v = guest().vo; if (v) AU.say(v); }
       if (phase === 'enter' && T > .6) { phase = 'wait'; T = 0; }
-      if (phase !== 'stamp' || mistakes >= 3) return;
+      if (phase !== 'stamp' || mistakes >= LIVES) return;
       if (T > .5 && tapped()) T = Math.max(T, holdFor = Math.min(holdFor, T));
       if (T > holdFor + .15) {
         idx++; if (idx >= LINE.length) { idx = LINE.length - 1; phase = 'done'; G.win(); return; }
@@ -109,6 +114,7 @@ GAMES.ceremonies = onWin => {
     },
     draw(G) {
       const t = G.t + (G.state === 'intro' ? G.st : 0), g = guest(), n = ruleAt(idx), here = phase === 'enter' || phase === 'wait';
+      ctx.save(); ctx.translate(0, -UP);
       if (IMG.mc_desk) ctx.drawImage(Live.get('mc_desk', t), 0, 0, W, H); else rect(0, 0, W, H, '#2a2018');
       // the hall: the next two waiting, the one in front of you, and the one who has just been answered on the way in or out
       const first = phase === 'stamp' || phase === 'done' ? idx + 1 : idx, k = phase === 'enter' ? ease(clamp(T / .55, 0, 1)) : 1, spots = [STAND, ...QUEUE, { x: 238, y: 206 }];
@@ -120,56 +126,57 @@ GAMES.ceremonies = onWin => {
         const u = going.t; if (going.admit) { const a = clamp(u / .85, 0, 1), b = clamp((u - .85) / .5, 0, 1); walker(going.g, lerp(STAND.x, DOOR.x, a), lerp(STAND.y, DOOR.y, a) - b * 10, b > 0 ? 'N' : 'W', true, t, 78 - b * 14, 1 - b * b); }
         else walker(going.g, lerp(STAND.x, 250, clamp(u / 1.1, 0, 1)), STAND.y + 4, 'E', true, t);
       }
+      ctx.restore();
       // the top of the page: how many, how many mistakes, and who is inside
-      rect(0, 0, W, 31, '#0b0907', .86);
-      txt('Guest ' + Math.min(idx + 1, LINE.length) + ' of ' + LINE.length, 6, 11, { size: 7.5, sc: true, color: '#d0c2a4' });
-      txt('Mistakes', 104, 11, { size: 7.5, sc: true, color: mistakes ? '#ffb09a' : '#d0c2a4' });
-      for (let i = 0; i < 3; i++) { const x = 146 + i * 12; rect(x, 4, 9, 9, '#1c150f'); ctx.save(); ctx.strokeStyle = 'rgba(201,164,106,.5)'; ctx.lineWidth = .75; ctx.strokeRect(x + .5, 4.5, 8, 8); if (i < mistakes) { ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 1.75; ctx.beginPath(); ctx.moveTo(x + 2, 6); ctx.lineTo(x + 7, 11); ctx.moveTo(x + 7, 6); ctx.lineTo(x + 2, 11); ctx.stroke(); } ctx.restore(); }
-      txt('Inside:', 6, 26, { size: 7, sc: true, color: DIM });
-      inside.slice(-12).forEach((p, i) => { const x = 36 + i * 14.6; rect(x, 16.5, 13.5, 13.5, '#2a1d14'); ctx.save(); ctx.beginPath(); ctx.rect(x, 16.5, 13.5, 13.5); ctx.clip(); face(p, x - 3, 15.5, 19.5); ctx.restore(); });
+      rect(0, 0, W, 34, '#0b0907', .86);
+      txt('Guest ' + Math.min(idx + 1, LINE.length) + ' of ' + LINE.length, 6, 13, { size: 10.5, sc: true, color: '#f0e2c4' });
+      txt('Mistakes', 98, 13, { size: 10.5, sc: true, color: mistakes ? '#ffb09a' : '#d0c2a4' });
+      for (let i = 0; i < LIVES; i++) { const x = 149 + i * 11.5; rect(x, 4, 9, 9, '#1c150f'); ctx.save(); ctx.strokeStyle = 'rgba(201,164,106,.5)'; ctx.lineWidth = .75; ctx.strokeRect(x + .5, 4.5, 8, 8); if (i < mistakes) { ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 1.75; ctx.beginPath(); ctx.moveTo(x + 2, 6); ctx.lineTo(x + 7, 11); ctx.moveTo(x + 7, 6); ctx.lineTo(x + 2, 11); ctx.stroke(); } ctx.restore(); }
+      txt('Inside', 6, 29, { size: 10.5, sc: true, color: '#c8b896' });
+      inside.slice(-12).forEach((p, i) => { const x = 38 + i * 14.7; rect(x, 18, 14, 14.5, '#2a1d14'); ctx.save(); ctx.beginPath(); ctx.rect(x, 18, 14, 14.5); ctx.clip(); face(p, x - 3.5, 17, 21); ctx.restore(); });
       // the guest close to, and the card
       if (G.state !== 'intro' && phase !== 'news') {
         const a = phase === 'enter' ? clamp((T - .2) * 4, 0, 1) : phase === 'stamp' && T > holdFor ? 0 : 1; const talk = speaking(g.face);
         ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 6; rect(6, 36, 68, 68, '#241910'); ctx.shadowBlur = 0; ctx.beginPath(); ctx.rect(7, 37, 66, 66); ctx.clip(); face(g, 7, 37 + (AU.voice && AU.voice.id === g.vo ? Math.sin(t * 11) * .5 : 0), 66, 1, talk); ctx.restore();
         ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = GOLD; ctx.lineWidth = 1; ctx.strokeRect(6.5, 36.5, 67, 67);
         ctx.translate(145, 60); ctx.rotate(-.025); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2; paper(-66, -23, 132, 46); ctx.shadowColor = 'transparent';
-        const sz = Math.min(14, 14 * 118 / measure(g.name, { size: 14, italic: true })); txt(g.name, 0, 3, { align: 'center', size: sz, italic: true, color: '#24160a', shadow: false });
-        txt('begs to be admitted to the ball', 0, 15, { align: 'center', size: 6.5, italic: true, color: '#5a4630', shadow: false });
+        const sz = Math.min(17, 17 * 120 / measure(g.name, { size: 17, italic: true })); txt(g.name, 0, 4, { align: 'center', size: sz, italic: true, color: '#24160a', shadow: false });
+        rect(-40, 11, 80, .6, '#8a6a40', .6);
         if (g.kind === 'damp') {     // the wet has got into the paper, in stains one inside another, and is still coming out
           for (const [r, al] of [[34, .28], [28, .3], [18, .36]]) { ctx.save(); ctx.beginPath(); ctx.rect(20, -23, 46, 46); ctx.clip(); ctx.globalAlpha = a * al; ctx.fillStyle = '#3c4a44'; ctx.beginPath(); for (let i = 0; i <= 14; i++) { const q = Math.PI + i / 14 * Math.PI / 2, rr = r * (1 + .06 * Math.sin(i * 1.1 + r) + .03 * Math.sin(i * 2.7)); ctx.lineTo(66 + Math.cos(q) * rr * 1.15, 23 + Math.sin(q) * rr); } ctx.lineTo(66, 23); ctx.fill(); ctx.restore(); }
           for (let i = 0; i < 3; i++) { const q = (t * .8 + i / 3) % 1; rect(46 + i * 7, 23 + q * q * 20, 1.5, 3, '#a8c4cc', (1 - q) * .9); }
         }
         ctx.restore();
-        tag('\u201c' + g.words + '\u201d', 145, 98, { color: '#ffe8c0', a, size: Math.min(8.5, 8.5 * 126 / measure('\u201c' + g.words + '\u201d', { size: 8.5, italic: true })) });
+        even('\u201c' + g.words + '\u201d', 128, { size: 10.5, italic: true }).forEach((l, i, q) => tag(l, 145, (q.length > 1 ? 93 : 99) + i * 14.2, { color: '#ffe8c0', a, size: 10.5 }));
       }
       // the list, and the reasons
-      const by = 233; box(6, by, W - 12, 112, { fill: 'rgba(20,15,10,.94)' });
-      txt('The list', 14, by + 11, { size: 8.5, sc: true, color: GOLD }); txt('Let in anybody named here', W - 14, by + 11, { align: 'right', size: 7.5, italic: true, color: '#b8d0a0' });
+      rect(0, 342, W, 42, '#120c08'); const by = 204, LS = { size: 11, italic: true }; box(4, by, W - 8, 138, { fill: 'rgba(20,15,10,.95)' });
+      txt('Let in', 11, by + 13, { size: 11.5, sc: true, color: '#b8e0a0' });
       const teach = G.teach && phase === 'wait' && idx < 2;
-      LIST.forEach((nm, i) => { const x = [14, 82, 146][i % 3], y = by + 22 + Math.floor(i / 3) * 9.6; if (teach && nm === g.name) rect(x - 2, y - 7, measure(nm, { size: 7.4, italic: true }) + 4, 9.4, GOLD, .3 + .2 * Math.sin(t * 6)); txt(nm, x, y, { size: 7.4, italic: true, color: '#efe4cc' }); });
-      rect(14, by + 56, W - 28, .5, GOLD, .5); txt('But turn them away if', 14, by + 66, { size: 8, sc: true, color: '#ffb09a' });
-      for (let i = 0; i < 4; i++) { const y = by + 76 + i * 9; if (i < n) txt('\u2022 ' + RULES[i].text, 14, y, { size: 8.4, italic: true, color: INK }); }
-      if (teach) { const on = LIST.includes(g.name); tag(on ? 'The name is on the list. Let them in.' : 'The name is not on the list. Turn them away.', W / 2, 227, { size: 9.5, color: '#ffe0a0' }); }
+      LIST.forEach((nm, i) => { const x = [11, 112][i % 2], y = by + 27 + Math.floor(i / 2) * 12.4; if (teach && nm === g.name) rect(x - 3, y - 9.5, measure(nm, LS) + 6, 12.6, GOLD, .35 + .2 * Math.sin(t * 6)); txt(nm, x, y, { ...LS, color: '#fff0d4' }); });
+      rect(11, by + 95, W - 22, .75, GOLD, .5); txt('But turn away if it is', 11, by + 107, { size: 11.5, sc: true, color: '#ffa890' });
+      for (let i = 0; i < n; i++) txt('\u2022 ' + RULES[i].text, [11, 112][i % 2], by + 120 + (i >> 1) * 12.4, { ...LS, color: INK });
+      if (teach) { const on = LIST.includes(g.name); tag(on ? 'On the list. Let them in.' : 'Not on the list. Turn them away.', W / 2, by - 6, { size: 12.5, color: '#ffe0a0' }); }
       if (G.state === 'play' && here) {
-        if (button(BTN_YES, 'LET IN', { size: 11, border: '#8ac07a', color: '#dcf0cc' }) && phase === 'wait') judge(G, true);
-        else if (button(BTN_NO, 'TURN AWAY', { size: 11, border: '#e08068', color: '#ffd8cc' }) && phase === 'wait') judge(G, false);
+        if (button(BTN_YES, 'LET IN', { size: 14, border: '#8ac07a', color: '#dcf0cc' }) && phase === 'wait') judge(G, true);
+        else if (button(BTN_NO, 'TURN AWAY', { size: 13, border: '#e08068', color: '#ffd8cc' }) && phase === 'wait') judge(G, false);
       }
       if (G.teach && phase === 'wait' && G.state === 'play' && T > .8) { const r = guest().ok ? BTN_YES : BTN_NO; coach('tap', r.x + r.w / 2, r.y + 12); }
       // the answer, where nobody could miss it
       if (phase === 'stamp' && verdict && T <= holdFor) {
         const v = verdict, a = clamp(T * 8, 0, 1), s = 1 + .5 * Math.pow(1 - a, 2), col = v.right ? '#a8dc90' : '#ff9a80';
-        const l1 = wrap(v.what, 176, { size: 13, italic: true }), l2 = v.why ? wrap(v.why, 176, { size: 9.5, italic: true }) : [], l3 = v.tail ? wrap(v.tail, 176, { size: 9, italic: true }) : [], h = 34 + l1.length * 15 + l2.length * 12 + l3.length * 11 + (l3.length ? 4 : 0) + (v.right ? 0 : 15); let y = 112;
+        const l1 = wrap(v.what, 176, { size: 13, italic: true }), l2 = v.why ? even(v.why, 182, { size: 12, italic: true }) : [], l3 = v.tail ? even(v.tail, 182, { size: 11, italic: true }) : [], h = 34 + l1.length * 15 + l2.length * 14 + l3.length * 13 + (l3.length ? 4 : 0) + (v.right ? 0 : 18); let y = 110;
         ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = '#000'; ctx.shadowBlur = 14; rect(8, y, W - 16, h, v.right ? '#10180d' : '#210d09'); ctx.shadowBlur = 0; ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.strokeRect(9.5, y + 1.5, W - 19, h - 3); ctx.restore();
         ctx.save(); ctx.translate(W / 2, y + 19); ctx.scale(s, s); txt((v.right ? '\u2713 ' : '\u2717 ') + v.head, 0, 0, { align: 'center', size: 15, sc: true, color: col, a }); ctx.restore(); y += 34;
-        l1.forEach(l => { txt(l, W / 2, y, { align: 'center', size: 13, italic: true, color: '#fff4dc', a }); y += 15; }); l2.forEach(l => { txt(l, W / 2, y - 1, { align: 'center', size: 9.5, italic: true, color: col, a }); y += 12; }); if (l3.length) y += 3; l3.forEach(l => { txt(l, W / 2, y - 1, { align: 'center', size: 9, italic: true, color: '#e0d2b4', a }); y += 11; });
-        if (!v.right && T > .5 && mistakes < 3) txt('Tap to go on', W / 2, y + 7, { align: 'center', size: 8, sc: true, color: '#d0c2a4', a: .6 + .4 * Math.sin(t * 5) });
+        l1.forEach(l => { txt(l, W / 2, y, { align: 'center', size: 13, italic: true, color: '#fff4dc', a }); y += 15; }); l2.forEach(l => { txt(l, W / 2, y - 1, { align: 'center', size: 12, italic: true, color: col, a }); y += 14; }); if (l3.length) y += 3; l3.forEach(l => { txt(l, W / 2, y - 1, { align: 'center', size: 11, italic: true, color: '#e8dcc0', a }); y += 13; });
+        if (!v.right && T > .5 && mistakes < LIVES) txt('Tap to go on', W / 2, y + 7, { align: 'center', size: 12, sc: true, color: '#d0c2a4', a: .6 + .4 * Math.sin(t * 5) });
       }
       // a new reason
       if (G.state === 'play' && phase === 'news') {
-        const r = RULES[n - 1], ls = wrap(r.news, 168, { size: 12, italic: true }), a = clamp(T * 5, 0, 1), h = 62 + ls.length * 15, y = 116 - (1 - easeOut(a)) * 14; rect(0, 0, W, H, '#060403', .55 * a);
+        const r = RULES[n - 1], ls = even(r.news, 172, { size: 14, italic: true }), a = clamp(T * 5, 0, 1), h = 68 + ls.length * 17, y = 92 - (1 - easeOut(a)) * 14; rect(0, 0, W, H, '#060403', .55 * a);
         ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = '#000'; ctx.shadowBlur = 12; paper(14, y, W - 28, h); ctx.restore();
-        txt(idx ? 'A new reason' : 'Your orders', W / 2, y + 18, { align: 'center', size: 11, sc: true, color: '#8a2a1a', shadow: false, a }); ls.forEach((l, i) => txt(l, W / 2, y + 36 + i * 15, { align: 'center', size: 12, italic: true, color: '#24160a', shadow: false, a }));
-        if (T > .5) txt('Tap to go on', W / 2, y + h - 10, { align: 'center', size: 8, sc: true, color: '#6a4a2a', shadow: false, a: .6 + .4 * Math.sin(t * 5) });
+        txt(idx ? 'A new rule' : 'The first rule', W / 2, y + 19, { align: 'center', size: 13, sc: true, color: '#8a2a1a', shadow: false, a }); ls.forEach((l, i) => txt(l, W / 2, y + 40 + i * 17, { align: 'center', size: 14, italic: true, color: '#24160a', shadow: false, a }));
+        if (T > .5) txt('Tap to go on', W / 2, y + h - 11, { align: 'center', size: 12, sc: true, color: '#6a4a2a', shadow: false, a: .6 + .4 * Math.sin(t * 5) });
       }
     }
   };

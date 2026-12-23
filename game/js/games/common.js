@@ -124,7 +124,7 @@ function MiniGame(cfg, onWin) {
       how.rows.forEach(([draw, s]) => { // the picture, and what to do about it
         ctx.save(); rect(15, at, 50, 44, '#241b14'); ctx.beginPath(); ctx.rect(15, at, 50, 44); ctx.clip(); draw(40, at + 22, G.st); ctx.restore();
         ctx.save(); ctx.strokeStyle = 'rgba(201,164,106,.45)'; ctx.lineWidth = .75; ctx.strokeRect(15.5, at + .5, 49, 43); ctx.restore();
-        const l = wrap(s, 128, { size: 11.5 }); l.forEach((q, i) => rich(q, 72, at + 22 - l.length * 7 + 10.5 + i * 14, { size: 11.5 })); at += ROW;
+        const l = even(s, 129, { size: 11.5 }); l.forEach((q, i) => rich(q, 72, at + 22 - l.length * 7 + 10.5 + i * 14, { size: 11.5 })); at += ROW;
       }); at += 10;
     } else blocks.forEach(b => { b.forEach(l => { rich(l, W / 2, at + 2, { ...f, align: 'center' }); at += LH; }); at += 7; });
     if (best) {

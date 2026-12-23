@@ -41,8 +41,12 @@ GAMES.sash = onWin => {
 
   const cfg = {
     id: 'sash', title: 'The Sash', music: 'moon', amb: 'wind',
-    tips: ['Mr. Darcy cannot take his hands from the glass, and the lawn is coming up. Open the window.',
-      'Turn the brass catch. Then heave the sash UP: one side, then the other, left and right.'],
+    how: { goal: 'Mr. Darcy cannot take his hands from the glass. Open the window.', rows: [
+      [(x, y, t) => { const im = IMG.sash_lever, n = Math.min(10, Math.floor((t * 7) % 16)); img('sash_plate', x - 22, y - 16, { s: .7 }); if (im) ctx.drawImage(im, n % 5 * 172, Math.floor(n / 5) * 172, 172, 172, x - 60, y - 56, 120, 120); const a = -1.2 + n * .09; glove(x + Math.cos(a) * 20 - 2, y + Math.sin(a) * 18, 1, .5); }, 'TURN the brass catch with your finger.'],
+      [(x, y, t) => { const k = Math.floor(t / .8) % 2, u = (t % .8) / .8, L = k ? 6 : u * 12, R = k ? u * 12 : 6; img('sash_handle', x - 25, y - 2 - L, { s: .5 }); img('sash_handle', x, y - 2 - R, { s: .5 }); glove(x + (k ? 13 : -12), y + 12 - (k ? R : L) * 1.4, 1, 1 - u); }, 'Push UP on the LEFT, then the RIGHT, by turns.'],
+      [(x, y, t) => { img('sash_root', x - 38, y - 18, { s: .8 }); tapping(x + 2, y + 6, t); }, 'If the lawn comes in, TAP it until it goes.'],
+    ] },
+    hint: 'Short pushes. LEFT, RIGHT, LEFT, RIGHT, and do not stop for long.',
     winText: 'She raised the sash. He drew a long breath, and the lawn sank.',
     composureBar: false,
     score: { hi: false, marks: [32, 18], how: 'short heaves, left and right by turns, without a pause.',
@@ -53,7 +57,7 @@ GAMES.sash = onWin => {
       for (const k of [0, 1]) { swat[k] = Math.max(0, swat[k] - dt); const away = roots.some(r => r.side === k && !r.gone); reach[k] = clamp(reach[k] + (phase === 'lift' && !away ? dt : -dt) * 4, 0, 1); }
       jam = Math.max(0, jam - dt); if (note && (note.t -= dt) <= 0) note = null;
       if (phase === 'open') { finale(G, dt); return; }
-      rise = Math.min(1, rise + dt / (rise < .55 ? 62 : 112)); // the nearer it comes, the more it takes its time: a slow hand still gets there
+      rise = Math.min(1, rise + dt / (rise < .55 ? 62 : 112) / G.kind); // the nearer it comes, the more it takes its time: a slow hand still gets there
       if (!vh && G.t > 3.4) vh = AU.say('c4b_20');
       if (rise >= 1) { G.fail('The lawn came up to the top of the window. Miss Bingley said it wanted cutting.'); return; }
       if (phase === 'catch') { cam = Math.min(1, cam + dt / .8); catchTurn(dt); return; }
@@ -159,15 +163,15 @@ GAMES.sash = onWin => {
   }
   function words(G, e) {
     const b = W / 2 - 6, low = lv[0] <= lv[1] ? 0 : 1, live = roots.filter(r => !r.gone && r.up > .6);
-    if (vh && !vh.done()) tag('\u201cPray make haste.\u201d', W / 2 + 26, 20, { size: 9 });
-    else if (note) wrap(note.s, 150, { size: 9, italic: true }).forEach((l, i) => tag(l, W / 2 + 30, 18 + i * 13, { size: 9 }));
-    else if (rise > .62 && phase !== 'open') { tag('Miss Bingley, from the sofa:', W / 2 + 26, 16, { size: 8 }); tag('\u201cIs somebody letting in a draught?\u201d', W / 2 + 26, 29, { size: 9 }); }
+    if (vh && !vh.done()) tag('\u201cPray make haste.\u201d', W / 2 + 26, 22, { size: 12 });
+    else if (note) even(note.s, 132, { size: 11.5, italic: true }).forEach((l, i) => tag(l, W / 2 + 34, 20 + i * 15.5, { size: 11.5 }));
+    else if (rise > .62 && phase !== 'open') { tag('Miss Bingley, from the sofa:', W / 2 + 30, 18, { size: 10 }); tag('\u201cIs somebody letting in a draught?\u201d', W / 2 + 30, 32.5, { size: 10.5 }); }
     if (phase === 'open') return;
-    if (phase === 'catch') { if (e > .9) { tag('Turn the catch', b, 330, { size: 10 }); if (turn < 14) coach('drag', PIV.x + 32, PIV.y - 66, PIV.x + 76, PIV.y - 20); } return; }
+    if (phase === 'catch') { if (e > .9) { tag('TURN the catch', b, 330, { size: 14 }); if (turn < 14) coach('drag', PIV.x + 32, PIV.y - 66, PIV.x + 76, PIV.y - 20); } return; }
     if (e > .1) return;
-    if (live.length) { tag('Tap it, until it goes', b, 376, { size: 9.5 }); const p = rootAt(live[0]); if (G.teach || inp.idle > 1.5) coach('tap', p.x + 12, p.y + 20); return; }
+    if (live.length) { tag('TAP it until it goes', b, 374, { size: 14, color: '#ffd890' }); const p = rootAt(live[0]); if (G.teach || inp.idle > 1.5) coach('tap', p.x + 12, p.y + 20); return; }
     const stuck = jam > 0 && (why === 'side' || Math.max(...jamFor) > .3);
-    tag(stuck && why === 'grip' ? 'Let go, and heave again' : stuck ? `Now the ${low ? 'right' : 'left'}` : A() < 3 ? 'Heave it up, one side and then the other' : low ? 'Up, on the right' : 'Up, on the left', b, 376, { size: stuck ? 11 : 9.5, color: stuck ? '#f0c890' : INK });
+    tag(stuck && why === 'grip' ? 'Let go, and push again' : stuck ? `Now the ${low ? 'RIGHT' : 'LEFT'}` : A() < 3 ? 'Push UP: first left, then right' : low ? 'Up, on the RIGHT' : 'Up, on the LEFT', b, 374, { size: A() < 3 && !stuck ? 12.5 : 14, color: stuck ? '#f0c890' : INK });
     if (chain < 4 || (!inp.down && inp.idle > 2)) coach('drag', HX[low], 352 - at(HX[low]), HX[low], 312 - at(HX[low]));
   }
   const base = cfg.update;

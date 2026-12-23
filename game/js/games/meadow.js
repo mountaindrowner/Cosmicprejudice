@@ -175,9 +175,9 @@ GAMES.meadow = onWin => {
   const GRAVE = { still: .42, dry: .42, sheepdry: .42, arm: .42, gent: .42, ditch: .42 };
   function stumble(G, e) {
     if (safeT > 0) return;
-    stumbles++; streak = 0; run = 0; stag = .55; safeT = 1.5; air = -1; fast = false; drop = 0; buf = null; duck = -1; /* if she was in the air she falls: see update */ const had = dry; dry = Math.min(1.2, dry + (GRAVE[e.k] || .33) * (finished ? 1.1 : dist < TOTAL * .25 || clear > 0 ? .6 : 1)); // gentler while she is finding her feet, and within sight of the house
+    stumbles++; streak = 0; run = 0; stag = .55; safeT = 1.5; air = -1; fast = false; drop = 0; buf = null; duck = -1; /* if she was in the air she falls: see update */ const had = dry; dry = Math.min(1.2, dry + (GRAVE[e.k] || .33) * (finished ? 1.1 : dist < TOTAL * .25 || clear > 0 ? .6 : 1) / G.kind); // gentler while she is finding her feet, and within sight of the house
     AU.sfx(e.k === 'still' || e.k === 'ditch' ? 'splash1' : 'stumble', .8); if (e.k === 'still') AU.sfx('deep', .7); if (e.k === 'dry') AU.sfx('drycrack', .8); shake(3, .35);
-    if (dry >= 1) { caught(G); return; }
+    if (dry >= 1) { caught(G); return; } if (dry > .62) warnT = 2.6;
     pop(LINES[e.k], W / 2, 214, '#f0d0a8');
     if (once('dry')) G.after(.9, () => { AU.sfx('hush', .6); speak('g_run_dry'); });
     else if (!AUbusy() && once('beg')) { AU.say('g_run_beg'); voiceTill = TIME + 1.4; }
@@ -195,7 +195,7 @@ GAMES.meadow = onWin => {
     if (streak % 12 === 0) pop(['A very good pace.', 'She sprang over nothing. She went through it.', 'Dirty stockings, and a very good colour.'][(streak / 12 - 1) % 3], W / 2, 214, GOLD);
     if (!sixth && mud >= 6) { sixth = true; speak('g_run_mud'); if (turn.length) caption('Six inches deep in mud.'); burst(W - 42, 16, 14); AU.sfx('good', .5); }
   }
-  let voiceTill = 0; const AUbusy = () => TIME < voiceTill;
+  let voiceTill = 0, warnT = 0; const AUbusy = () => TIME < voiceTill;
   function cleared(e) { run++; AU.sfx('good', .45, 1 + Math.min(run, 8) * .06); burst(SX(px, 0), PY - h - 30, 6); if (run % 5 === 0) pop(['Beautifully done!', 'Not a leaf out of place.', 'Miss Bingley will be shocked.'][(run / 5 - 1) % 3], W / 2, 214, GOLD); }
   let late = null, run = 0;
   function meet(G, e) {
@@ -234,12 +234,15 @@ GAMES.meadow = onWin => {
 
   const cfg = {
     id: 'meadow', title: 'The Lower Meadows', music: 'run', amb: 'rain', composureBar: false,
-    tips: ['Run to Netherfield. SWIPE to either side to change your path, UP to jump, DOWN to duck.',
-      'Go through every puddle you can. Mud is a great protection.',
-      'The rain falls on everything that is safe. If a thing is dry, or a pool lies quite still, keep out of it.'],
+    how: { goal: 'Run to Netherfield, in the rain.', rows: [
+      [(x, y, t) => { const k = Math.floor(t / 1.2) % 4, u = ease(clamp((t % 1.2) / .7, 0, 1)), d = [[-1, 0], [1, 0], [0, -1], [0, 1]][k], im = IMG.run_eliz; if (im) ctx.drawImage(im, 80 * (k === 2 ? 9 : k === 3 ? 20 : Math.floor(t * 8) % 6), 0, 80, 112, x - 15 + (k < 2 ? d[0] * u * 9 : 0), y - 21 - (k === 2 ? Math.sin(u * Math.PI) * 8 : 0), 30, 42); glove(x + 10 + d[0] * u * 12, y + 4 + d[1] * u * 13, 1 - u * .4, .5); }, 'SWIPE left or right to dodge, UP to jump, DOWN to duck.'],
+      [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#3a2a1e'); ctx.save(); ctx.fillStyle = '#8fa7ac'; ctx.beginPath(); ctx.ellipse(x, y + 4, 19, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#eef6f6'; ctx.lineWidth = 1; for (let i = 0; i < 3; i++) { const q = (t * .9 + i / 3) % 1; ctx.globalAlpha = 1 - q; ctx.beginPath(); ctx.ellipse(x - 8 + i * 8, y + 2 + (i % 2) * 5, 2 + q * 7, 1 + q * 3, 0, 0, Math.PI * 2); ctx.stroke(); } ctx.globalAlpha = .7; for (let i = 0; i < 7; i++) { const q = (t * 2 + i * .37) % 1; rect(x - 22 + i * 7, y - 22 + q * 40, 1, 5, '#d5e3e6'); } ctx.restore(); }, 'Splash through every PUDDLE. Mud keeps you safe.'],
+      [(x, y) => { rect(x - 25, y - 22, 50, 44, '#3a2a1e'); if (IMG.dry1) ctx.drawImage(IMG.dry1, x - 23, y - 9, 24, 24); if (IMG.run_sheepdry) { const s = IMG.run_sheepdry, h = 24, w = h * s.width / s.height; ctx.drawImage(s, x + 24 - w, y - 8, w, h); } txt('\u2717', x, y + 11, { align: 'center', size: 32, color: '#e0603c' }); }, 'Keep off anything DRY. The rain will not touch it.'],
+    ] },
+    hint: 'Follow the PUDDLES. They always lead the safe way.',
     winText: 'She reached Netherfield with weary ankles, dirty stockings, and a face glowing with the warmth of exercise.',
     playOn: 'Run on, past Netherfield, and do not stop',
-    score: { hi: true, marks: [4, 6], how: 'come in six inches deep in mud. Follow the puddles.',
+    score: { hi: true, marks: [3.5, 5.5], how: 'take every puddle you can.',
       get: () => ({ v: Math.floor(mud * 2) / 2, text: `${inches()} deep in mud, ${miles()} miles` }) },
     near: () => { const m = Math.max(0, TOTAL - dist) / TOTAL * MILES; return m < .6 ? 'She could see the windows of Netherfield.' : `Netherfield was ${m.toFixed(1)} miles off.`; },
     init(G) {
@@ -274,7 +277,7 @@ GAMES.meadow = onWin => {
       if (dryVis > .3) { thud -= dt; if (thud <= 0) { AU.sfx('drywalk', clamp(dryVis, .3, 1) * .8, lerp(.9, 1.15, dryVis)); thud = lerp(3.4, 1.7, dryVis); } }
       nextBolt -= dt; if (nextBolt <= 0 && rain > .6) { bolt = 1; nextBolt = rnd(17, 26); } if (bolt === 1) { bolt = .999; flash('#dfe8f4', .22); G.after(.7, () => AU.sfx('thunder', .55, rnd(.85, 1.1))); } bolt = Math.max(0, bolt - dt * 1.5);
       if (turn.length && !AUbusy() && room(turn[0][0])) utter(...turn.shift());
-      if (cap) { cap.t += dt0; if (cap.t > cap.d) cap = null; }
+      warnT = Math.max(0, warnT - dt0); if (cap) { cap.t += dt0; if (cap.t > cap.d) cap = null; }
       drops = drops.filter(p => { p.t -= dt; p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.t > 0; });
       const step = v * dt; lessonFor(G);
       for (const e of ents) {
@@ -485,12 +488,13 @@ GAMES.meadow = onWin => {
   function hud(G) {
     const w = shade.words; // the old boundary stone. Nobody remarks on it.
     if (w) [['NETHER', 34, 6.4], ['FELD', 25, 7], ['PARK', 15, 5.5]].forEach(([s, up, size]) => txt(s, w[0], w[1] - up * w[2], { align: 'center', sc: true, size: size * w[2], shadow: false, color: 'rgba(26,24,20,.8)' }));
-    rect(0, 0, W, 26, '#0b0907', .62);
-    if (finished) txt(miles() + ' miles', 8, 16, { size: 9, sc: true, color: INK }); else meter(8, 15, 84, dist / TOTAL, 'To Netherfield', { color: '#8fa07a', labelColor: '#d8c8a8' });
-    meter(W - 92, 15, 84, mud / 6, 'Mud: ' + inches(), { color: mud >= 6 ? GOLD : '#9a7248', labelColor: '#d8c8a8' });
-    if (cap && !lesson) wrap(cap.text, 176, { size: 9.5, italic: true }).forEach((l, i) => tag(l, W / 2, 48 + i * 14, { size: 9.5, a: clamp(Math.min(cap.t * 5, (cap.d - cap.t) * 3), 0, 1) }));
+    rect(0, 0, W, 28, '#0b0907', .72);
+    if (finished) txt(miles() + ' miles', 8, 17, { size: 12, sc: true, color: INK }); else meter(8, 18, 92, dist / TOTAL, 'To Netherfield', { size: 11, color: '#a8c08a', labelColor: '#f0e2c4' });
+    meter(W - 100, 18, 92, mud / 6, 'Mud: ' + inches(), { size: 11, color: mud >= 6 ? GOLD : '#b8864e', labelColor: '#f0e2c4' });
+    if (warnT > 0 && !lesson) alarm('It is close behind you!', 28);
+    if (cap && !lesson) even(cap.text, 190, { size: 12, italic: true }).forEach((l, i) => tag(l, W / 2, (warnT > 0 ? 72 : 48) + i * 16, { size: 12, a: clamp(Math.min(cap.t * 5, (cap.d - cap.t) * 3), 0, 1) }));
     if (lesson) {
-      const x = SX(px, 0), y = 262; tag({ side: 'Swipe LEFT or RIGHT', up: 'Swipe UP to jump', down: 'Swipe DOWN to duck' }[lesson], W / 2, 60, { size: 12, color: '#ffe6b0' });
+      const x = SX(px, 0), y = 262; tag({ side: 'Swipe LEFT or RIGHT', up: 'Swipe UP to jump', down: 'Swipe DOWN to duck' }[lesson], W / 2, 62, { size: 16, color: '#ffe6b0' });
       if (lesson === 'side') coach('drag', x, y, x + (lane <= 0 ? 58 : -58), y); else coach('drag', x + 34, lesson === 'up' ? y + 24 : y - 34, x + 34, lesson === 'up' ? y - 34 : y + 24);
     }
   }

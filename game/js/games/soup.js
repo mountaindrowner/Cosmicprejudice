@@ -52,12 +52,15 @@ GAMES.soup = onWin => {
 
   const cfg = {
     id: 'soup', title: 'A Little Soup, a Little Fish', music: 'collins', amb: 'fire',
-    tips: ['You are making dinner for Lady Catherine. Mr. Collins tells you how.', 'STIR the soup by going round and round it with your finger. When he calls for something, TAP it.',
-      'When Lady Catherine speaks, STOP. Then take the bones out of the fish.'],
+    how: { goal: 'You are cooking for Lady Catherine. Mr. Collins tells you how.', rows: [
+      [(x, y, t) => { const im = IMG.so_white, a = t * 2.6; if (im) ctx.drawImage(im, x - 24, y - 22, 46, 46 * im.height / im.width); glove(x + Math.cos(a) * 11, y + Math.sin(a) * 8, 1, .6); }, 'STIR the soup. Go round and round with your finger.'],
+      [(x, y, t) => { img('so_lemon', x - 25, y - 14, { s: .85 }); img('so_salt', x - 1, y - 14, { s: .85, a: .5 }); tapping(x - 9, y + 5, t); }, 'When he asks for something, TAP it.'],
+      [(x, y) => headIcon('LADYC', x - 20, y - 20, 40, 'aa'), 'When LADY CATHERINE speaks, STOP.'],
+    ] },
     winText: 'Dinner was served exactly as her ladyship directs. The small dish was eaten by nobody, and was empty by morning.',
     composureBar: false, pauseAt: [W - 15, 3],
     score: { hi: false, marks: [150, 100], how: 'do exactly as Mr. Collins says, and at once.',
-      get: G => ({ v: Math.round(G.t + scolds * 6), text: `Six courses in ${Math.round(G.t)} seconds${scolds ? `, scolded ${scolds === 1 ? 'once' : scolds + ' times'}` : ', and not one reproof'}` }) },
+      get: G => ({ v: Math.round(G.t + scolds * 6), text: `Six courses in ${Math.round(G.t)} seconds, ${scolds ? `scolded ${scolds === 1 ? 'once' : scolds + ' times'}` : 'never scolded'}` }) },
     init(G) { G.dbg = s => { if (s !== undefined) { step = s; over = 0; begin(); } return { step, soups: SOUPS.length, C, stir, dir, hush, want, over, scolds, jars: JARS.map((n, i) => ({ n, x: jar(i).x + 16, y: jar(i).y + 18 })), fish: fish() || null, pull, drawn, small, bits: bits.map(b => ({ x: b.x, y: b.y, on: b.on })), DISH, covered, COVER: [COVER.x + COVER.w / 2, COVER.y + COVER.h / 2] }; }; },
     start() { begin(); },
     update(G, dt) {
@@ -149,10 +152,10 @@ GAMES.soup = onWin => {
           if (hush <= 0 && !want.length && !over) for (let i = 0; i < 3; i++) { const a = t * 2 * dir + i * Math.PI * 2 / 3; ctx.save(); ctx.translate(C.x + Math.cos(a) * 68, C.y + Math.sin(a) * 68); ctx.rotate(a + dir * Math.PI / 2); ctx.fillStyle = '#ffe6a8'; ctx.strokeStyle = '#2a1a0c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-4, -5.5); ctx.lineTo(-1, 0); ctx.lineTo(-4, 5.5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
           // the jars
           rect(0, 258, W, 54, '#120c08', .62);
-          JARS.forEach((n, i) => { const r = jar(i), on = want[0] === n && (want.length === 1 && wantAll.length === 1 || ask < 4 || ask > 9), glow = .5 + .5 * Math.sin(t * 7); if (on) { rect(r.x, r.y - 2, r.w, r.h + 3, '#ffd070', .18 + .25 * glow); ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1.25; ctx.strokeRect(r.x + .5, r.y - 1.5, r.w - 1, r.h + 2); ctx.restore(); } img('so_' + n, r.x + 1.5, r.y + 2 + (on ? -glow * 2 : 0), { a: want.length ? 1 : .7 }); txt(n, r.x + r.w / 2, r.y + 42, { align: 'center', size: 8.5, italic: true, color: on ? '#ffe8b0' : '#e0d2b4' }); });
-          if (want.length) { const gone = wantAll.length - want.length; tag('Put in: ' + wantAll.map((n, i) => i < gone ? '\u2713' : ask < 6 || i === gone && ask > 9 || wantAll.length === 1 ? n : '?').join(',  '), W / 2, 116, { size: 11.5, color: '#ffe0a0' }); if (G.teach) { const i = JARS.indexOf(want[0]); coach('tap', jar(i).x + 16, jar(i).y + 20); } }
-          else if (hush > 0) { const b = .5 + .5 * Math.sin(t * 9); rect(0, 102, W, 20, '#5a140c', .8 + .15 * b); txt('STOP. Do not stir while she speaks.', W / 2, 116, { align: 'center', size: 11, italic: true, color: '#ffe0d0' }); }
-          else if (!over) { tag(dir > 0 ? 'Stir: round and round' : 'Stir the OTHER way', W / 2, 116, { size: 10.5, color: '#ffe0a0' }); if (G.teach) coach('circle', C.x, C.y, 34); }
+          JARS.forEach((n, i) => { const r = jar(i), on = want[0] === n && (want.length === 1 && wantAll.length === 1 || ask < 4 || ask > 9), glow = .5 + .5 * Math.sin(t * 7); if (on) { rect(r.x, r.y - 2, r.w, r.h + 3, '#ffd070', .18 + .25 * glow); ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1.25; ctx.strokeRect(r.x + .5, r.y - 1.5, r.w - 1, r.h + 2); ctx.restore(); } img('so_' + n, r.x + 1.5, r.y + 2 + (on ? -glow * 2 : 0), { a: want.length ? 1 : .7 }); txt(n, r.x + r.w / 2, r.y + 43, { align: 'center', size: 11.5, italic: true, color: on ? '#ffe8b0' : '#e0d2b4' }); });
+          if (want.length) { const gone = wantAll.length - want.length; tag('Put in: ' + wantAll.map((n, i) => i < gone ? '\u2713' : ask < 6 || i === gone && ask > 9 || wantAll.length === 1 ? n : '?').join(',  '), W / 2, 116, { size: 14, color: '#ffe0a0' }); if (G.teach) { const i = JARS.indexOf(want[0]); coach('tap', jar(i).x + 16, jar(i).y + 20); } }
+          else if (hush > 0) { alarm('STOP! She is speaking.', 99); }
+          else if (!over) { tag(dir > 0 ? 'STIR, round and round' : 'STIR the OTHER way', W / 2, 116, { size: 14, color: '#ffe0a0' }); if (G.teach) coach('circle', C.x, C.y, 34); }
         }
       } else if (fish()) {
         const f = fish(), im = IMG[f.pic], len = f.tail - f.head; shade(f.x + im.width / 2, f.y + im.height / 2, im.width / 2, im.height / 2 - 2); img(f.pic, f.x, f.y);
@@ -162,7 +165,7 @@ GAMES.soup = onWin => {
           const x0 = f.from > 0 ? f.head : f.tail, xe = x0 + pull * len * f.from;
           for (let x = f.head; x < f.tail; x += 5) if ((x - xe) * f.from > 0) { rect(x, f.sy - .5, 3, 1.4, '#fff4d8', .5 + .5 * Math.sin(t * 6 - x * .12 * f.from)); }
           if (pull > .01) { const lift = 5 + pull * 9, sw = sp.width * pull; ctx.save(); ctx.globalAlpha = .35; ctx.filter = 'brightness(0)'; const dx = f.from > 0 ? f.head : f.tail - sw * k; const sx = f.from > 0 ? 0 : sp.width - sw; ctx.drawImage(sp, sx, 0, sw, sp.height, dx + 2, f.sy - sh / 2 + 3, sw * k, sh); ctx.restore(); ctx.drawImage(sp, sx, 0, sw, sp.height, dx, f.sy - sh / 2 - lift, sw * k, sh); }
-          if (play && !over) { const hx = xe, b = .5 + .5 * Math.sin(t * 6); ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1.5; ctx.globalAlpha = .5 + .5 * b; ctx.beginPath(); ctx.arc(hx, f.sy, 8 + b * 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); tag(f.from > 0 ? 'Hold here, and slide to the tail' : 'This one the other way: tail to head', W / 2, 116, { size: 10.5, color: '#ffe0a0' }); if (pull < .1) coach('drag', x0, f.sy, x0 + len * f.from, f.sy); }
+          if (play && !over) { const hx = xe, b = .5 + .5 * Math.sin(t * 6); ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1.5; ctx.globalAlpha = .5 + .5 * b; ctx.beginPath(); ctx.arc(hx, f.sy, 8 + b * 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); tag(f.from > 0 ? 'DRAG the bone, head to tail' : 'Now DRAG it from tail to head', W / 2, 116, { size: 13, color: '#ffe0a0' }); if (pull < .1) coach('drag', x0, f.sy, x0 + len * f.from, f.sy); }
         } else {
           const u = clamp(away * 1.6, 0, 1), y = lerp(f.sy - sh / 2 - 14, 262, ease(u)); shade(W / 2, y + sh / 2, f.bw / 2, 7); img(f.spine, lerp(f.head, W / 2 - f.bw / 2, u), y, { s: k });
           for (const b of small) {
@@ -170,7 +173,7 @@ GAMES.soup = onWin => {
             if (b.dip) { rect(b.x - 3, b.y, 6, 1, '#7a3a34', .4); continue; }
             const g = Math.max(0, Math.sin(t * 3 + b.k * 1.4)); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a + (f.lively ? Math.sin(t * 9 + b.k) * .14 : 0)); ctx.save(); ctx.globalAlpha = .4; ctx.filter = 'brightness(0)'; img('so_bone' + b.k, -8, -7); ctx.restore(); img('so_bone' + b.k, -9, -9); ctx.restore(); if (g > .85) { rect(b.x - 3, b.y - 6, 7, .8, '#fff'); rect(b.x, b.y - 9, .8, 7, '#fff'); }
           }
-          if (play && !over) tag(`Tap the small bones: ${small.filter(b => b.got).length} of ${small.length}`, W / 2, 116, { size: 10.5, color: '#ffe0a0' });
+          if (play && !over) tag(`TAP the small bones: ${small.filter(b => b.got).length} of ${small.length}`, W / 2, 116, { size: 13, color: '#ffe0a0' });
         }
       } else {
         shade(DISH.x, DISH.y, 48, 48); img('so_dish', DISH.x - 49, DISH.y - 48);
@@ -179,8 +182,8 @@ GAMES.soup = onWin => {
         if (covered > 0) { const k = easeOut(Math.min(1, covered * 2.6)); img('so_cloche', DISH.x - 56, lerp(10, DISH.y - 66, k)); if (covered > .4 && covered < 2.4 && Math.sin(covered * 26) > .55) img('so_cloche', DISH.x - 56, DISH.y - 67.5); }
         const on = bits.filter(b => b.on).length;
         if (play && covered === 0) {
-          tag(on < bits.length ? `Drag it all on to the plate: ${on} of ${bits.length}` : 'Quickly!', W / 2, 116, { size: 10.5, color: '#ffe0a0' }); if (!on && !held) coach('drag', bits[0].x, bits[0].y, DISH.x, DISH.y);
-          if (on === bits.length && button(COVER, 'COVER IT', { pulse: true, size: 12 })) { covered = .01; AU.sfx('clink', .9, .7); grand('Dinner is served.'); }
+          tag(on < bits.length ? `DRAG it on to the plate: ${on} of ${bits.length}` : 'Quickly!', W / 2, 116, { size: 13, color: '#ffe0a0' }); if (!on && !held) coach('drag', bits[0].x, bits[0].y, DISH.x, DISH.y);
+          if (on === bits.length && button(COVER, 'COVER IT', { pulse: true, size: 15 })) { covered = .01; AU.sfx('clink', .9, .7); grand('Dinner is served.'); }
         }
       }
       if (G.state === 'intro') return;
@@ -190,13 +193,13 @@ GAMES.soup = onWin => {
       ctx.save(); ctx.beginPath(); ctx.rect(6, 19, 72, 76); ctx.clip(); rect(6, 19, 72, 76, on ? '#33201a' : '#17120e'); ctx.filter = on ? 'none' : 'brightness(.62)'; const lim = IMG['port/LADYC_' + (talk || 'rest')] || IMG['port/LADYC']; if (lim) ctx.drawImage(lim, 14, 0, 100, 100, 6, 19 + (talk ? Math.sin(t * 11) * .7 : 0), 76, 76); ctx.restore();
       ctx.save(); ctx.strokeStyle = on ? '#ffd070' : 'rgba(201,164,106,.5)'; ctx.lineWidth = on ? 1.5 + b : .8; ctx.strokeRect(6.5, 19.5, 71, 75); ctx.restore();
       if (talk) for (let i = 0; i < 3; i++) { const k = (t * 1.4 + i / 3) % 1; ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.globalAlpha = 1 - k; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(60, 68, 12 + k * 22, -.6, .6); ctx.stroke(); ctx.restore(); }
-      txt('Lady Catherine', 88, 30, { size: 9.5, sc: true, color: on ? '#ffd890' : DIM });
-      if (on && her) wrap('\u201c' + her + '\u201d', 118, { size: 10.5, italic: true }).forEach((l, i) => txt(l, 88, 44 + i * 12.5, { size: 10.5, italic: true, color: '#fff0d4' })); else txt('is waiting for her dinner.', 88, 44, { size: 9.5, italic: true, color: DIM });
-      rect(0, 0, W, 16, '#0b0907', .9); txt(step < SOUPS.length ? soup().name : fish() ? fish().name : 'Something raw', 8, 11, { size: 9, sc: true, color: GOLD });
+      txt('Lady Catherine', 86, 31, { size: 12, sc: true, color: on ? '#ffd890' : DIM });
+      if (on && her) wrap('\u201c' + her + '\u201d', 126, { size: 12, italic: true }).forEach((l, i) => txt(l, 86, 46 + i * 13.5, { size: 12, italic: true, color: '#fff0d4' })); else txt('is waiting for her dinner.', 86, 46, { size: 11, italic: true, color: DIM });
+      rect(0, 0, W, 16, '#0b0907', .9); txt(step < SOUPS.length ? soup().name : fish() ? fish().name : 'Something raw', 8, 12, { size: 11, sc: true, color: GOLD });
       for (let i = 0; i < COURSES; i++) { ctx.save(); ctx.fillStyle = i < step ? '#ffd890' : i === step ? '#fff0d4' : 'rgba(239,228,204,.2)'; ctx.beginPath(); ctx.arc(136 + i * 9, 8, i === step ? 3.2 : 2.6, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
-      if (play && said) bubble('COLLINS', said, 6, 322, { w: 168 });
+      if (play && said) bubble('COLLINS', said, 6, 318, { w: 168, size: 11.5 });
     }
   };
-  const COVER = { x: W / 2 - 52, y: 282, w: 104, h: 26 };
+  const COVER = { x: W / 2 - 60, y: 276, w: 120, h: 34 };
   return MiniGame(cfg, onWin);
 };

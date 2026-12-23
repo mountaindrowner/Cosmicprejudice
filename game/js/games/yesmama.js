@@ -4,10 +4,10 @@
 GAMES.yesmama = onWin => {
   // gauges: Mama's nerves, Papa's patience, the family's good name, the knocking under the floor
   const GAUGES = [
-    { name: "Mama's nerves", lo: 'Mrs. Bennet grew so calm that everybody was frightened.', hi: 'Mrs. Bennet\'s nerves gave way entirely, and she was obliged to go up stairs and lie down.' },
-    { name: "Papa's patience", lo: 'Mr. Bennet retired to his library and locked the door.', hi: 'Mr. Bennet grew so obliging that he agreed to everything, including a ball.' },
+    { name: 'Nerves', lo: 'Mrs. Bennet grew so calm that everybody was frightened.', hi: 'Mrs. Bennet\'s nerves gave way entirely, and she was obliged to go up stairs and lie down.' },
+    { name: 'Patience', lo: 'Mr. Bennet retired to his library and locked the door.', hi: 'Mr. Bennet grew so obliging that he agreed to everything, including a ball.' },
     { name: 'Good name', lo: 'Mrs. Long had heard all about it by noon.', hi: 'Longbourn became so very respectable that nobody called at all.' },
-    { name: 'The knocking', lo: 'The house went perfectly silent. Kitty said it gave her a headache.', hi: 'The knocking came up through the floor and asked to be shown to a chair.' },
+    { name: 'Knocking', lo: 'The house went perfectly silent. Kitty said it gave her a headache.', hi: 'The knocking came up through the floor and asked to be shown to a chair.' },
   ];
   // [who, text, [left label, effects, what came of it], [right label, effects, what came of it]]  effects: [nerves, patience, name, floor]
   const DECK = [
@@ -44,7 +44,7 @@ GAMES.yesmama = onWin => {
   }
   function choose(G, dir) {
     const opt = dir < 0 ? card[2] : card[3];
-    const was = contentment(); opt[1].forEach((e, i) => { g[i] = clamp(g[i] + e, 0, 1); if (e) flash[i] = 1; });
+    const was = contentment(); opt[1].forEach((e, i) => { g[i] = clamp(g[i] + e / G.kind, 0, 1); if (e) flash[i] = 1; });
     if (contentment() > was + .01) { calm++; cheer('', dir < 0 ? 56 : 160, 312, Math.min(calm - 1, 8)); } else calm = 0; // the household is the easier for it
     AU.sfx('page', .6, rnd(.9, 1.1));
     if (card[0] === 'N' && opt[1][3] > .1) AU.sfx('knock3', .6);
@@ -56,17 +56,27 @@ GAMES.yesmama = onWin => {
       if (g[i] >= 1) { G.after(.45, () => G.fail(GAUGES[i].hi)); ended = true; return; }
     }
   }
-  const CARD = { x: 30, y: 80, w: W - 60, h: 200 };
-  const ANS = [{ x: 6, y: 296, w: 100, h: 34 }, { x: W - 106, y: 296, w: 100, h: 34 }];
-
+  const CARD = { x: 20, y: 76, w: W - 40, h: 206 };
+  const ANS = [{ x: 5, y: 290, w: 101, h: 44 }, { x: W - 106, y: 290, w: 101, h: 44 }];
+  // one of the four: gold in the middle, where it ought to be; red at either end, where it must not go; and a pointer. When an answer is held, how far it would move
+  function bar(x, y, w, v, t, lean = 0) {
+    const h = 8, bad = v < .2 || v > .8, at = q => x + clamp(w * q, 1.5, w - 1.5); rect(x, y, w, h, '#1c150f'); rect(x, y, w * .17, h, '#9a2c1c'); rect(x + w * .83, y, w * .17, h, '#9a2c1c'); rect(x + w * .33, y, w * .34, h, '#a8843c');
+    if (bad) rect(x, y, w, h, '#ff6040', .25 + .25 * Math.sin(t * 9)); ctx.save(); ctx.strokeStyle = 'rgba(201,164,106,.8)'; ctx.lineWidth = .75; ctx.strokeRect(x - .5, y - .5, w + 1, h + 1); ctx.restore();
+    const hand = (X, c, a = 1) => { rect(X - 2, y - 2.5, 4, h + 5, '#0d0a08', a); rect(X - 1.25, y - 2, 2.5, h + 4, c, a); };
+    if (lean) { const to = clamp(v + lean, 0, 1), up = Math.sign(lean), a = .65 + .35 * Math.sin(t * 9), X = at(to); rect(Math.min(at(v), X), y + h / 2 - 1, Math.abs(X - at(v)), 2, '#fff4d8', a); ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0d0a08'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X + up * 3, y + h / 2); ctx.lineTo(X - up * 5, y - 2); ctx.lineTo(X - up * 5, y + h + 2); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
+    hand(at(v), '#fff4d8');
+  }
   const cfg = {
     id: 'yesmama', title: 'Yes, Mama', music: 'longbourn', amb: 'clock',
-    tips: ['Everybody at Longbourn wants something. Answer each card: SWIPE it left or right, or tap an answer.',
-      'Hold an answer, or lean the card, to see which things it will raise or lower.',
-      'Keep all four things at the top from running out, or running over, until Mr. Bennet pays his visit.'],
+    how: { goal: 'Everybody at Longbourn wants something of Lizzy.', rows: [
+      [(x, y, t) => { rect(x - 23, y - 7, 22, 14, '#100c09'); rect(x + 1, y - 7, 22, 14, '#100c09'); ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = .8; ctx.strokeRect(x - 22.5, y - 6.5, 21, 13); ctx.strokeRect(x + 1.5, y - 6.5, 21, 13); ctx.restore(); txt('Yes', x - 12, y + 4, { align: 'center', size: 10, italic: true }); txt('No', x + 12, y + 4, { align: 'center', size: 10, italic: true }); tapping(x + (t % 2.6 < 1.3 ? -10 : 14), y + 6, t); }, 'Read each card. TAP one of the two answers.'],
+      [(x, y, t) => { for (let i = 0; i < 3; i++) bar(x - 20, y - 15 + i * 12, 40, .5 + .42 * Math.sin(t * 1.3 + i * 2), t); }, 'Every answer moves the four bars. Keep them near the MIDDLE.'],
+      [(x, y, t) => { rect(x - 22, y - 4, 44, 16, '#100c09'); ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = .8; ctx.strokeRect(x - 21.5, y - 3.5, 43, 15); ctx.restore(); bar(x - 20, y - 16, 40, .5, t, .3 * Math.sin(Math.min(1, t % 2) * Math.PI / 2)); glove(x + 4, y + 6, 1, .6); }, 'Not sure? HOLD an answer to see what it will do.'],
+    ] },
+    hint: 'If a pointer reaches either END, you lose. HOLD an answer to see where it will send them.',
     winText: 'Mr. Bennet paid his visit. Nothing else of consequence happened, apart from the floor.', composureBar: false,
     score: { hi: true, marks: [.68, .8], how: 'keep all four bars near the middle.',
-      get: () => ({ v: contentment(), text: `The household was ${Math.round(contentment() * 100)} parts in the hundred content` }) },
+      get: () => ({ v: contentment(), text: `The family were ${Math.round(contentment() * 100)} out of 100 content` }) },
     near: () => `She had answered ${Math.min(n, NEED)} of ${NEED + 1}.`,
     init(G) { deal(); G.dbg = () => ({ g, card, n, fly }); },
     update(G, dt) {
@@ -95,23 +105,14 @@ GAMES.yesmama = onWin => {
       drawScene('chaise', t * .4, { at: t });
       rect(0, 0, W, H, '#0b0907', .35);
       // gauges
+      rect(0, 0, W, 29, '#0b0907', .82);
       for (let i = 0; i < 4; i++) {
-        const x = 8 + i * 51, w = 46;
-        const lean = card ? (dx < -8 ? card[2][1][i] : dx > 8 ? card[3][1][i] : 0) : 0;
-        txt(GAUGES[i].name, x + w / 2, 14, { align: 'center', size: 6, sc: true, color: flash[i] > 0 ? '#fff4d8' : '#d0c2a4', halo: true });
-        rect(x, 19, w, 5, 'rgba(0,0,0,.6)');
-        const v = g[i], bad = v < .2 || v > .8, c = bad ? (Math.sin(t * 9) > 0 ? '#e06a4c' : '#a83c2c') : GOLD;
-        rect(x, 19, w * v, 5, c);
-        if (flash[i] > 0) rect(x, 19, w, 5, '#fff', flash[i] * .3);
-        rect(x + w / 2 - .4, 18, .8, 7, 'rgba(255,244,216,.5)'); // the middle, where it ought to be
-        if (lean) { // which way this answer would send it, and how far
-          const d = Math.abs(lean) > .15 ? 4.5 : 3, up = Math.sign(lean), cx = x + clamp(w * v, 5, w - 5), cy = 31;
-          ctx.fillStyle = INK; ctx.beginPath(); ctx.moveTo(cx + up * d, cy); ctx.lineTo(cx - up * d * .7, cy - d); ctx.lineTo(cx - up * d * .7, cy + d); ctx.fill();
-        }
-        ctx.save(); ctx.strokeStyle = 'rgba(201,164,106,.5)'; ctx.lineWidth = .5; ctx.strokeRect(x - .5, 18.5, w + 1, 6); ctx.restore();
+        const x = 5 + i * 52.5, w = 48.5, lean = card ? (dx < -8 ? card[2][1][i] : dx > 8 ? card[3][1][i] : 0) / G.kind : 0;
+        txt(GAUGES[i].name, x + w / 2, 13, { align: 'center', size: 10, sc: true, color: flash[i] > 0 ? '#fff4d8' : '#e0d2b4', halo: true });
+        bar(x, 17, w, g[i], t, lean); if (flash[i] > 0) rect(x, 17, w, 8, '#fff', flash[i] * .35);
       }
       // what came of the last answer
-      if (cameT < 6 && came) wrap(came, 196, { size: 9, italic: true }).forEach((l, i) => txt(l, W / 2, 50 + i * 11, { align: 'center', size: 9, italic: true, color: '#f0dcb0', halo: true, a: clamp(Math.min(cameT * 4, (6 - cameT) * 2), 0, 1) }));
+      if (cameT < 6 && came) even(came, 196, { size: 11, italic: true }).forEach((l, i, q) => txt(l, W / 2, (q.length > 1 ? 52 : 58) + i * 13, { align: 'center', size: 11, italic: true, color: '#f8e6bc', halo: true, a: clamp(Math.min(cameT * 4, (6 - cameT) * 2), 0, 1) }));
       if (!card) return;
       // the card
       const off = fly > 0 ? flyDir * easeOut(Math.min(fly, 1)) * 260 : dx;
@@ -127,30 +128,29 @@ GAMES.yesmama = onWin => {
         rect(CARD.w / 2 - 41, 14, 82, 82, '#2a2018');
         portrait(who, CARD.w / 2 - 40, 15, { s: 80 / 128 });
         ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = .75; ctx.strokeRect(CARD.w / 2 - 40.5, 14.5, 81, 81); ctx.restore();
-        txt(NAMES[who] || who, CARD.w / 2, 108, { align: 'center', size: 9, sc: true, color: '#5a3a1a', shadow: false });
+        txt(NAMES[who] || who, CARD.w / 2, 110, { align: 'center', size: 11, sc: true, color: '#5a3a1a', shadow: false });
       } else {
-        txt('\u2766', CARD.w / 2, 70, { align: 'center', size: 34, color: '#6a4a2a', shadow: false });
+        txt('\u2766', CARD.w / 2, 80, { align: 'center', size: 40, color: '#6a4a2a', shadow: false });
       }
-      const lines = wrap(card[1], CARD.w - 26, { size: 9, italic: true });
-      lines.forEach((l, i) => txt(l, CARD.w / 2, (who === 'N' ? 104 : 124) + i * 11.5, { align: 'center', size: 9, italic: true, color: '#24160a', shadow: false }));
+      const lines = even(card[1], CARD.w - 22, { size: 11.5, italic: true });
+      lines.forEach((l, i) => txt(l, CARD.w / 2, (who === 'N' ? 118 : 127) + i * 14, { align: 'center', size: 11.5, italic: true, color: '#24160a', shadow: false }));
       // the answer showing as it tilts
       const a = clamp(Math.abs(off) / 40, 0, 1);
       if (a > .05 && fly === 0) {
         const lab = off < 0 ? card[2][0] : card[3][0];
-        rect(0, CARD.h - 34, CARD.w, 26, '#24160a', .85 * a);
-        txt(lab, CARD.w / 2, CARD.h - 17, { align: 'center', size: 9.5, sc: true, color: INK, a });
+        rect(0, 0, CARD.w, 26, '#24160a', .9 * a);
+        txt(lab, CARD.w / 2, 17, { align: 'center', size: 12, italic: true, color: '#ffe8c0', a });
       }
       ctx.restore();
       // the two answers underneath
       if (G.state === 'play' && fly === 0) {
         [card[2][0], card[3][0]].forEach((lab, i) => {
-          const r = ANS[i], hot = i ? dx > 8 : dx < -8, ls = wrap(lab, r.w - 22, { size: 8.5, italic: true });
+          const r = ANS[i], hot = i ? dx > 8 : dx < -8, ls = even(lab, r.w - 14, { size: 11.5, italic: true });
           box(r.x, r.y, r.w, r.h, { fill: hot ? 'rgba(70,50,28,.95)' : 'rgba(16,12,9,.88)' });
-          ls.forEach((l, k) => txt(l, r.x + r.w / 2 + (i ? -4 : 4), r.y + r.h / 2 + 3 - (ls.length - 1) * 5 + k * 10, { align: 'center', size: 8.5, italic: true, color: INK }));
-          txt(i ? '\u2192' : '\u2190', i ? r.x + r.w - 5 : r.x + 5, r.y + r.h / 2 + 3, { align: i ? 'right' : 'left', size: 8, color: GOLD });
+          ls.forEach((l, k) => txt(l, r.x + r.w / 2, r.y + r.h / 2 + 4 - (ls.length - 1) * 6.5 + k * 13, { align: 'center', size: 11.5, italic: true, color: INK }));
         });
-        for (let i = 0; i <= NEED; i++) rect(W / 2 - 38 + i * 7, 344, 5, 2.5, i < n ? GOLD : 'rgba(239,228,204,.25)');
-        if (n < 2) txt('Hold an answer to see what it will do', W / 2, 362, { align: 'center', size: 7.5, italic: true, color: '#d0c2a4', halo: true });
+        for (let i = 0; i <= NEED; i++) rect(W / 2 - 49.5 + i * 9, 341, 7, 3.5, i < n ? GOLD : 'rgba(239,228,204,.25)');
+        txt(n < 3 ? 'HOLD an answer to see what it will do' : `${Math.min(n, NEED)} of ${NEED + 1} answered`, W / 2 - 8, 364, { align: 'center', size: 10.5, italic: true, color: '#f0dfba', halo: true });
         if (G.teach && G.t > 1.5) coach('drag', W / 2, 200, W / 2 + 60, 200);
       }
     }

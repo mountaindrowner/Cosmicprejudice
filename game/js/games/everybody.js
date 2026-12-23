@@ -56,7 +56,7 @@ GAMES.everybody = onWin => {
   const stool = { item: true, x: STOOL[0], y: STOOL[1] }, ear = { earring: true, x: EAR[0], y: EAR[1] };
   const FIND = [
     { id: 'jane', name: 'Jane', p: set[couple][0] }, { id: 'bingley', name: 'Mr. Bingley', p: set[couple][1] },
-    { id: 'darcy', name: 'Mr. Darcy, by himself', p: darcy }, { id: 'sirw', name: 'Sir William', p: sirw }, { id: 'long', name: 'Mrs. Long', p: long },
+    { id: 'darcy', name: 'Mr. Darcy', p: darcy }, { id: 'sirw', name: 'Sir William', p: sirw }, { id: 'long', name: 'Mrs. Long', p: long },
     { id: 'stool', name: 'Sir William\u2019s footstool', p: stool }, { id: 'earring', name: 'Mrs. Long\u2019s lost earring', p: ear },
     { id: 'extra', name: 'The one who did not come in', p: him, last: true },
   ];
@@ -111,12 +111,15 @@ GAMES.everybody = onWin => {
     if (found[f.id]) { rect(x, y, sz, sz, '#000', .5); txt('\u2713', x + sz / 2, y + sz / 2 + 4, { align: 'center', size: 12, color: '#ffe0a0' }); }
   }
   const next = () => FIND.find(f => !found[f.id] && (!f.last || unlocked()));
-  const HINT_BTN = { x: W - 42, y: 4, w: 36, h: 14 };
+  const HINT_BTN = { x: W - 62, y: 5, w: 57, h: 24 };
 
   const cfg = {
     id: 'everybody', title: 'Where Is Everybody?', music: 'assembly', amb: 'murmur',
-    tips: ['A crowded ball, seen from above. Find everybody in the row of pictures at the bottom.',
-      'DRAG to look round the room. TAP a person when you see them. They will not stand still for you.', 'Twenty-nine people came in.'],
+    how: { goal: 'A very crowded ball. Twenty-nine people came in.', rows: [
+      [(x, y, t) => { [0, 1, 4].forEach((n, i) => { ctx.save(); ctx.translate(x - 24 + i * 16.5, y - 8); ctx.scale(.7, .7); icon(FIND[n], 0, 0, 22, t); ctx.restore(); }); }, 'Find everybody in the PICTURES along the bottom.'],
+      [(x, y, t) => { const a = Math.sin(t * 1.5) * 12, im = IMG.assembly_wide; if (im) { ctx.drawImage(im, 180 - a * 2, 300, 60, 53, x - 25, y - 22, 50, 44); } glove(x + a, y + 6, 1, .6); }, 'DRAG to look round. The room is bigger than the screen.'],
+      [(x, y, t) => { Guests.draw('jane', x - 5, y + 20, { tall: 41, dir: 'SE', shadow: false }); tapping(x + 5, y + 2, t); }, 'TAP them when you see them. They will not stand still.'],
+    ] },
     winText: 'Everybody was accounted for, including one more than came in. Mrs. Long had her earring back, and was quite satisfied.',
     composureBar: false, pauseAt: [W - 15, VH + 34],
     score: { hi: false, marks: [90, 50], how: 'find them faster, without a hint.',
@@ -137,7 +140,7 @@ GAMES.everybody = onWin => {
           found[f.id] = true; idle = 0; hint = null; cheer(f.name + '!', inp.x, inp.y, count() - 1); if (p.roam) p.wait = 1.2;
           if (f.last) AU.sfx('knock1', .6);
           if (count() === FIND.length) G.after(.9, () => G.win());
-          else if (unlocked()) G.after(1, () => { grand('One more.', 'Twenty-nine came in. There are thirty here.'); });
+          else if (unlocked()) G.after(1, () => { if (!found.extra) grand('One more.', 'Twenty-nine came in. There are thirty here.'); });
         } else if (f && f.last && !found.extra) { bubbles.push({ p, text: '\u201cHe is not on anybody\u2019s list.\u201d', t: 0 }); AU.sfx('hush', .5); }
         else if (p && !p.item && !p.earring && !bubbles.some(b => b.p === p)) { let gi = rint(0, GOSSIP.length - 1); if (!GOSSIP[gi]) gi = 0; bubbles.push({ p, text: GOSSIP[gi], t: 0 }); AU.say('g_gos_' + gi); if (p.roam) p.wait = Math.max(p.wait, 1.2); }
       }
@@ -151,16 +154,16 @@ GAMES.everybody = onWin => {
       people.concat([stool]).sort((a, b) => a.y - b.y).forEach(p => drawPerson(p, t));
       for (const f of FIND) if (found[f.id] && !f.p.earring) { const y = f.p.y - height(f.p) - 5 + Math.sin(t * 3) * .8; txt('\u2713', f.p.x, y, { align: 'center', size: 9, color: '#ffe0a0', halo: true }); }
       if (hint && hintT > 0) { const a = .5 + .5 * Math.sin(t * 8), q = hint.p; ctx.save(); ctx.strokeStyle = `rgba(255,226,150,${a})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(q.x, q.y - height(q) / 2, 22, Math.max(18, height(q) * .62), 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); hint.x = q.x; hint.y = q.y; }
-      for (const b of bubbles) { const y = b.p.y - height(b.p) - 9, a = clamp(Math.min(b.t * 8, (2.4 - b.t) * 3), 0, 1), w = measure(b.text, { size: 8.5, italic: true }) / 2 + 7; tag(b.text, clamp(b.p.x, camX + w, camX + W - w), y, { a }); }
+      for (const b of bubbles) { const y = b.p.y - height(b.p) - 9, a = clamp(Math.min(b.t * 8, (2.4 - b.t) * 3), 0, 1), w = measure(b.text, { size: 11.5, italic: true }) / 2 + 7; tag(b.text, clamp(b.p.x, camX + w, camX + W - w), y, { a, size: 11.5, free: true }); }
       ctx.restore();
       // the list
       rect(0, VH, W, BAR, '#0d0a08', .95); rect(0, VH, W, .75, GOLD, .6);
       FIND.forEach((f, i) => icon(f, 7 + i * 25.5, VH + 6, 22, t)); const nx = next();
-      txt(nx ? 'Find: ' + nx.name : '', W / 2, VH + 42, { align: 'center', size: 9.5, italic: true, color: '#ffe8c0' });
+      txt(nx ? 'Find ' + nx.name : '', W / 2 - 8, VH + 43, { align: 'center', size: Math.min(13.5, nx ? 13.5 * 176 / measure('Find ' + nx.name, { size: 13.5, italic: true }) : 9), italic: true, color: '#ffe8c0' });
       if (G.state === 'play') {
-        tag(count() + ' of ' + FIND.length + ' found', 0, 13, { size: 8, sc: true });
+        tag(count() + ' of ' + FIND.length, 0, 16, { size: 13, sc: true, color: '#ffe0a0' });
         if (G.teach && G.t > 1) coach('drag', 150, 190, 80, 150);
-        if (idle > 12 && nx && button(HINT_BTN, 'HINT', { size: 7, pulse: true, pad: 4 })) { hint = { p: nx.p, x: nx.p.x, y: nx.p.y }; hintT = 3.5; idle = 0; hints++; }
+        if (idle > 10 && nx && button(HINT_BTN, 'HINT', { size: 13, pulse: true, pad: 4 })) { hint = { p: nx.p, x: nx.p.x, y: nx.p.y }; hintT = 3.5; idle = 0; hints++; }
       }
     }
   };

@@ -4,7 +4,7 @@
 GAMES.parlour = onWin => {
   const PANE = [{ y: 34, label: 'This room' }, { y: 198, label: 'The room beyond' }];
   const PH = 158, SY = 9; // pane height, source crop offset in the cardroom image
-  const SLAM = 1.15; // door-widths a second: faster than this and it bangs
+  const SLAM = 1.3; // door-widths a second: faster than this and it bangs
   const DEPTH = ['The room beyond', 'The room beyond that', 'And the room beyond that'];
   // Differences, in pane-local coordinates. The painted ones are altered pieces of the same painting (make_parlour_patches.py).
   const PATCH = { candle: [108, 78], picture: [92, 17], sitter: [59, 11], cards: [123, 116], stick: [188, 29] };
@@ -26,11 +26,11 @@ GAMES.parlour = onWin => {
     const big = shuffle([pick(['charlotte', 'over']), 'lady']), small = shuffle(Object.keys(PATCH));
     return [[big[0], small[0], small[1]], [big[1], small[2], small[3]], [pick(['figure', 'figure', 'window']), small[4], pick(big)]];
   })();
-  let round = 0, diffs = [], found = {}, near = 0, nearT = 0, flashT = 0, flashR = null, phase = 'spot', misses = 0, turning = 0;
+  let round = 0, diffs = [], found = {}, near = 0, nearT = 0, flashT = 0, flashR = null, phase = 'spot', misses = 0, turning = 0, quiet = 0;
   // door phase
   let door = 0, lastX = 0, still = 0, bangT = 0, shape = 0, holding = false, speed = 0;
 
-  function startRound() { diffs = ROUNDS[round]; found = {}; near = 0; nearT = 0; }
+  function startRound() { diffs = ROUNDS[round]; found = {}; near = 0; nearT = 0; quiet = 0; }
   function drawRoom(py, beyond, t) {
     const S = beyond ? Object.fromEntries(diffs.map(d => [d, true])) : {};
     const dark = beyond ? .12 + round * .14 : 0;
@@ -92,9 +92,12 @@ GAMES.parlour = onWin => {
 
   const cfg = {
     id: 'parlour', title: 'The Repeating Rooms', music: 'dread', amb: 'clock',
-    tips: ['Two pictures of the same room. THREE things in the lower one are different.',
-      'TAP each difference in the lower picture. There are three rooms.',
-      'Be quick. Something in the doorway comes nearer while you look.'],
+    how: { goal: 'Behind Lady Lucas\u2019s card-room is another. It is almost the same.', rows: [
+      [(x, y, t) => { const im = IMG.cardroom, a = .5 + .5 * Math.sin(t * 4); if (im) { ctx.drawImage(im, 84, 12, 50, 32, x - 25, y - 22, 50, 21); ctx.drawImage(im, 84, 12, 50, 32, x - 25, y + 1, 50, 21); } rect(x - 14, y + 4, 12, 11, '#5c6650'); rect(x - 25, y - 1, 50, 2, GOLD); ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#ffd070'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x - 8, y + 10, 10, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }, 'THREE things in the lower room are different.'],
+      [(x, y, t) => { const im = IMG.cardroom; if (im) ctx.drawImage(im, 95, 60, 50, 44, x - 25, y - 22, 50, 44); tapping(x + 1, y + 4, t); }, 'TAP each one. Then on to the next room. There are three.'],
+      [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#0c0a0a'); const im = IMG.pr_stoop, h = 26 + 14 * ((t * .3) % 1); if (im) { ctx.save(); ctx.filter = 'brightness(.9)'; ctx.drawImage(im, x - h * im.width / im.height / 2, y + 20 - h, h * im.width / im.height, h); ctx.restore(); } }, 'Be QUICK. Something in the doorway is coming nearer.'],
+    ] },
+    hint: 'Look at one corner at a time, first ABOVE and then BELOW. Do not guess.',
     winText: 'Sir William, with many apologies to the company on the other side, shut it.',
     composureBar: false, pauseAt: [W - 16, 6],
     score: { hi: false, marks: [80, 48], how: 'be quicker, and do not guess.',
@@ -105,8 +108,8 @@ GAMES.parlour = onWin => {
       flashT = Math.max(0, flashT - dt);
       if (phase === 'spot') {
         if (turning > 0) { turning -= dt; if (turning <= 0) { if (round >= ROUNDS.length) { phase = 'door'; door = .08; AU.sfx('page', .5); } else startRound(); } return; }
-        nearT += dt;
-        if (nearT > 9) {
+        nearT += dt; quiet += dt;
+        if (nearT > 9 * G.kind) {
           nearT = 0; near++; AU.sfx('creakstep', .5 + near * .1, .9);
           if (near === 3) pop('Sir William: \u201cA very fine house. Very... deep.\u201d', W / 2, PANE[1].y - 18, INK);
           if (near >= 5) { G.fail('Something stooped through the nearest door. Sir William, after a moment, asked whether it played.'); return; }
@@ -116,13 +119,13 @@ GAMES.parlour = onWin => {
         const lx = inp.x, ly = inp.y - PANE[pi].y, on = d => inRect(lx, ly, { x: KINDS[d].r.x - 4, y: KINDS[d].r.y - 4, w: KINDS[d].r.w + 8, h: KINDS[d].r.h + 8 });
         const hit = diffs.find(d => !found[d] && on(d));
         if (hit) {
-          found[hit] = true; const n = diffs.filter(d => found[d]).length, r = KINDS[hit].r;
+          found[hit] = true; quiet = 0; const n = diffs.filter(d => found[d]).length, r = KINDS[hit].r;
           cheer('', r.x + r.w / 2, PANE[1].y + r.y + r.h / 2, n - 1 + round); if (hit === 'figure' || hit === 'window') { AU.sfx('whisper', .8); shake(1, .3); }
           pop(KINDS[hit].say, W / 2, PANE[1].y - 6, GOLD);
           if (n === diffs.length) { round++; turning = 1.9; AU.sfx('creakstep', .4, 1.2); grand(round < 3 ? 'All three.' : 'That is all of them.', round < 3 ? 'And through to the next room.' : 'Now shut the door.'); }
         } else if (diffs.some(d => found[d] && on(d))) { /* already found: nothing to add */ }
         else if (pi === 1 && near > 0 && on('figure')) pop('Better not to encourage it.', W / 2, PANE[1].y - 6, INK);
-        else { misses++; AU.sfx('wrong', .4); nearT += 2.5; flashT = .5; flashR = { x: lx - 8, y: PANE[pi].y + ly - 8 }; pop('That is just as it was.', W / 2, PANE[1].y - 6, '#d8a080'); }
+        else { misses++; AU.sfx('wrong', .4); nearT += 2.5 / G.kind; flashT = .5; flashR = { x: lx - 8, y: PANE[pi].y + ly - 8 }; pop('That is just as it was.', W / 2, PANE[1].y - 6, '#d8a080'); }
       } else {
         // the door: drag it shut, gently, and do not stop
         if (inp.tap || !holding || bangT > 0) lastX = inp.x; // a finger already down when the door appears, or still moving after a bang, starts from where it is
@@ -133,10 +136,10 @@ GAMES.parlour = onWin => {
           speed = lerp(speed, Math.max(0, d) / Math.max(dt, .001), 1 - Math.pow(.0005, dt)); // smoothed, so one jerky frame is not a slam
           door = clamp(door + d, .05, 1);
           if (d > .002) G.learned();
-          if (speed > SLAM) { speed = 0; bangT = .8; door = Math.max(.1, door - .3); AU.sfx('doorshut', 1, 1.1); shake(2.5, .4); pop('Gently! There are ladies present. On both sides.', W / 2, 40, '#d8a080'); }
+          if (speed > SLAM) { speed = 0; bangT = .8; door = Math.max(.1, door - .3); AU.sfx('doorshut', 1, 1.1); shake(2.5, .4); pop('Gently! There are ladies present. On both sides.', W / 2, 70, '#ffb09a'); }
           if (Math.abs(d) > .0005) still = 0; else still += dt;
         } else { still += dt; speed = 0; }
-        if (still > 1.4 && door < 1) shape += dt * .16; else shape = Math.max(0, shape - dt * .05);
+        if (still > 1.4 && door < 1) shape += dt * .16 / G.kind; else shape = Math.max(0, shape - dt * .05);
         if (shape >= 1) { G.fail('It came to the door before it was shut. Sir William, never at a loss, introduced it to Charlotte.'); return; }
         if (door >= .99) { AU.sfx('doorshut', .45, .8); AU.sfx('candle', .5); G.win(); }
       }
@@ -146,25 +149,26 @@ GAMES.parlour = onWin => {
       if (phase === 'spot') {
         rect(0, 0, W, H, '#0b0907');
         drawRoom(PANE[0].y, false, t); drawRoom(PANE[1].y, true, t);
-        txt(PANE[0].label, 6, PANE[0].y - 4, { size: 7.5, sc: true, color: DIM });
-        txt(DEPTH[Math.min(turning > 0 ? round - 1 : round, 2)], 6, PANE[1].y + PH + 10, { size: 7.5, sc: true, color: DIM });
+        txt(PANE[0].label, 6, PANE[0].y - 4, { size: 10.5, sc: true, color: '#c8b896' });
+        txt(DEPTH[Math.min(turning > 0 ? round - 1 : round, 2)], 6, PANE[1].y + PH + 15, { size: 10.5, sc: true, color: '#c8b896' });
         if (flashT > 0 && flashR) { ctx.save(); ctx.strokeStyle = '#c0503c'; ctx.globalAlpha = flashT * 2; ctx.strokeRect(flashR.x, flashR.y, 16, 16); ctx.restore(); }
         if (G.state === 'play') {
           const n = diffs.filter(d => found[d]).length;
-          txt(`${n} of 3 differences`, W - 6, PANE[1].y + PH + 10, { align: 'right', size: 9, sc: true, color: GOLD });
-          txt('Tap what is different in the LOWER room', W / 2 - 10, 16, { align: 'center', size: 10, italic: true, color: INK });
-          for (let i = 0; i < 5; i++) rect(W - 52 + i * 9, PANE[0].y - 7, 6, 2.5, i < near ? '#c0503c' : 'rgba(239,228,204,.25)');
-          if (near) txt('It is coming nearer', W - 57, PANE[0].y - 4, { align: 'right', size: 7, sc: true, color: '#d08a70' });
+          txt(`${n} of 3`, W - 6, PANE[1].y + PH + 15, { align: 'right', size: 12, sc: true, color: GOLD });
+          rich('What is different in the LOWER room?', 6, 15, { size: 11.5 });
+          if (near) { for (let i = 0; i < 5; i++) rect(W - 50 + i * 9, PANE[0].y - 10, 7, 5, i < near ? '#e05a40' : 'rgba(239,228,204,.25)'); txt('It is nearer', W - 55, PANE[0].y - 4, { align: 'right', size: 10.5, sc: true, color: '#ffa088' }); }
+          // for anybody who has looked a long while: a glow about the thing
+          const q = quiet > 17 / G.kind && diffs.find(d => !found[d]); if (q) { const r = KINDS[q].r, a = clamp((quiet - 17 / G.kind) / 3, 0, 1) * (.4 + .4 * Math.sin(t * 4)); ctx.save(); ctx.strokeStyle = '#ffe6a8'; ctx.globalAlpha = a; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(r.x + r.w / 2, PANE[1].y + r.y + r.h / 2, r.w / 2 + 6, r.h / 2 + 6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
           if (turning > 0) rect(0, PANE[1].y, W, PH, '#05070a', clamp(1.2 - turning, 0, 1) * .9);
         }
       } else {
         drawDoor(t);
         if (G.state === 'play') {
-          txt('Drag the door shut. Slowly. Do not stop.', W / 2, 30, { align: 'center', size: 11.5, italic: true, color: '#ffe8c0', halo: true });
+          rich('DRAG the door shut, SLOWLY.', W / 2 - 9, 20, { align: 'center', size: 13 }); txt('Do not stop.', W / 2 - 9, 36, { align: 'center', size: 11.5, italic: true, color: '#ffe8c0', halo: true });
           meter(W / 2 - 84, 346, 78, door, 'The door', { color: GOLD });
-          meter(W / 2 + 6, 346, 78, speed / SLAM, 'How fast', { color: speed > SLAM * .7 ? '#c0503c' : '#8fa07a' });
+          meter(W / 2 + 6, 346, 78, speed / SLAM, speed > SLAM * .7 ? 'Too fast!' : 'How fast', { color: speed > SLAM * .7 ? '#c0503c' : '#8fa07a' });
           if (door < .15 && !inp.down) coach('drag', 60, 200, 150, 200);
-          if (still > 1.4 && door < .99) txt('It is coming.', W / 2, 368, { align: 'center', size: 9, sc: true, color: '#e0a080', a: .6 + .4 * Math.sin(t * 6) });
+          if (still > 1.4 && door < .99) alarm('It is coming. Keep pushing.', 296);
         }
       }
     }

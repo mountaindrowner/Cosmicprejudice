@@ -11,8 +11,8 @@ GAMES.teacoffee = onWin => {
     { who: 'JANE', item: 'tea', text: 'A little more tea, Lizzy?', vo: 'g_jane_tea' }];
   const KNOCKS = [8, 20, 32], LEN = 42;
   const UNDER = { x: 36, y: 282, w: 80, h: 34 }; // stops short of the tray, so a careless reach for the teapot is not a look
-  const slots = [{ y: 34 }, { y: 76 }];
-  let asks = [], nextAsk = 1.5, knock = null, ki = 0, served = 0, streak = 0, tilt = 0, dark = 0, last = null;
+  const slots = [{ y: 32 }, { y: 70 }];
+  let asks = [], nextAsk = 1.5, knock = null, ki = 0, served = 0, streak = 0, tilt = 0, dark = 0, last = null, warned = false;
   // where each thing stands on the tray; after the second knock, somebody rearranges it
   let place = [0, 1, 2, 3], px = [0, 1, 2, 3];
   function rearrange() {
@@ -22,12 +22,15 @@ GAMES.teacoffee = onWin => {
 
   const cfg = {
     id: 'teacoffee', title: 'Tea or Coffee', music: 'none', amb: 'clock',
-    tips: ['Keep the breakfast pleasant. When someone asks, tap what they want from the tray.',
-      'If you hear knocking under Jane\'s chair, ask at once whether they will take tea or coffee.',
-      'Whatever you do, do not look under the table.'],
+    how: { goal: 'Keep breakfast pleasant.', rows: [
+      [(x, y, t) => { headIcon('MRSB', x - 23, y - 20, 22); img('creamjug', x - 7, y - 8, { s: .27 }); tapping(x + 12, y + 8, t); }, 'Somebody asks for something. TAP it on the tray.'],
+      [(x, y, t) => { const n = Math.floor(t * 2.4) % 5; ['Knock.', 'Knock.', 'Knock.'].forEach((s, i) => { if (i < n) txt(s, x - 8 + i * 8, y - 8 + i * 12, { align: 'center', size: 11, italic: true, color: '#ffd890' }); }); }, 'Knocking under a chair? Tap the question, QUICKLY.'],
+      [(x, y) => { const im = IMG.longbourn_breakfast; if (im) { const k = im.width / 216; ctx.drawImage(im, 42 * k, 270 * k, 60 * k, 53 * k, x - 25, y - 22, 50, 44); } txt('\u2717', x, y + 12, { align: 'center', size: 34, color: '#e0603c' }); }, 'NEVER look under the table.'],
+    ] },
+    hint: 'When it KNOCKS, tap the question first. Everything else can wait.',
     winText: 'The knocking ceased. Mr. Bennet asked for the marmalade.', composureFail: 'She could not keep her eyes on the table, and the toast went cold.', pauseAt: [W / 2 + 2, 5],
     score: { hi: true, marks: [.7, .92], how: 'serve everybody promptly, and answer every knock at once.',
-      get: G => ({ v: G.composure, text: `${served} served, composure ${Math.round(G.composure * 100)} in the hundred` }) },
+      get: G => ({ v: G.composure, text: `${served} served. Composure ${Math.round(G.composure * 100)} out of 100` }) },
     near: G => G.t > LEN * .6 ? G.t > LEN - 2 ? 'Breakfast was all but over.' : `Breakfast was over in ${Math.ceil(LEN - G.t)} seconds.` : '',
     init(G) { G.dbg = () => ({ asks: asks.map(a => a.item), knock: knock && !knock.answered, tray: ITEMS.map((it, i) => [it.k, trayRect(i)]), PROMPT, served }); },
     start(G) { AU.music('longbourn'); },
@@ -43,10 +46,10 @@ GAMES.teacoffee = onWin => {
         knock.t += dt;
         if (!knock.answered) {
           dark = Math.min(1, dark + dt * .35);
-          if (knock.t > 3) { G.composure -= dt * .16; tilt = Math.min(1, tilt + dt * .25); knock.next -= dt; if (knock.next <= 0) { AU.sfx('knock3', 1); shake(1, .3); knock.next = 1.5; } }
+          if (knock.t > 3) { G.composure -= dt * .16 / G.kind; tilt = Math.min(1, tilt + dt * .25); knock.next -= dt; if (knock.next <= 0) { AU.sfx('knock3', 1); shake(1, .3); knock.next = 1.5; } }
           if (tapIn(PROMPT)) {
             knock.answered = true; knock.t = 0; AU.say('g_teacoffee');
-            cheer('', W / 2, 200, 3); G.after(1.4, () => pop('Mr. Bennet is delighted.', W / 2, 150, GOLD));
+            cheer('', W / 2, 200, 3); G.after(1.4, () => pop('Mr. Bennet is delighted.', W / 2, 200, GOLD));
             if (ki >= 2) G.after(2.5, rearrange);
           } else if (tapIn(UNDER)) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; }
         } else {
@@ -57,7 +60,7 @@ GAMES.teacoffee = onWin => {
       }
       // requests
       nextAsk -= dt;
-      const rate = lerp(2.9, 1.6, t / LEN), timeout = lerp(5.6, 3.7, t / LEN);
+      const rate = lerp(2.9, 1.6, t / LEN), timeout = lerp(5.6, 3.7, t / LEN) * G.kind;
       if (nextAsk <= 0 && asks.length < 2 && t < LEN - 2) {
         const free = slots.findIndex(s => !asks.some(a => a.slot === slots.indexOf(s)));
         let a = pick(ASKS.filter(x => x !== last && !asks.some(y => y.who === x.who)));
@@ -65,7 +68,7 @@ GAMES.teacoffee = onWin => {
         nextAsk = rate;
       }
       for (const a of asks) a.t += dt;
-      for (const a of asks.filter(a => a.t > a.max)) { G.composure -= .12; streak = 0; pop(a.who === 'MRSB' ? 'Mrs. Bennet sighs.' : 'Nobody is served.', W / 2, slots[a.slot].y + 20, '#d08a70'); }
+      for (const a of asks.filter(a => a.t > a.max)) { G.composure -= .12 / G.kind; streak = 0; pop(a.who === 'MRSB' ? 'Mrs. Bennet sighs.' : 'Nobody is served.', W / 2, slots[a.slot].y + 20, '#d08a70'); }
       asks = asks.filter(a => a.t <= a.max);
       // tray taps
       // one tap, one thing: the nearest, even while they are changing places
@@ -77,10 +80,10 @@ GAMES.teacoffee = onWin => {
             AU.sfx(it.k === 'tea' || it.k === 'coffee' ? 'pour' : 'clink', .8, .94 + Math.min(streak, 8) * .03);
             const r = trayRect(i); burst(r.x + r.w / 2, r.y + 12, 7);
             cheer('', inp.x, inp.y, Math.min(streak - 1, 9)); pop(streak === 5 ? 'How well you manage, Lizzy.' : streak === 9 ? 'Even Mrs. Bennet had nothing to add.' : 'Thank you.', W / 2, slots[a.slot].y + 20, GOLD); }
-          else { G.composure -= .08; streak = 0; AU.sfx('wrong', .5); pop('Not that, Lizzy!', W / 2, 160, '#d08a70'); }
+          else { G.composure -= .08 / G.kind; streak = 0; AU.sfx('wrong', .5); pop('Not that, Lizzy!', W / 2, 160, '#d08a70'); }
         }
       });
-      if (tapIn(UNDER)) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; }
+      if (tapIn(UNDER)) { if (warned) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; } warned = true; streak = 0; G.composure -= .1 / G.kind; AU.sfx('creakstep', .6); pop('Eyes on the table, Lizzy!', W / 2, 262, '#ffb09a'); }
       if (t >= LEN && !knock) G.win();
     },
     draw(G) {
@@ -96,18 +99,18 @@ GAMES.teacoffee = onWin => {
       ctx.restore();
       if (knock && !knock.answered) rect(0, 0, W, H, '#000', .25 * dark);
       // requests
-      for (const a of asks) bubble(a.who, a.text, 6, slots[a.slot].y, { w: 150, timer: 1 - a.t / a.max });
+      for (const a of asks) { const q = bubble(a.who, a.text, 6, slots[a.slot].y, { w: 156, size: 11.5, timer: 1 - a.t / a.max }), it = ITEMS.find(i => i.k === a.item); img(it.img, q.x + q.w - 34, q.y + q.h / 2 - 15, { s: .23 }); }
       // tray
       box(4, 326, W - 8, 52, { fill: 'rgba(12,9,7,.82)' });
       ITEMS.forEach((it, i) => {
         const r = trayRect(i), hot = inp.down && inRect(inp.x, inp.y, r);
         img(it.img, r.x + r.w / 2 - 17, r.y + 1 + (hot ? 1 : 0), { s: .27 });
-        txt(it.label, r.x + r.w / 2, r.y + r.h - 1, { align: 'center', size: 7.5, sc: true, color: '#d8c8a8' });
+        txt(it.label, r.x + r.w / 2, r.y + r.h - 1, { align: 'center', size: 10.5, sc: true, color: '#f0e2c4' });
       });
       if (knock && !knock.answered) {
         const a = clamp(knock.t * 3, 0, 1);
-        txt('Three little strokes...', W / 2, 128, { align: 'center', size: 9, italic: true, a: a * .8 });
-        button(PROMPT, 'Will you take tea or coffee?', { pulse: true, size: 9, a, sc: false });
+        alarm(knock.t > 3 ? 'It is still knocking.' : 'Something is knocking.', 108); if (G.teach || knock.t > 2.4) coach('tap', W / 2 + 50, PROMPT.y + 20);
+        button(PROMPT, 'Will you take tea or coffee?', { pulse: true, size: 13, a, sc: false });
       }
       if (G.state === 'play') {
         meter(W - 78, 12, 70, 1 - G.t / LEN, 'Breakfast', { color: GOLD, labelColor: '#e0d2b4', back: true });
@@ -115,7 +118,7 @@ GAMES.teacoffee = onWin => {
       }
     }
   };
-  const PROMPT = { x: 28, y: 140, w: W - 56, h: 24 };
+  const PROMPT = { x: 14, y: 144, w: W - 28, h: 36 };
   function trayRect(i) { return { x: 10 + px[i] * 50, y: 330, w: 46, h: 44 }; }
   return MiniGame(cfg, onWin);
 };
