@@ -1,0 +1,14 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art,",
+ "items": [
+  {
+   "id": "gr_arm",
+   "w": 64,
+   "h": 128,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, tall and narrow, centred,",
+   "desc": "one long thin arm of a very old woman hanging straight down from the top of the picture, dark grey woollen shawl sleeve with black lace at the wrist, pale grey bony hand at the bottom with the forefinger stretched straight down to tap, the other fingers curled"
+  }
+ ]
+}

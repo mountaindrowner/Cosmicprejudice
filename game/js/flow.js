@@ -15,6 +15,11 @@ const CHAPTERS = [
   { n: 'Chapter the Third', title: 'The North Parlour', line: 'In which Sir William opens a door.' },
   { n: 'Chapter the Fourth', title: 'The Lower Meadows', line: 'In which Elizabeth does not stop.' },
   { n: 'Chapter the Fifth', title: "The Patron's Place", line: 'In which a place is laid for one who never comes.' },
+  { n: 'Chapter the Sixth', title: 'At This Distance', line: 'In which Mr. Wickham puts his foot down.' },
+  { n: 'Chapter the Seventh', title: 'The Northern Reel', line: 'In which Elizabeth is told where to look.' },
+  { n: 'Chapter the Eighth', title: 'The Disposal of the Key', line: 'In which Charlotte says yes.' },
+  { n: 'Chapter the Ninth', title: 'Thirteen Minutes', line: 'In which Jane makes an acquaintance.', vol: 'Volume the Second' },
+  { n: 'Chapter the Tenth', title: 'A Lamp for Miss de Bourgh', line: 'In which somebody sits up.', vol: 'Volume the Second' },
 ];
 const FLOW = [
   { card: 0 }, { cut: 'c1a' }, { game: 'teacoffee' }, { cut: 'c1b' }, { game: 'yesmama' },
@@ -22,6 +27,11 @@ const FLOW = [
   { card: 2 }, { cut: 'c3a' }, { game: 'parlour' }, { cut: 'c3b' },
   { card: 3 }, { cut: 'c4a' }, { game: 'meadow' }, { cut: 'c4b' }, { game: 'sash' }, { cut: 'c4c' },
   { card: 4 }, { cut: 'c5a' }, { game: 'devotions' }, { cut: 'c5b' },
+  { card: 5 }, { cut: 'c6a' }, { game: 'needle' }, { cut: 'c6b' },
+  { card: 6 }, { cut: 'c7a' }, { game: 'reel' }, { cut: 'c7b' },
+  { card: 7 }, { cut: 'c8a' }, { game: 'sitting' }, { cut: 'c8b' },
+  { card: 8 }, { cut: 'c9a' }, { game: 'corner' }, { cut: 'c9b' },
+  { card: 9 }, { cut: 'c10a' }, { game: 'lamp' }, { cut: 'c10b' },
   { end: true },
 ];
 const SAVE = {
@@ -42,7 +52,7 @@ function stepMode(i) {
 function startAt(i) { go(() => stepMode(i)); }
 function cardStep(c) { return FLOW.findIndex(s => s.card === c); }
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 function Card(c, onDone) {
   const ch = CHAPTERS[c]; let t = 0, out = false;
   AU.music('none', 1.2); AU.ambience('none'); AU.sfx('page', .7);
@@ -53,7 +63,7 @@ function Card(c, onDone) {
     const a = clamp(t * .8, 0, 1);
     ctx.save(); ctx.globalAlpha = a * .25; drawScene('title', TIME * .5, { at: TIME }); ctx.restore();
     rect(0, 0, W, H, '#0b0907', .5);
-    txt('Volume the First', W / 2, 120, { align: 'center', size: 7.5, sc: true, color: DIM, a });
+    txt(ch.vol || 'Volume the First', W / 2, 120, { align: 'center', size: 7.5, sc: true, color: DIM, a });
     txt(ch.n, W / 2, 152, { align: 'center', size: 10, sc: true, color: GOLD, a });
     rect(W / 2 - 26, 162, 52, .6, GOLD, a * .7);
     const lines = wrap(ch.title, 180, { size: 19, italic: true });
@@ -71,6 +81,8 @@ const GAME_LIST = [
   ['matchmaking', 'II', 'Matchmaking'], ['tableau', 'II', "Elizabeth's Account"],
   ['parlour', 'III', 'The Repeating Rooms'], ['meadow', 'IV', 'The Lower Meadows'],
   ['sash', 'IV', 'The Sash'], ['devotions', 'V', 'Original Readings'],
+  ['needle', 'VI', 'The Needle'], ['reel', 'VII', 'The Northern Reel'], ['sitting', 'VIII', 'Sitting Up'],
+  ['corner', 'IX', 'The Person in the Corner'], ['lamp', 'X', 'A Lamp for Miss de Bourgh'],
   null, // bonus games, not in the story
   ['everybody', '\u2766', 'Where Is Everybody?'], ['lucas', '\u2766', 'Lady Lucas Deals'],
   ['soup', '\u2766', 'A Little Soup, a Little Fish'], ['ceremonies', '\u2766', 'The Master of Ceremonies'],
@@ -80,8 +92,8 @@ const playFree = id => go(() => { FREE = true; return GAMES[id](() => go(() => T
 function nextGame(id) { playFree(GAME_IDS[(GAME_IDS.indexOf(id) + 1) % GAME_IDS.length]); }
 // what the neighbourhood says of her, by candles lit
 function esteem(n) {
-  return n >= 36 ? 'Truly accomplished. Lady Catherine has been told.' : n >= 28 ? 'Greatly accomplished, for Hertfordshire.' : n >= 18 ? 'Very agreeable. Mrs. Long says so.'
-    : n >= 8 ? 'Tolerable, I suppose.' : n > 0 ? 'Not yet much spoken of.' : 'Win a game to light a candle.';
+  return n >= 48 ? 'Truly accomplished. Lady Catherine has been told.' : n >= 38 ? 'Greatly accomplished, for Hertfordshire.' : n >= 24 ? 'Very agreeable. Mrs. Long says so.'
+    : n >= 10 ? 'Tolerable, I suppose.' : n > 0 ? 'Not yet much spoken of.' : 'Win a game to light a candle.';
 }
 function Title(open) {
   let t = open ? 1.2 : 0, sub = open || null;
@@ -100,7 +112,7 @@ function Title(open) {
     txt('Things', W / 2, 102, { align: 'center', size: 25, italic: true, color: INK, a });
     txt('Not Spoken Of', W / 2, 128, { align: 'center', size: 25, italic: true, color: INK, a });
     rect(W / 2 - 30, 138, 60, .6, GOLD, a * .8);
-    txt('Volume the First · Part One', W / 2, 150, { align: 'center', size: 7, sc: true, color: GOLD, a, halo: true });
+    txt('Chapters I to X', W / 2, 150, { align: 'center', size: 7, sc: true, color: GOLD, a, halo: true });
     drawPost();
     if (t < 1.2) return;
     if (sub === 'chapters') return drawChapters();
@@ -120,33 +132,33 @@ function Title(open) {
   };
   function drawGames() {
     rect(0, 0, W, H, '#000', .6);
-    box(12, 52, W - 24, 324);
-    txt('Parlour Games', W / 2, 70, { align: 'center', size: 11, sc: true, color: GOLD });
+    box(12, 8, W - 24, 368);
+    txt('Parlour Games', W / 2, 24, { align: 'center', size: 11, sc: true, color: GOLD });
     const lit = BEST.total(GAME_IDS);
-    txt(lit ? `${lit} of ${GAME_IDS.length * 3} candles. ${esteem(lit)}` : esteem(0), W / 2, 81, { align: 'center', size: 7, italic: true, color: DIM });
-    let y = 88;
+    txt(lit ? `${lit} of ${GAME_IDS.length * 3} candles. ${esteem(lit)}` : esteem(0), W / 2, 35, { align: 'center', size: 7, italic: true, color: DIM });
+    let y = 41;
     GAME_LIST.forEach(g => {
-      if (!g) { txt('Bonus games', W / 2, y + 12, { align: 'center', size: 8, sc: true, color: GOLD }); y += 18; return; }
-      const [id, ch, name] = g, r = { x: 20, y, w: W - 40, h: 17 };
+      if (!g) { txt('Bonus games', W / 2, y + 9, { align: 'center', size: 8, sc: true, color: GOLD }); y += 14; return; }
+      const [id, ch, name] = g, r = { x: 20, y, w: W - 40, h: 15.5 };
       const hit = button(r, '', {}), best = BEST.get(id);
-      txt(ch, r.x + 14, y + 11.6, { align: 'center', size: 8, sc: true, color: GOLD });
-      txt(name, r.x + 26, y + 11.6, { size: 8.5, color: INK });
-      candleRow(r.x + r.w - 23, y + 4, best ? best.n : 0, 3);
+      txt(ch, r.x + 14, y + 10.8, { align: 'center', size: 8, sc: true, color: GOLD });
+      txt(name, r.x + 26, y + 10.8, { size: 8.5, color: INK });
+      candleRow(r.x + r.w - 23, y + 3, best ? best.n : 0, 3);
       if (hit) { AU.unlock(); playFree(id); }
-      y += 20;
+      y += 17.4;
     });
     if (smallButton({ x: W / 2 - 24, y: 352, w: 48, h: 14 }, 'BACK')) sub = null;
   }
   function drawChapters() {
     rect(0, 0, W, H, '#000', .55);
-    box(16, 170, W - 32, 192);
-    txt('Chapters', W / 2, 188, { align: 'center', size: 11, sc: true, color: GOLD });
+    box(16, 60, W - 32, 306);
+    txt('Chapters', W / 2, 80, { align: 'center', size: 11, sc: true, color: GOLD });
     CHAPTERS.forEach((ch, i) => {
       const open = i <= SAVE.max;
-      const r = { x: 26, y: 198 + i * 28, w: W - 52, h: 23 };
+      const r = { x: 26, y: 90 + i * 25, w: W - 52, h: 21 };
       if (button(r, open ? `${ROMAN[i]}.  ${ch.title}` : `${ROMAN[i]}.  · · ·`, { size: 9, sc: false, a: open ? 1 : .35 }) && open) { AU.unlock(); startAt(cardStep(i)); }
     });
-    if (smallButton({ x: W / 2 - 24, y: 342, w: 48, h: 14 }, 'BACK')) sub = null;
+    if (smallButton({ x: W / 2 - 24, y: 346, w: 48, h: 14 }, 'BACK')) sub = null;
   }
   return M;
 }
@@ -163,11 +175,10 @@ function End() {
     rect(0, 0, W, H, '#0b0907', .55);
     { const g = ctx.createLinearGradient(0, 80, 0, 330); g.addColorStop(0, 'rgba(11,9,7,0)'); g.addColorStop(.15, 'rgba(11,9,7,.7)'); g.addColorStop(.85, 'rgba(11,9,7,.7)'); g.addColorStop(1, 'rgba(11,9,7,0)'); ctx.fillStyle = g; ctx.fillRect(0, 80, W, 250); }
     const a = clamp(t * .5, 0, 1);
-    txt('End of Part One', W / 2, 110, { align: 'center', size: 18, italic: true, color: INK, a });
+    txt('End of the Tenth Chapter', W / 2, 110, { align: 'center', size: 16, italic: true, color: INK, a });
     rect(W / 2 - 26, 122, 52, .6, GOLD, a * .7);
-    txt('Volume the First continues with', W / 2, 142, { align: 'center', size: 7.5, italic: true, color: DIM, a });
-    txt('At This Distance · The Northern Reel', W / 2, 155, { align: 'center', size: 7.5, sc: true, color: GOLD, a });
-    txt('The Disposal of the Key', W / 2, 166, { align: 'center', size: 7.5, sc: true, color: GOLD, a });
+    txt('Volume the Second continues with', W / 2, 142, { align: 'center', size: 7.5, italic: true, color: DIM, a });
+    txt('Everything Is Expecting You', W / 2, 155, { align: 'center', size: 7.5, sc: true, color: GOLD, a });
     CRED.forEach((l, i) => txt(l, W / 2, 196 + i * 11, { align: 'center', size: 7.5, italic: true, color: DIM, a: clamp(t * .5 - .8, 0, 1) }));
     drawPost();
     if (t > 3 && button({ x: W / 2 - 50, y: 300, w: 100, h: 20 }, 'TO THE TITLE', { size: 9 })) go(Title);

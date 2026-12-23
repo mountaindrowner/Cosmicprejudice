@@ -106,6 +106,24 @@ const BOTS = {
     if (d.covered) return sleep(200); d = await p.dbg(); const b = d.bits.find(b => !b.on); if (!b) return p.tap(...d.COVER);
     const n = d.bits.indexOf(b), to = [108 + Math.cos(n) * 12, 192 + Math.sin(n) * 12]; await p.drag([[b.x, b.y], [(b.x + to[0]) / 2, (b.y + to[1]) / 2], to], 40);
   },
+  async needle(p, d) {
+    if (d.end) { if (d.end.k === 'under') { await think(); return p.tap(d.C.x, d.C.y + 12); } return sleep(80); }
+    if (!d.it) return sleep(60); if (d.it.k === 'go' && (SLOW || d.it.t < d.it.dur - .3)) return sleep(50);
+    await think(); d = await p.dbg(); if (!d.it) return; const g = slipUp(.15) ? (d.it.g + 1) % 6 : d.it.g; await p.tap(d.R[g].x, d.R[g].y); await sleep(250);
+  },
+  async reel(p, d) {
+    const n = d.notes.find(n => !n.done && n.at > .02); if (!n) return sleep(40); if (n.at > .25) return sleep(Math.min(400, (n.at - .2) * 1000));
+    await sleep(Math.max(0, n.at * 1000 - 45 + (SLOW ? (Math.random() - .5) * 300 : (Math.random() - .5) * 90))); const c = slipUp(.06) ? 'L' : n.c === 'R' ? 'R' : 'L'; await p.tap(c === 'L' ? 40 : 176, 330);
+  },
+  async sitting(p, d) {
+    const stop = d.v === 'there' || d.v === 'near' && d.vt > (SLOW ? .9 : .7); if (stop && p.held) { if (SLOW) await sleep(Math.random() * 450); await p.up(); p.held = false; } else if (!stop && !p.held) { await think(); if ((await p.dbg()).v !== 'there') { await p.down(108, 280); p.held = true; } } return sleep(30);
+  },
+  async corner(p, d) { if (d.phase !== 'answer') return sleep(80); await sleep(SLOW ? 600 : 260); const k = slipUp(.09) ? (d.seq[d.got] + 1) % 4 : d.seq[d.got], o = d.THINGS[k]; await p.tap(o.x, o.y - 8); },
+  async lamp(p, d) {
+    const c = d.them.filter(c => c.k === 'lane' || c.k === 'rise').sort((a, b) => (a.k === 'rise' ? 0 : 1) - (b.k === 'rise' ? 0 : 1) || a.y - b.y)[0], col = d.col && (d.col.k === 'in' || d.col.t > (SLOW ? 1.5 : 1.1));
+    if ((col || !c) && p.held) { await p.up(); p.held = false; return sleep(50); } if (col || !c) return sleep(60);
+    if (SLOW) { c.x += (Math.random() - .5) * 26; c.y += (Math.random() - .5) * 26; } const tall = 44 + 22 * clamp((c.y - 286) / 60, 0, 1), at = [c.x, c.y - tall * .5 + 6]; if (!p.held) { await think(); await p.down(...at); p.held = true; } else await p.move(...at); return sleep(SLOW ? 420 : 50);
+  },
   async ceremonies(p, d) { if (d.phase === 'stamp' || d.phase === 'news') { await sleep(SLOW ? 1500 : 600); return p.tap(108, 200); } if (d.phase !== 'wait') return sleep(80); await think(); if (SLOW) await sleep(1500); const yes = slipUp(.12) ? !d.ok : d.ok; await p.tap(yes ? 58 : 158, 362); await sleep(150); },
 };
 (async () => {
@@ -129,7 +147,7 @@ const BOTS = {
     await p.goto('http://localhost:8765/?game=' + id); await p.waitForFunction(() => window.__G, null, { timeout: 60000 }); await sleep(700);
     const by = await p.evaluate(() => { const l = __G.cfg.tips.flatMap(s => wrap(s, 168, { size: 9, italic: true }).concat([''])); const h = 76 + l.length * 11; return Math.round(H / 2 - h / 2) + h - 20; });
     await p.tap(108, by); await sleep(100); if (FROM !== null) await p.evaluate(n => __G.dbg(+n), FROM); let k = 0, st, shot = 0, shots = 0; const t0 = Date.now();
-    while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < 240000) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; if (ROUGH && Date.now() - t0 < 20000 && Math.random() < .5) await rough(p); const d = await p.dbg(), n = d.room ?? d.step ?? d.idx; if (FROM !== null && n !== undefined && n !== +FROM) break; await BOTS[id](p, d); }
+    while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < 240000) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; if (ROUGH && Date.now() - t0 < 20000 && Math.random() < .5) await rough(p); const d = await p.dbg(), at = d.room ?? d.step ?? d.idx; if (FROM !== null && at !== undefined && at !== +FROM) break; await BOTS[id](p, d); }
     await sleep(3000); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_end.png` });
     const r = await p.evaluate(() => ({ s: __G.state, t: __G.t, r: __G.result, m: __G.msg })); if (r.s === 'intro') err('never began');
     console.log(`${id.padEnd(12)} ${r.s.padEnd(5)} ${r.t.toFixed(0).padStart(4)}s  ${r.r ? r.r.n + ' candles: ' + r.r.text : r.m}${errs.length ? '  ERRORS ' + errs.length + ': ' + [...new Set(errs)].join(' | ') : ''}`); await p.close();

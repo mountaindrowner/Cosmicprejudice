@@ -35,7 +35,7 @@ const AU = (() => {
     const g = AC.createGain(); g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start(); return s;
   }
   function music(n, fade = 1.5) {
-    if (n === curName) return; curName = n;
+    if (n === curName) { if (cur && cur.low) musicVol(1, .3); return; } curName = n; // the same tune goes on, at its proper loudness
     const t = AC.currentTime;
     if (cur) { const c = cur; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + fade); setTimeout(() => { try { c.s.stop(); } catch (e) { } }, fade * 1000 + 100); cur = null; }
     if (!n || n === 'none') return;
@@ -44,7 +44,7 @@ const AU = (() => {
       const s = AC.createBufferSource(); s.buffer = b; s.loop = true;
       const g = AC.createGain(); g.gain.value = 0; s.connect(g); g.connect(duck);
       const t2 = AC.currentTime; g.gain.linearRampToValueAtTime(1, t2 + fade); s.start();
-      cur = { s, g };
+      cur = { s, g, t0: t2, n };
     });
   }
   function ambience(n, vol = 1) {
@@ -79,6 +79,8 @@ const AU = (() => {
   }
   function stopVoice() { if (voice && voice.src) { try { voice.src.onended = null; voice.src.stop(); } catch (e) { } } if (voice) { voice.ended = true; setDuck(false); } voice = null; }
   function setMuted(m) { muted = m; STORE.setItem('tnso_mute', m ? '1' : '0'); master.gain.setValueAtTime(m ? 0 : 1, AC.currentTime); }
-  return { AC, load, preload, unlock, sfx, music, ambience, ambVol, say, stopVoice, setMuted, get voice() { return voice && !voice.done() ? voice : null; }, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
+  // how far into the tune we are (for keeping step with it), and how loud it is
+  const musicAt = n => cur && cur.n === n ? (AC.currentTime - cur.t0) % cur.s.buffer.duration : null, musicVol = (v, T = .2) => { if (cur) { cur.low = v < 1; const t = AC.currentTime; cur.g.gain.cancelScheduledValues(t); cur.g.gain.setTargetAtTime(v, t, T); } };
+  return { AC, musicAt, musicVol, load, preload, unlock, sfx, music, ambience, ambVol, say, stopVoice, setMuted, get voice() { return voice && !voice.done() ? voice : null; }, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
 })();
 window.AU = AU;

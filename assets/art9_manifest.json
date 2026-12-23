@@ -1,0 +1,108 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art, Regency England 1810s, muted dusty colours, detailed pixel art,",
+ "items": [
+  {
+   "id": "nd_street",
+   "w": 216,
+   "h": 384,
+   "desc": "looking steeply down onto a wet cobbled market street in an old English town, the cobbles fill the picture from top to bottom, along the top edge the feet of market stalls and barrels, a raised kerb down the left side and down the right side, no people, no drains, even grey light"
+  },
+  {
+   "id": "nd_grate",
+   "w": 64,
+   "h": 48,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "a rectangular old iron street drain grating set in a stone surround, black gaps between thick bars, seen from above at an angle"
+  },
+  {
+   "id": "nd_compass",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "a little round brass pocket compass with its hinged brass lid open behind it, white enamel dial with a compass rose, NO needle on the dial, seen from directly above"
+  },
+  {
+   "id": "nd_boot",
+   "w": 64,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "one gentleman officer's polished black hessian boot and white breeches to the knee, stepping down, seen from the front and above"
+  },
+  {
+   "id": "nd_fingers",
+   "w": 64,
+   "h": 48,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "four long thin wet grey fingers with too many joints reaching up and curling forward, nothing else"
+  },
+  {
+   "id": "rl_glass",
+   "w": 216,
+   "h": 384,
+   "desc": "straight on view of the end wall of a Regency ballroom at night, an enormous rectangular looking-glass in a gilt frame fills the upper half of the picture from side to side, the glass itself is empty and dark, reflecting only dim candle glow, candelabra at each side, the lower half is bare polished floorboards coming towards us, no people"
+  },
+  {
+   "id": "st_room",
+   "w": 216,
+   "h": 384,
+   "desc": "seen from a chair at a small writing table by candlelight at night, the lower half is the table top with a large blank sheet of cream paper in the middle, an inkstand at the left and a lit candle at the right, above and beyond the table a closed dark panelled door with a large brass handle stands in the middle of the wall, black shadows either side, no people"
+  },
+  {
+   "id": "gr_corner",
+   "w": 216,
+   "h": 384,
+   "desc": "seen from a chair in the dim corner of an elegant drawing room, facing us across a small round tea table with a plain white cloth sits a very large old lady wrapped to the chin in grey shawls, in a deep black bonnet whose inside is all shadow so that no face can be seen, the tea table top is empty and fills the lower third, faint window light from the left"
+  },
+  {
+   "id": "lm_lane",
+   "w": 216,
+   "h": 384,
+   "desc": "night, looking out from an upper back window across a narrow lane to the grey stone side of a great house very close, with one tall lit window with pale curtains in the upper middle, the lane below runs across the lower half between two hedges and a low wall with a gate, bare trees, deep blue darkness, no people"
+  },
+  {
+   "id": "lm_lamp",
+   "w": 64,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "a brass oil table lamp with a glass chimney, lit, with a warm flame"
+  },
+  {
+   "id": "gr_cup",
+   "w": 48,
+   "h": 48,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "a white china teacup with a small blue sprig, on its saucer, seen from slightly above"
+  },
+  {
+   "id": "gr_bell",
+   "w": 48,
+   "h": 48,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "a small silver hand bell with a dark wooden handle, standing"
+  },
+  {
+   "id": "gr_spoon",
+   "w": 48,
+   "h": 48,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "a silver sugar bowl with a teaspoon standing in it"
+  },
+  {
+   "id": "gr_glass",
+   "w": 48,
+   "h": 48,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "a tall wine glass of water"
+  }
+ ]
+}

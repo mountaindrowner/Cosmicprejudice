@@ -44,3 +44,11 @@ im = Image.open(A + 'pr_stoop_2.png').convert('RGBA'); im.crop(im.getbbox()).sav
 im = Image.open(A + 'pr_face_7.png').convert('RGBA'); im = im.crop(im.getbbox()); im.resize((26, round(26 * im.height / im.width)), Image.LANCZOS).save(G + 'pr_face.png')
 im = Image.open(A + 'pr_hand_3.png').convert('RGBA'); im.crop(im.getbbox()).save(G + 'pr_hand.png'); print('hand', im.getbbox())
 im = Image.open(A + 'pr_door.png').convert('RGB'); im.save(G + 'pr_door.png'); print('door', im.size)
+# chapters VI to X: the gratings, the ball, the night before, the corner, the lane
+cut('nd_grate_6', 'nd_grate'); cut('nd_compass_1', 'nd_compass'); cut('nd_fingers_10', 'nd_hand'); cut('nd_fingers_8', 'nd_hand2')
+cut('gr_cup_0', 'gr_cup'); cut('gr_spoon_6', 'gr_sugar'); cut('gr_glass_3', 'gr_glass'); cut('gr_bell_0', 'gr_bell'); cut('lm_lamp_0', 'lm_lamp')
+cut('st_quill_0', 'st_quill'); cut('rl_hole_6', 'rl_gap'); cut('gr_arm_1', 'gr_arm')
+# one lever of the pair, for the lock on Charlotte's door
+im = Image.open(A + 'st_handle_0.png').convert('RGBA'); im.crop((0, 0, im.width, 13)).save(A + 'st_handle_one.png'); cut('st_handle_one', 'st_handle')
+# the slipper is only chalk: the board shows through where the leather would be
+cut('rl_shoe_9', 'rl_shoe'); a = np.asarray(Image.open(G + 'rl_shoe.png')).copy(); d = a[..., :3].max(-1) < 90; a[d & (a[..., 3] > 0)] = (236, 226, 202, 120); Image.fromarray(a, 'RGBA').save(G + 'rl_shoe.png', optimize=True)

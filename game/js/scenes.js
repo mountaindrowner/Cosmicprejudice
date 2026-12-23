@@ -7,6 +7,8 @@ const SCN = {
   north_parlour: { img: 'north_parlour2', candle: true, push: true },
   netherfield_drawing: { candle: true }, netherfield_window: { moonlight: true },
   longbourn_dining: { candle: true }, mary_desk: { candle: true },
+  meryton: { mist: true }, phillips_party: { candle: true }, nf_ball: { candle: true }, library: { motes: true }, char_room: { candle: true },
+  gracechurch: { motes: true }, grosvenor: { motes: true, push: true }, hunsford: { motes: true }, phaeton: { mist: true },
   moon_window: { special: 'moon' }, moon_window_low: { special: 'moon', low: true },
 };
 const MOTES = Array.from({ length: 34 }, () => ({ x: rnd(W), y: rnd(H), s: rnd(.15, .5), p: rnd(6.28), z: rnd(.4, 1) }));

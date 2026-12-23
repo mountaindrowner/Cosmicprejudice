@@ -1,0 +1,32 @@
+{
+ "style_image": "assets/raw/portrait_anchor.png",
+ "prefix": "pixel art bust portrait, head and shoulders, three-quarter view facing left, soft painterly pixel shading, Regency England 1810s, plain transparent background,",
+ "items": [
+  {
+   "id": "p_WICK",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "Mr. Wickham, a very handsome charming young militia officer of about twenty-six, light brown curling hair, easy open smile, scarlet regimental coat with buff facings and brass buttons, white cravat, gold epaulette"
+  },
+  {
+   "id": "p_MRSG",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "Mrs. Gardiner, an elegant sensible kind woman of about thirty-five, dark auburn hair under a small neat lace cap, intelligent affectionate expression, dark green silk gown with a white fichu"
+  }
+ ]
+}

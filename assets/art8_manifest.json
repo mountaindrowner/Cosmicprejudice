@@ -1,0 +1,90 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art, Regency England 1810s, muted dusty colours, soft natural light, detailed pixel art,",
+ "items": [
+  {
+   "id": "meryton",
+   "w": 216,
+   "h": 384,
+   "desc": "a small English market town street on market day, a mercer's shop with a bow window and bolts of blue and green muslin on a table outside, cobbles, a church with a steeple at the end of the street and dark woods beyond, overcast daylight, portrait composition, no people"
+  },
+  {
+   "id": "phillips_party",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, a cosy card-party in a small-town parlour in the evening, a round table with cards and fish-shaped counters, wine glasses, a hot supper tray, red curtains, candles, portrait composition, no people"
+  },
+  {
+   "id": "nf_ball",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, a splendid ballroom at Netherfield at night, an enormous gilt-framed looking-glass covers most of the far wall, chandeliers of candles, polished floorboards, rows of couples in Regency dress dancing and reflected in the glass, portrait composition"
+  },
+  {
+   "id": "library",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, a gentleman's small library at Longbourn, crowded bookshelves to the ceiling, a locked glass-fronted bookcase, a leather armchair and a desk with an open book and a glass of wine, fire, daylight from a side window, portrait composition, no people"
+  },
+  {
+   "id": "char_room",
+   "w": 216,
+   "h": 384,
+   "desc": "interior at night, a plain bedroom at Lucas Lodge, a closed panelled wooden door with a brass handle in the middle of the far wall, two chairs drawn up to a small writing table with a single candle and a sheet of paper, a wedding gown hanging on the wall, deep shadows, portrait composition, no people"
+  },
+  {
+   "id": "grosvenor",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, a cold elegant London drawing room in Grosvenor Street in winter afternoon light, tall windows, silk sofas, white marble chimney-piece with a gilt clock, in the far dim corner an armchair turned a little away, portrait composition, no people"
+  },
+  {
+   "id": "gracechurch",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, a comfortable merchant family's parlour in London, warm winter evening, a bright coal fire with an ornate clock on the chimney-piece, work-table, child's toys, snow on the window sill, portrait composition, no people"
+  },
+  {
+   "id": "hunsford",
+   "w": 216,
+   "h": 384,
+   "desc": "interior, a neat little back sitting-room in a country parsonage, one window with an unlit brass oil lamp standing on the sill, through the window a narrow lane and the grey wall of a great house very close by, a work-table with grey wool, two chairs, cool March daylight, portrait composition, no people"
+  },
+  {
+   "id": "phaeton",
+   "w": 216,
+   "h": 384,
+   "desc": "a narrow country lane in March seen from a garden gate, a very small low open carriage, a phaeton with two little ponies, standing at the gate, bare hedges, a neat parsonage garden, behind it the park palings and distant windows of a great house, cold wind, portrait composition, no people"
+  },
+  {
+   "id": "g_eye",
+   "w": 216,
+   "h": 384,
+   "desc": "the sky above a small English town at midday gone dark as evening, a church steeple at the left and black woods at the right, and between them, filling the whole sky, the clouds have parted like heavy eyelids on one enormous pale eye with a dark pupil looking down, tiny rooftops along the bottom, dim grey green light"
+  },
+  {
+   "id": "g_glass",
+   "w": 216,
+   "h": 384,
+   "desc": "a close view into a huge gilt-framed ballroom looking-glass by candlelight, in the reflection a tall dark-haired gentleman in a dark blue coat holds out his hand to an empty place beside him, and at that place the floorboards have opened in one long narrow perfectly black gap, the other reflected dancers all standing quite still"
+  },
+  {
+   "id": "g_sill",
+   "w": 216,
+   "h": 384,
+   "desc": "the bottom of a closed bedroom door at night, seen from low down on the floorboards, candlelight on the near side, in the gap beneath the door is wet darkness, a thin sheet of water is spreading in under it, and pressed to the gap a row of very long pale fingertips laid neatly side by side"
+  },
+  {
+   "id": "g_aunt",
+   "w": 216,
+   "h": 384,
+   "desc": "a dim corner of an elegant drawing room, an armchair in which sits a very large shapeless figure wrapped entirely in grey shawls and a deep black bonnet, no face to be seen inside the bonnet, only wet shine, from under the lowest shawl water runs out over the carpet, one long pale jointed hand holding a china teacup very politely"
+  },
+  {
+   "id": "g_lane",
+   "w": 216,
+   "h": 384,
+   "desc": "a narrow lane at night between two houses, one small lamp-lit window above, in the darkness of the lane a silent crowd of thin grey dripping figures in very old-fashioned hats and bonnets, all standing close together with their backs to us and their heads tilted up towards the window of the opposite house"
+  }
+ ]
+}

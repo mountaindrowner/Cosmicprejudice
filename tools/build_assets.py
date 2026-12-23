@@ -5,7 +5,7 @@ from PIL import Image
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(R, "assets/raw"); G = os.path.join(R, "game/assets")
 E = os.path.join(A, "enc")  # made here one by one, then packed together for the game (an artifact may hold 512 files)
-for d in ("img", "port", "vo", "music", "pack"): os.makedirs(os.path.join(G, d), exist_ok=True)
+for d in ("img", "port", "music", "pack"): os.makedirs(os.path.join(G, d), exist_ok=True)
 for d in ("port", "vo", "sfx"): os.makedirs(os.path.join(E, d), exist_ok=True)
 S = json.load(open(os.path.join(R, "design/script.json")))
 picks = json.load(open(os.path.join(R, "assets/picks.json")))
@@ -20,6 +20,8 @@ scenes = ["title", "longbourn_ext", "longbourn_drawing", "longbourn_breakfast", 
           "ballroom_top", "cardroom", "desk_top", "chaise", "dollhouse",
           "assembly_wide", "baize_top", "kitchen_top", "mc_desk", "baize_plain", "kitchen_close",
           "g_spoon", "g_hand", "g_rooms", "g_seat", "g_place",
+          "meryton", "phillips_party", "nf_ball", "library", "char_room", "grosvenor", "gracechurch", "hunsford", "phaeton",
+          "g_eye", "g_glass", "g_sill", "g_aunt", "g_lane", "nd_street", "rl_glass", "st_room", "gr_corner", "lm_lane",
           "cr_candle", "cr_picture", "cr_sitter", "cr_cards", "cr_stick"]  # made by make_parlour_patches.py
 # the Lower Meadows (made by make_runner.py)
 scenes += ["run_" + n for n in ("eliz", "ground", "sky", "house", "rail", "rail2", "log", "log2", "arch", "bough", "sheep0", "sheep1", "sheep2", "sheepdry", "sheepup",
@@ -27,7 +29,7 @@ scenes += ["run_" + n for n in ("eliz", "ground", "sky", "house", "rail", "rail2
 # The Sash (made by make_sash.py)
 scenes += ["sash_" + n for n in ("frame", "upper", "lower", "sky", "elm", "lawn", "darcy", "eliz", "root", "plate", "lever", "keeper", "handle", "close2", "prints", "mist")]
 # the company, at five sizes (made by make_cast.py), and the kitchen, card-table and night-house props (made by make_props.py)
-made = ["cast_%d" % n for n in (36, 44, 52, 62, 80)] + [os.path.basename(f)[:-4] for g in ("so_", "lu_", "mm_", "hs_", "mc_", "tb_", "pr_") for f in sorted(glob.glob(os.path.join(G, "img", g + "*.png")))]
+made = ["cast_%d" % n for n in (36, 44, 52, 62, 80)] + [os.path.basename(f)[:-4] for g in ("so_", "lu_", "mm_", "hs_", "mc_", "tb_", "pr_", "nd_", "rl_", "st_", "gr_", "lm_") for f in sorted(glob.glob(os.path.join(G, "img", g + "*.png")))]
 made = [m for m in made if m not in scenes and os.path.exists(os.path.join(G, "img", m + ".png"))]
 for s in scenes:
     src = os.path.join(A, "art", s + ".png") if s != "longbourn_breakfast" else os.path.join(A, "style_anchor.png")
@@ -75,10 +77,11 @@ def enc(src, dst, args):
     if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(src): return
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src] + args + [dst], check=True)
 vo = {}; LIFT = {"g_run_after": 5, "g_run_after2": 8, "g_missbennet": 18, "g_ditch": 17}  # spoken softly, and it is raining
+LIFT = {**json.load(open(os.path.join(R, "assets/vo_lift.json"))), **LIFT}  # lines that came out a good deal quieter than the rest
 for f in sorted(glob.glob(os.path.join(A, "vo/*.json"))):
     j = json.load(open(f)); i = j["id"]
     if not os.path.exists(os.path.join(A, "vo", i + ".mp3")): continue
-    enc(os.path.join(A, "vo", i + ".mp3"), os.path.join(E if i.startswith("g_") else G, "vo", i + ".mp3"), (["-af", f"volume={LIFT[i]}dB"] if i in LIFT else []) + ["-ac", "1", "-b:a", "64k"])
+    enc(os.path.join(A, "vo", i + ".mp3"), os.path.join(E, "vo", i + ".mp3"), (["-af", f"volume={LIFT[i]}dB,alimiter=limit=0.9:level=false"] if i in LIFT else []) + ["-ac", "1", "-b:a", "64k"])
     vo[i] = {"d": round(j["dur"], 2), "w": [[w[0], round(w[1], 2), round(w[2], 2)] for w in j["words"]]}
 music = [os.path.basename(f)[:-7] for f in glob.glob(os.path.join(A, "music/*_t1.mp3"))]
 for m in music:
@@ -92,6 +95,7 @@ scenes += made
 groups = {"sfx": [("sfx", s) for s in sorted(sfx)]}; pack = {}
 heads = [i.split("_")[1] for i in vo if i.startswith("g_")]
 for i in sorted(vo):
+    if not i.startswith("g_"): groups.setdefault("st_" + i.split("_")[0], []).append(("vo", i)); continue  # the story: one file a scene
     if i.startswith("g_"): h = i.split("_")[1]; groups.setdefault("vo_" + (h if heads.count(h) > 2 else "misc"), []).append(("vo", i))
 for g, items in groups.items():
     with open(os.path.join(G, "pack", g + ".mp3"), "wb") as out:

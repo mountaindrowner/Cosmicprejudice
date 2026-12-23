@@ -1,0 +1,46 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art,",
+ "items": [
+  {
+   "id": "st_handle",
+   "w": 32,
+   "h": 32,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "a brass lever door handle pointing to the right, horizontal, with a round rose at its left end, seen straight on"
+  },
+  {
+   "id": "st_quill",
+   "w": 48,
+   "h": 64,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "one white goose feather quill pen standing at a slant as if writing, the cut nib at the bottom left corner, the feather going up to the right"
+  },
+  {
+   "id": "rl_shoe",
+   "w": 48,
+   "h": 48,
+   "nobg": true,
+   "pre": "finely detailed pixel art, top-down,",
+   "desc": "the outline of one lady's dancing slipper drawn in white chalk with a chalk curl, chalk only, white on nothing"
+  },
+  {
+   "id": "rl_gap",
+   "w": 64,
+   "h": 48,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "one long narrow perfectly black gap broken open between wooden floorboards, splintered brown edges, seen from above"
+  },
+  {
+   "id": "gr_hand",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object,",
+   "desc": "one very long thin wet grey hand with too many joints and a black lace cuff, forefinger pointing straight down as if to tap on something"
+  }
+ ]
+}

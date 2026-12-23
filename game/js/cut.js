@@ -6,6 +6,8 @@ const LOC = {
   lucas_party: 'An evening at Lucas Lodge', north_parlour: 'The north parlour', netherfield_drawing: 'The drawing-room at Netherfield',
   netherfield_window: 'The stairs at Netherfield, night', moon_window: 'The long window on the stairs', longbourn_dining: 'Dinner at Longbourn',
   mary_desk: "Mary's room, late",
+  meryton: 'Meryton, on market-day', phillips_party: 'Mrs. Phillips’s card-party, Meryton', nf_ball: 'The ball at Netherfield', library: 'Mr. Bennet’s library',
+  char_room: 'Charlotte’s room, the night before', gracechurch: 'Gracechurch Street, London', grosvenor: 'Grosvenor Street, London', hunsford: 'The little back room, Hunsford', phaeton: 'The lane at Hunsford',
 };
 const NAMES = Object.assign({}, ...Object.entries(DATA.script.voices).map(([k, v]) => ({ [k]: v.name })), { JANE: 'Jane', LYDIA: 'Lydia', LONG: 'Mrs. Long', VOICE: '' });
 let AUTO = STORE.getItem('tnso_auto') !== '0';
@@ -103,7 +105,7 @@ function Cut(id, onDone) {
     if (prevBg && bgFade < 1) { drawScene(prevBg, t, { at: TIME }); ctx.save(); ctx.globalAlpha = ease(bgFade); drawScene(bg, t, { at: TIME }); ctx.restore(); }
     else if (bg) drawScene(bg, t, { lt, at: TIME });
     drawPost();
-    if (locText && locT < 4.5) txt(locText, 8, 16, { size: 8, italic: true, color: INK, a: clamp(Math.min(locT * 1.5, (4.5 - locT) * 1.2), 0, .9) });
+    if (locText && locT < 4.5) txt(locText, 8, 16, { size: 8, italic: true, color: INK, halo: true, a: clamp(Math.min(locT * 1.5, (4.5 - locT) * 1.2), 0, .9) });
     if (!ready || pi < 0 || !line) { txt('...', W / 2, H - 40, { align: 'center', size: 10, a: .6 }); return; }
     const who = line[1], narr = who === 'N' || who === 'VOICE';
     const BY = 280;

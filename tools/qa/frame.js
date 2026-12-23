@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const OUT = process.argv[2]; const s
     p.tap = async (x, y) => { await p.mouse.move(x * 2, y * 2); await p.mouse.down(); await sleep(50); await p.mouse.up(); await sleep(120); };
     p.st = () => p.evaluate(() => ({ s: window.__G && __G.state, id: window.__G && __G.cfg.id, paused: window.__G && __G.paused, t: window.__G && __G.t, free: FREE, step: SAVE.step, best: BEST.all() }));
     p.shot = n => OUT && p.screenshot({ path: `${OUT}/${n}.png` });
-    p.begin = () => p.evaluate(() => { __G.state = 'play'; __G.st = 0; if (__G.cfg.start) __G.cfg.start(__G); });
+    p.begin = () => p.waitForFunction(() => window.__G, null, { timeout: 30000 }).then(() => p.evaluate(() => { __G.state = 'play'; __G.st = 0; if (__G.cfg.start) __G.cfg.start(__G); }));
     await p.goto('http://localhost:8765/' + q); await p.waitForFunction(() => typeof IMG !== 'undefined' && Object.keys(IMG).length > 100 && MODE, null, { timeout: 60000 }); await sleep(900); return p;
   };
   const free = async () => {

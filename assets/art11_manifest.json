@@ -1,0 +1,14 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art,",
+ "items": [
+  {
+   "id": "rl_hole",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, small and centred with wide empty margins on every side,",
+   "desc": "a ragged black hole broken down through a few brown floorboards, short splintered board ends all round it, pitch black inside, seen from above at a slant"
+  }
+ ]
+}

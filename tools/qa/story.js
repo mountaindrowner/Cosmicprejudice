@@ -36,7 +36,7 @@ const Q = (process.argv[2] || '.') + '/';
     }
   }
   return log; };
-  // three parts at once: the title to chapter III, chapter III to the end, and losing and the saved place
+  // several parts at once: the title to chapter III, III to V, VI to VIII, IX to the end, and losing and the saved place
   await Promise.all([(async () => {
   const p = await page();
   await p.goto('http://localhost:8765/');
@@ -46,10 +46,10 @@ const Q = (process.argv[2] || '.') + '/';
   // BEGIN button: W/2-50.., y 246..268 in logical; logical->css factor 360/216
   await p.mouse.click(108 * k, 257 * k); await sleep(2500);
   console.log((await walk(p, 12)).join(' | ')); await p.close();
-  })(), (async () => {
-  const p = await page(); await p.goto('http://localhost:8765/?step=12'); await p.waitForFunction(() => localStorage.getItem('tnso_save'), null, { timeout: 60000 }); await sleep(500); const log = await walk(p, 0);
-  await p.screenshot({ path: Q + 'flow_end.png' }); console.log(log.join(' | ')); if (log[log.length - 1] !== 'END') errs.push('never reached the end'); await p.close();
-  })(), (async () => {
+  })(), ...[[12, 26], [26, 38], [38, 0]].map(async ([from, to]) => {
+  const p = await page(); await p.goto('http://localhost:8765/?step=' + from); await p.waitForFunction(() => localStorage.getItem('tnso_save'), null, { timeout: 60000 }); await sleep(500); const log = await walk(p, to);
+  if (!to) await p.screenshot({ path: Q + 'flow_end.png' }); console.log(log.join(' | ')); if (!to && log[log.length - 1] !== 'END') errs.push('never reached the end'); if (to && !/^reached/.test(log[log.length - 1])) errs.push('stuck after ' + from); await p.close();
+  }), (async () => {
   const p = await page();
   // lose screen buttons: TRY AGAIN rebuilds the game, GO ON moves on
   await p.goto('http://localhost:8765/?step=2'); await p.waitForFunction(() => window.__G); await sleep(1500);
