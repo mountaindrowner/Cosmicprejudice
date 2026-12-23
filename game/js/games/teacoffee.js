@@ -46,7 +46,7 @@ GAMES.teacoffee = onWin => {
           if (knock.t > 3) { G.composure -= dt * .16; tilt = Math.min(1, tilt + dt * .25); knock.next -= dt; if (knock.next <= 0) { AU.sfx('knock3', 1); shake(1, .3); knock.next = 1.5; } }
           if (tapIn(PROMPT)) {
             knock.answered = true; knock.t = 0; AU.say('g_teacoffee');
-            G.after(1.4, () => pop('Mr. Bennet is delighted.', W / 2, 150, GOLD));
+            cheer('', W / 2, 200, 3); G.after(1.4, () => pop('Mr. Bennet is delighted.', W / 2, 150, GOLD));
             if (ki >= 2) G.after(2.5, rearrange);
           } else if (tapIn(UNDER)) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; }
         } else {
@@ -76,7 +76,7 @@ GAMES.teacoffee = onWin => {
           if (a) { asks.splice(asks.indexOf(a), 1); served++; streak++; G.learned();
             AU.sfx(it.k === 'tea' || it.k === 'coffee' ? 'pour' : 'clink', .8, .94 + Math.min(streak, 8) * .03);
             const r = trayRect(i); burst(r.x + r.w / 2, r.y + 12, 7);
-            pop(streak === 5 ? 'How well you manage, Lizzy.' : streak === 9 ? 'Even Mrs. Bennet had nothing to add.' : 'Thank you.', W / 2, slots[a.slot].y + 20, GOLD); }
+            cheer('', inp.x, inp.y, Math.min(streak - 1, 9)); pop(streak === 5 ? 'How well you manage, Lizzy.' : streak === 9 ? 'Even Mrs. Bennet had nothing to add.' : 'Thank you.', W / 2, slots[a.slot].y + 20, GOLD); }
           else { G.composure -= .08; streak = 0; AU.sfx('wrong', .5); pop('Not that, Lizzy!', W / 2, 160, '#d08a70'); }
         }
       });

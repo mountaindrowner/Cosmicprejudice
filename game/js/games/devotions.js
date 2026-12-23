@@ -54,7 +54,7 @@ GAMES.devotions = onWin => {
   // what the lightning shows. It is always gone by the next
   function apparition(a) {
     const n = flashes - 1, ghost = (x, y, tall, s = 0) => { ctx.save(); ctx.globalAlpha = a; Guests.draw('nobody', x, y, { tall, dir: 'S', walk: (s % 6) / 6 + .01, filter: 'brightness(.34) saturate(.3) contrast(1.2)' }); ctx.restore(); };
-    if (room === 0) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 98); ctx.clip(); ghost(104, 100, 78, n); ctx.restore(); }
+    if (room === 0) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 130); ctx.clip(); ghost(112, 118, 78, n); ctx.restore(); }
     if (room === 1) for (const [x, y, f] of [[199, 122, 1], [203, 160, 1], [197, 196, 1]]) { ctx.save(); ctx.globalAlpha = a; ctx.filter = 'brightness(.62)'; ctx.translate(x, y); ctx.rotate(-1.45); img('run_hand', -9, -34, { w: 19, h: 38 }); ctx.restore(); }
     if (room === 2) { const seats = [[108, 104], [64, 142], [152, 142], [64, 178], [152, 178], [64, 212], [152, 212], [64, 246], [152, 246], [64, 284], [152, 284]].slice(0, n === 0 ? 1 : n === 1 ? 3 : 11); seats.forEach(([x, y], i) => { ctx.save(); ctx.beginPath(); ctx.rect(x - 14, y - 40, 28, 38); ctx.clip(); ghost(x, y + 12, 46, i); ctx.restore(); }); }
     if (room === 3) for (const [x, y] of [[44, 34], [66, 47], [92, 33], [118, 60], [139, 34], [152, 62], [52, 74], [84, 76]]) { ctx.save(); ctx.globalAlpha = a; img('so_eye', x - 6, y - 5, { s: .8 }); img('so_eye', x + 6, y - 5, { s: .8 }); ctx.restore(); }

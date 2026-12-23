@@ -35,6 +35,7 @@ GAMES.yesmama = onWin => {
   let voicedCard = null, g = [.5, .5, .5, .5], deck = [], card = null, n = 0, dx = 0, dragging = false, sx0 = 0, fly = 0, flyDir = 0, flash = [0, 0, 0, 0], ended = false, press = 0, came = '', cameT = 9;
   const contentment = () => 1 - g.reduce((s, v) => s + Math.abs(v - .5), 0) / 2; // 1 when all four are exactly in the middle
 
+  let calm = 0;
   function deal() {
     if (n >= NEED) card = FINAL;
     else if (n === 2) card = LONG;
@@ -43,7 +44,8 @@ GAMES.yesmama = onWin => {
   }
   function choose(G, dir) {
     const opt = dir < 0 ? card[2] : card[3];
-    opt[1].forEach((e, i) => { g[i] = clamp(g[i] + e, 0, 1); if (e) flash[i] = 1; });
+    const was = contentment(); opt[1].forEach((e, i) => { g[i] = clamp(g[i] + e, 0, 1); if (e) flash[i] = 1; });
+    if (contentment() > was + .01) { calm++; cheer('', dir < 0 ? 56 : 160, 312, Math.min(calm - 1, 8)); } else calm = 0; // the household is the easier for it
     AU.sfx('page', .6, rnd(.9, 1.1));
     if (card[0] === 'N' && opt[1][3] > .1) AU.sfx('knock3', .6);
     flyDir = dir; fly = .001; n++;

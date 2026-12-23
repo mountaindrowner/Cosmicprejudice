@@ -77,7 +77,7 @@ GAMES.everybody = onWin => {
       p.dip = 0; const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy * 1.4), v = p.speed * hurry * (.75 + .5 * (p.y - 230) / 330) * dt;
       if (d < Math.max(2, v)) { aim(p); if (Math.random() < .55 || p.rest > 3) p.wait = rnd(.4, 1) * p.rest; continue; }
       // round anybody who has stopped in the way
-      let ox = 0; for (const q of people) if (q !== p && q.roam && Math.abs(q.y - p.y) < 9 && Math.abs(q.x - p.x) < 13) ox += (p.x >= q.x ? 1 : -1) * 13 * dt;
+      let ox = 0; for (const q of people) if (q !== p && q.roam && Math.abs(q.y - p.y) < 13 && Math.abs(q.x - p.x) < 20) ox += (p.x > q.x || p.x === q.x && people.indexOf(p) > people.indexOf(q) ? 1 : -1) * 30 * dt;
       p.x += dx / d * v + ox; p.y += dy / d * v; p.walk = true; p.dir = Guests.quarter(dx, dy);
     }
     // he is never seen to move. But if nobody is looking he has moved

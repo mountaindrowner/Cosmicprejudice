@@ -20,7 +20,7 @@ const { chromium } = require('playwright'); const OUT = process.argv[2]; const s
     await p.begin(); await p.evaluate(() => { __G.t = 25; __G.win(); }); await sleep(2600); await p.shot('f_win'); s = await p.st(); ok(s.best.sash && s.best.sash.n === 2, 'best kept: two candles');
     await p.tap(62, 303); ok((await p.st()).s === 'intro', 'again'); await p.shot('f_intro_best'); await p.begin(); await p.evaluate(() => { __G.t = 9; __G.win(); }); await sleep(2800); await p.shot('f_win_best'); s = await p.st(); ok(s.best.sash.n === 3, 'best improved to three');
     await p.tap(154, 303); await sleep(1300); s = await p.st(); ok(s.id === 'devotions' && s.free, 'next game is the next on the list');
-    await p.begin(); await sleep(300); await p.tap(206, 374); await p.tap(108, 211); await sleep(2600); await p.shot('f_list'); ok(await p.evaluate(() => MODE.pause === undefined), 'to the list'); await p.close();
+    await p.begin(); await sleep(300); await p.keyboard.press('Escape'); await sleep(100); await p.tap(108, 211); await sleep(2600); await p.shot('f_list'); ok(await p.evaluate(() => MODE.pause === undefined), 'to the list'); await p.close();
   };
   const story = async () => {
     const p = await page('?step=2'); await p.begin(); await sleep(300); ok(!(await p.st()).free, 'story game is not free play');
@@ -28,9 +28,9 @@ const { chromium } = require('playwright'); const OUT = process.argv[2]; const s
     const q = await page('?step=4'); await q.begin(); await q.evaluate(() => __G.win()); await sleep(2800); await q.shot('s_win'); await q.tap(154, 303); await sleep(1500); ok((await q.st()).step === 5, 'go on reaches Chapter the Second'); await q.close();
   };
   const extra = async () => {
-    const p = await page('?game=matchmaking'); await p.begin(); await p.evaluate(() => { const B = __G.dbg().balls; B.push({ tier: 4, x: 90, y: 330, px: 90, py: 330, r: 21, born: 1, sink: 0 }, { tier: 4, x: 128, y: 330, px: 128, py: 330, r: 21, born: 1, sink: 0 }); });
-    await sleep(4800); await p.shot('m_win'); ok((await p.st()).s === 'win', 'two Sir Williams make a Mr. Bingley'); await p.tap(108, 330); ok((await p.st()).s === 'play', 'play on');
-    await p.evaluate(() => { const B = __G.dbg().balls; B.length = 0; B.push({ tier: 5, x: 85, y: 326, px: 85, py: 326, r: 25, born: 1, sink: 0 }, { tier: 5, x: 130, y: 326, px: 130, py: 326, r: 25, born: 1, sink: 0 }); }); await sleep(1200); await p.shot('m_darcy'); await sleep(5000); await p.shot('m_darcy_win'); const s = await p.st(); ok(s.s === 'win' && s.best.matchmaking.n === 3, 'two Mr. Bingleys make a Mr. Darcy, and three candles'); await p.close();
+    const p = await page('?game=matchmaking'); await p.begin(); await p.evaluate(() => { const B = __G.dbg().balls; B.push({ tier: 4, sex: "m", x: 90, y: 330, px: 90, py: 330, r: 21, born: 1, sink: 0 }, { tier: 4, sex: "f", x: 128, y: 330, px: 128, py: 330, r: 21, born: 1, sink: 0 }); });
+    await sleep(4800); await p.shot('m_win'); ok((await p.st()).s === 'win', 'a baronet and a lady of the same fortune make a Mr. Bingley'); await p.tap(108, 330); ok((await p.st()).s === 'play', 'play on');
+    await p.evaluate(() => { const B = __G.dbg().balls; B.length = 0; B.push({ tier: 5, sex: "m", x: 85, y: 326, px: 85, py: 326, r: 25, born: 1, sink: 0 }, { tier: 5, sex: "f", x: 130, y: 326, px: 130, py: 326, r: 25, born: 1, sink: 0 }); }); await sleep(1200); await p.shot('m_darcy'); await sleep(5000); await p.shot('m_darcy_win'); const s = await p.st(); ok(s.s === 'win' && s.best.matchmaking.n === 3, 'Mr. Bingley and an heiress make a Mr. Darcy, and three candles'); await p.close();
     const bad2 = await page('?game=soup', () => localStorage.setItem('tnso_best', '{broken')); ok(await bad2.evaluate(() => BEST.total(['soup']) === 0), 'a damaged save is forgiven'); await bad2.close();
   };
   await Promise.all([free(), story(), extra()]); await b.close(); console.log(bad ? bad + ' FAILED' : 'ALL OK'); process.exit(bad ? 1 : 0);

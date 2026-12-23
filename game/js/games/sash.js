@@ -33,7 +33,7 @@ GAMES.sash = onWin => {
   }
   function strike(r) {
     r.hp--; r.hit = .22; swat[r.side] = .26; AU.sfx('rustle', .7, 1.2); AU.sfx('stumble', .25, 1.7); const p = rootAt(r); earth(p.x, p.y + 6, 6);
-    if (r.hp <= 0) { r.gone = true; AU.sfx('squelch', .5, 1.3); earth(p.x, p.y + 14, 14); if (!roots.some(q => !q.gone)) say('It went back. Nobody remarked upon it.', 2.2); G0.learned(); }
+    if (r.hp <= 0) { r.gone = true; cheer('', p.x, p.y, roots.filter(q => q.gone).length - 1); AU.sfx('squelch', .5, 1.3); earth(p.x, p.y + 14, 14); if (!roots.some(q => !q.gone)) say('It went back. Nobody remarked upon it.', 2.2); G0.learned(); }
   }
   const begin = k => { got[k] = 0; jamFor[k] = 0; jammed[k] = false; };
   const key = k => { const r = roots.find(r => !r.gone && r.up > .3 && r.side === k); if (r) return strike(r); begin(k); raise(k, 14, 0); };
@@ -83,7 +83,7 @@ GAMES.sash = onWin => {
       const a0 = Math.atan2(py - PIV.y, px - PIV.x), a1 = Math.atan2(inp.y - PIV.y, inp.x - PIV.x); let da = (a1 - a0) * 57.3; if (da > 180) da -= 360; if (da < -180) da += 360;
       const near = Math.hypot(px - PIV.x, py - PIV.y) < 14 ? 0 : da * 1.25, d = Math.abs(near) > Math.abs(inp.x - px) * 1.5 ? near : (inp.x - px) * 1.5; px = inp.x; py = inp.y; swing(d, dt); if (d) rest = .35;
     } else { rest -= dt; if (rest < 0) turn = Math.max(gave ? 9 : 0, turn - dt * 70); }
-    if (turn >= FREE_AT) { phase = 'lift'; G0.learned(); for (let i = 0; i < 10; i++) bit(PIV.x + rnd(-24, 24), PIV.y + rnd(-24, 24)); pop('Click.', PIV.x + 24, PIV.y - 46, GOLD); }
+    if (turn >= FREE_AT) { phase = 'lift'; G0.learned(); for (let i = 0; i < 10; i++) bit(PIV.x + rnd(-24, 24), PIV.y + rnd(-24, 24)); cheer('Click.', PIV.x + 24, PIV.y - 40, 1); }
   }
   function swing(d, dt) {
     const was = turn; turn = Math.max(0, turn + (turn < 12 ? d * .6 : d));
@@ -110,7 +110,7 @@ GAMES.sash = onWin => {
       if (r.gone) r.up -= dt * 3.4; else { const was = r.up; r.up = Math.min(1, r.up + dt * 2.6); if (was < 1 && r.up === 1) { AU.sfx('knock1', .4, .8); shake(.6, .1); } if (r.up === 1) lv[r.side] = Math.max(due.length ? 32 : 78, lv[r.side] - dt * 2.5); }
     }
     roots = roots.filter(r => !r.gone || r.up > 0);
-    if (!freed && A() > 66) { freed = true; AU.sfx('hush', .4); say('Mr. Darcy has his hands back. He does not offer them.', 3.2); }
+    if (!freed && A() > 66) { freed = true; cheer('', W / 2, 150, 4); AU.sfx('hush', .4); say('Mr. Darcy has his hands back. He does not offer them.', 3.2); }
     if (windAt.length && A() > windAt[0]) { windAt.shift(); AU.sfx('wind', .7); }
     blow(dt, A() / MAX);
     if (lv[0] >= MAX && lv[1] >= MAX) { phase = 'open'; done = G.t; AU.sfx('sash', .8, 1.15); AU.sfx('doorshut', .5, 1.3); AU.sfx('wind', .9); shake(2, .3); dust(26); note = null; }
