@@ -35,7 +35,7 @@ function button(r, label, o = {}) {
   if (tapIn(o.pad ? { x: r.x, y: r.y - o.pad, w: r.w, h: r.h + o.pad * 2 } : r)) { AU.sfx('ui_tap', .5); return true; }
   return false;
 }
-function smallButton(r, label) { return button(r, label, { pad: 4, size: 7, fill: 'rgba(10,8,6,.6)', border: 'rgba(201,164,106,.6)', color: DIM }); }
+function smallButton(r, label, size = 7) { return button(r, label, { pad: 5, size, fill: 'rgba(10,8,6,.6)', border: 'rgba(201,164,106,.6)', color: DIM }); }
 
 // ---------- portraits ----------
 const VIS_ORDER = ['rest', 'open', 'round', 'teeth', 'smile'];
@@ -87,8 +87,8 @@ function headIcon(ch, x, y, size = 26, vis = 'rest') {
 
 // ---------- meters ----------
 function meter(x, y, w, v, label, o = {}) {
-  if (o.back) rect(x - 5, y - 10, w + 10, 17, '#0b0806', .72); // over a pale picture
-  txt(label, x, y - 2, { size: 6.5, sc: true, color: o.labelColor || DIM, halo: true });
+  if (o.back) rect(x - 5, y - 11, w + 10, 19, '#0b0806', .72); // over a pale picture
+  txt(label, x, y - 2, { size: o.size || 6.5, sc: true, color: o.labelColor || DIM, halo: true });
   rect(x, y, w, 3, 'rgba(0,0,0,.6)');
   const c = o.color || (v < .3 ? '#b04a3a' : GOLD);
   rect(x, y, w * clamp(v, 0, 1), 3, c);
@@ -108,13 +108,13 @@ function speakRings(x, y, r) {
   ctx.restore();
 }
 function bubble(ch, text, x, y, o = {}) {
-  const lines = wrap(text, o.w || 120, { size: 8, italic: true });
-  const w = (o.w || 120) + 36, h = Math.max(30, lines.length * 10 + 12);
+  const size = o.size || 9.5, lh = size + 2, lines = wrap(text, o.w || 120, { size, italic: true });
+  const w = (o.w || 120) + 36, h = Math.max(30, lines.length * lh + 12);
   const a = o.a === undefined ? 1 : o.a;
   box(x, y, w, h, { a });
   const sp = o.vis ? null : speaking(ch); if (sp) speakRings(x + 17, y + h / 2, 13);
   headIcon(ch, x + 4, y + (h - 26) / 2 + (sp ? Math.sin(TIME * 11) * .5 : 0), 26, o.vis || sp || 'rest');
-  lines.forEach((l, i) => txt(l, x + 34, y + 13 + i * 10, { size: 8, italic: true, a }));
+  lines.forEach((l, i) => txt(l, x + 34, y + h / 2 - lines.length * lh / 2 + lh * .78 + i * lh, { size, italic: true, a }));
   if (o.timer !== undefined) rect(x + 2, y + h - 3, (w - 4) * clamp(o.timer, 0, 1), 1.5, o.timer < .35 ? '#c0503c' : GOLD, a);
   return { x, y, w, h };
 }
@@ -128,10 +128,32 @@ function pop(text, x, y, color, big = 1) {
 }
 // a line of small italic on its own dark slip, readable over anything
 function tag(text, x, y, o = {}) {
-  const f = { size: o.size || 8.5, italic: !o.sc, sc: o.sc }, w = measure(text, f) + 10, cx = clamp(x, w / 2 + 2, Math.max(w / 2 + 2, W - w / 2 - 2)), h = f.size + 4;
+  const f = { size: o.size || 9.5, italic: !o.sc, sc: o.sc }, w0 = measure(text, f); if (w0 > W - 16) f.size *= (W - 16) / w0; // never wider than the picture
+  const w = Math.min(w0, W - 16) + 10, cx = clamp(x, w / 2 + 2, Math.max(w / 2 + 2, W - w / 2 - 2)), h = f.size + 4;
   rect(cx - w / 2, y - f.size + .5, w, h, '#0b0806', .72 * (o.a === undefined ? 1 : o.a));
   txt(text, cx, y, { ...f, align: 'center', color: o.color || INK, a: o.a });
 }
+// wrapped so that the lines are of a length, and no word is left by itself
+const EVEN = new Map();
+function even(s, maxW, o) {
+  const k = [s, maxW, o.size, o.italic].join('|'); if (EVEN.has(k)) return EVEN.get(k); const two = s.match(/^([^.!?]*[.!?]) ([^.!?]*[.!?])$/); if (two && measure(s, o) > maxW && [two[1], two[2]].every(q => measure(q, o) <= maxW)) return [two[1], two[2]]; // a sentence to a line, where it will go
+  const n = wrap(s, maxW, o).length; let w = maxW; while (n > 1 && w > 40 && wrap(s, w - 4, o).length === n) w -= 4;
+  const l = wrap(s, w, o); if (EVEN.size > 200) EVEN.clear(); if (document.fonts.status === 'loaded') EVEN.set(k, l); return l;
+}
+// plain instructions: upright, and the words that matter (in CAPITALS) in gold
+function rich(line, x, y, o = {}) {
+  const f = { ...o, align: 'left' }, sp = measure(' ', f), parts = line.split(' '), w = parts.reduce((s, p) => s + measure(p, f), 0) + sp * (parts.length - 1); let at = o.align === 'center' ? x - w / 2 : x;
+  for (const p of parts) { txt(p, at, y, { ...f, color: /^[^a-z]*[A-Z]{2,}[^a-z]*$/.test(p) ? '#ffd27a' : o.color || INK }); at += measure(p, f) + sp; }
+}
+// a heading and one plain sentence, across the top of a game
+function notice(head, body, y, a = 1) {
+  const f = { size: 12 }, lines = even(body, W - 30, f), h = 24 + lines.length * 14; box(8, y, W - 16, h, { a });
+  txt(head, W / 2, y + 16, { align: 'center', size: 13.5, italic: true, color: GOLD, a }); lines.forEach((l, i) => rich(l, W / 2, y + 30 + i * 14, { ...f, align: 'center', a }));
+}
+// something that must be done this moment
+function alarm(text, y, o = {}) { const b = .5 + .5 * Math.sin(TIME * 9), size = Math.min(16, 16 * (W - 20) / measure(text, { size: 16 })); rect(0, y, W, 28, o.fill || '#6a160c', .86 + .12 * b); txt(text, W / 2, y + 14 + size * .34, { align: 'center', size, color: o.color || '#fff0e0' }); }
+// how far along: beside the meter
+function count(text, x) { const f = { size: 10.5 }, w = measure(text, f); rect(x - 4, 1, w + 8, 19, '#0b0806', .72); txt(text, x, 14, { ...f, color: '#e0d2b4' }); }
 function burst(x, y, n = 10, color = GOLD) {
   for (let i = 0; i < n; i++) { const a = rnd(Math.PI * 2), v = rnd(14, 46); SPARKS.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 12, t: 0, life: rnd(.35, .8), color, s: rnd(.8, 1.8) }); }
 }
@@ -156,7 +178,7 @@ function drawCheer(dt) {
     const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(14,9,6,0)'); g.addColorStop(.2, 'rgba(14,9,6,.88)'); g.addColorStop(.8, 'rgba(14,9,6,.88)'); g.addColorStop(1, 'rgba(14,9,6,0)');
     ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(0, y - 23, W, h); ctx.fillStyle = 'rgba(224,184,110,.8)'; ctx.fillRect(24, y - 23, W - 48, .8); ctx.fillRect(24, y - 23 + h, W - 48, .8);
     ctx.translate(W / 2, y); ctx.scale(k, k); txt(b.text, 0, 0, { align: 'center', size: 17, italic: true, color: '#ffe0a0' }); ctx.restore();
-    if (b.sub) txt(b.sub, W / 2, y + 14, { align: 'center', size: 8.5, italic: true, color: INK, a });
+    if (b.sub) txt(b.sub, W / 2, y + 15, { align: 'center', size: 10.5, italic: true, color: INK, a });
   }
 }
 function clearPops() { RINGS.length = 0; BANNER = null; POPS.length = SPARKS.length = 0; }
@@ -168,7 +190,7 @@ function drawPops(dt) {
   }
   for (let i = POPS.length - 1; i >= 0; i--) {
     const p = POPS[i]; p.t += dt;
-    tag(p.text, p.x, p.y - easeOut(clamp(p.t / 1.7, 0, 1)) * 14, { size: 8.5 * p.big * (1 + .3 * Math.pow(1 - clamp(p.t * 5, 0, 1), 2)), color: p.color, a: clamp(Math.min(p.t * 10, (1.7 - p.t) * 2.5), 0, 1) });
+    tag(p.text, p.x, p.y - easeOut(clamp(p.t / 1.7, 0, 1)) * 14, { size: 9.5 * p.big * (1 + .3 * Math.pow(1 - clamp(p.t * 5, 0, 1), 2)), color: p.color, a: clamp(Math.min(p.t * 10, (1.7 - p.t) * 2.5), 0, 1) });
     if (p.t > 1.7) POPS.splice(i, 1);
   }
 }
@@ -191,6 +213,9 @@ function coach(kind, x, y, x2 = 0, y2 = 0) {
   const k = ease(clamp((p - .12) / .6, 0, 1));
   glove(lerp(x, x2, k), lerp(y, y2, k), .95 * clamp(Math.min(p * 8, (1 - p) * 6), 0, 1), p < .12 ? .8 : 0);
 }
+
+// the glove, pressing and lifting: for the pictures on an instructions card
+function tapping(x, y, t) { const p = (t % 1.3) / 1.3; glove(x, y + (p < .45 ? 4 : 0), 1, p >= .45 ? 1 - (p - .45) / .55 : 0); }
 
 // ---------- candles: a mark of merit, and Lady Lucas's lives ----------
 function drawCandle(x, y, lit, t, a = 1) {

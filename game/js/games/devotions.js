@@ -73,7 +73,7 @@ GAMES.devotions = onWin => {
   const cfg = {
     id: 'devotions', title: 'Original Readings', music: 'night', amb: 'rain', pauseAt: [W - 15, 3],
     tips: ['It is the middle of the night. Somebody has cut the old pages out of the Devotions and left them about the house. Mary would like them back.',
-      'HOLD your finger where Elizabeth should walk. LET GO and she stands still.', 'Keep out of Mr. Collins\u2019s candlelight. When he stops to LISTEN, do not move. Find the page, then go back to the door.'],
+      'HOLD your finger where Elizabeth should walk. LET\u00a0GO and she stands still.', 'Keep out of Mr. Collins\u2019s candlelight. When he stops to LISTEN, do not move. Find the page, then go back to the door.'],
     winText: 'There. That is what it said before.', composureBar: false,
     score: { hi: false, marks: [150, 112], how: 'do not be read to, and do not dawdle.', get: G => ({ v: Math.round(G.t + caught * 20), text: `Four pages in ${Math.round(G.t)} seconds${caught ? `, and was read to ${caught === 1 ? 'once' : caught + ' times'}` : ', and nobody woke'}` }) },
     near: () => leaves ? `She had found ${leaves} of the 4 pages.` : '',

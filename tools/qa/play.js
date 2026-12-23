@@ -2,10 +2,11 @@
 //   (cd game && python3 -m http.server 8765 &) ; node tools/qa/play.js [--slow] [--runs N] [--shots dir] [game ids...]
 // --slow plays like somebody who has never held a game before: a second or so of thought before every move, and some mistakes.
 // --from N begins at that room (or course) of the game, and stops at the end of it.
+// --phone is the size of a small phone. With --shots the pictures show what somebody holding one would see.
 // --rough makes stray swipes, taps, key presses, second fingers and pauses for the first twenty seconds. Whatever they do, the game must still come to an end.
 const { chromium } = require('playwright');
 const args = process.argv.slice(2), opt = f => { const i = args.indexOf(f); return i < 0 ? null : args.splice(i, 2)[1]; }, flag = f => { const i = args.indexOf(f); return i >= 0 && !!args.splice(i, 1); };
-const FROM = opt('--from'), SHOTS = opt('--shots'), RUNS = +(opt('--runs') || 1), SLOW = flag('--slow'), ROUGH = flag('--rough');
+const FROM = opt('--from'), SHOTS = opt('--shots'), RUNS = +(opt('--runs') || 1), SLOW = flag('--slow'), ROUGH = flag('--rough'), PHONE = flag('--phone'), Z = PHONE ? 360 / 216 : 2;
 const sleep = ms => new Promise(r => setTimeout(r, ms)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const think = () => sleep(SLOW ? 700 + Math.random() * 900 : 220 + Math.random() * 160), slipUp = p => SLOW && Math.random() < p;
 const BOTS = {
@@ -139,15 +140,15 @@ const BOTS = {
     if (await p.evaluate(() => __G.paused)) { await p.keyboard.press('Escape'); await sleep(60); }
   };
   const play = async (id, n) => {
-    const p = await b.newPage({ viewport: { width: 432, height: 768 } }), errs = []; const err = m => { errs.push(m); bad++; };
+    const p = await b.newPage({ viewport: PHONE ? { width: 360, height: 640 } : { width: 432, height: 768 }, deviceScaleFactor: PHONE ? 2 : 1 }), errs = []; const err = m => { errs.push(m); bad++; };
     p.on('pageerror', e => err(e.message)); p.on('console', m => m.type() === 'error' && err(m.text())); p.on('requestfailed', r => err('failed ' + r.url())); p.on('response', r => r.status() >= 400 && err(r.status() + ' ' + r.url()));
     p.dbg = () => p.evaluate(() => JSON.parse(JSON.stringify(__G.dbg())));
-    p.tap = async (x, y) => { await p.mouse.move(x * 2, y * 2); await p.mouse.down(); await sleep(45); await p.mouse.up(); await sleep(30); };
-    p.down = async (x, y) => { await p.mouse.move(x * 2, y * 2); await p.mouse.down(); await sleep(30); return [x, y]; }; p.move = (x, y) => p.mouse.move(x * 2, y * 2); p.up = async () => { await p.mouse.up(); await sleep(30); };
+    p.tap = async (x, y) => { await p.mouse.move(x * Z, y * Z); await p.mouse.down(); await sleep(45); await p.mouse.up(); await sleep(30); };
+    p.down = async (x, y) => { await p.mouse.move(x * Z, y * Z); await p.mouse.down(); await sleep(30); return [x, y]; }; p.move = (x, y) => p.mouse.move(x * Z, y * Z); p.up = async () => { await p.mouse.up(); await sleep(30); };
     p.drag = async (pts, ms = 20) => { await p.down(...pts[0]); for (const q of pts.slice(1)) { await p.move(...q); await sleep(ms); } await p.up(); };
     await p.goto('http://localhost:8765/?game=' + id); await p.waitForFunction(() => window.__G, null, { timeout: 60000 }); await sleep(700);
-    const by = await p.evaluate(() => { const l = __G.cfg.tips.flatMap(s => wrap(s, 168, { size: 9, italic: true }).concat([''])); const h = 76 + l.length * 11; return Math.round(H / 2 - h / 2) + h - 20; });
-    await p.tap(108, by); await sleep(100); if (await p.evaluate(() => __G.state === 'intro')) { await sleep(900); await p.tap(108, by); await sleep(100); } if (FROM !== null) await p.evaluate(n => __G.dbg(+n), FROM); let k = 0, st, shot = 0, shots = 0; const t0 = Date.now();
+    const by = await p.evaluate(() => __G.beginAt[1]);
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_00.png` }); await p.tap(108, by); await sleep(100); if (await p.evaluate(() => __G.state === 'intro')) { await sleep(900); await p.tap(108, by); await sleep(100); } if (FROM !== null) await p.evaluate(n => __G.dbg(+n), FROM); let k = 0, st, shot = 0, shots = 0; const t0 = Date.now();
     while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < 240000) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; if (ROUGH && Date.now() - t0 < 20000 && Math.random() < .5) await rough(p); const d = await p.dbg(), at = d.room ?? d.step ?? d.idx; if (FROM !== null && at !== undefined && at !== +FROM) break; await BOTS[id](p, d); }
     await sleep(3000); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_end.png` });
     const r = await p.evaluate(() => ({ s: __G.state, t: __G.t, r: __G.result, m: __G.msg })); if (r.s === 'intro') err('never began');
