@@ -4,7 +4,9 @@ import json, os, shutil, subprocess, glob
 from PIL import Image
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(R, "assets/raw"); G = os.path.join(R, "game/assets")
-for d in ("img", "port", "vo", "music", "sfx"): os.makedirs(os.path.join(G, d), exist_ok=True)
+E = os.path.join(A, "enc")  # made here one by one, then packed together for the game (an artifact may hold 512 files)
+for d in ("img", "port", "vo", "music", "pack"): os.makedirs(os.path.join(G, d), exist_ok=True)
+for d in ("port", "vo", "sfx"): os.makedirs(os.path.join(E, d), exist_ok=True)
 S = json.load(open(os.path.join(R, "design/script.json")))
 picks = json.load(open(os.path.join(R, "assets/picks.json")))
 
@@ -58,13 +60,16 @@ for k, v in sprites.items():
 extend_diagonal(os.path.join(G, "img", "s_bread.png"), os.path.join(G, "img", "s_bread_arm.png"))
 sprites["s_bread_arm"] = "s_bread"
 # portraits + visemes
+VIS = ("rest", "open", "round", "teeth", "smile")
 ports = []
 for key, idx in picks.items():
     ch = key[2:]; ports.append(ch)
-    cp(os.path.join(A, "art", f"{key}_{idx}.png"), os.path.join(G, "port", f"{ch}.png"))
-    for v in ("rest", "open", "round", "teeth", "smile"):
-        f = os.path.join(A, "art", f"v_{ch}_{v}.png")
-        if os.path.exists(f): cp(f, os.path.join(G, "port", f"{ch}_{v}.png"))
+    base = os.path.join(A, "art", f"{key}_{idx}.png"); row = [base]  # one strip a person: the portrait, then the five mouths
+    for v in VIS:
+        f = os.path.join(A, "art", f"v_{ch}_{v}.png"); row.append(f if os.path.exists(f) else base)
+    im = Image.new("RGBA", (128 * len(row), 128))
+    for n, f in enumerate(row): im.paste(Image.open(f).convert("RGBA").resize((128, 128), Image.NEAREST), (128 * n, 0))
+    im.save(os.path.join(G, "port", f"{ch}.png"), optimize=True)
 # audio
 def enc(src, dst, args):
     if os.path.exists(dst) and os.path.getmtime(dst) > os.path.getmtime(src): return
@@ -73,7 +78,7 @@ vo = {}
 for f in sorted(glob.glob(os.path.join(A, "vo/*.json"))):
     j = json.load(open(f)); i = j["id"]
     if not os.path.exists(os.path.join(A, "vo", i + ".mp3")): continue
-    enc(os.path.join(A, "vo", i + ".mp3"), os.path.join(G, "vo", i + ".mp3"), ["-ac", "1", "-b:a", "64k"])
+    enc(os.path.join(A, "vo", i + ".mp3"), os.path.join(E if i.startswith("g_") else G, "vo", i + ".mp3"), ["-ac", "1", "-b:a", "64k"])
     vo[i] = {"d": round(j["dur"], 2), "w": [[w[0], round(w[1], 2), round(w[2], 2)] for w in j["words"]]}
 music = [os.path.basename(f)[:-7] for f in glob.glob(os.path.join(A, "music/*_t1.mp3"))]
 for m in music:
@@ -81,9 +86,18 @@ for m in music:
         ["-af", "loudnorm=I=-20:TP=-2", "-ac", "2", "-b:a", "96k"])
 sfx = [os.path.basename(f)[:-4] for f in glob.glob(os.path.join(A, "sfx/*.wav"))]
 for s in sfx:
-    enc(os.path.join(A, "sfx", s + ".wav"), os.path.join(G, "sfx", s + ".mp3"), ["-ac", "1", "-b:a", "80k"])
+    enc(os.path.join(A, "sfx", s + ".wav"), os.path.join(E, "sfx", s + ".mp3"), ["-ac", "1", "-b:a", "80k"])
 scenes += made
+# packs: the sound effects in one file, and what is said in the games in one file a game. where each lies: address -> [pack, first byte, length]
+groups = {"sfx": [("sfx", s) for s in sorted(sfx)]}; pack = {}
+heads = [i.split("_")[1] for i in vo if i.startswith("g_")]
+for i in sorted(vo):
+    if i.startswith("g_"): h = i.split("_")[1]; groups.setdefault("vo_" + (h if heads.count(h) > 2 else "misc"), []).append(("vo", i))
+for g, items in groups.items():
+    with open(os.path.join(G, "pack", g + ".mp3"), "wb") as out:
+        for d, i in items:
+            b = open(os.path.join(E, d, i + ".mp3"), "rb").read(); pack[f"assets/{d}/{i}.mp3"] = [g, out.tell(), len(b)]; out.write(b)
 data = {"script": S, "vo": vo, "scenes": scenes, "sprites": list(sprites),
-        "ports": ports, "music": sorted(music), "sfx": sorted(sfx)}
+        "ports": ports, "music": sorted(music), "sfx": sorted(sfx), "vis": VIS, "pack": pack}
 open(os.path.join(R, "game/js/data.js"), "w").write("window.DATA=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("vo", len(vo), "music", len(music), "sfx", len(sfx))

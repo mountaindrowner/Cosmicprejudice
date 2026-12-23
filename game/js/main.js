@@ -35,15 +35,15 @@
   try { await document.fonts.load('10px Fell'); await document.fonts.load('italic 10px Fell'); await document.fonts.load('10px FellSC'); } catch (e) { }
   const imgs = [];
   for (const n of DATA.scenes.concat(DATA.sprites)) imgs.push([n, `assets/img/${n}.png`]);
-  for (const ch of DATA.ports) {
-    imgs.push(['port/' + ch, `assets/port/${ch}.png`]);
-    for (const v of VIS_ORDER) imgs.push([`port/${ch}_${v}`, `assets/port/${ch}_${v}.png`]);
-  }
+  const cut = (ch, im) => [''].concat(DATA.vis.map(v => '_' + v)).forEach((v, i) => { // a strip: the portrait, then the five mouths
+    const c = document.createElement('canvas'), h = c.width = c.height = im.height; c.getContext('2d').drawImage(im, -i * h, 0); IMG['port/' + ch + v] = c;
+  });
   const gameVo = Object.keys(DATA.script.game_lines || {}).filter(k => DATA.vo[k]).map(k => AU.voUrl(k));
   const sfx = DATA.sfx.map(AU.sfxUrl);
-  total = imgs.length + sfx.length + gameVo.length + 1;
+  total = imgs.length + DATA.ports.length + sfx.length + gameVo.length + 1;
   await Promise.all([
     ...imgs.map(([k, u]) => (LIVE[k] ? loadPainting(u) : loadImage(u)).then(im => { if (im) IMG[k] = im; prog++; })),
+    ...DATA.ports.map(ch => loadImage(`assets/port/${ch}.png`).then(im => { if (im) cut(ch, im); prog++; })),
     ...sfx.concat(gameVo).map(u => AU.preload([u]).then(() => prog++)),
     AU.load(AU.musUrl('title')).then(() => prog++),
   ]);

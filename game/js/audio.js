@@ -13,8 +13,14 @@ const AU = (() => {
   master.gain.value = muted ? 0 : 1;
   let cur = null, curName = 'none', amb = null, ambName = 'none', voice = null;
 
+  const packs = {}; // small sounds lie together in one file: DATA.pack says where
+  function bytes(url) {
+    const p = DATA.pack[url]; if (!p) return fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
+    if (!packs[p[0]]) { packs[p[0]] = fetch(`assets/pack/${p[0]}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); packs[p[0]].catch(() => delete packs[p[0]]); }
+    return packs[p[0]].then(b => b.slice(p[1], p[1] + p[2]));
+  }
   function load(url) {
-    if (!cache[url]) cache[url] = fetch(url).then(r => r.arrayBuffer()).then(b => new Promise((res) => AC.decodeAudioData(b, res, () => res(null)))).catch(() => null).then(b => { if (!b) delete cache[url]; return b; }); // a download that failed may be tried again
+    if (!cache[url]) cache[url] = bytes(url).then(b => new Promise((res) => AC.decodeAudioData(b, res, () => res(null)))).catch(() => null).then(b => { if (!b) delete cache[url]; return b; }); // a download that failed may be tried again
     return cache[url];
   }
   const got = {}; // url -> buffer when ready
