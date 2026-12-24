@@ -172,3 +172,17 @@ Nothing is bought without the number being said first and a yes.
 2. All seven games, built and played with what we have. *Done; nothing spent.*
 3. The scenes, the touches, the keepsakes, the end of the book. *Done; nothing spent.* The game runs from Chapter I to "The End", the new chapters silent and with a few stand-in pictures.
 4. After the yes: the voices, the bought pictures and sounds; then the same sweeps as before.
+
+
+## After the sweep (24 December)
+
+Tested with nothing spent: every line of the 18 scenes looked at; all 273 lines compared with the book; 69 saved places
+left and come back to; old saves; the two scenes heard inside their games (win, skip, lose and go on, lose and win);
+all 29 games begun, paused, resumed and started over; each new game played by a good player, a careless one, an idle one,
+a wild tapper and by touch on a phone.
+
+One thing made here that might be bought instead: Mr. Bingley's gun is a small picture of our own making
+(`sh_gun.png`, from `tools/make_g3_shoot.py`). A drawn fowling-piece would be one more PixelLab picture (17 planned in all).
+
+Still stand-ins until the buying is agreed: the pail and trough (XVI), the bonnet (XVIII), the birds (XIX), the lady and
+the boy in the glass (XXII), Miss Harrington's face and the last picture (XXIII).
