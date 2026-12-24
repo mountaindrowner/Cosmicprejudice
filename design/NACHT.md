@@ -1,6 +1,6 @@
 # Nacht: the plan
 
-The same ten chapters, told by something less well-disposed. **Chapters I to III are built. The rest waits until they have been played.**
+The same ten chapters, told by something less well-disposed. **Chapters I to III are built. The rest is on pause, at the user's wish.** When it is taken up again: no PixelLab spending without a number agreed beforehand; IV to VII were to be tried first with no new pictures, beginning with Mr. Collins's neck.
 
 ## The idea in one paragraph
 
