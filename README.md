@@ -31,3 +31,7 @@ For itch.io: zip the contents of `game/` (index.html at the root) and upload as 
 - `assets/` — manifests, portrait picks, style anchors, voice timing data
 
 Pixel art: PixelLab. Voices: ElevenLabs. Type: IM Fell by Igino Marini (SIL OFL).
+
+## Nacht
+
+`game/nacht.html` is a separate, frightening telling of the first three chapters, laid over the same game without changing it. See `design/NACHT.md`.

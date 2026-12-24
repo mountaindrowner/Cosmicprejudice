@@ -1,0 +1,14 @@
+{
+ "nb_breath": {"prompt": "one slow close human breath in and out right beside the ear, damp and quiet, no voice, no music", "seconds": 4},
+ "nb_scratch": {"prompt": "a single fingernail dragged slowly along old dry wood, close, quiet, intermittent, no music", "seconds": 4},
+ "nb_hum": {"prompt": "an old woman humming a slow tuneless lullaby to herself far away in another room of an empty house, muffled through a wall, faint", "seconds": 8},
+ "nb_shock": {"prompt": "sudden violent horror stinger, a shrieking cluster of scraped violins with a deep impact, abrupt start, then dead silence", "seconds": 2},
+ "nb_drag": {"prompt": "something heavy and soft dragged a short way across floorboards in the room overhead, then it stops, muffled", "seconds": 4},
+ "nb_wet": {"prompt": "four slow bare wet footsteps on wooden floorboards, coming closer, indoors, quiet room, no music", "seconds": 4},
+ "nb_dead": {"prompt": "very low dark room tone of a long abandoned house at night, deep rumble, faint wind in a chimney, distant drip, steady, no music", "seconds": 10},
+ "nb_heart": {"prompt": "slow muffled human heartbeat, low and close, six beats, no other sound", "seconds": 6},
+ "nb_tooth": {"prompt": "one small hard tooth dropped into a china cup, a tiny clink and a short rattle", "seconds": 1.5},
+ "nb_door": {"prompt": "an old wooden door slowly creaking open by itself in a silent house, long thin creak", "seconds": 4},
+ "nb_snuff": {"prompt": "a candle flame snuffed out by a breath, a short soft puff and a tiny hiss", "seconds": 1.2},
+ "nb_strike": {"prompt": "one single stroke of an old mantel clock bell, small, dull, slightly flat, ringing away", "seconds": 3}
+}

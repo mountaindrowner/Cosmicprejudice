@@ -1,6 +1,6 @@
 # Nacht: the plan
 
-The same ten chapters, told by something less well-disposed. **Nothing here is built yet.**
+The same ten chapters, told by something less well-disposed. **Chapters I to III are built. The rest waits until they have been played.**
 
 ## The idea in one paragraph
 
@@ -82,6 +82,34 @@ These are the fixed moments. The pool of loose ones comes on top.
 - No torture, nothing done to children, and no blood for its own sake. The horror stays in good society.
 - The story and its secrets stay as written. The haunting must not give away anything that comes after Chapter X.
 
+## From Chapter IV: absurd, bodily, uncomfortable
+
+Asked for by the user, after the manner of Junji Ito, and on top of everything above. We take the *method*, never his characters, stories or drawings.
+
+**The method**
+- **One absurd idea, followed to its end.** Not a monster: a rule. It is silly for a moment, and then it goes on.
+- **It gets into the body.** Skin, hair, teeth, fingers, holes, joints that bend once too often.
+- **A pattern that spreads.** First in one place, then in the wallpaper, then in somebody's face.
+- **People want it.** They queue, they admire it, they are a little proud. Nobody is dragged.
+- **The page turn.** A quiet picture, a touch, and then the whole screen, still, in very fine line, and held a little too long. A detail to be found in it, not a jump.
+- **Nobody is frightened but you.** The manners of the novel do the rest.
+
+**How it differs from I to III.** There the fright is a doubt: did I see that? Here you are quite sure of what you saw, and cannot stop looking.
+
+**One idea to a chapter** (to be agreed before any is made)
+
+| | The absurd thing |
+|---|---|
+| **IV** | The mud of the Lower Meadows has kept the shape of everybody who ever crossed. The prints fit. One of them is exactly yours, and it is a little deeper each time |
+| **V** | Mr. Collins's neck. He bows, and goes on bowing |
+| **VI** | Everybody in Meryton has begun to lean the same way as the needle. By evening they have grown so |
+| **VII** | The dancers' hands will not come apart. By the last figure there are no hands, only the one long arm that goes round the room |
+| **VIII** | The key-hole. It is the shape of a person, and somebody finds that they fit |
+| **IX** | Jane's acquaintance has a great many joints, and folds, very neatly, to take up less room |
+| **X** | The faces in the lit windows of the lane are all the one face, a little larger in each |
+
+**Limits.** The fair-play rules stand: nothing done to children, no torture, and the story's own secrets kept. In the gentler setting these come up slowly instead of all at once.
+
 ## Fair play
 
 1. **It never makes you lose.** If a button will not answer, the clock stops too.
@@ -114,3 +142,11 @@ One limit: Android phones can shudder at the right moment. iPhones do not let a 
 
 Search summaries, and general knowledge of these games. The longer articles could not be opened from here.
 [Psycho Mantis](https://en.wikipedia.org/wiki/Psycho_Mantis) · [Eternal Darkness](https://www.dreadcentral.com/editorials/481054/nroke-reality-the-unsettling-results-of-eternal-darkness-sanity-effects/) · [Alien: Isolation](https://www.gamedeveloper.com/design/the-perfect-organism-the-ai-of-alien-isolation) · [FAITH](https://gamasutra.com/design/eight-tools-for-creating-chilling-horror-from-the-maker-of-i-faith-i-) · [Doki Doki Literature Club](https://www.pcgamer.com/au/doki-doki-literature-club-hides-a-gruesome-horror-game-under-its-cute-surface/) · [Horror on phones](https://www.gamesradar.com/best-mobile-horror-games) · [Flash safety](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)
+
+
+## As built (Chapters I to III)
+
+- `game/nacht.html` is made from `game/index.html` by `tools/build_nacht.py`, with five scripts laid over the same game: `before.js` (its own saves, what it has noticed), `haunt.js` (the machinery, and the one who decides when), `fixed.js` (ten moments with their own place in the story), `moments.js` (thirty-eight loose ones), `front.js` (warning, name, title, end, the hidden list). No file of the game itself is changed.
+- The hidden list: on the title, hold the word "Nacht" for two seconds.
+- The likelihood of the quiet, the plain and the shocking changes with each chapter (60/34/6, 45/43/12, 32/50/18). An evening has as a rule 6 to 11 loose moments, 13 seconds to ten minutes apart, and a second telling uses what the first did not.
+- Tests: `tools/qa/nacht_own.js`, `nacht_story.js`, `nacht_loose.js`, `nacht_evenings.js`; and any other test may be run upon it with `NODE_OPTIONS="--require ./tools/qa/on_nacht.js"`.

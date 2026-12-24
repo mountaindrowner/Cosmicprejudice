@@ -1,0 +1,220 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art, Regency England 1810s, muted dusty colours, detailed pixel art,",
+ "items": [
+  {
+   "id": "n_under",
+   "w": 216,
+   "h": 384,
+   "seed": 51,
+   "desc": "view from the floor beneath a breakfast table in a Regency house, the white tablecloth hanging down on both sides like curtains, the shoes and hems of seated ladies and a gentleman along the edges, and in the dark in the middle, crouched on hands and knees among the table legs, a thin grey person in an old black coat, long pale fingers resting on a lady's shoe, its head tilted, wide eyes looking straight at the viewer, a small polite smile, horror, dim, portrait composition"
+  },
+  {
+   "id": "n_face",
+   "w": 216,
+   "h": 384,
+   "seed": 52,
+   "desc": "extreme close-up horror portrait filling the whole frame, a long bloodless face pressed up against the viewer out of complete darkness, wet black hair parted in the middle hanging down, eyes much too wide with tiny pupils staring straight out, a fixed polite closed smile stretched too wide, a high white Regency cravat, cold light from below, terrifying"
+  },
+  {
+   "id": "n_fingers",
+   "w": 160,
+   "h": 64,
+   "seed": 53,
+   "nobg": true,
+   "desc": "two pale bloodless hands with very long thin fingers seen from the front, gripping over the top edge of a ledge from behind, only the fingers and knuckles showing, dirty broken nails, side by side, transparent background, horror"
+  },
+  {
+   "id": "n_peep",
+   "w": 128,
+   "h": 80,
+   "seed": 54,
+   "nobg": true,
+   "desc": "the top half only of a pale face rising from below, cut off just under the nose by the bottom of the picture, wet black hair parted in the middle, two eyes opened much too wide staring straight at the viewer, front view, symmetrical, transparent background, horror"
+  },
+  {
+   "id": "n_edge",
+   "w": 96,
+   "h": 256,
+   "seed": 55,
+   "nobg": true,
+   "desc": "full figure of a very tall thin person in an old-fashioned long black coat, standing quite still, face turned to the viewer, face a pale smooth blur without features, very long hands hanging, whole body from head to shoes, transparent background, horror"
+  },
+  {
+   "id": "n_peep2",
+   "w": 128,
+   "h": 128,
+   "seed": 64,
+   "nobg": true,
+   "desc": "one complete head seen from the front, the round crown of the head whole with clear empty space above it, wet black hair parted in the middle hanging straight down, pale dead skin, two eyes opened much too wide staring straight at the viewer, mouth closed, symmetrical, only the head and neck, transparent background, horror"
+  },
+  {
+   "id": "n_face2",
+   "w": 216,
+   "h": 384,
+   "seed": 65,
+   "desc": "extreme close-up filling the whole frame, a drowned woman's bloodless face lunging out of darkness, wet black hair across it, the eyes solid black, the mouth open far too wide in a silent scream showing long teeth, skin cracked and grey, high contrast cold light, terrifying horror"
+  },
+  {
+   "id": "n_hole",
+   "w": 216,
+   "h": 384,
+   "seed": 66,
+   "desc": "looking straight down through a jagged broken hole in a ballroom's wooden floorboards into black dark beneath, a frightened gentleman in Regency evening dress and white cravat is looking up out of it with one arm stretched towards the viewer, and many long thin white hands are holding him from below by the shoulders, the arm, the hair and over his mouth, pulling him down, horror, dim candlelight from above, portrait composition"
+  }
+ ],
+ "edits": [
+  {
+   "id": "n_breakfast",
+   "src": "longbourn_breakfast",
+   "seed": 21,
+   "desc": "The same room at the dead of night, abandoned for many years: moonlight only, the breakfast rotted on the table under cobwebs, the tablecloth stained dark, wallpaper peeling and damp, every chair pushed back, the portraits' faces gone blank and black. Keep exactly the same composition, furniture positions and pixel art style."
+  },
+  {
+   "id": "n_party",
+   "src": "lucas_party",
+   "seed": 22,
+   "desc": "The same crowded evening party, same room and same people in the same places, but every single guest has turned their head to stare straight out at the viewer, faces blank and pale, eyes dark hollows, mouths closed. The candlelight has gone cold and dim. Keep exactly the same composition and pixel art style."
+  },
+  {
+   "id": "n_title",
+   "src": "title",
+   "seed": 23,
+   "desc": "The same country house and lawn, much later at night: black sky with thin cloud and a cold moon glow, no sunset, the one lit upstairs window still lit with a small dark standing figure silhouetted in it, the mist on the lawn thicker. Keep exactly the same composition and pixel art style."
+  },
+  {
+   "id": "n_drawing",
+   "src": "longbourn_drawing",
+   "desc": "The same room at the dead of night, flooded: still black water covering the whole floor up to the seats of the armchairs, the workbasket floating, the fire out, cold moonlight through the window, wallpaper stained by damp. Keep exactly the same composition, camera and pixel art style.",
+   "seed": 31
+  },
+  {
+   "id": "n_drawing1",
+   "src": "longbourn_drawing",
+   "desc": "Exactly the same picture in the same daylight with one small change: somebody is standing hidden behind the left window curtain, so that the curtain bulges in the shape of a tall person and the toes of two black shoes show beneath its hem. Change nothing else.",
+   "seed": 32
+  },
+  {
+   "id": "n_ext1",
+   "src": "longbourn_ext",
+   "desc": "Exactly the same picture in the same morning light with one small change: a tall thin figure in black stands perfectly still on the gravel drive, a little way in front of the house door, facing the viewer, small in the distance. Change nothing else.",
+   "seed": 33
+  },
+  {
+   "id": "n_assembly",
+   "src": "assembly",
+   "desc": "The same ballroom, the same people in the same places, but the dance has stopped and every dancer, guest and musician has turned to face the viewer and stands perfectly still, arms hanging, faces blank and pale with dark hollow eyes. The light is cold and dim, half the candles out. Keep exactly the same composition, camera and pixel art style.",
+   "seed": 34
+  },
+  {
+   "id": "n_carpet",
+   "src": "assembly_carpet",
+   "desc": "The same room in dim cold light, the dancers gone and every chair empty. Under the turned-back corner of the carpet there is a jagged black hole in the floorboards, and many long thin white hands are gripping its broken edge from below. Keep exactly the same composition, camera and pixel art style.",
+   "seed": 35
+  },
+  {
+   "id": "n_lucas",
+   "src": "lucas_room",
+   "desc": "The same room at dusk, dim: the white gown and the grey gown have got up from the table and are standing upright in the middle of the room as if worn, with nobody inside them, no head and no hands, grey ribbons at the necks, facing the viewer. Keep exactly the same composition, camera and pixel art style.",
+   "seed": 36
+  },
+  {
+   "id": "n_rooms1",
+   "src": "g_rooms",
+   "desc": "The same rooms. The black stooping figure has come one room nearer: it now stands bent in the second doorway, much larger, a long thin man-shaped silhouette with its arms hanging too low, stooping under the lintel. The seated woman at the table is unchanged. Keep exactly the same composition, camera and pixel art style.",
+   "seed": 37
+  },
+  {
+   "id": "n_rooms2",
+   "src": "g_rooms",
+   "desc": "The same rooms, darker, the far candles out. The black stooping figure is now in the nearest doorway, filling it, bent double under the lintel, very long arms reaching to the floor, no face to be seen. The chair at the table is empty: the seated woman has gone and her chair is pushed back. Keep exactly the same composition, camera and pixel art style.",
+   "seed": 38
+  },
+  {
+   "id": "n_title1",
+   "src": "assets/raw/art/n_title_0.png",
+   "desc": "The same night picture, but the lit upstairs window is now empty, and the small dark figure stands outside on the lawn a little in front of the house, a thin black shape in a long coat, facing the viewer. Keep exactly the same composition, camera and pixel art style.",
+   "seed": 39
+  },
+  {
+   "id": "n_title2",
+   "src": "assets/raw/art/n_title_0.png",
+   "desc": "The same night picture, but every window of the house is dark, and the thin black figure in a long coat stands half way down the lawn, larger and nearer, up to its knees in the mist, facing the viewer, its face a pale smudge. Keep exactly the same composition, camera and pixel art style.",
+   "seed": 40
+  },
+  {
+   "id": "n_stare_a",
+   "src": [
+    "port:MRSB",
+    "port:JANE",
+    "port:KITTY",
+    "port:MRB"
+   ],
+   "desc": "The same four portraits, same people, same clothes, same light, but each now stares straight at the viewer with eyes opened much too wide, tiny pupils, and a fixed closed-lipped smile that is a little too wide for the face. Keep pose, size, colours and pixel art style.",
+   "seed": 41,
+   "nobg": true
+  },
+  {
+   "id": "n_stare_b",
+   "src": [
+    "port:ELIZ",
+    "port:CHAR",
+    "port:DARCY",
+    "port:SIRW"
+   ],
+   "desc": "The same four portraits, same people, same clothes, same light, but each now stares straight at the viewer with eyes opened much too wide, tiny pupils, and a fixed closed-lipped smile that is a little too wide for the face. Keep pose, size, colours and pixel art style.",
+   "seed": 42,
+   "nobg": true
+  },
+  {
+   "id": "n_blank_a",
+   "src": [
+    "port:MRSB",
+    "port:JANE",
+    "port:KITTY",
+    "port:MRB"
+   ],
+   "desc": "The same four portraits, same people, same hair and clothes, but none of them has a face: where the eyes, nose and mouth were there is only smooth blank pale skin. Keep pose, size, colours and pixel art style.",
+   "seed": 43,
+   "nobg": true
+  },
+  {
+   "id": "n_blank_b",
+   "src": [
+    "port:ELIZ",
+    "port:CHAR",
+    "port:DARCY",
+    "port:LONG"
+   ],
+   "desc": "The same four portraits, same people, same hair and clothes, but none of them has a face: where the eyes, nose and mouth were there is only smooth blank pale skin. Keep pose, size, colours and pixel art style.",
+   "seed": 44,
+   "nobg": true
+  },
+  {
+   "id": "n_grip",
+   "src": "assets/raw/art/n_fingers_2.png",
+   "desc": "Remove the wooden ledge completely. Keep only the two pale long-fingered hands exactly as they are, in the same place, same size, same colours, hanging in empty transparent space with nothing beneath them.",
+   "seed": 61,
+   "nobg": true
+  },
+  {
+   "id": "n_spoon",
+   "src": "lu_spoon",
+   "desc": "The same silver tablespoon, unchanged in shape and place, but reflected in the polished bowl there is one large wide-open human eye staring straight at the viewer, pale skin round it, bent by the curve of the bowl.",
+   "seed": 62,
+   "nobg": true
+  },
+  {
+   "id": "n_tray",
+   "src": [
+    "sugarbowl",
+    "creamjug",
+    "teapot",
+    "coffeepot"
+   ],
+   "desc": "The same four pieces of breakfast china, same shapes, sizes and places. In the sugar bowl, human teeth lie among the sugar lumps. Out of the cream jug hang long wet black hairs. Out of the teapot's spout pokes the tip of a pale finger. The coffee pot's lid is lifted a little by thin pale fingertips from inside. Same pixel art style.",
+   "seed": 63,
+   "nobg": true
+  }
+ ]
+}
