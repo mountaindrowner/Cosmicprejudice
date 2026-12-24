@@ -113,7 +113,7 @@ function MiniGame(cfg, onWin) {
     else if (b(171, 'START OVER')) again();
     else if (b(203, FREE ? 'TO THE LIST' : 'SKIP THIS GAME')) { G.paused = false; leave(); }
     else if (FREE) { if (b(235, 'SOUND')) over(soundPanel(() => over(null))); }
-    else if (button({ x: 38, y: 235, w: 80, h: 27 }, 'LOOK BACK', { size: 11 })) over(lookPanel(FLOW.findIndex(s => s.game === cfg.id), null, () => over(null)));
+    else if (button({ x: 38, y: 235, w: 80, h: 27 }, 'LOOK BACK', { size: 11 })) over(lookPanel(FLOW.findIndex(s => s.game === cfg.id || s.ask === cfg.id), null, () => over(null)));
     else if (button({ x: 123, y: 235, w: W - 161, h: 27 }, 'SOUND', { size: 11 })) over(soundPanel(() => over(null)));
     else if (b(267, 'TO THE TITLE')) go(Title);
   }
