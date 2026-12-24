@@ -51,8 +51,9 @@ GAMES.pails = onWin => {
       }
       // the large one, when three are out
       if (big.k === 'boil') {
-        if (trough.k === 'home') big.t += dt; const u = big.t / big.T; // it waits while the trough is on its way if ((big.snd -= dt) <= 0) { big.snd = lerp(.3, .1, u); AU.sfx('plop', .2 + .25 * u, .8 + u * .5); } if (Math.random() < dt * (5 + u * 12)) puff(BIG[0] + rnd(-16, 16), BIG[1] - 4, 1, .8 + u * .5);
-        if (!told && big.t > 3.2) tell(); if (u >= 1) { boilOver(G, null, BIG[0], BIG[1], 2); big.t = 0; }
+        // it waits while the trough is on its way
+        if (trough.k === 'home') big.t += dt; const u = big.t / big.T; if ((big.snd -= dt) <= 0) { big.snd = lerp(.3, .1, u); AU.sfx('plop', .2 + .25 * u, .8 + u * .5); } if (Math.random() < dt * (5 + u * 12)) puff(BIG[0] + rnd(-16, 16), BIG[1] - 4, 1, .8 + u * .5);
+        if (!told && big.t > 3.2) tell(); if (u >= 1) { boilOver(G, null, BIG[0], BIG[1], 2); big.t = 0; AU.sfx('boil', .5); }
       } else if (big.k === 'trough' && Math.random() < dt * 2.5) puff(BIG[0] + pick([-30, 30]), BIG[1] + 4, 1, .5);
       if (trough.k === 'fly') { trough.t += dt / .65; if (trough.t >= 1) { trough.k = 'on'; big.k = 'trough'; AU.sfx('land', .9, .7); AU.sfx('stamp', .6, .8); shake(1.6, .25); cheer('', BIG[0], BIG[1], 4); G.learned(); } }
       // the horse
@@ -62,7 +63,7 @@ GAMES.pails = onWin => {
         if (out === 3 && big.k !== 'trough' && h.y >= STOP) { h.y = STOP; h.k = 'stand'; }
         if (h.y > OUT) { out++; C.say('HOST', ['That is one.', 'Two. Mind the grey.', 'Three.', 'And four.'][out - 1], { now: 1 }); AU.sfx('good', .6, 1 + out * .1); pop(['One', 'Two', 'Three', 'Four'][out - 1], 108, 330, GOLD, 1.5);
           if (out === 4) { done = 1; C.say('HOST', 'There. And not five minutes lost.'); for (const p of P) if (p.k === 'boil') p.k = 'still'; }
-          else { h.i++; h.k = 'wait'; h.t = -1.3; h.y = TOP; if (out === 3) { big.k = 'boil'; big.t = 0; big.T = 12 * G.kind; } } } }
+          else { h.i++; h.k = 'wait'; h.t = -1.3; h.y = TOP; if (out === 3) { big.k = 'boil'; big.t = 0; big.T = 12 * G.kind; big.snd = 0; AU.sfx('boil', .5); } } } }
       else if (h.k === 'stand') { if (big.k === 'trough') h.k = 'out'; }
       else if (h.k === 'shy') { if (h.t > .55) { h.k = 'in'; h.t = 0; } }
       else if (h.k === 'in') { h.y -= 78 * dt; h.w += dt * 1.6; if (h.y <= TOP - 6) { h.k = 'wait'; h.t = -1.2; } }

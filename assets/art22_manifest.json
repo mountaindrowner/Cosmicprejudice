@@ -1,0 +1,97 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "pixel art, Regency England 1810s, muted dusty colours, detailed pixel art,",
+ "items": [
+  {
+   "id": "b_pail",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "seed": 31,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft daylight from the upper left, muted natural colours, England about 1810,",
+   "desc": "an old wooden stable bucket turned upside down and standing on its rim, the round flat bottom uppermost, oak staves bound with two iron hoops, seen from the side and a little from above"
+  },
+  {
+   "id": "b_trough",
+   "w": 128,
+   "h": 72,
+   "nobg": true,
+   "seed": 32,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft daylight from the upper left, muted natural colours, England about 1810,",
+   "desc": "a long narrow wooden horse trough made of thick grey planks, full of still water, seen from the front and a little from above so the water shows, standing on the ground"
+  },
+  {
+   "id": "b_bonnet",
+   "w": 96,
+   "h": 64,
+   "nobg": true,
+   "seed": 33,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft daylight from the upper left, muted natural colours, England about 1810,",
+   "desc": "a young lady's straw poke bonnet lying on its side, pale plaited straw with a wide brim, trimmed with a bright cherry-red ribbon tied in a large bow with long ends"
+  },
+  {
+   "id": "b_bird_up",
+   "w": 72,
+   "h": 56,
+   "nobg": true,
+   "seed": 34,
+   "pre": "finely detailed pixel art, isolated single bird, whole bird with a clear margin all round, side view facing left, a grey partridge: plump round body, small head, orange-brown face, grey breast with a dark chestnut horseshoe mark, brown barred wings, short tail, muted natural colours,",
+   "desc": "flying, both wings raised high above its back, feet tucked up"
+  },
+  {
+   "id": "b_bird_down",
+   "w": 72,
+   "h": 56,
+   "nobg": true,
+   "seed": 34,
+   "pre": "finely detailed pixel art, isolated single bird, whole bird with a clear margin all round, side view facing left, a grey partridge: plump round body, small head, orange-brown face, grey breast with a dark chestnut horseshoe mark, brown barred wings, short tail, muted natural colours,",
+   "desc": "flying, both wings swept down below its body, feet tucked up"
+  },
+  {
+   "id": "b_bird_sit",
+   "w": 56,
+   "h": 64,
+   "nobg": true,
+   "seed": 34,
+   "pre": "finely detailed pixel art, isolated single bird, whole bird with a clear margin all round, side view facing left, a grey partridge: plump round body, small head, orange-brown face, grey breast with a dark chestnut horseshoe mark, brown barred wings, short tail, muted natural colours,",
+   "desc": "perched upright and quite calm, wings folded, standing on its two feet, head turned to look at the viewer"
+  },
+  {
+   "id": "b_listen",
+   "w": 216,
+   "h": 384,
+   "seed": 35,
+   "desc": "interior of a modest English parlour by candlelight in the evening, a tall dark-haired gentleman with grey at his temples in a black tailcoat and white cravat kneeling on the carpet with one ear pressed flat to the floorboards, listening intently, seen from the side, behind him a small supper table with two lit candles and a lady in a white muslin gown sitting quite still watching him, warm dim light, deep shadows, portrait composition with the kneeling gentleman in the lower half"
+  },
+  {
+   "id": "b_stairs",
+   "w": 216,
+   "h": 384,
+   "seed": 36,
+   "desc": "a narrow dark hall in a London house at night, seen from behind and a little above: a tall gentleman in a long dark greatcoat sitting slumped on the bottom step of the staircase with his back to the viewer, head bowed, his dark hair streaked and matted with something pale like frost or grey ash, a single candle burning on a small hall table, the front door shut, cold blue shadows, no face visible, portrait composition"
+  },
+  {
+   "id": "b_sky",
+   "w": 216,
+   "h": 160,
+   "seed": 37,
+   "style": false,
+   "pre": "pixel art, dark muted colours, limited palette,",
+   "desc": "a wide night sky filled with heavy storm clouds, the clouds lit from inside by one pale flash of sheet lightning, and silhouetted against the lit cloud several immense long tentacles hanging down out of the clouds towards the ground far away, dark and indistinct, vast, seen at a great distance, nothing else, no ground, no buildings"
+  }
+ ],
+ "edits": [
+  {
+   "id": "b_lady",
+   "src": "pem_window",
+   "seed": 38,
+   "desc": "the same tall sash window seen from inside the room at night, but everything outside the glass is now deep clear green water standing against the panes right up to the top, with faint ripples of light, and close against the outside of the glass stands a pale lady in a white Regency gown with dark hair, holding a white china teacup and saucer, looking in and smiling a little, seen through the water, dim and greenish"
+  },
+  {
+   "id": "b_boy",
+   "src": "rl_glass",
+   "seed": 39,
+   "desc": "the same gilt-framed wall mirror and candle sconces, but reflected in the mirror there is now an open door with dim light behind it, and standing in that doorway a little boy of five in a brown coat with dark hair, holding out a piece of bread and butter in one hand, small and far off in the reflection"
+  }
+ ]
+}

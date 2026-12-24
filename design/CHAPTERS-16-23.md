@@ -186,3 +186,17 @@ One thing made here that might be bought instead: Mr. Bingley's gun is a small p
 
 Still stand-ins until the buying is agreed: the pail and trough (XVI), the bonnet (XVIII), the birds (XIX), the lady and
 the boy in the glass (XXII), Miss Harrington's face and the last picture (XXIII).
+
+## After the yes: what was recorded and bought
+
+**Voices.** All 314 lines, one take each (34 minutes): 17,325 ElevenLabs credits, against an estimate of 17,600. Each was listened to by machine against its text; 57 that came out much quieter than the rest are raised (`assets/vo_lift.json`).
+
+**Pictures and sounds.** Seventeen requests, all kept from the first try (`assets/art22_manifest.json`, `assets/art23_manifest.json`; put in their places by `tools/make_bought3.py`): the pail, the trough, the bonnet, the partridge three times, the lady at the long window, the boy in the glass, Miss Harrington and her mouths, Mr. Darcy with his ear to the floor, Mr. Darcy on the stairs, a lit cloud with something hanging out of it for the title, and three sounds. **The account's counter went down by 152, not 17**: PixelLab counts a sheet of small pictures, and a large picture, as several. The table above counted requests. Any later list must be given in the counter's own units, measured first on one request.
+
+The yellow house was not bought: there was one already (`i_yellow`).
+
+**Lydia.** No word of the story is changed. The yellow house is seen when Elizabeth describes it and when Mrs. Gardiner speaks of its two doors; a gentleman's voice is under Mrs. Bennet's line about him; the laugh is heard again in the library and under the stars, fainter and slower each time; the front parlour is seen for two seconds under "above a quarter of an hour"; Mr. Darcy is seen on the stairs; and Lydia comes home with one lock of her hair gone white (`LYDIA2`), of which nobody takes any notice.
+
+**The title.** From Chapter X somebody stands now and then at a window; from XIV there is lightning a long way behind the house, and for as long as it lasts something is hanging out of the cloud; from XVI somebody is under the great tree where the couple were; from XX the lightning shews somebody at every window. It calls itself A Romance till Chapter X, A History till XVII, A Warning till the end, and then A Romance, notwithstanding.
+
+**Found on the way.** Two games had lost half a line each to a comment written in the middle of it (the big puddle of Chapter XVI made no sound; the sea of Chapter XIV kept a player waiting who had come home). Both mended.

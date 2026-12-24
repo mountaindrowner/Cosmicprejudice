@@ -38,15 +38,15 @@ Object.assign(LOC, {
   i_gletter: '', // a letter is read wherever its reader happens to be
   lambton: 'The inn at Lambton', mrsb_room: 'Mrs. Bennet\u2019s dressing-room', linen: 'The linen-press, Longbourn', lawn_night: 'The lawn at Longbourn', shrubbery: 'The shrubbery, Longbourn', stubble: 'Mr. Bennet\u2019s stubble',
   wilderness: 'The little wilderness, Longbourn', lane: 'The lane to Lucas Lodge', bridge: 'The little wooden bridge', pem_ball: 'The ball-room at Pemberley', pem_window: 'Pemberley: the long windows',
-  pem_library: 'The library at Pemberley', pem_small: 'The little breakfast-room', pem_gate: 'Pemberley', harringtons: 'The Harringtons\u2019, Meryton', i_listen: 'The Harringtons\u2019, Meryton',
+  pem_library: 'The library at Pemberley', pem_small: 'The little breakfast-room', pem_gate: 'Pemberley', harringtons: 'The Harringtons\u2019, Meryton', i_listen: 'The Harringtons\u2019, Meryton', pem_lady: 'Pemberley', pem_boy: 'Pemberley', i_stairs: '', i_yellow: '',
 });
 Object.assign(SCN, {
   lambton: { motes: true }, mrsb_room: { motes: true }, linen: { candle: true }, lawn_night: { mist: true }, shrubbery: { motes: true }, stubble: { img: 'sh_field', mist: true },
   wilderness: { img: 'longbourn_ext', motes: true }, lane: { mist: true }, bridge: { mist: true }, pem_ball: { img: 'ballroom_top', candle: true }, pem_window: { moonlight: true },
-  pem_library: { img: 'hs_library', candle: true }, pem_small: { candle: true }, pem_gate: { img: 'pemberley', mist: true }, harringtons: { candle: true, push: true }, i_listen: { img: 'harringtons', candle: true },
+  pem_library: { img: 'hs_library', candle: true }, pem_small: { candle: true }, pem_gate: { img: 'pemberley', mist: true }, harringtons: { candle: true, push: true }, i_listen: { candle: true }, pem_lady: {}, pem_boy: { candle: true }, i_stairs: { candle: true },
 });
 { const have = n => DATA.scenes.includes(n) || DATA.sprites.includes(n);
-  for (const n of ['lambton', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'i_gletter', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
+  for (const n of ['lambton', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'i_gletter', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
 { // what moves in them: as in the rooms they were made from, the other way about
   const X = 215, turn = f => { const g = { ...f }, box = b => b.length === 4 ? [X - b[2], b[1], X - b[0], b[3]] : [X - b[0], ...b.slice(1)]; if (f.poly) g.poly = f.poly.map(([x, y]) => [X - x, y]); if (f.box) g.box = f.fx === 'sparks' ? [X - f.box[1], X - f.box[0], f.box[2], f.box[3]] : box(f.box); if (f.at) g.at = Array.isArray(f.at[0]) ? f.at.map(a => f.fx === 'flame' ? box(a) : [X - a[0], ...a.slice(1)]) : [X - f.at[0], ...f.at.slice(1)]; return g; };
   const still = f => !['fog', 'snow', 'bob', 'birds'].includes(f.fx);
@@ -72,14 +72,16 @@ Object.assign(SCN, {
   // XVI
   run('c16a', 1, 4, { pic: 'i_gletter' }); stage('c16a_01', { fx: [at('page', 'letters', .6)] }); stage('c16a_02', { fx: [at('page', 'second', .5, 1.1)] }); stage('c16a_05', { fx: [at('creakstep', 'passage', .5)] });
   stage('c16a_07', { fx: [at('chairscrape', 'chair', .4)] }); stage('c16a_09', { fx: [at('clink', 'bottle', .6, .8)] }); stage('c16a_14', { fx: [at('creakstep', 'walked', .5), at('creakstep', 'window', .5, .9)] });
-  stage('c16a_17', { dark: .12 }); stage('c16a_18', { fx: [at('rumble', 'boiling', .4, 1.5), at('clink', 'pail', .6, .6)] }); stage('c16b_02', { fx: [at('doorshut', 'gone', .5)] });
+  stage('c16a_11', { pic: 'i_yellow', dark: .08 }); stage('c16a_12', { pic: 'i_yellow', dark: .2, fx: [at('deep', 'go', .4)] }); stage('c16a_17', { dark: .12 }); stage('c16a_18', { fx: [at('boil', 'boiling', .55), at('clink', 'pail', .6, .6)] }); stage('c16b_02', { fx: [at('doorshut', 'gone', .5)] });
   // XVII
-  stage('c17a_05', { fx: [at('clink', 'key', .5, 1.6)] }); stage('c17b_01', { fx: [at('rustle', 'linen', .5), at('laugh', 'laughing', .3, 1.2)], dark: .15 }); stage('c17b_04', { fx: [at('laugh', 'voice', .22, 1.1)] });
+  stage('c17a_05', { fx: [at('clink', 'key', .5, 1.6)] }); stage('c17b_01', { fx: [at('rustle', 'linen', .5), at('laugh', 'laughing', .3, 1.2)], dark: .15 }); stage('c17b_03', { fx: [at('whisper', 'gentleman', .3, .6)] }); stage('c17b_04', { fx: [at('laugh', 'voice', .22, 1.1)] }); stage('c17b_10', { fx: [at('laugh', 'warn', .13, .9)] });
   stage('c17b_05', { fx: [at('page', 'books', .5)] }); stage('c17b_09', { pic: 'i_book', fx: [at('page', 'book', .6)] }); stage('c17b_10', { pic: 'i_book' }); run('c17b', 14, 16, { pic: 'i_book' }); stage('c17b_14', { fx: [at('page', 'spread', .6)] });
-  stage('c17b_15', { fx: [at('quill', 'scratched', .5)] }); stage('c17b_18', { fx: [at('chairscrape', 'round', .5)] }); stage('c17b_22', { dark: .3 }); stage('c17b_25', { fx: [at('stairs', 'stairs', .6)] });
+  stage('c17b_15', { fx: [at('quill', 'scratched', .5)] }); stage('c17b_18', { fx: [at('chairscrape', 'round', .5)] }); stage('c17b_22', { dark: .3, fx: [at('laugh', 'unequal', .1, .62)] }); stage('c17b_25', { fx: [at('stairs', 'stairs', .6)] });
   // XVIII
   run('c18a', 1, 2, { pic: 'i_letter' }); stage('c18a_01', { fx: [at('page', 'letter', .6)] }); stage('c18a_07', { fx: [at('murmur', 'window', .3)] });
-  run('c18a', 9, 12, { pic: 'i_gletter', bare: true }); run('c18b', 1, 5, { pic: 'i_gletter', bare: true }); stage('c18a_09', { fx: [at('page', 'letter', .6)] }); stage('c18b_02', { dark: .15 });
+  run('c18a', 9, 12, { pic: 'i_gletter', bare: true }); run('c18b', 1, 5, { pic: 'i_gletter', bare: true }); stage('c18a_09', { fx: [at('page', 'letter', .6)] });
+  stage('c18a_08', { fx: [at('deep', 'forgot', .32, 1.2)] }); stage('c18a_11', { pic: 'i_yellow', bare: true, dark: .16, fx: [at('deep', 'describe', .35)] }); stage('c18a_12', { glimpse: { img: 'g_rooms', word: 'quarter', dur: 2.6 } });
+  stage('c18b_02', { pic: 'i_stairs', bare: true, dark: .1, fx: [at('creakstep', 'stairs', .5), at('whisper', 'hair', .22, .7)] }); stage('c18b_03', { pic: 'i_stairs', bare: true, dark: .1 });
   stage('c18b_06', { fx: [at('clock', 'going', .5)] }); stage('c18b_11', { fx: [at('cardput', 'away', .5)] });
   // XIX
   stage('c19b_04', { fx: [at('pour', 'wine', .4)] }); stage('c19b_06', { fx: [at('chairscrape', 'nearer', .6)], dark: .12 }); stage('c19b_08', { fx: [at('chairscrape', 'back', .6, .85)] });
@@ -90,10 +92,10 @@ Object.assign(SCN, {
   stage('c21a_05', { fx: [at('drywalk', 'stopped', .4)] }); stage('c21a_09', { fx: [at('drywalk', 'walked', .4), at('drywalk', 'beside', .4, 1.1)] }); stage('c21b_01', { fx: [at('plop', 'water', .3, .7)] }); stage('c21b_15', { fx: [at('laugh', 'laughed', .25, .8)] });
   stage('c21b_28', { fx: [at('rustle', 'Lizzy', .4)] });
   // XXII
-  stage('c22a_12', { pic: 'i_ribbon', fx: [at('rustle', 'cloak', .5)] }); stage('c22a_13', { fx: [at('chairscrape', 'sat', .5)] }); stage('c22a_19', { dark: .2, fx: [at('doorshut', 'opened', .3, 1.6)] }); run('c22a', 20, 21, { dark: .2 });
-  stage('c22a_22', { fx: [at('splash1', 'water', .35, .6)] }); stage('c22a_27', { dark: .1 }); stage('c22a_30', { dark: .28, fx: [at('deep', 'fingers', .6)] }); stage('c22a_31', { dark: .2, fx: [at('sting', 'screamed', .45), at('splash2', 'house', .6, .7)] });
+  stage('c22a_12', { pic: 'i_ribbon', fx: [at('rustle', 'cloak', .5)] }); stage('c22a_13', { fx: [at('chairscrape', 'sat', .5)] }); stage('c22a_19', { pic: 'pem_boy', bare: true, dark: .1, fx: [at('doorshut', 'opened', .3, 1.6)] }); stage('c22a_20', { pic: 'pem_boy', dark: .1 }); stage('c22a_21', { dark: .2 });
+  stage('c22a_22', { fx: [at('glasswater', 'water', .6)] }); run('c22a', 23, 30, { bg: 'pem_lady' }); stage('c22a_23', { fx: [at('glasswater', 'lady', .45)] }); stage('c22a_27', { dark: .1 }); stage('c22a_30', { dark: .28, fx: [at('deep', 'fingers', .6)] }); stage('c22a_31', { dark: .2, fx: [at('sting', 'screamed', .45), at('splash2', 'house', .6, .7)] });
   run('c22a', 32, 45, { dark: .16 }); stage('c22a_35', { fx: [at('clink', 'chandeliers', .5, 1.5), at('clink', 'another', .5, 1.3)] }); stage('c22a_38', { fx: [at('stumble', 'knees', .5)] }); stage('c22a_39', { fx: [at('land', 'sat', .7)] });
-  stage('c22a_42', { fx: [at('laugh', 'laugh', .3)] }); stage('c22a_51', { dark: .3, fx: [at('splash1', 'water', .4, .5)] }); stage('c22b_01', { fx: [at('chairscrape', 'chairs', .5), at('clink', 'chandeliers', .4, 1.4)] });
+  stage('c22a_42', { fx: [at('laugh', 'laugh', .3)] }); stage('c22a_51', { dark: .3, fx: [at('glasswater', 'water', .6)] }); stage('c22b_01', { fx: [at('chairscrape', 'chairs', .5), at('clink', 'chandeliers', .4, 1.4)] });
   // XXIII
   stage('c23a_05', { pic: 'i_watch', fx: [at('clock', 'watch', .4)] }); stage('c23a_12', { fx: [at('clink', 'rang', .5, 1.8), at('clink', 'tea', .4, 2)] }); stage('c23b_10', { fx: [at('knock3', 'application', .7)] }); stage('c23b_13', { fx: [at('knock1', 'listened', .35, .8)] });
   for (const p of Object.values(DATA3).flat()) for (const l of p.lines) if (l[4].mus === undefined) delete l[4].mus;
@@ -164,11 +166,13 @@ FLOW.splice(FLOW.length - 1, 0,
   const at = r => GAME_LIST.findIndex(g => g && g[1] === r), bonus = GAME_LIST.slice(GAME_LIST.indexOf(null));
   GAMES_PER.splice(0, 9, GAME_LIST.slice(0, at('VI')), GAME_LIST.slice(at('VI'), at('XI')), [...GAME_LIST.slice(at('XI'), at('XVI')), ...bonus], NEW);
   // Mr. Darcy came back from London with grey at his temples: from Chapter XIX his face is the other drawing of it
-  DATA.ports.push('DARCY2', 'HOST'); const VS = ['', ...DATA.vis.map(v => '_' + v)], young = {}; let grey = false;
-  const temples = on => { if (on === grey || !IMG['port/DARCY2']) return; for (const v of VS) { young[v] = young[v] || IMG['port/DARCY' + v]; IMG['port/DARCY' + v] = on ? IMG['port/DARCY2' + v] : young[v]; } grey = on; };
-  const step = stepMode; stepMode = (i, from) => { const s = FLOW[i]; if (s.game === 'shadow') SAID20 = false; if (s.game === 'room') SAID22 = false; temples(chapterOf(i) >= 18); return step(i, from); };
+  DATA.ports.push('DARCY2', 'HOST', 'MISSH', 'LYDIA2'); const VS = ['', ...DATA.vis.map(v => '_' + v)];
+  const other = who => { const young = {}; let is = false; return on => { if (on === is || !IMG['port/' + who + '2']) return; for (const v of VS) { young[v] = young[v] || IMG['port/' + who + v]; IMG['port/' + who + v] = on ? IMG['port/' + who + '2' + v] : young[v]; } is = on; }; };
+  // and Lydia came back from the yellow house with one lock of her hair gone white, of which nobody takes any notice: from Chapter XVIII
+  const temples = other('DARCY'), lock = other('LYDIA');
+  const step = stepMode; stepMode = (i, from) => { const s = FLOW[i]; if (s.game === 'shadow') SAID20 = false; if (s.game === 'room') SAID22 = false; temples(chapterOf(i) >= 18); lock(chapterOf(i) >= 17); return step(i, from); };
   // a game chosen from the list has the face of its own chapter, whichever chapter was read last
-  for (const [id, r] of GAME_LIST.filter(Boolean)) { const g = GAMES[id], old = ROMAN.indexOf(r) >= 18; if (g) GAMES[id] = onWin => { if (FREE) temples(old); return g(onWin); }; }
+  for (const [id, r] of GAME_LIST.filter(Boolean)) { const g = GAMES[id], ch = ROMAN.indexOf(r); if (g) GAMES[id] = onWin => { if (FREE) { temples(ch >= 18); lock(ch >= 17); } return g(onWin); }; }
   for (const [id, set] of [['shadow', v => { SAID20 = v; }], ['room', v => { SAID22 = v; }]]) { const g = GAMES[id]; if (g) GAMES[id] = onWin => g(() => { set(window.__G.result !== null); onWin(); }); }
 }
 // somebody who had come to the end when the end was Chapter XV goes on from there

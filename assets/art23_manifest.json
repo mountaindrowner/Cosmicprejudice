@@ -1,0 +1,14 @@
+{
+ "style_image": "assets/raw/style_port.png",
+ "prefix": "pixel art bust portrait, head and shoulders, facing slightly left, Regency 1810s, face large and clear,",
+ "items": [
+  {
+   "id": "face_MISSH",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "seed": 41,
+   "desc": "a pleasant plain gentlewoman of twenty-eight, light brown hair in a neat knot with soft curls at the temples, a pale sage-green gown with a white muslin fichu, a kind, rather anxious, hopeful smile"
+  }
+ ]
+}

@@ -25,7 +25,8 @@ GAMES.sea = onWin => {
       C.update(dt); const held = inp.down && inp.grace <= 0; bob += dt; bigk = Math.max(0, bigk - dt * 2.5); wet = Math.max(0, wet - dt);
       for (const d of drips) { d.v += 170 * dt; d.y += d.v * dt; } drips = drips.filter(d => d.y < d.to || (AU, false));
       if (k === 'stand' || k === 'lean') {
-        if (moved || n) t += dt; far = Math.max(far, u); const safe = moved && u <= 0; // the first time, the sea waits for her if (safe) homeT += dt; if (safe && homeT > .7 && t < T0 + 1) t = T0 + 1; // nobody is kept waiting
+        // the first time, the sea waits for her; and once she is home again nobody is kept waiting
+        if (moved || n) t += dt; far = Math.max(far, u); const safe = moved && u <= 0; if (safe) homeT += dt; if (safe && homeT > .7 && t < T0 + 1) t = T0 + 1;
         if (held && !(safe && homeT > .05)) { const was = u; u = Math.min(.965, u + OUT * dt); moved = 1; face = 1; if (u < .965) step += dt; if (was < .2 && u >= .2) G.learned(); }
         else if (u > 0) { u = Math.max(0, u - BACK * dt); face = -1; step += dt * 1.9; if (u <= 0) bank(G); }
         if ((face > 0 ? held && u < .965 : u > 0) && Math.floor(step * 3.2) !== Math.floor((step - dt * (face > 0 ? 1 : 1.9)) * 3.2)) AU.sfx('splash1', .16, rnd(1.4, 1.8));

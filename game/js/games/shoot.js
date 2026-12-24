@@ -28,7 +28,7 @@ GAMES.shoot = onWin => {
   function fire(G, x, y) {
     const [dx, dy] = off(), sx = x + dx, sy = y + dy; left--; shots++; reload = .75; kick = 1; G.fired = 1;
     if (!(bird && bird.mode === 'gun')) { const vx = sx - SHOULDER[0], vy = Math.min(-20, sy - SHOULDER[1]), l = Math.hypot(vx, vy); gun = [vx / l, vy / l]; }
-    AU.sfx('drycrack', 1, .62); AU.sfx('stamp', .7, .7); AU.sfx('thunder', .25, 1.9); shake(1.6, .16); const q = tip(); for (let i = 0; i < 9; i++) smoke.push({ x: q[0], y: q[1], vx: gun[0] * rnd(8, 30) + rnd(-7, 7), vy: gun[1] * rnd(8, 30) + rnd(-6, 4), t: 0, life: rnd(.7, 1.3), r: rnd(3, 6) });
+    AU.sfx('gun', .9); AU.sfx('stamp', .5, .7); shake(1.6, .16); const q = tip(); for (let i = 0; i < 9; i++) smoke.push({ x: q[0], y: q[1], vx: gun[0] * rnd(8, 30) + rnd(-7, 7), vy: gun[1] * rnd(8, 30) + rnd(-6, 4), t: 0, life: rnd(.7, 1.3), r: rnd(3, 6) });
     for (let i = 0; i < 5; i++) smoke.push({ x: sx + rnd(-3, 3), y: sy + rnd(-3, 3), vx: rnd(-6, 6), vy: rnd(-9, -2), t: 0, life: rnd(.9, 1.5), r: rnd(2.5, 4.5) });
     mark = { ax: x, ay: y, sx, sy, t: 0 };
     const b = bird, R = (n === 0 ? 17 : 14) * G.kind, d = b && b.alive ? Math.hypot(b.x - sx, b.y - sy) : 99, direct = b && b.alive ? Math.hypot(b.x - x, b.y - y) : 99;
