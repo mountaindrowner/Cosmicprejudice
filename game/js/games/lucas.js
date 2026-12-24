@@ -45,10 +45,26 @@ GAMES.lucas = onWin => {
   // a real tablespoon on the baize, with her next card held up in the bowl of it
   function drawSpoon(c, t) {
     const x = 5, y = 166; ctx.save(); ctx.globalAlpha = .4; ctx.filter = 'brightness(0)'; img('lu_spoon', x + 3, y + 3, { w: 41, h: 160 }); ctx.restore(); img('lu_spoon', x, y, { w: 41, h: 160 }); if (!c) return;
-    const cx = x + 20.5, cy = y + 27, col = c.v === 'R' ? '#a02838' : c.s < 2 ? '#a02828' : '#1e1810';
-    ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, 14, 20, 0, 0, Math.PI * 2); ctx.clip(); ctx.globalAlpha = .9; ctx.translate(cx + Math.sin(t * .9) * .6, cy); ctx.transform(1, .03, -.04, 1, 0, 0); ctx.fillStyle = '#ece2cc'; ctx.beginPath(); ctx.moveTo(-9, -13); ctx.quadraticCurveTo(0, -16, 9, -13); ctx.quadraticCurveTo(11, 0, 9, 14); ctx.quadraticCurveTo(0, 17, -9, 14); ctx.quadraticCurveTo(-11, 0, -9, -13); ctx.fill();
-    if (c.v === 'R') img('lu_ribbon', -8, -8, { w: 16, h: 15 }); else { txt(String(c.v), 0, 4, { align: 'center', size: 17, color: col, shadow: false }); txt(SUITS[c.s], 0, 12.5, { align: 'center', size: 8, color: col, shadow: false }); }
-    ctx.globalAlpha = .3; const g = ctx.createLinearGradient(-12, -16, 10, 12); g.addColorStop(0, '#fff'); g.addColorStop(.4, 'rgba(255,255,255,0)'); g.addColorStop(1, '#3a3630'); ctx.fillStyle = g; ctx.fillRect(-16, -22, 32, 44); ctx.restore();
+    // seen in the silver: the card bends to the bowl, takes its light and its scratches, and is lost towards the rim
+    const m = mirrored(c), cx = x + 20.5, cy = y + 26.5; ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, 15.6, 22, 0, 0, Math.PI * 2); ctx.clip();
+    ctx.translate(cx + Math.sin(t * .9) * .5, cy + Math.cos(t * .7) * .3); ctx.imageSmoothingEnabled = true; ctx.drawImage(m, -15.6, -22, 31.2, 44); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, 16.5, 23, 0, 0, Math.PI * 2); ctx.clip(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .5; img('lu_spoon', x, y, { w: 41, h: 160 });
+    ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .55; const g = ctx.createRadialGradient(cx - 6, cy - 13, 0, cx - 6, cy - 13, 9); g.addColorStop(0, '#f6f4ea'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 17, cy - 24, 34, 48); ctx.restore();
+  }
+  const MIR = {}; // card -> its picture in the bowl
+  function mirrored(c) {
+    const key = c.v + '/' + c.s; if (MIR[key]) return MIR[key];
+    const w = 96, h = 136, a = document.createElement('canvas'), o = document.createElement('canvas'); a.width = o.width = w * 2; a.height = o.height = h * 2;
+    const g = a.getContext('2d'), col = c.v === 'R' ? '#8a1828' : c.s < 2 ? '#8e1a1c' : '#15110c';
+    g.scale(2, 2); g.fillStyle = 'rgba(38,40,30,.5)'; g.fillRect(0, 0, w, h); g.fillStyle = '#efe6d0'; g.fillRect(13, 14, w - 26, h - 28); g.strokeStyle = 'rgba(110,84,50,.7)'; g.lineWidth = 1.5; g.strokeRect(18, 19, w - 36, h - 38);
+    if (c.v === 'R') { if (IMG.lu_ribbon) g.drawImage(IMG.lu_ribbon, 23, 38, 50, 58); } else { g.fillStyle = col; g.textAlign = 'center'; g.font = '62px Fell, Georgia, serif'; g.fillText(String(c.v), w / 2, 78); g.font = '30px Fell, Georgia, serif'; g.fillText(SUITS[c.s], w / 2, 110); }
+    const s = g.getImageData(0, 0, w * 2, h * 2), q = o.getContext('2d'), d = q.createImageData(w * 2, h * 2);
+    for (let y = 0; y < h * 2; y++) for (let x = 0; x < w * 2; x++) {
+      const nx = (x + .5) / w - 1, ny = (y + .5) / h - 1, r = nx * nx + ny * ny; if (r > 1) continue;
+      const k = .78 + .42 * r, sx = Math.floor((nx * k + 1) * w), sy = Math.floor((ny * k + 1) * h); if (sx < 0 || sy < 0 || sx >= w * 2 || sy >= h * 2) continue;
+      const i = (y * w * 2 + x) * 4, j = (sy * w * 2 + sx) * 4, lum = 1 - .34 * clamp(nx * .5 + ny * .7 + .2, 0, 1); d.data[i] = s.data[j] * lum; d.data[i + 1] = s.data[j + 1] * lum; d.data[i + 2] = s.data[j + 2] * lum * 1.02; d.data[i + 3] = s.data[j + 3] * .74 * clamp((1 - r) * 2.6, 0, 1);
+    }
+    q.putImageData(d, 0, 0); return MIR[key] = o;
   }
   const spoken = id => AU.say(id);
 

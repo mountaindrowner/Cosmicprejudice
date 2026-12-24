@@ -1,7 +1,8 @@
 // Chapter IX: The Person in the Corner. She talks by tapping the tea things. Jane, who was properly brought up, taps the same again; and little by little it turns out to be conversation.
 'use strict';
 GAMES.corner = onWin => {
-  const THINGS = [{ k: 'gr_cup', x: 74, y: 264, w: 42, f: 1, hue: '#ffb070', name: 'cup' }, { k: 'gr_glass', x: 152, y: 258, w: 25, f: 1.5, hue: '#a8d8ff', name: 'glass' }, { k: 'gr_sugar', x: 88, y: 306, w: 40, f: .75, hue: '#ffe08a', name: 'sugar' }, { k: 'gr_bell', x: 142, y: 308, w: 31, f: 2, hue: '#c8ffb8', name: 'bell' }];
+  const THINGS = [{ k: 'gr_cup', x: 58, y: 251, w: 36, f: 1, hue: '#ffb070', name: 'cup' }, { k: 'gr_glass', x: 154, y: 249, w: 21, f: 1.5, hue: '#a8d8ff', name: 'glass' }, { k: 'gr_sugar', x: 91, y: 267, w: 34, f: .75, hue: '#ffe08a', name: 'sugar' }, { k: 'gr_bell', x: 125, y: 267, w: 26, f: 2, hue: '#c8ffb8', name: 'bell' }];
+  // the top of the table is an oval, 72 by 27 about (105, 249), and everything stands on it
   // what she says, a word to each tap; and what Jane says to it
   const TALK = [
     { w: ['Good', 'morning,', 'dear.'], a: 'Good morning, ma\'am.', h: 'Good morning, dear.' },

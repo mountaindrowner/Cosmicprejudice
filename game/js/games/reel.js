@@ -5,7 +5,7 @@ GAMES.reel = onWin => {
   // H: he has her by the hand, and it is not to be let go for ten beats.
   // L, R: a step that side. T: turn, either side will do. o: the boards have opened on the other side (step on the good one). A dash waits a beat.
   const FIG = [
-    { say: ['The Northern Reel', 'TAP that side when a slipper reaches its ring.'], s: 'L-R-L-R-L-R-T---L-L-R-R-T---' },
+    { say: ['The Northern Reel', 'TAP that side when the two rings meet.'], s: 'L-R-L-R-L-R-T---L-L-R-R-T---' },
     { say: ['Down the middle', 'There are holes in the floor. Tap the slipper, not the hole.'], s: 'L-Ro-L-Lo-R-Ro-T---LR-RL-Lo-Ro-T---' },
     { say: ['The great glass', 'The glass tells lies. Follow the slippers on the FLOOR.'], s: 'R-L-Ro-R-LR-L-T---RL-R-Lo-LR-T---', lie: true },
     { say: ['A narrow black interval', 'When he takes your hand, HOLD, and do not let go.'], s: 'L-R-L-H-----------R-L-', lie: true, dark: true },
@@ -16,16 +16,18 @@ GAMES.reel = onWin => {
   { let b = 8; FIG.forEach((f, i) => { f.b0 = b - 6; for (let k = 0; k < f.s.length; k++) { const c = f.s[k]; if (c === 'o') continue; if (c !== '-') notes.push({ b, c, o: f.s[k + 1] === 'o', f: i, done: 0 }); b++; } f.b1 = b; b += 5; }); end = b; }
   let s = 0, hits = 0, streak = 0, best = 0, el = { x: 108, tx: 0, hop: 0, spin: 0, sad: 0 }, fig = 0, glare = 0, stumble = 0, hitTurn = 0, flashL = 0, flashR = 0, vol = 1;
   const DANCERS = [['gent1', 'lady1'], ['bingley', 'jane'], ['gent2b', 'lady3'], ['officer', 'lydia']].map(p => p.map(i => Guests.ids.includes(i) ? i : 'gent1'));
-  const GILT = 'sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.12)', NEAR = .22; // how near the beat will do
+  const GILT = 'sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.12)', EARLY = .34, LATE = .27; // how near the beat will do
+  let skew = 0, cue = -1; // how late this player's taps reach us (some telephones are slow to answer), and is allowed for
+  const off = n => at(n) + skew, near = n => off(n) < EARLY && off(n) > -LATE;
   const beat = () => s / B, at = n => n.b * B - s; // seconds until it is wanted
   const cfg = {
     id: 'reel', title: 'The Northern Reel', music: 'cards', amb: 'murmur', pauseAt: [W - 16, 4],
     how: { goal: 'Dance with Mr. Darcy, in time to the music.', rows: [
-      [(x, y, t) => { const k = (t % 1.7) / 1.3, on = k > .82; ctx.save(); ctx.strokeStyle = on ? '#ffd86a' : '#f4ead0'; ctx.lineWidth = on ? 2.6 : 1.5; ctx.beginPath(); ctx.ellipse(x - 4, y + 9, 18, 10, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); if (k < 1.1) img('rl_shoe', x - 19, y - 26 + Math.min(1, k) * 20, { w: 30, h: 27 }); glove(x + 7, y + (on ? 5 : 11), 1, on ? .8 : 0); }, 'TAP that side of the screen when a slipper reaches its RING.'],
+      [(x, y, t) => { const k = (t % 1.7) / 1.3, on = k > .82; ctx.save(); ctx.strokeStyle = on ? '#ffd86a' : '#f4ead0'; ctx.lineWidth = on ? 2.6 : 1.5; ctx.beginPath(); ctx.ellipse(x - 4, y + 9, 18, 10, 0, 0, Math.PI * 2); ctx.stroke(); if (k < 1) { ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x - 4, y + 9, 18 + (1 - k) * 14, 10 + (1 - k) * 8, 0, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); if (k < 1.1) img('rl_shoe', x - 19, y - 26 + Math.min(1, k) * 20, { w: 30, h: 27 }); glove(x + 7, y + (on ? 5 : 11), 1, on ? .8 : 0); }, 'TAP that side when the two RINGS meet round the slipper.'],
       [(x, y, t) => { for (const s of [-1, 1]) { ctx.save(); ctx.filter = GILT; img('rl_shoe', x + s * 12 - 12, y - 11 + Math.sin(t * 4) * 1.5, { w: 24, h: 22, flip: s > 0 }); ctx.restore(); } }, 'GOLD slippers are a turn. Tap EITHER side.'],
       [(x, y, t) => img('rl_hands', x - 25, y - 14 + Math.sin(t * 2), { s: .39 }), 'When he takes your hand, HOLD your finger down.'],
     ] },
-    hint: 'TAP as the slipper lands in the ring, not before. The ring turns GOLD at the right moment.',
+    hint: 'Watch the RINGS, not the slipper. TAP when the big ring closes on the small one.',
     winText: 'They went down the dance and came up it again, and it was said to have been the best Reel of the winter. There were four couples still standing.', composureFail: 'Elizabeth went down the middle, a good deal further than the figure required. Mr. Darcy drew her up by the wrist.',
     score: { hi: true, marks: [Math.round(notes.length * .78), Math.round(notes.length * .97)], how: 'keep in step from beginning to end.', get: () => ({ v: hits, text: `${hits} steps of ${notes.length} in time, ${best} running` }) },
     near: () => `They had got as far as \u201c${FIG[fig].say[0]}\u201d.`,
@@ -37,8 +39,9 @@ GAMES.reel = onWin => {
       flashL = Math.max(0, flashL - dt * 4); flashR = Math.max(0, flashR - dt * 4); el.hop = Math.max(0, el.hop - dt * 4.5); el.spin = Math.max(0, el.spin - dt * 1.7); stumble = Math.max(0, stumble - dt * 2); el.x = lerp(el.x, 108 + el.tx * 13, Math.min(1, dt * 14));
       if (Math.floor(b) !== Math.floor((s - dt) / B) && inDark && Math.floor(b) % 2 === 0) AU.sfx('stamp', .3, 1.3); // the feet of the other gentlemen
       const taps = []; if (tapped()) taps.push(inp.x < W / 2 ? 'L' : 'R'); for (const q of inp.pts) if (q.tap && !(tapped() && Math.abs(q.x - inp.x) < 1)) taps.push(q.x < W / 2 ? 'L' : 'R'); if (inp.hit.ArrowLeft) taps.push('L'); if (inp.hit.ArrowRight) taps.push('R');
+      { const i = notes.findIndex(n => n.b > b - .06); if (i > cue && fig === 0 && notes[i].b <= b + .06) { cue = i; AU.sfx('stamp', .16, notes[i].c === 'T' ? 1.7 : 1.35); } } // the first figure is counted aloud, softly
       const h = notes.find(n => n.c === 'H'); if (h && !h.done) hold(G, h, dt); if (!grip || !grip.on) for (const c of taps) step(G, c);
-      for (const n of notes) if (!n.done && n.c !== 'H' && at(n) < -NEAR) { n.done = -1; miss(G, n, 'Too late.'); }
+      for (const n of notes) if (!n.done && n.c !== 'H' && off(n) < -LATE) { n.done = -1; miss(G, n, 'Too late.'); }
       if (b > end - 3) G.win();
     },
     draw(G) {
@@ -61,6 +64,7 @@ GAMES.reel = onWin => {
         if (n.c === 'H') { if (!grip || !grip.on) { const y = lerp(TOP, HIT - 34, clamp(k, 0, 1)), z = lerp(.3, .8, clamp(k, 0, 1)); img('rl_hands', W / 2 - 64 * z, y - 36 * z, { s: z, a: fade }); if (k > .55) txt('Get ready to HOLD', W / 2, y + 36 * z + 14, { align: 'center', size: 15, color: '#ffd27a', halo: true }); } continue; }
         if (n.c === 'T') { draw('L', true); draw('R', true); } else { if (n.o) hole(n.c === 'L' ? 'R' : 'L'); draw(n.c); }
       }
+      if (G.state === 'play') for (const c of ['L', 'R']) { const n = notes.find(n => !n.done && (n.c === c || n.c === 'T') && at(n) > -.05); if (!n || at(n) > .95) continue; const k = clamp(at(n) / .95, 0, 1), x = X[c][1], ready = at(n) < .16; ctx.save(); ctx.strokeStyle = ready || n.c === 'T' ? '#ffd86a' : '#fff8e4'; ctx.globalAlpha = (1 - k) * .9 + .1; ctx.lineWidth = ready ? 3 : 1.6; ctx.beginPath(); ctx.ellipse(x, HIT, 23 + k * 34, 13 + k * 19, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); if (ready && fig === 0) txt('Now', x, HIT + 27, { align: 'center', size: 14, italic: true, color: '#ffd86a', halo: true }); }
       if (glare > .02) { rect(0, 210, W, H - 210, '#05060a', glare * .5); rect(0, 0, W, 44, '#05060a', glare * .5); }
       // Mr. Darcy and Miss Bennet; while he has her hand they are nearer than this
       if (!(grip && grip.on))
@@ -82,10 +86,10 @@ GAMES.reel = onWin => {
   };
   function step(G, c) {
     el.hop = 1; el.tx = c === 'L' ? -1 : 1; if (c === 'L') flashL = 1; else flashR = 1;
-    const n = notes.find(n => !n.done && Math.abs(at(n)) < NEAR && (n.c === c || n.c === 'T')) || notes.find(n => !n.done && n.c !== 'H' && Math.abs(at(n)) < NEAR), x = c === 'L' ? X.L[1] : X.R[1];
+    const n = notes.find(n => !n.done && near(n) && (n.c === c || n.c === 'T')) || notes.find(n => !n.done && n.c !== 'H' && off(n) < .2 && off(n) > -LATE), x = c === 'L' ? X.L[1] : X.R[1];
     if (!n) { AU.sfx('stamp', .25, 1.5); return; }
     if (n.c !== c && n.c !== 'T') { n.done = -1; if (n.o) AU.say('c7a_15'); miss(G, n, n.o ? 'Through the floor!' : FIG[n.f].lie ? 'So said the glass.' : 'The other foot.', x); return; }
-    const e = Math.abs(at(n)); n.done = 1; hits++; streak++; best = Math.max(best, streak); G.learned(); G.composure = Math.min(1, G.composure + .025); AU.sfx('stamp', .55, 1.15); AU.sfx('clink', .22, 1 + (streak % 8) * .09);
+    const e = Math.abs(off(n)); skew = clamp(skew - (at(n) + skew) * .12, -.05, .14); n.done = 1; hits++; streak++; best = Math.max(best, streak); G.learned(); G.composure = Math.min(1, G.composure + .025); AU.sfx('stamp', .55, 1.15); AU.sfx('clink', .22, 1 + (streak % 8) * .09);
     if (n.c === 'T') { hitTurn = 1; el.spin = 1; el.tx = 0; cheer(pick(['Handsomely turned!', 'How well they go!', 'A great deal of dancing!']), W / 2, 262, Math.min(8, streak)); burst(108, 320, 14, '#ffd880'); }
     else { burst(x, HIT, 5, '#fff4d8'); if (e < .09 && streak % 4 === 0) pop('Just so!', x, HIT - 20, GOLD); }
   }

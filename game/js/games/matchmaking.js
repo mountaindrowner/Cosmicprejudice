@@ -57,11 +57,11 @@ GAMES.matchmaking = onWin => {
     chain = chainT > 0 ? chain + 1 : 1; chainT = 1.2; G.learned(); best = Math.max(best, t);
     for (let i = 0; i < 5 + t * 2; i++) hearts.push({ x: x + rnd(-10, 10), y: y + rnd(-8, 8), vx: rnd(-26, 26), vy: rnd(-60, -24), s: rnd(.7, 1.3), t: 0 });
     AU.sfx('clink', .4, 1.3 - t * .08); cheer(`${title(c)}, ${TIERS[t].inc}`, x, y - 10, t - 1 + chain - 1);
-    if (chain === 2) grand('One wedding makes another.'); if (chain === 3) { grand('Three! Mrs. Long will be ill.'); AU.sfx('laugh', .4, 1.1); } if (chain > 3) { grand('Four! It is hardly decent.'); shake(.6, .2); }
+    if (chain === 2) grand('One wedding makes another.'); if (chain === 3) { grand('Three! Mrs. Long will be ill.'); AU.sfx('laugh', .28, 1.1); } if (chain > 3) { grand('Four! It is hardly decent.'); shake(.6, .2); }
     if (t === 1 && !said[1]) { said[1] = 1; say('A lady and a gentleman of the same fortune, Lizzy. It is only arithmetic.'); }
     if (t === 3 && sex === 'm' && !said[3]) { said[3] = 1; say('A squire! A thousand a year, and his own hounds.'); }
     if (t === 4 && !said[4]) { said[4] = 1; say('Two thousand five hundred! I shall go distracted.'); }
-    if (t === 5 && !made) { made = true; madeAt = drops; AU.sfx('laugh', .6); say('Mr. Bingley! Five thousand a year. What a fine thing for our girls!'); G.after(2.2, () => G.win()); }
+    if (t === 5 && !made) { made = true; madeAt = drops; AU.sfx('laugh', .38); say('Mr. Bingley! Five thousand a year. What a fine thing for our girls!'); G.after(2.2, () => G.win()); }
     if (t === 6) { best = 6; say('Mr. Darcy! Ten thousand a year! ... But he is so very proud.'); shake(1, .4); G.after(3, () => G.win('Mr. Darcy did not dance at all, and was admired for quite half the evening.')); }
   }
 

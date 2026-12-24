@@ -9,7 +9,7 @@ GAMES.sash = onWin => {
   const lv = [0, 0];                                 // how high each side stands
   let phase = 'catch', cam = 0, hold = 0, turn = 0, gave = false, rest = 0, px = 0, py = 0;
   let side = -1, got = [0, 0], last = -1, chain = 0, jam = 0, jamFor = [0, 0], jammed = [false, false], why = '', rise = 0, done = 0, fin = 0, note = null, vh = null;
-  let roots = [], due = [44, 92], reach = [0, 0], swat = [0, 0], freed = false, bits = [], puff = 0, windAt = [40, 90], creak = 0;
+  let roots = [], due = [44, 92], reach = [0, 0], swat = [0, 0], freed = false, bits = [], puff = 0, windAt = [40, 90], creak = 0, sank = 0;
   const A = () => (lv[0] + lv[1]) / 2, at = x => Math.round(lerp(lv[0], lv[1], clamp((x - SX) / (SW - 1), 0, 1)));
   const say = (s, sec = 2.4) => { note = { s, t: sec }; };
   const lead = () => 13 + Math.min(chain, 6) * 2.5;  // how far one side may go before the other; more, once she has the way of it
@@ -24,6 +24,7 @@ GAMES.sash = onWin => {
     got[k] += to - lv[k]; lv[k] = to;
     if (got[k] >= 7 && !jammed[k] && last !== k) {   // a good heave, and on the other side from the last
       last = k; chain++; AU.sfx('sash', .38, .86 + Math.min(chain, 8) * .05); AU.sfx('clink', .16, .7 + Math.min(chain, 8) * .07);
+      if (A() > 6) { const was = rise; rise = Math.max(0, rise - .011); sank = Math.min(1, sank + (was - rise) * 80); } // a little air, and the lawn thinks better of it
     }
     if (d > 0 && to < MAX && (to >= cap || got[k] >= GRIP)) { // it is too crooked to go further, or she has come to the end of her reach
       jam = .16; why = to >= cap ? 'side' : 'grip'; jamFor[k] += dt;
@@ -41,7 +42,7 @@ GAMES.sash = onWin => {
 
   const cfg = {
     id: 'sash', title: 'The Sash', music: 'moon', amb: 'wind',
-    how: { goal: 'Mr. Darcy cannot take his hands from the glass. Open the window.', rows: [
+    how: { goal: 'The lawn is rising, and Mr. Darcy is holding it off. Let in the air, and it will sink.', rows: [
       [(x, y, t) => { const im = IMG.sash_lever, n = Math.min(10, Math.floor((t * 7) % 16)); img('sash_plate', x - 22, y - 16, { s: .7 }); if (im) ctx.drawImage(im, n % 5 * 172, Math.floor(n / 5) * 172, 172, 172, x - 60, y - 56, 120, 120); const a = -1.2 + n * .09; glove(x + Math.cos(a) * 20 - 2, y + Math.sin(a) * 18, 1, .5); }, 'TURN the brass catch with your finger.'],
       [(x, y, t) => { const k = Math.floor(t / .8) % 2, u = (t % .8) / .8, L = k ? 6 : u * 12, R = k ? u * 12 : 6; img('sash_handle', x - 25, y - 2 - L, { s: .5 }); img('sash_handle', x, y - 2 - R, { s: .5 }); glove(x + (k ? 13 : -12), y + 12 - (k ? R : L) * 1.4, 1, 1 - u); }, 'Push UP on the LEFT, then the RIGHT, by turns.'],
       [(x, y, t) => { img('sash_root', x - 38, y - 18, { s: .8 }); tapping(x + 2, y + 6, t); }, 'If the lawn comes in, TAP it until it goes.'],
@@ -55,7 +56,7 @@ GAMES.sash = onWin => {
     init(G) { G0 = G; G.dbg = () => ({ phase, turn, lift: A(), L: lv[0], R: lv[1], next: lv[0] <= lv[1] ? 0 : 1, lead: lead(), chain, roots: roots.filter(r => !r.gone && r.up > .6).map(r => ({ side: r.side, ...rootAt(r) })) }); },
     update(G, dt) {
       for (const k of [0, 1]) { swat[k] = Math.max(0, swat[k] - dt); const away = roots.some(r => r.side === k && !r.gone); reach[k] = clamp(reach[k] + (phase === 'lift' && !away ? dt : -dt) * 4, 0, 1); }
-      jam = Math.max(0, jam - dt); if (note && (note.t -= dt) <= 0) note = null;
+      jam = Math.max(0, jam - dt); sank = Math.max(0, sank - dt * 1.6); if (note && (note.t -= dt) <= 0) note = null;
       if (phase === 'open') { finale(G, dt); return; }
       rise = Math.min(1, rise + dt / (rise < .55 ? 62 : 112) / G.kind); // the nearer it comes, the more it takes its time: a slow hand still gets there
       if (!vh && G.t > 3.4) vh = AU.say('c4b_20');
@@ -149,7 +150,7 @@ GAMES.sash = onWin => {
     img('sash_darcy', D + 52, breath, { sx: fr * 164, sy: 0, sw: 164, sh: 384, w: 164, h: 384 });
     if (G.state !== 'intro' && G.state !== 'lose') for (const k of [0, 1]) {
       const holds = inp.pts.some(q => q.side === k), s = swat[k] > 0 ? Math.sin(swat[k] / .26 * Math.PI) : 0, w = Math.max(ease(reach[k]), s), pull = holds ? 1 : 0; if (w <= 0) continue;
-      const r = roots.find(q => q.side === k), y = s > 0 && r ? rootAt(r).y + 18 - s * 26 : 347 - at(HX[k]) - pull + (1 - w) * 130; img('sash_eliz', HX[k] - 30 + jx, Math.round(y), { flip: k === 1 });
+      const r = roots.find(q => q.side === k), y = s > 0 && r ? rootAt(r).y + 18 - s * 26 : 347 - at(HX[k]) - pull + (1 - w) * 130; img('sash_eliz', HX[k] - 30 + jx, Math.round(y), { flip: k === 0 }); // thumbs to the middle
     }
   }
   function close(t) {
@@ -163,9 +164,10 @@ GAMES.sash = onWin => {
   }
   function words(G, e) {
     const b = W / 2 - 6, low = lv[0] <= lv[1] ? 0 : 1, live = roots.filter(r => !r.gone && r.up > .6);
-    if (vh && !vh.done()) tag('\u201cPray make haste.\u201d', W / 2 + 26, 22, { size: 12 });
-    else if (note) even(note.s, 132, { size: 11.5, italic: true }).forEach((l, i) => tag(l, W / 2 + 34, 20 + i * 15.5, { size: 11.5 }));
-    else if (rise > .62 && phase !== 'open') { tag('Miss Bingley, from the sofa:', W / 2 + 30, 18, { size: 10 }); tag('\u201cIs somebody letting in a draught?\u201d', W / 2 + 30, 32.5, { size: 10.5 }); }
+    if (phase !== 'open') meter(W - 92, 12, 84, rise, sank > .1 ? 'The lawn sinks' : 'The lawn', { color: rise > .75 ? '#c0503c' : '#7d9a6a', labelColor: sank > .1 ? '#c8e0a8' : '#e0d2b4', back: true });
+    if (vh && !vh.done()) tag('\u201cPray make haste.\u201d', W / 2 + 26, 44, { size: 12 });
+    else if (note) even(note.s, 132, { size: 11.5, italic: true }).forEach((l, i) => tag(l, W / 2 + 34, 44 + i * 15.5, { size: 11.5 }));
+    else if (rise > .62 && phase !== 'open') { tag('Miss Bingley, from the sofa:', W / 2 + 30, 42, { size: 10 }); tag('\u201cIs somebody letting in a draught?\u201d', W / 2 + 30, 56.5, { size: 10.5 }); }
     if (phase === 'open') return;
     if (phase === 'catch') { if (e > .9) { tag('TURN the catch', b, 330, { size: 14 }); if (turn < 14) coach('drag', PIV.x + 32, PIV.y - 66, PIV.x + 76, PIV.y - 20); } return; }
     if (e > .1) return;

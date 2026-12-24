@@ -1,0 +1,22 @@
+{
+ "style_image": "game/assets/img/so_fish2.png",
+ "prefix": "finely detailed pixel art, rich texture and shading, seen from directly above, isolated single object, whole object visible with margin all round, Regency England 1810s:",
+ "items": [
+  {
+   "id": "sp_sole",
+   "w": 192,
+   "h": 112,
+   "seed": 7,
+   "nobg": true,
+   "desc": "a flat fish, a large sole, lying on an oval silver platter seen from directly above, broad oval leaf-shaped body, small head to the left with both eyes on the same side, short tail to the right, a frill of fine fins all round the edge, lemon slices and parsley round it, the dark skin taken off so that flaky white cooked flesh is exposed along the whole body, one dark seam along the middle from head to tail"
+  },
+  {
+   "id": "sp_solesk",
+   "w": 192,
+   "h": 112,
+   "seed": 7,
+   "nobg": true,
+   "desc": "a flat fish, a large sole, lying on an oval silver platter seen from directly above, broad oval leaf-shaped body, small head to the left with both eyes on the same side, short tail to the right, a frill of fine fins all round the edge, lemon slices and parsley round it, whole, with its mottled brown speckled skin still on"
+  }
+ ]
+}

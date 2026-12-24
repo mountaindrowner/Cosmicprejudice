@@ -1,5 +1,5 @@
 // Bonus: A Little Soup, a Little Fish. Her ladyship's dinner, exactly as Mr. Collins dictates: three soups, two fish, and a small dish of something raw.
-// Stir round and round; put in what he calls for; stop when her ladyship speaks. Then draw the backbones, pick out the small ones, and serve what is left.
+// Stir round and round; put in what he calls for; stop when her ladyship speaks. Then take the skins off the fish, draw the backbones, pick out the small ones, and serve what is left.
 'use strict';
 GAMES.soup = onWin => {
   const C = { x: W / 2, y: 184 }, R = 38;                              // the middle of the tureen, and how far the soup goes
@@ -9,21 +9,21 @@ GAMES.soup = onWin => {
     { pic: 'pea', name: 'The second soup', turns: 3.8, line: 'g_soup_two', at: [[.22, 'add', ['lemon'], 'g_so_lemon'], [.5, 'hush', 'g_lc_hush'], [.75, 'add', ['salt'], 'g_so_salt']] },
     { pic: 'turtle', name: 'The third soup', turns: 4.4, line: 'g_soup_three', at: [[.2, 'add', ['carrot', 'onion', 'pepper'], 'g_so_three'], [.45, 'turn', 'g_lc_other'], [.66, 'eye', 'g_lc_eye'], [.82, 'hush', 'g_lc_hush2']] }];
   const FISH = [
-    { pic: 'so_fish1', name: 'The first fish', x: 33, y: 134, spine: 'so_spine1', head: 66, tail: 160, sy: 184, line: 'g_soup_fish', from: 1, n: 5, bw: 104 },
-    { pic: 'so_fish2', name: 'The second fish', x: 20, y: 134, spine: 'so_spine2', head: 72, tail: 164, sy: 186, line: 'g_soup_fish2', from: -1, n: 7, bw: 104, lively: true }];
+    { pic: 'so_fish1', skin: 'so_skin1', name: 'The first fish', x: 20, y: 134, spine: 'so_spine1', head: 66, tail: 174, sy: 182, line: 'g_soup_fish', from: 1, n: 5, bw: 112 },
+    { pic: 'so_fish2', skin: 'so_skin2', name: 'The second fish', x: 20, y: 134, spine: 'so_spine2', head: 70, tail: 164, sy: 184, line: 'g_soup_fish2', from: -1, n: 7, bw: 104, lively: true }];
   const JARS = ['salt', 'lemon', 'parsley', 'onion', 'carrot', 'pepper'], jar = i => ({ x: 4 + i * 34.9, y: 262, w: 33, h: 46 });
   const DISH = { x: W / 2, y: 192, r: 34 }, COURSES = SOUPS.length + FISH.length + 1;
   const words = id => ((DATA.script.game_lines || {})[id] || ['', ''])[1];
   let step = 0, T = 0, said = null, scolds = 0, run = 0, over = 0;
   let stir = 0, ang = null, swirl = 0, dir = 1, done = 0, want = [], wantAll = [], ask = 0, hush = 0, fidget = 0, wrongWay = 0, eyeT = -1, floats = [], drops = [], her = '', herT = 0, lad = [C.x + 14, C.y - 6], nag = 0;
-  let pull = 0, pulling = false, drawn = false, away = 0, small = [], bits = [], held = null, covered = 0;
+  let peel = 0, bare = false, off = 0, pull = 0, pulling = false, drawn = false, away = 0, small = [], bits = [], held = null, covered = 0;
   const soup = () => SOUPS[step], fish = () => FISH[step - SOUPS.length];
   function collins(id) { said = words(id); AU.say(id); }
   function lady(id) { her = words(id); herT = (DATA.vo[id] || { d: 3 }).d + .5; AU.say(id); return herT; }
   function begin() {
-    T = 0; stir = 0; ang = null; swirl = 0; dir = 1; done = 0; want = []; hush = 0; floats = []; eyeT = -1; pull = 0; pulling = drawn = false; away = 0; small = [];
+    T = 0; stir = 0; ang = null; swirl = 0; dir = 1; done = 0; want = []; hush = 0; floats = []; eyeT = -1; peel = 0; bare = false; off = 0; pull = 0; pulling = drawn = false; away = 0; small = [];
     if (step < SOUPS.length) collins(soup().line);
-    else if (fish()) collins(fish().line);
+    else if (fish()) said = fish().lively ? 'The second fish is not at all like the first. Take off the skin, from the TAIL.' : 'First, her ladyship will have the SKIN off. Begin at the head.';
     else { collins('g_soup_raw'); bits = Array.from({ length: 6 }, (_, i) => ({ k: i, x: [32, 184, 28, 188, 70, 148][i], y: [118, 124, 256, 250, 284, 288][i], on: false, ph: rnd(0, 6), a: rnd(0, 6) })); }
   }
   function next(G) {
@@ -61,7 +61,7 @@ GAMES.soup = onWin => {
     composureBar: false, pauseAt: [W - 15, 3],
     score: { hi: false, marks: [150, 100], how: 'do exactly as Mr. Collins says, and at once.',
       get: G => ({ v: Math.round(G.t + scolds * 6), text: `Six courses in ${Math.round(G.t)} seconds, ${scolds ? `scolded ${scolds === 1 ? 'once' : scolds + ' times'}` : 'never scolded'}` }) },
-    init(G) { G.dbg = s => { if (s !== undefined) { step = s; over = 0; begin(); } return { step, soups: SOUPS.length, C, stir, dir, hush, want, over, scolds, jars: JARS.map((n, i) => ({ n, x: jar(i).x + 16, y: jar(i).y + 18 })), fish: fish() || null, pull, drawn, small, bits: bits.map(b => ({ x: b.x, y: b.y, on: b.on })), DISH, covered, COVER: [COVER.x + COVER.w / 2, COVER.y + COVER.h / 2] }; }; },
+    init(G) { G.dbg = s => { if (s !== undefined) { step = s; over = 0; begin(); } return { step, soups: SOUPS.length, C, stir, dir, hush, want, over, scolds, jars: JARS.map((n, i) => ({ n, x: jar(i).x + 16, y: jar(i).y + 18 })), fish: fish() || null, peel, bare, pull, drawn, small, bits: bits.map(b => ({ x: b.x, y: b.y, on: b.on })), DISH, covered, COVER: [COVER.x + COVER.w / 2, COVER.y + COVER.h / 2] }; }; },
     start() { begin(); },
     update(G, dt) {
       T += dt; herT = Math.max(0, herT - dt); nag = Math.max(0, nag - dt); drops.forEach(d => { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 240 * dt; }); drops = drops.filter(d => d.t < .5);
@@ -100,7 +100,12 @@ GAMES.soup = onWin => {
         if (stir >= 1 && done >= s.at.length && hush <= 0) next(G);
       } else if (fish()) {
         const f = fish(), from = f.from > 0 ? f.head : f.tail, len = f.tail - f.head;
-        if (!drawn) {
+        if (bare) off += dt;
+        if (!bare) {                                                    // the skin first: a corner of it, and then all of it
+          const at = from + peel * len * f.from; if (tapped() && Math.abs(inp.y - f.sy) < 34 && Math.abs(inp.x - at) < 36) pulling = true; if (!inp.down) pulling = false;
+          if (pulling) { const q = clamp((inp.x - from) * f.from / len, 0, 1); if (q > peel) { if (Math.floor(q * 9) > Math.floor(peel * 9)) AU.sfx('peel', .7, .9 + q * .3); peel = Math.min(q, peel + dt * 1.5); } }
+          if (peel >= .97) { peel = 1; bare = true; off = 0; pulling = false; G.learned(); AU.sfx('squelch', .4, 1.2); cheer('Off it comes!', W / 2, f.sy - 6, run++); collins(f.line); }
+        } else if (!drawn) {
           if (tapped() && Math.abs(inp.y - f.sy) < 26 && Math.abs(inp.x - from - (pull * len) * f.from) < 34) pulling = true; if (!inp.down) pulling = false;
           if (pulling) {
             if (Math.abs(inp.y - f.sy) > 42) { pulling = false; pop('Gently. Along the middle.', W / 2, 262, '#ffb09a'); }
@@ -159,8 +164,22 @@ GAMES.soup = onWin => {
         }
       } else if (fish()) {
         const f = fish(), im = IMG[f.pic], len = f.tail - f.head; shade(f.x + im.width / 2, f.y + im.height / 2, im.width / 2, im.height / 2 - 2); img(f.pic, f.x, f.y);
+        if (!bare || off < .7) {                                        // the skin, and as much of it as is turned back
+          const sk = IMG[f.skin], F = f.from, xe = (F > 0 ? f.head - 8 : f.tail + 6) + peel * (len + 14) * F, go = bare ? ease(clamp(off / .7, 0, 1)) : 0;
+          if (sk) {
+            if (!bare) { ctx.save(); ctx.beginPath(); if (F > 0) ctx.rect(xe, f.y, W, im.height); else ctx.rect(0, f.y, xe, im.height); ctx.clip(); img(f.skin, f.x, f.y); ctx.restore(); }
+            if (peel > .015) {                                          // turned over upon itself, so that it is the pale side that shows
+              const w = Math.min(peel * len, 40), c = .55, sx = F > 0 ? xe - w - f.x : xe - f.x; ctx.save(); ctx.globalAlpha = 1 - go; ctx.translate(xe + go * F * 60, go * 46); ctx.rotate(go * F * .5); ctx.scale(-c, 1);
+              ctx.save(); ctx.globalAlpha *= .4; ctx.filter = 'brightness(0)'; ctx.drawImage(sk, sx, 0, w, sk.height, (F > 0 ? -w : 0) - 5 * F, f.y + 4, w, sk.height); ctx.restore();
+              ctx.filter = f.lively ? 'saturate(.35) brightness(1.75) contrast(.8)' : 'saturate(.3) brightness(1.35) contrast(.75)'; ctx.drawImage(sk, sx, 0, w, sk.height, F > 0 ? -w : 0, f.y, w, sk.height); ctx.restore();
+              if (!bare) { const g = ctx.createLinearGradient(xe - 4, 0, xe + 4, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.5, 'rgba(255,250,235,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.beginPath(); ctx.rect(xe - 4, f.sy - 24, 8, 48); ctx.clip(); ctx.fillStyle = g; ctx.fillRect(xe - 1.5, f.sy - 20 * (1 - Math.abs(peel - .35) * .9), 3, 40 * (1 - Math.abs(peel - .35) * .9)); ctx.restore(); }
+            }
+          }
+        }
         const sp = IMG[f.spine], k = f.bw / sp.width, sh = sp.height * k;
-        if (!drawn) {
+        if (!bare) {
+          if (play && !over) { const x0 = f.from > 0 ? f.head : f.tail, hx = x0 + peel * len * f.from, q = .5 + .5 * Math.sin(t * 6); ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1.5; ctx.globalAlpha = .5 + .5 * q; ctx.beginPath(); ctx.arc(hx, f.sy, 9 + q * 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); tag(f.from > 0 ? 'DRAG the skin off, head to tail' : 'DRAG the skin off, tail to head', W / 2, 116, { size: 13, color: '#ffe0a0' }); if (peel < .1) coach('drag', x0, f.sy, x0 + len * f.from, f.sy); }
+        } else if (!drawn) {
           // the backbone comes up out of the fish behind your finger; the rest of it is still a line in the flesh
           const x0 = f.from > 0 ? f.head : f.tail, xe = x0 + pull * len * f.from;
           for (let x = f.head; x < f.tail; x += 5) if ((x - xe) * f.from > 0) { rect(x, f.sy - .5, 3, 1.4, '#fff4d8', .5 + .5 * Math.sin(t * 6 - x * .12 * f.from)); }

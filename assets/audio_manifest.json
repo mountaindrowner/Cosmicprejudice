@@ -226,6 +226,30 @@
   "drawer": {
    "prompt": "a small old wooden desk drawer sliding open smoothly on wooden runners, soft, close, then a gentle stop",
    "seconds": 1.4
+  },
+  "bootstep": {
+   "prompt": "one single slow heavy barefoot step on an old wooden stair at night, a dull thud with a long creak, close, dry, no reverb",
+   "seconds": 1.0
+  },
+  "snore": {
+   "prompt": "one single soft old gentleman snore heard through a bedroom wall, gentle, comic",
+   "seconds": 1.8
+  },
+  "owl": {
+   "prompt": "one single tawny owl hoot, far off outdoors at night, clear",
+   "seconds": 1.8
+  },
+  "dog": {
+   "prompt": "a farm dog barking twice, far away at night",
+   "seconds": 1.4
+  },
+  "hatch": {
+   "prompt": "a small wooden shutter in an old front door sliding open quickly on its runner and stopping with a clack, close",
+   "seconds": 0.8
+  },
+  "peel": {
+   "prompt": "thin skin of a cooked fish being peeled slowly away with a silver knife, soft wet, small, delicate",
+   "seconds": 1.0
   }
  }
 }

@@ -3,20 +3,20 @@
 GAMES.sitting = onWin => {
   const LINES = ['A Very Good Plum Cake.', 'Flour, two pounds, well dried.', 'Currants, one pound, washed.', 'Eight eggs, and beat them.', 'Butter. Do not be sparing.', 'Brandy, and some for the cook.', 'Sugar, three quarters of a pound.'];
   const DOOR = { x: 69, w: 78, y: 215 }, KNOB = { x: 83, y: 142 }, LEN = 95;
-  const OTHER = ['Sir William is snoring.', 'An owl.', 'Maria turns over.', 'The clock on the stairs clears its throat.', 'Somebody\u2019s dog.'];
-  let line = 0, n = 0, speed = 0, v = null, next = 3.2, visits = 0, sus = 0, still = 0, other = null, otherIn = 6, turn = 0, idle = 0, last = false, done = 0, quillT = 0, rel = 0, was = false, extra = 0; let ease = 0; const lim = () => LEN + extra + ease;
+  const OTHER = [['Only Sir William, snoring.', 'snore', .5, 1], ['Only an owl.', 'owl', .5, 1], ['Only Maria, turning over.', 'rustle', .5, 1], ['Only somebody\u2019s dog.', 'dog', .4, 1]]; // each with a sound of its own, and none of them at all like a step
+  let line = 0, n = 0, speed = 0, v = null, next = 3.2, visits = 0, sus = 0, still = 0, other = null, otherIn = 6, turn = 0, idle = 0, last = false, done = 0, quillT = 0, heard = rint(0, 3), steps = 0, rel = 0, was = false, extra = 0; let ease = 0; const lim = () => LEN + extra + ease;
   // it has been well brought up, and has found that asking sometimes answers
   const ASKS = { 3: 'Charlotte? It is only Mama.', 5: 'Might I trouble you for a little sugar?', last: 'There is no hurry, my dear.' };
   const cfg = {
     id: 'sitting', title: 'Sitting Up', music: 'night', amb: 'clock', pauseAt: [W - 16, 4], composureBar: false,
     how: { goal: 'Charlotte is writing out a recipe. Something is trying the doors.', rows: [
       [(x, y, t) => { rect(x - 20, y + 1, 40, 18, '#d9c9a4'); const n = Math.floor((t * 9) % 26); for (let i = 0; i < 2; i++) rect(x - 15, y + 7 + i * 6, clamp(n - i * 14, 0, 12) * 2.4, 1, '#4a3826'); const i = n < 14 ? 0 : 1; img('st_quill', x - 16 + (n - i * 14) * 2.2, y - 24 + i * 6 + Math.sin(t * 20), { s: .6 }); }, 'HOLD your finger down to write. Keep holding to go faster.'],
-      [(x, y, t) => { const im = IMG.st_room, k = im.width / W; ctx.drawImage(im, 78 * k, 186 * k, 60 * k, 53 * k, x - 25, y - 22, 50, 44); rect(x - 25, y + 1, 50, 3.5, '#ffcf7a'); const s = Math.sin(t * 1.3) * 5; for (const o of [-10, 4]) rect(x + s + o, y, 7, 5, '#0a0706'); }, 'If FEET show under the door, LET GO. Keep still until they leave.'],
+      [(x, y, t) => { const im = IMG.st_room, k = im.width / W; ctx.drawImage(im, 78 * k, 186 * k, 60 * k, 53 * k, x - 25, y - 22, 50, 44); rect(x - 25, y + 1, 50, 3.5, '#ffcf7a'); const s = Math.sin(t * 1.3) * 5; for (const o of [-10, 4]) rect(x + s + o, y, 7, 5, '#0a0706'); }, 'STEPS on the stairs? LET GO when FEET show under the door. Wait until they leave.'],
       [(x, y, t) => drawCandle(x, y - 6, true, t), 'Finish before the CANDLE burns out.'],
     ] },
-    hint: 'LET GO as soon as you hear steps, and do not touch the screen until the feet have gone.',
+    hint: 'Owls, dogs and snoring do no harm. STEPS do: let go, and wait until the feet have gone.',
     winText: 'Charlotte waited till it was quiet, and went on with the quantity of sugar. By daylight there was a very good plum cake, on paper.',
-    score: { hi: true, marks: [32, 50], how: 'write until it is at the very door, then start again at once.', get: G => { const s = Math.max(0, Math.round(lim() - G.t)); return { v: s, text: `${s} seconds of candle to spare` }; } },
+    score: { hi: true, marks: [30, 46], how: 'write until it is at the very door, then start again at once.', get: G => { const s = Math.max(0, Math.round(lim() - G.t)); return { v: s, text: `${s} seconds of candle to spare` }; } },
     near: () => `She had got as far as line ${line + 1} of ${LINES.length}.`,
     init(G) { ease = (G.kind - 1) * 60; G.dbg = () => ({ v: v && v.k, vt: v && v.t, line, n, sus, last, left: lim() - G.t, near: v && v.k === 'near' ? v.t / v.dur : 0 }); },
     update(G, dt) {
@@ -27,20 +27,21 @@ GAMES.sitting = onWin => {
       if (was && !hold && v && v.k === 'near') rel = v.t / v.dur; if (hold) rel = 0; was = hold;
       // the visitor
       if (!v) { next -= dt * (hold ? 1 : .55); if (!last && (next <= 0 || line === LINES.length - 1 && n > 8)) { const L = line === LINES.length - 1 && n > 8; last = L; // after the last of them it is quiet, and she goes on with the sugar
-         visits++; other = null; otherIn = Math.max(otherIn, 7); v = { k: 'near', t: 0, dur: L ? 1.5 : lerp(1.5, .85, clamp(visits / 8, 0, 1)) * rnd(.85, 1.2), side: Math.random() < .5 ? -1 : 1, stay: L ? 4.8 : ASKS[visits] ? 3.9 : rnd(1.5, 3.1), last: L, ask: L ? ASKS.last : ASKS[visits] }; AU.sfx('creakstep', .8, rnd(.8, 1)); } }
+         visits++; other = null; otherIn = Math.max(otherIn, 7); v = { k: 'near', t: 0, dur: L ? 1.8 : visits === 1 ? 2.9 : visits === 2 ? 2.2 : lerp(1.9, 1.15, clamp(visits / 8, 0, 1)) * rnd(.85, 1.2), side: Math.random() < .5 ? -1 : 1, stay: L ? 4.8 : ASKS[visits] ? 3.9 : rnd(1.5, 3.1), last: L, ask: L ? ASKS.last : ASKS[visits] }; steps = 0; } }
       else {
         v.t += dt;
+        if (v.k === 'near') { const q = v.t / v.dur * 3; if (q >= steps && steps < 3) { AU.sfx('bootstep', .5 + steps * .22, 1 - steps * .06); shake(.3 + steps * .2, .1); steps++; } } // three steps, each nearer than the last
         if (v.k === 'near' && v.t >= v.dur) { v.k = 'there'; v.t = 0; still = 0; AU.music('none', .3); AU.sfx('deep', .5); if (v.last) AU.sfx('drycrack', .5, .6); if (rel > .62) { extra += 2; cheer('Just in time!', W / 2, 300, 4); pop('Two more seconds of candle', W / 2, 326, GOLD, 1.05); } rel = 0; }
         else if (v.k === 'there') {
           still += dt; if (v.ask && !v.said && v.t > .7) { v.said = v.t; sayLine(v.ask); }
           if (hold) { if (still > .4) { sus += dt * (visits < 3 ? .7 : 1.15) / G.kind; quillT += dt; if (Math.random() < dt * 6) { AU.sfx('knock1', .3, .6); shake(.7, .15); } } }
           else if (inp.tap) sus += .12;
           if (sus >= 1) return G.fail('It heard the pen. It tried the door, found that somebody was sitting up, and came in to keep them company.');
-          if (v.t >= v.stay) { v.k = 'gone'; v.t = 0; AU.sfx('creakstep', .5, .75); AU.music('night', 1); cheer(v.last ? 'It was quiet.' : visits === 3 ? 'It was not her Mama.' : pick(['It has gone down again.', 'Not a page stirred.', 'It was only asking.', 'They might go on.']), W / 2, 84, Math.min(6, visits - 1)); sus = Math.max(0, sus - .3); }
+          if (v.t >= v.stay) { v.k = 'gone'; v.t = 0; AU.sfx('bootstep', .5, .9); G.after(.45, () => AU.sfx('bootstep', .25, .85)); AU.music('night', 1); cheer(v.last ? 'It was quiet.' : visits === 3 ? 'It was not her Mama.' : pick(['It has gone down again.', 'Not a page stirred.', 'It was only asking.', 'They might go on.']), W / 2, 84, Math.min(6, visits - 1)); sus = Math.max(0, sus - .3); }
         } else if (v.k === 'gone' && v.t > .5) { v = null; next = lerp(4.6, 2.6, clamp(visits / 8, 0, 1)) * rnd(.65, 1.3); }
       }
       // what is only the house
-      otherIn -= dt; if (otherIn <= 0 && !v) { otherIn = rnd(6, 10); other = { s: pick(OTHER), t: 0 }; AU.sfx(pick(['hush', 'rustle', 'creakstep']), .35, rnd(1.1, 1.4)); } if (other) { other.t += dt; if (other.t > 1.8) other = null; }
+      otherIn -= dt; if (otherIn <= 0 && !v) { otherIn = rnd(6, 10); const o = OTHER[heard++ % OTHER.length]; other = { s: o[0], t: 0 }; AU.sfx(o[1], o[2], o[3]); } if (other) { other.t += dt; if (other.t > 2.6) other = null; }
       // the pen
       if (hold && !(there && still <= .4)) {
         if (!(v && v.k === 'there')) {
@@ -71,8 +72,8 @@ GAMES.sitting = onWin => {
       if (line < LINES.length) { const f = { size: Math.min(14.5, 14.5 * 184 / measure(LINES[line], { size: 14.5, italic: true })), italic: true }, l = LINES[line], x = W / 2 - measure(l, f) / 2; box(6, 338, W - 12, 38); txt(l, x, 362, { ...f, color: '#a3927a' }); txt(l.slice(0, Math.floor(n)), x, 362, { ...f, color: '#ffe6b0' }); }
       meter(8, 12, 70, left, 'Candle', { back: true, labelColor: '#e0d2b4', size: 9 }); count(`Line ${Math.min(line + 1, LINES.length)} of ${LINES.length}`, 88);
       if (there && (still < 1.6 || inp.down)) alarm(inp.down ? 'LET GO!' : 'Good. Keep still.', 34, inp.down ? {} : { fill: '#3a2a16', color: '#ffe0a0' });
-      else if (v && v.k === 'near') alarm('Steps on the stairs. Get ready to let go.', 34, { fill: '#5a3a10', color: '#ffe8c0' });
-      else if (other) tag(other.s, W / 2, 54, { size: 10, color: '#c8b896', a: clamp(Math.min(other.t * 4, (1.8 - other.t) * 3), 0, 1) });
+      else if (v && v.k === 'near') alarm(visits < 3 ? 'STEPS on the stairs! LET GO at the door.' : 'Steps on the stairs!', 34, { fill: '#5a3a10', color: '#ffe8c0' });
+      else if (other) tag(other.s + (heard < 9 ? ' Keep writing.' : ''), W / 2, 48, { size: 12.5, color: '#cfe0b4', a: clamp(Math.min(other.t * 4, (2.6 - other.t) * 3), 0, 1) });
       if (there && v.said) { const a = clamp(Math.min((v.t - v.said) * 4, (v.stay - v.t) * 3), 0, 1); wrap('\u201c' + v.ask + '\u201d', 170, { size: 13.5, italic: true }).forEach((l, i) => txt(l, DOOR.x + DOOR.w / 2 + Math.sin(t * 2 + i) * .8, 172 + i * 16, { align: 'center', size: 13.5, italic: true, color: '#cfe0d4', halo: true, a })); }
       if (sus > .02) { rect(DOOR.x, 226, DOOR.w, 3, '#000', .6); rect(DOOR.x, 226, DOOR.w * sus, 3, '#d0503c'); }
       if (!v && !done && !inp.down && (G.teach || idle > 1.6)) { coach('tap', W / 2, 296); tag('HOLD to write', W / 2, 332, { size: 13, color: '#ffd27a' }); }

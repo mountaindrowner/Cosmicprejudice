@@ -103,7 +103,7 @@ const BOTS = {
       for (let k = 0; k < 900; k++) { d = await p.dbg(); if (d.step !== s0 || d.over || d.want.length) break; if (d.hush > 0) { if (SLOW && k % 60 < 7) a += .1; else { await sleep(60); continue; } } else a += .16 * (slipUp(.02) ? -d.dir : d.dir); await p.move(...at(a)); await sleep(SLOW ? 30 : 12); } return p.up();
     }
     await think(); const f = d.fish;
-    if (f) { if (d.drawn) { d = await p.dbg(); const b = d.small.find(b => !b.got && !b.dip); return b ? p.tap(b.x, b.y) : sleep(100); } const from = f.from > 0 ? f.head : f.tail, len = (f.tail - f.head) * f.from, pts = []; for (let i = 0; i <= 26; i++) pts.push([from + len * i / 25, f.sy]); return p.drag(pts, SLOW ? 60 : 40); }
+    if (f) { if (d.drawn) { d = await p.dbg(); const b = d.small.find(b => !b.got && !b.dip); return b ? p.tap(b.x, b.y) : sleep(100); } const q = d.bare ? d.pull : d.peel, from = (f.from > 0 ? f.head : f.tail) + (f.tail - f.head) * f.from * q, len = (f.tail - f.head) * f.from * (1 - q), pts = []; for (let i = 0; i <= 26; i++) pts.push([from + len * i / 25, f.sy]); return p.drag(pts, SLOW ? 60 : 40); }
     if (d.covered) return sleep(200); d = await p.dbg(); const b = d.bits.find(b => !b.on); if (!b) return p.tap(...d.COVER);
     const n = d.bits.indexOf(b), to = [108 + Math.cos(n) * 12, 192 + Math.sin(n) * 12]; await p.drag([[b.x, b.y], [(b.x + to[0]) / 2, (b.y + to[1]) / 2], to], 40);
   },

@@ -30,7 +30,7 @@ scenes += ["run_" + n for n in ("eliz", "ground", "sky", "house", "rail", "rail2
 # The Sash (made by make_sash.py)
 scenes += ["sash_" + n for n in ("frame", "upper", "lower", "sky", "elm", "lawn", "darcy", "eliz", "root", "plate", "lever", "keeper", "handle", "close2", "prints", "mist")]
 # the company, at five sizes (made by make_cast.py), and the kitchen, card-table and night-house props (made by make_props.py)
-made = ["cast_%d" % n for n in (36, 44, 52, 62, 80)] + [os.path.basename(f)[:-4] for g in ("so_", "lu_", "mm_", "hs_", "mc_", "tb_", "pr_", "nd_", "rl_", "st_", "gr_", "lm_") for f in sorted(glob.glob(os.path.join(G, "img", g + "*.png")))]
+made = ["cast_%d" % n for n in (36, 44, 52, 62, 80)] + [os.path.basename(f)[:-4] for g in ("so_", "lu_", "mm_", "hs_", "mc_", "mcp_", "tb_", "pr_", "nd_", "rl_", "st_", "gr_", "lm_") for f in sorted(glob.glob(os.path.join(G, "img", g + "*.png")))]
 made = [m for m in made if m not in scenes and os.path.exists(os.path.join(G, "img", m + ".png"))]
 for s in scenes:
     src = os.path.join(A, "art", s + ".png") if s != "longbourn_breakfast" else os.path.join(A, "style_anchor.png")

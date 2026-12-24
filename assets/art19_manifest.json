@@ -1,0 +1,38 @@
+{
+ "style_image": "assets/raw/style_port.png",
+ "prefix": "pixel art bust portrait, head and shoulders, facing slightly left, Regency 1810s, face large and clear,",
+ "items": [
+  {
+   "id": "mcp_squire",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "seed": 21,
+   "desc": "a ruddy country squire of sixty in a green hunting coat, grey hair and grey side-whiskers, hearty smile"
+  },
+  {
+   "id": "mcp_officer",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "seed": 22,
+   "desc": "a dashing young militia lieutenant in a scarlet coat with gold epaulettes, brown hair, sideburns, cheeky grin"
+  },
+  {
+   "id": "mcp_attorney",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "seed": 23,
+   "desc": "a plump middle-aged country attorney with a bald head, brown coat, round spectacles, pleased with himself"
+  },
+  {
+   "id": "mcp_curate",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "seed": 24,
+   "desc": "a meek young apothecary with thin brown hair, black coat and white neckcloth, nervous smile"
+  }
+ ]
+}

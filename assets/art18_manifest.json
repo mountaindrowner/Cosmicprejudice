@@ -1,0 +1,21 @@
+{
+ "style_image": "assets/raw/art/mc_desk.png",
+ "prefix": "finely detailed pixel art, England about 1810, seen exactly straight on, flat, candlelight from the left, dark muted colours,",
+ "items": [
+  {
+   "id": "mc_door",
+   "w": 216,
+   "h": 184,
+   "seed": 11,
+   "desc": "the inside of a heavy old oak front door filling the whole picture, thick vertical planks, black iron strap hinges at the left, large iron bolt at the right edge, and in the middle of the door at eye level one wide horizontal rectangular peephole opening with a black iron frame and a small wooden ledge below it, the opening is pure flat black and empty, no people, no letters"
+  },
+  {
+   "id": "mc_shut",
+   "w": 144,
+   "h": 80,
+   "seed": 12,
+   "nobg": true,
+   "desc": "one single plain wide rectangular oak shutter board, twice as wide as it is high, two horizontal planks with a small round brass knob in the middle and four iron nail heads, isolated, straight on, whole object with a clear margin"
+  }
+ ]
+}
