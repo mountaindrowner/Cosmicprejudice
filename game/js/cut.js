@@ -111,6 +111,9 @@ function Cut(id, onDone, at = {}) {
   function doTouch() { touch.t = 0; const p = props.find(p => p.d === touch.d); if (p) p.t = 0; if (touch.d.push) { cam.d = touch.d; cam.at = touch.d.at; cam.z = touch.d.push; } }
   function updateTouch(dt) {
     const T = touch, d = T.d;
+    if (T.t < 0 && d.wait) { // the thing to do is nothing: it is done when nothing has been done for a little while
+      T.w += dt; T.s = (T.s || 0) + dt; if (tapped() && !inRect(inp.x, inp.y, BTNS) || inp.hit.Space || inp.hit.Enter) { if (T.s > .6) AU.sfx('chairscrape', .3, 1.2); T.s = 0; } if (T.s > d.wait) doTouch(); return;
+    }
     if (T.t < 0) {
       T.w += dt; if (inp.hit.Space || inp.hit.Enter) doTouch(); else if (tapped() && !inRect(inp.x, inp.y, BTNS)) { const q = touchSpot(); if (Math.hypot(inp.x - q.x, inp.y - q.y) < q.r || ++T.miss > 1) doTouch(); else AU.sfx('ui_tap', .3); } // a touch somewhere else twice over will do as well
       else if (AUTO && T.w > 14) doTouch(); // and if nobody touches it, the story does not wait for ever
@@ -237,7 +240,8 @@ function Cut(id, onDone, at = {}) {
   function drawAsk(BY) {
     const T = touch, a = T.t < 0 ? clamp(T.w * 4, 0, 1) : clamp(1 - T.t * 3, 0, 1), f = { size: 19, italic: true }, ls = even(T.d.say, W - 34, f);
     ls.forEach((l, i) => txt(l, W / 2, BY + 52 - (ls.length - 1) * 11 + i * 23, { align: 'center', ...f, color: GOLD, a }));
-    if (T.t >= 0) return; txt('One touch will do', W / 2, H - 17, { align: 'center', size: 11, italic: true, color: DIM, a: a * .9 });
+    if (T.t >= 0) return; if (T.d.wait) { txt('Touch nothing', W / 2, H - 17, { align: 'center', size: 11, italic: true, color: DIM, a: a * .9 }); rect(W / 2 - 40, BY + 70, 80, 1.5, '#3a2e20', a); rect(W / 2 - 40, BY + 70, 80 * clamp((T.s || 0) / T.d.wait, 0, 1), 1.5, GOLD, a); return; }
+    txt('One touch will do', W / 2, H - 17, { align: 'center', size: 11, italic: true, color: DIM, a: a * .9 });
     const q = touchSpot(), k = T.w % 1.3 / 1.3, near = T.miss ? 1.5 : 1;
     for (const o of [0, .5]) { const r = (k + o) % 1; ctx.save(); ctx.globalAlpha = a * (1 - r) * .9; ctx.strokeStyle = '#ffe2a0'; ctx.lineWidth = 1.2 * near; ctx.beginPath(); ctx.arc(q.x, q.y, (6 + r * 20) * near, 0, 7); ctx.stroke(); ctx.restore(); }
     ctx.save(); ctx.globalAlpha = a; const [gx, gy] = T.d.tip || [2, 2]; tapping(q.x + gx, q.y + gy, T.w); ctx.restore();

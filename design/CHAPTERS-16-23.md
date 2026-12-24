@@ -123,33 +123,52 @@ No game. Three small things to touch on the way (ring for Mrs. Collins; take dow
 
 ## For the keepsake drawer
 
-All from pictures paid for long ago and never used.
-XVI a smelling-bottle, put down · XVII the key of the linen-press · XVIII a fan · XIX a feather · XX a visiting-card, not left · XXI a glove, quite dry · XXII a white cup with a sprig of blue
+All from pictures paid for long ago and never used. The drawer now holds thirty things, five to a row.
+XVI a green bottle, put down · XVII a wine-glass, for listening at the floor · XVIII Lydia's fan · XIX a feather · XX no compliments (a card, blank on both sides) · XXI a gate-latch · XXII a wet glove
 
 ## What it will cost
 
 **Voices (ElevenLabs).** 273 story lines and 41 short game lines, one recording to a line: 34,789 characters, **about 17,600 credits** at today's price (speech is still at half price; ElevenLabs' own estimate for the first line is 106 credits for 211 characters). Two new people, with voices ElevenLabs already has: Miss Harrington, and the landlady at Lambton.
 
-**Pictures and sounds (PixelLab).** One generation each. Everything else is cut and joined from what the project has.
+**Pictures and sounds (PixelLab).** The first count was 33. Building everything first with what the project owns has brought it down to **16**:
 
-| For | What | Generations |
+| For | What is still to buy | Generations |
 |---|---|---|
-| XVI | the inn yard; a pail; a puddle; the inn room | 4 |
-| XVII | the linen-press; Mrs. Bennet's room | 2 |
-| XVIII | the front parlour; a bonnet | 2 |
-| XIX | the stubble field; a partridge, wings up and wings down; Mr. Bingley from behind with his gun | 4 |
-| XXI | the lane; the little wooden bridge; two hands on the rail | 3 |
-| XXII | the ball-room at Pemberley; the long windows with the water against them; the lady with the cup; the little boy in the brown coat | 4 |
-| XXIII | Miss Harrington's face, and her three mouths; the gate; the last picture | 6 |
-| Sounds | boiling, a pail, a horse, a gun, wings, a bell, the water at the glass, a violin tuning | 8 |
-| | **Planned** | **33** |
-| | Allowed for second tries, and not to be passed without asking | **50** |
+| XVI | a wooden pail; a horse-trough | 2 |
+| XVIII | a straw bonnet | 1 |
+| XIX | a partridge: wings up, wings down, sitting | 3 |
+| XXII | the long window with the water against it and the lady with the cup beyond; the little boy in the brown coat, in a glass | 2 |
+| XXIII | Miss Harrington's face, and her three mouths; the last picture (Mr. Darcy with his ear to the floor) | 5 |
+| Sounds | a gun; the yard boiling; the water at the glass | 3 |
+| | **Planned** | **16** |
+| | Allowed for second tries, and not to be passed without asking | **25** |
+
+Made for nothing, from what there was:
+
+| Wanted | Made from |
+|---|---|
+| the inn room at Lambton | the little back room at Hunsford, turned about |
+| the inn yard, its puddles, horses and pails | the Meryton street of the other version, the riders of Chapter X, meadow water, a barrel |
+| Mrs. Bennet's room | the chaise picture, turned about and warmed |
+| the linen-press, and the linen | kitchen boards stained oak; the folded silk of Chapter X |
+| the lawn at dusk | Longbourn by day, darkened |
+| the front parlour | Lucas Lodge, turned about and dulled |
+| the stubble field | the hen-yard of Chapter X without the hens |
+| the lane | the grove, in autumn |
+| the little wooden bridge | the last moment of the game before it, kept as a picture |
+| the ball-room at Pemberley, and the company in it | the ball-room of the game, with the same fourteen people standing in it |
+| the long window, before the lady comes | the window of Chapter XII, the night outside it turned to water |
+| the little breakfast-room, late | the Longbourn one, turned about, by candle |
+| the library at Pemberley, the Harringtons' parlour, the shrubbery | pictures bought earlier and never used |
+| the landlady | the housekeeper's face, in a green shawl and brown hair |
+| Mr. Darcy after London | his own face, grey at the temples from Chapter XIX on |
+| the letter read out of doors | the letter of Chapter VI, with summer at the window instead of snow |
 
 Nothing is bought without the number being said first and a yes.
 
 ## Order of work
 
 1. The script. *Done.*
-2. All seven games, built and played with what we have. No spending.
-3. The scenes, the touches, the keepsakes, the end of the book. No spending.
+2. All seven games, built and played with what we have. *Done; nothing spent.*
+3. The scenes, the touches, the keepsakes, the end of the book. *Done; nothing spent.* The game runs from Chapter I to "The End", the new chapters silent and with a few stand-in pictures.
 4. After the yes: the voices, the bought pictures and sounds; then the same sweeps as before.

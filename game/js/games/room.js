@@ -1,0 +1,124 @@
+// Chapter XXII: Room for Two. Everybody is curtseying to the window, and there is less room at every curtsey. Two people who stand up together make some.
+'use strict';
+for (const n of ['ballroom_top', 'mn_arm']) if (!DATA.scenes.includes(n) && !DATA.sprites.includes(n)) DATA.scenes.push(n);
+{ let kept = 0; // how much of what follows had been heard, when the company gave way: nobody has to hear it twice
+GAMES.room = done => {
+  const onWin = () => { kept = 0; done(); };
+  const AX = 72, AY = 124, A0 = .3, A1 = 1.98, LMAX = 198, HAND = 62, CX = 121, CY = 204, NEED = 8;
+  const L = DATA.script.cuts.c22q.flatMap(p => p.lines); // what is said while they stand up: the scene itself
+  // who is in the room: gentlemen and ladies, and the two pairs who have already made up their minds
+  const WHO = [['bingley', 1, 126, 162, 'Mr. Bingley', 'jane'], ['jane', 0, 152, 186, 'Jane', 'bingley'], ['goulding', 1, 94, 226, 'Mr. Bennet', 'lady3'], ['lady3', 0, 64, 222, 'Mrs. Bennet', 'goulding'],
+    ['gent2', 1, 66, 160], ['kitty', 0, 96, 158, 'Kitty'], ['mrslong', 0, 60, 190, 'Mrs. Long'], ['gent1', 1, 90, 190], ['lady1', 0, 150, 222], ['harrington', 1, 182, 216],
+    ['jones', 1, 70, 256], ['lady2', 0, 104, 258], ['gent3', 1, 138, 254], ['hurst', 0, 170, 250]];
+  let P, couples, sel = null, downs = 0, armOn = 0, len = 0, ph = 0, ang = A0, k = 'play', q = [], now = null, heard = 0, from = 0, found = 0, calm = 0, lastTurn = 1, wet = [], endT = 0, idle = 0, slow = 0;
+  const limit = G => Math.round(5 * G.kind), by = id => P.find(p => p.id === id), dir = () => [Math.cos(ang), Math.sin(ang)];
+  const tell = (...ns) => { for (const n of ns) if (n > from) q.push(n); };
+  const under = p => { if (len < 20) return false; const [dx, dy] = dir(), x = p.x - AX, y = p.y - 14 - AY, al = x * dx + y * dy, pe = Math.abs(x * dy - y * dx); return al > 8 && al < len + 3 && pe < 9; };
+  const tip = () => { const [dx, dy] = dir(); return [AX + dx * (len - 14), AY + dy * (len - 14)]; };
+  function giveWay(G, ps, text) { // somebody standing by himself has been seen
+    for (const p of ps) { p.st = 'down'; p.to = null; p.t = 0; } if (sel && ps.includes(sel)) sel = null; downs++; found = 1; AU.sfx('deep', .55, 1.2); AU.sfx('curtsey', .6, .8); shake(1.6, .3); pop(text || (ps[0].m ? 'He gave way.' : 'She gave way.'), clamp(ps[0].x, 50, W - 50), ps[0].y - 46, '#ffb09a', 1.2);
+    if (downs >= limit(G)) { kept = now ? now.n - 1 : heard; G.fail('The company gave way once more, and then there was nowhere left to give way to.'); }
+  }
+  function join(G, a, b) {
+    a.st = b.st = 'pair'; a.t = b.t = 0; const c = { a, b, cx: (a.x + b.x) / 2, cy: Math.max(a.y, b.y), ph: rnd(6), t: 0 }; couples.push(c); const n = couples.length;
+    cheer(n < NEED ? `Room for ${['', '', 'four', 'six', 'eight', 'ten', 'twelve', 'fourteen'][n]}` : '', clamp(c.cx, 50, W - 50), c.cy - 44, n - 2); G.learned();
+    if (a.id === 'bingley' || b.id === 'bingley') { tell(2, 3); armOn = 1; AU.sfx('hush', .6, .6); }
+    if (a.id === 'goulding' || b.id === 'goulding') tell(4, 5, 6, 7, 8);
+    slow = 0; if (n >= NEED) { k = 'end'; endT = 0; sel = null; tell(9); grand('Eight couples', 'and a dance which nobody knows', 96); }
+  }
+  function touch(G) {
+    const [tx, ty] = tip(); if (armOn && len > 60 && Math.hypot(inp.x - tx, inp.y - ty) < 12) { const ps = sel ? [sel] : []; if (ps.length) giveWay(G, ps, 'You have not been introduced.'); else { downs++; found = 1; shake(1.6, .3); AU.sfx('deep', .55, 1.2); pop('You have not been introduced.', W / 2, 150, '#ffb09a', 1.2); if (downs >= limit(G)) { kept = now ? now.n - 1 : heard; G.fail('The company gave way once more, and then there was nowhere left to give way to.'); } } return; }
+    let p = null, best = 19; for (const o of P) if (o.st === 'down' || o.st === 'up') { const d = Math.hypot(inp.x - o.x, inp.y - (o.y - 15)); if (d < best) { best = d; p = o; } } if (!p) return;
+    const first = couples.length < 2, said = (s, o = p) => { pop(s, clamp(o.x, 56, W - 56), o.y - 46, '#ffe0a0', 1.1); AU.sfx('ui_bad', .4); };
+    if (first && p.id !== 'bingley' && p.id !== 'jane') return said('Not before Jane.');
+    if ((p.id === 'goulding' || p.id === 'lady3') && heard < 3 && from < 3) return said(p.m ? 'He is doing nothing.' : 'She is waiting to be asked.');
+    if (p === sel) { p.st = 'down'; sel = null; AU.sfx('curtsey', .4, .9); return; }
+    if (!sel || sel.m === p.m) { if (sel) sel.st = 'down'; sel = p; p.st = 'up'; p.t = 0; AU.sfx('ui_tap', .6); AU.sfx('rustle', .4, 1.2); return; }
+    for (const o of [sel, p]) if (o.wants && o.wants !== (o === sel ? p : sel).id) return said(o.id === 'bingley' ? 'He has asked Jane.' : o.id === 'jane' ? 'Mr. Bingley has asked her.' : o.id === 'goulding' ? 'He has asked Mrs. Bennet.' : 'Mr. Bennet has asked her.', o);
+    sel.st = 'walk'; sel.to = p; p.st = 'up'; p.t = 0; sel = null; AU.sfx('curtsey', .6);
+  }
+  const cfg = {
+    id: 'room', title: 'Room for Two', music: 'tension', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
+    how: { goal: 'Everybody is giving way to the window. Get them to stand up together instead.', rows: [
+      [(x, y, t) => { const u = (t % 2.6) / 2.6; rect(x - 25, y - 22, 50, 44, '#4a3a2a'); Guests.draw('bingley', x - 11, y + 20, { tall: 36, dir: 'E', filter: u < .2 ? 'brightness(.6)' : undefined }); Guests.draw('jane', x + 11, y + 20, { tall: 36, dir: 'W', filter: u < .55 ? 'brightness(.6)' : undefined }); if (u > .1 && u < .3) tapping(x - 9, y + 4, 0.7); if (u > .45 && u < .65) tapping(x + 13, y + 4, 0.7); }, 'TAP a gentleman, then a lady. They STAND UP together.'],
+      [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#26303a'); Guests.draw('gent1', x + 6, y + 21, { tall: 36 }); ctx.save(); ctx.translate(x - 30, y - 26); ctx.rotate(-1.0 + Math.sin(t * 1.6) * .35); const im = IMG.mn_arm; if (im) ctx.drawImage(im, 0, 63, 33, 62, -10, 14, 20, 38); ctx.restore(); }, 'The HAND must not find anybody standing ALONE.'],
+      [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#4a3a2a'); const a = t * 2.4; Guests.draw('goulding', x + Math.cos(a) * 9, y + 19 + Math.sin(a) * 3, { tall: 34, dir: Guests.quarter(-Math.sin(a), Math.cos(a) * .4), walk: t * 1.6 }); Guests.draw('lady3', x - Math.cos(a) * 9, y + 19 - Math.sin(a) * 3, { tall: 34, dir: Guests.quarter(Math.sin(a), -Math.cos(a) * .4), walk: t * 1.6 }); }, 'It passes over those who are DANCING.'],
+    ] },
+    hint: 'Wait till the hand has GONE BY. Then choose two who are NEAR each other.',
+    winText: 'It was generally agreed to have been a very pleasant ball. Mrs. Long had her gown mended at Lambton.',
+    score: { hi: false, marks: [2, 0], how: 'let nobody be found standing alone.', get: () => ({ v: downs, text: downs ? `Eight couples, and the company gave way ${downs === 1 ? 'once' : downs === 2 ? 'twice' : downs + ' times'}` : 'Eight couples, and nobody obliged to give way' }) },
+    near: () => `${['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'][couples.length]} of the eight couples had stood up.`,
+    init(G) {
+      AU.preload(L.map(l => AU.voUrl(l[0]))); from = kept; kept = 0;
+      P = WHO.map(([id, m, x, y, name, wants]) => ({ id, m, x, y, name, wants, st: 'down', t: 9, to: null }));
+      couples = [{ a: { id: 'darcy', x: CX, y: CY, st: 'pair' }, b: { id: 'eliz', x: CX, y: CY, st: 'pair' }, cx: CX, cy: CY, ph: 0, t: 9 }];
+      for (let i = 0; i < 34; i++) wet.push([rnd(0, W), rnd(136, 296), rnd(6)]);
+      G.dbg = () => ({ k, heard, slow, P: P.map(p => [p.id, p.m, Math.round(p.x), Math.round(p.y), p.st, under(p)]), sel: sel && sel.id, ang, len, armOn, n: couples.length, downs, now: now && now.n, q: q.length, tip: tip(), sweep: Math.sin(ph) });
+    },
+    start() { tell(1); },
+    update(G, dt) {
+      // what is being said
+      if (now && (now.t += dt) > now.dur) now = null;
+      if (!now && q.length) { const n = q.shift(), l = L[n - 1], v = AU.say(l[0]); now = { n, who: l[1], text: l[2], id: l[0], t: 0, dur: (v ? v.dur : readFor(l[2])) + .4 }; heard = Math.max(heard, n); if (n === 8) AU.music('assembly', 1.5); }
+      for (const p of P) p.t += dt; for (const c of couples) c.t += dt; found = Math.max(0, found - dt * 1.6); idle += dt;
+      // the arm: in at the window, and to and fro across the room. A company that does nothing gives way of itself
+      const going = k === 'end' && (now && now.n === 9 && now.t > 1.5 || !now && !q.length); if (k === 'end') endT += dt;
+      if (going) { len = Math.max(0, len - dt * 70); if (len <= 0 && !now && !q.length && endT > 2.5) return G.win(); }
+      if (k === 'play' && !P.some(p => p.st === 'walk') && (slow += dt) > (couples.length < 2 ? 21 : 16) * G.kind) { slow = 0; downs++; found = 1; AU.sfx('deep', .5, 1.1); AU.sfx('curtsey', .6, .8); shake(1.2, .3); pop('The company gave way.', W / 2, 150, '#ffb09a', 1.2); if (sel) { sel.st = 'down'; sel = null; } if (downs >= limit(G)) { kept = now ? now.n - 1 : heard; return G.fail('The company gave way once more, and then there was nowhere left to give way to.'); } }
+      if (armOn && !going) {
+        if (k !== 'end' || len >= LMAX) len = Math.min(LMAX, len + dt * 60); const T = (11.5 - Math.min(couples.length, 7) * .55) * G.kind; if (len > 80) ph += dt * Math.PI * 2 / T; ang = A0 + (A1 - A0) * (.5 - .5 * Math.cos(ph));
+        const side = Math.sin(ph) >= 0 ? 1 : -1; if (side !== lastTurn) { lastTurn = side; AU.sfx('hush', .35, .55); }
+        const seen = P.filter(p => (p.st === 'up' || p.st === 'walk') && p.t > .3 && under(p));
+        if (seen.length) { const all = new Set(seen); for (const p of P) if (p.st === 'walk' && (all.has(p) || all.has(p.to))) { all.add(p); all.add(p.to); } for (const p of P) if (p.st === 'up' && P.some(o => o.to === p && all.has(o))) all.add(p); giveWay(G, [...all]); if (G.state !== 'play') return; }
+      }
+      // whoever has been asked for is walked up to
+      for (const p of P) if (p.st === 'walk') { const o = p.to, dx = o.x - (o.x > p.x ? 13 : -13) - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy), v = 64 * dt; p.dx = dx; p.dy = dy; if (d <= v + .5) { p.x += dx; p.y += dy; p.to = null; join(G, p, o); } else { p.x += dx / d * v; p.y += dy / d * v; } }
+      if (k === 'play' && tapped()) { idle = 0; touch(G); }
+    },
+    draw(G) {
+      const T = G.t + (G.state === 'intro' ? G.st : 0), n = couples ? couples.length : 1, R = 34 + n * 15 - Math.min(downs, 6) * 4, end = k === 'end' ? clamp(endT / 3, 0, 1) : 0;
+      img('ballroom_top', 0, 0);
+      softly(AX, 100, 30, 44, '150,200,220', .35 * (1 - end) * (.8 + .2 * Math.sin(T * 2))); // whoever is at the window
+      // the wet, and the dry place in the middle of it, which is as large as the company makes it
+      { const g = ctx.createRadialGradient(CX, CY + 6, R * .55, CX, CY + 6, R + 46); g.addColorStop(0, 'rgba(10,24,32,0)'); g.addColorStop(1, `rgba(10,24,32,${.62 * (1 - end)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        for (const [x, y, o] of wet) { const d = Math.hypot(x - CX, (y - CY - 6) * 1.3); if (d < R + 6) continue; const a = (.12 + .14 * Math.sin(T * 1.7 + o)) * clamp((d - R) / 30, 0, 1) * (1 - end); rect(x + Math.sin(T * .7 + o) * 3, y, 7 + (o % 3) * 3, .8, '#cfe6ee', a); } }
+      softly(CX, CY + 2, R * 1.1, R * .5, '255,214,150', .1 + .02 * n);
+      // the company
+      const all = []; for (const p of P) if (p.st !== 'pair') all.push([p.y, () => person(p, T)]);
+      for (const c of couples) { const a = T * 2.3 + c.ph, r = 8 * clamp(c.t * 2, .4, 1), ox = Math.cos(a) * r, oy = Math.sin(a) * r * .42;
+        all.push([c.cy + oy, () => Guests.draw(c.a.id, c.cx + ox, c.cy + oy, { tall: tall(c.cy, c.a), dir: Guests.quarter(-Math.sin(a), Math.cos(a) * .42), walk: T * 1.7 + c.ph })]);
+        all.push([c.cy - oy, () => Guests.draw(c.b.id, c.cx - ox, c.cy - oy, { tall: tall(c.cy, c.b), dir: Guests.quarter(Math.sin(a), -Math.cos(a) * .42), walk: T * 1.7 + c.ph + .5 })]); }
+      all.sort((a, b) => a[0] - b[0]).forEach(a => a[1]());
+      if (len > 1) arm(T);
+      if (G.state !== 'play') return;
+      // names, for those who have made up their minds
+      const named = n < 2 ? ['bingley', 'jane'] : by('goulding').st !== 'pair' && (heard >= 3 || from >= 3) ? ['goulding', 'lady3'] : [];
+      for (const p of P) if (p.name && p.st !== 'pair' && (named.includes(p.id) || p === sel)) tag(p.name, p.x, p.y - tall(p.y, p) - 3, { size: 10, sc: false, color: '#ffe6b0' });
+      count(`Couples ${n} of ${NEED}`, 8); if (downs) { const s = `Gave way ${downs} of ${limit(G)}`; count(s, W - 30 - measure(s, { size: 10.5 })); }
+      if (k === 'play') { const s = n < 2 ? (sel ? 'Now TAP Jane.' : 'TAP Mr. Bingley, then Jane.') : sel ? (sel.m ? 'Now TAP a lady for him.' : 'Now TAP a gentleman for her.') : P.some(p => p.st === 'walk') ? 'He is going to her...' : 'TAP a gentleman, then a lady.';
+        alarm(s, 22, found > 0 ? {} : { fill: '#33291a', color: '#ffe6b0' });
+        if (G.teach || n < 2 && idle > 5) { const p = by(sel && sel.id === 'bingley' ? 'jane' : sel ? 'bingley' : 'bingley'); if (p.st !== 'walk' && !P.some(o => o.st === 'walk')) tapping(p.x + 2, p.y - 22, TIME); } }
+      if (now) said();
+    },
+  };
+  const tall = (y, p) => (30 + (y - 150) * .1) * (p.id === 'mrslong' ? .96 : 1);
+  function person(p, T) {
+    const h = tall(p.y, p);
+    if (p.st === 'down') { const u = easeOut(clamp(p.t * 3, 0, 1)), s = 1 - .2 * u; ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, s); Guests.draw(p.id, 0, 0, { tall: h, dir: Guests.eighth(AX - p.x, AY - p.y), filter: 'brightness(.66) saturate(.8)' }); ctx.restore(); return; }
+    if (p === sel) { ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1.2; ctx.globalAlpha = .6 + .4 * Math.sin(TIME * 7); ctx.beginPath(); ctx.ellipse(p.x, p.y - 1, 10, 4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    if (p.st === 'walk') return Guests.draw(p.id, p.x, p.y, { tall: h, dir: Guests.quarter(p.dx || 0, p.dy || 1), walk: T * 2.2 });
+    const o = P.find(o => o.to === p); Guests.draw(p.id, p.x, p.y, { tall: h, dir: o ? Guests.eighth(o.x - p.x, o.y - p.y) : 'S' });
+  }
+  function arm(T) { // a sleeve as long as it is wanted, and a hand at the end of it
+    const im = IMG.mn_arm; if (!im) return; const sl = Math.max(0, len - HAND), part = (a, dx, dy) => { ctx.save(); ctx.globalAlpha = a; ctx.translate(AX + dx, AY + dy); ctx.rotate(ang - Math.PI / 2 + Math.sin(T * 1.3) * .012);
+      if (len < HAND) ctx.drawImage(im, 0, 125 - len, 33, len, -16.5, 0, 33, len); else { for (let y = sl - 40; y > -40; y -= 40) ctx.drawImage(im, 0, 14, 33, 40, -16.5, y, 33, 40.5); ctx.drawImage(im, 0, 54, 33, 71, -16.5, sl - 9, 33, 71); } ctx.restore(); };
+    ctx.save(); ctx.filter = 'brightness(0)'; part(.28, 4, 6); ctx.restore(); part(1, 0, 0);
+  }
+  function said() { // the story goes on at the foot of the room
+    const a = clamp(Math.min(now.t * 5, (now.dur - now.t) * 5), 0, 1);
+    if (now.who === 'N') { const f = { size: 10.5, italic: true }, l = even(now.text, W - 28, f), h = l.length * 12.5 + 12, y = H - 6 - h; box(6, y, W - 12, h, { a }); l.forEach((s, i) => txt(s, W / 2, y + 15 + i * 12.5, { ...f, align: 'center', a })); }
+    else { const f = { size: 10.5, italic: true }, l = wrap(now.text, W - 54, f), h = Math.max(30, l.length * 12.5 + 12); bubble(now.who, now.text, 6, H - 6 - h, { w: W - 54, size: 10.5, a, vis: mouth(now.who, now.id, now.t) }); }
+  }
+  return MiniGame(cfg, onWin);
+};
+}

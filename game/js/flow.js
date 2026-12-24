@@ -167,7 +167,7 @@ function Title(open) {
       if (!g) { txt('Bonus games', W / 2, y + 11, { align: 'center', size: 12, sc: true, color: GOLD }); y += 16; return; }
       const [id, ch, name] = g, r = { x: 13, y, w: W - 26, h: 26 };
       const hit = button(r, '', {}), best = BEST.get(id), NS = { size: 12.5 };
-      txt(ch, r.x + 15, y + 17, { align: 'center', size: 10, sc: true, color: GOLD });
+      txt(ch, r.x + 15, y + 17, { align: 'center', size: Math.min(10, 10 * 23 / measure(ch, { size: 10, sc: true })), sc: true, color: GOLD });
       txt(name, r.x + 30, y + 17, { size: Math.min(12.5, 12.5 * 130 / measure(name, NS)), color: INK });
       candleRow(r.x + r.w - 23, y + 9, best ? best.n : 0, 3);
       if (hit) { AU.unlock(); playFree(id); }
@@ -175,6 +175,12 @@ function Title(open) {
     });
     if (button({ x: 13, y: 345, w: 62, h: 26 }, 'BACK', { size: 12, color: '#d0c2a4' })) sub = null;
     const ps = GAMES_PER.filter(p => p.length), w = (W - 95 - 4 * (ps.length - 1)) / ps.length; if (ps.length < 2) return;
+    const span = p => { const s = p.filter(Boolean).filter(g => ROMAN.includes(g[1])); return s[0][1] + '\u2013' + s[s.length - 1][1]; };
+    if (ps.length > 3) { // too many pages for a row of them: one name, and a way to either side
+      const n = ps.length, arrow = (x, d) => { const r = { x, y: 345, w: 30, h: 26 }, hit = button(r, '', {}); ctx.save(); ctx.fillStyle = '#e8dabc'; ctx.beginPath(); ctx.moveTo(x + 15 + d * 5, 358); ctx.lineTo(x + 15 - d * 4, 352); ctx.lineTo(x + 15 - d * 4, 364); ctx.fill(); ctx.restore(); return hit; };
+      if (arrow(82, -1)) gamesPage = (gamesPage + n - 1) % n; if (arrow(W - 43, 1)) gamesPage = (gamesPage + 1) % n;
+      txt('Chapters', (82 + 30 + W - 43) / 2, 354, { align: 'center', size: 9.5, sc: true, color: DIM }); txt(span(ps[gamesPage]), (82 + 30 + W - 43) / 2, 367, { align: 'center', size: 12, sc: true, color: GOLD }); return;
+    }
     ps.forEach((p, i) => { const s = p.filter(Boolean).filter(g => ROMAN.includes(g[1])), on = i === gamesPage; if (tabButton({ x: 82 + i * (w + 4), y: 345, w, h: 26 }, s[0][1] + '\u2013' + s[s.length - 1][1], on)) gamesPage = i; });
   }
   function drawChapters() {
@@ -186,12 +192,12 @@ function Title(open) {
       if (ch.vol !== vs[volume]) return;
       const open = i <= SAVE.max, r = { x: 13, y, w: W - 26, h: 33 }, a = open ? 1 : .4; y += 37.5;
       const hit = button(r, '', { a });
-      txt(ROMAN[i], r.x + 18, r.y + 21, { align: 'center', size: 12, sc: true, color: GOLD, a }); txt(open ? ch.title : 'Not reached yet', r.x + 37, r.y + 21, { size: open ? Math.min(13.5, 13.5 * 146 / measure(ch.title, { size: 13.5 })) : 12, italic: !open, color: INK, a });
+      txt(ROMAN[i], r.x + 18, r.y + 21, { align: 'center', size: Math.min(12, 12 * 28 / measure(ROMAN[i], { size: 12, sc: true })), sc: true, color: GOLD, a }); txt(open ? ch.title : 'Not reached yet', r.x + 37, r.y + 21, { size: open ? Math.min(13.5, 13.5 * 146 / measure(ch.title, { size: 13.5 })) : 12, italic: !open, color: INK, a });
       if (hit && open) { AU.unlock(); startAsk(cardStep(i)); }
     });
     if (vs.length < 2) { if (button({ x: W / 2 - 40, y: 344, w: 80, h: 27 }, 'BACK', { size: 12, color: '#d0c2a4' })) sub = null; return; }
     if (button({ x: 13, y: 344, w: 62, h: 27 }, 'BACK', { size: 12, color: '#d0c2a4' })) sub = null;
-    vs.forEach((v, i) => { const w = (W - 99) / 2; if (tabButton({ x: 82 + i * (w + 4), y: 344, w, h: 27 }, 'Volume ' + ROMAN[i], i === volume)) volume = i; });
+    vs.forEach((v, i) => { const w = (W - 95 - 4 * (vs.length - 1)) / vs.length; if (tabButton({ x: 82 + i * (w + 4), y: 344, w, h: 27 }, (vs.length > 2 ? 'Vol. ' : 'Volume ') + ROMAN[i], i === volume)) volume = i; });
   }
   return M;
 }

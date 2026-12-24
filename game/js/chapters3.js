@@ -1,0 +1,176 @@
+// chapters3.js: Chapters XVI to XXIII, the last volume. The words are in data3.js; here is where they are said, what is seen, and what is to be touched.
+'use strict';
+Object.assign(DATA.script.cuts, DATA3); Object.assign(DATA.script.game_lines, LINES3);
+Object.assign(NAMES, { MISSH: 'Miss Harrington', HOST: 'The Landlady' });
+
+// ---------- lines nobody has recorded yet: up for as long as they take to read ----------
+{
+  const quiet = {};
+  for (const c of Object.values(DATA3)) for (const p of c) for (const l of p.lines) if (!DATA.vo[l[0]]) {
+    const ws = l[2].split(' '), dur = l[2].length / 16.5 + .3, cost = ws.map(w => w.length + 1 + (/[.!?;]$/.test(w) ? 7 : /,$/.test(w) ? 3 : 0)), all = cost.reduce((a, b) => a + b, 0); let t = 0;
+    DATA.vo[l[0]] = quiet[l[0]] = { d: dur, w: ws.map((w, i) => { const a = t, len = (w.length + 1) / all * dur * .9; t += cost[i] / all * dur * .9; return [w, a, a + len]; }) };
+  }
+  const say = AU.say, urls = cutAudioUrls, load = AU.preload, none = u => !!quiet[u.replace(/.*\/|\.mp3$/g, '')];
+  AU.preload = us => load(us.filter(u => !none(u)));
+  AU.say = id => { const q = quiet[id]; if (!q) return say(id); delete DATA.vo[id]; const h = say(id); DATA.vo[id] = q; h.dur = q.d; return h; };
+  cutAudioUrls = id => urls(id).filter(u => !none(u));
+}
+
+// ---------- the rooms ----------
+// Several are rooms the story has been in before, under another name; some are standing in for pictures not yet made (marked so)
+Object.assign(LOC, {
+  lambton: 'The inn at Lambton', mrsb_room: 'Mrs. Bennet\u2019s dressing-room', linen: 'The linen-press, Longbourn', lawn_night: 'The lawn at Longbourn', shrubbery: 'The shrubbery, Longbourn', stubble: 'Mr. Bennet\u2019s stubble',
+  wilderness: 'The little wilderness, Longbourn', lane: 'The lane to Lucas Lodge', bridge: 'The little wooden bridge', pem_ball: 'The ball-room at Pemberley', pem_window: 'Pemberley: the long windows',
+  pem_library: 'The library at Pemberley', pem_small: 'The little breakfast-room', pem_gate: 'Pemberley', harringtons: 'The Harringtons\u2019, Meryton', i_listen: 'The Harringtons\u2019, Meryton',
+});
+Object.assign(SCN, {
+  lambton: { motes: true }, mrsb_room: { motes: true }, linen: { candle: true }, lawn_night: { mist: true }, shrubbery: { motes: true }, stubble: { img: 'sh_field', mist: true },
+  wilderness: { img: 'longbourn_ext', motes: true }, lane: { mist: true }, bridge: { mist: true }, pem_ball: { img: 'ballroom_top', candle: true }, pem_window: { moonlight: true },
+  pem_library: { img: 'hs_library', candle: true }, pem_small: { candle: true }, pem_gate: { img: 'pemberley', mist: true }, harringtons: { candle: true, push: true }, i_listen: { img: 'harringtons', candle: true },
+});
+{ const have = n => DATA.scenes.includes(n) || DATA.sprites.includes(n);
+  for (const n of ['lambton', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'i_gletter', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
+{ // what moves in them: as in the rooms they were made from, the other way about
+  const X = 215, turn = f => { const g = { ...f }, box = b => b.length === 4 ? [X - b[2], b[1], X - b[0], b[3]] : [X - b[0], ...b.slice(1)]; if (f.poly) g.poly = f.poly.map(([x, y]) => [X - x, y]); if (f.box) g.box = f.fx === 'sparks' ? [X - f.box[1], X - f.box[0], f.box[2], f.box[3]] : box(f.box); if (f.at) g.at = Array.isArray(f.at[0]) ? f.at.map(a => f.fx === 'flame' ? box(a) : [X - a[0], ...a.slice(1)]) : [X - f.at[0], ...f.at.slice(1)]; return g; };
+  const still = f => !['fog', 'snow', 'bob', 'birds'].includes(f.fx);
+  if (LIVE.chaise) LIVE.mrsb_room = LIVE.chaise.filter(still).map(turn); if (LIVE.hunsford) LIVE.lambton = LIVE.hunsford.filter(still).map(turn); if (LIVE.hs_grove) LIVE.lane = LIVE.hs_grove.filter(still).map(turn);
+  LIVE.harringtons = [{ fx: 'glow', at: [[150, 180, 34], [175, 178, 34]], a: .26 }, { fx: 'dust', poly: [[40, 60], [190, 60], [200, 330], [30, 330]], n: 18, col: [255, 214, 150] }];
+}
+
+// ---------- the company at the ball ----------
+// The ball-room is the one the game is played in, and in the story it has the same people in it, standing where the game finds them
+{
+  const WHO = [['bingley', 126, 162, 'E'], ['jane', 152, 186, 'W'], ['goulding', 94, 226, 'W'], ['lady3', 64, 222, 'E'], ['gent2', 66, 160, 'E'], ['kitty', 96, 158, 'W'], ['mrslong', 60, 190, 'S'], ['gent1', 90, 190, 'S'],
+    ['lady1', 150, 222, 'S'], ['harrington', 182, 216, 'W'], ['jones', 70, 256, 'E'], ['lady2', 104, 258, 'W'], ['gent3', 138, 254, 'E'], ['hurst', 170, 250, 'W'], ['collins', 128, 290, 'N'], ['lady4', 152, 292, 'N']].sort((a, b) => a[2] - b[2]);
+  const scene = drawScene; drawScene = (name, t, o = {}) => { scene(name, t, o); if (name !== 'pem_ball' || typeof Guests === 'undefined') return;
+    ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); for (const [id, x, y, dir] of WHO) Guests.draw(id, x, y, { tall: 30 + (y - 150) * .1, dir, filter: 'sepia(.25) brightness(.92)' }); ctx.restore(); };
+}
+
+// ---------- how each line is staged ----------
+{
+  for (const p of DATA3.c22b) if (p.bg === 'pem_breakfast') p.bg = 'pem_small'; // the room itself, not the look into it
+  for (const p of DATA3.c23a) if (p.bg === 'i_lamp') p.bg = 'hunsford';           // the lamp is taken down by hand, and then the room is without it
+  const of = {}; for (const c of Object.values(DATA3)) for (const p of c) for (const l of p.lines) of[l[0]] = l;
+  const at = (s, w, v = .7, r) => ({ s, at: w, v, r }), stage = (id, ex) => Object.assign(of[id][4], ex), run = (c, a, b, ex) => { for (let i = a; i <= b; i++) stage(c + '_' + String(i).padStart(2, '0'), ex); };
+  // XVI
+  run('c16a', 1, 4, { pic: 'i_gletter' }); stage('c16a_01', { fx: [at('page', 'letters', .6)] }); stage('c16a_02', { fx: [at('page', 'second', .5, 1.1)] }); stage('c16a_05', { fx: [at('creakstep', 'passage', .5)] });
+  stage('c16a_07', { fx: [at('chairscrape', 'chair', .4)] }); stage('c16a_09', { fx: [at('clink', 'bottle', .6, .8)] }); stage('c16a_14', { fx: [at('creakstep', 'walked', .5), at('creakstep', 'window', .5, .9)] });
+  stage('c16a_17', { dark: .12 }); stage('c16a_18', { fx: [at('rumble', 'boiling', .4, 1.5), at('clink', 'pail', .6, .6)] }); stage('c16b_02', { fx: [at('doorshut', 'gone', .5)] });
+  // XVII
+  stage('c17a_05', { fx: [at('clink', 'key', .5, 1.6)] }); stage('c17b_01', { fx: [at('rustle', 'linen', .5), at('laugh', 'laughing', .3, 1.2)], dark: .15 }); stage('c17b_04', { fx: [at('laugh', 'voice', .22, 1.1)] });
+  stage('c17b_05', { fx: [at('page', 'books', .5)] }); stage('c17b_09', { pic: 'i_book', fx: [at('page', 'book', .6)] }); stage('c17b_10', { pic: 'i_book' }); run('c17b', 14, 16, { pic: 'i_book' }); stage('c17b_14', { fx: [at('page', 'spread', .6)] });
+  stage('c17b_15', { fx: [at('quill', 'scratched', .5)] }); stage('c17b_18', { fx: [at('chairscrape', 'round', .5)] }); stage('c17b_22', { dark: .3 }); stage('c17b_25', { fx: [at('stairs', 'stairs', .6)] });
+  // XVIII
+  run('c18a', 1, 2, { pic: 'i_letter' }); stage('c18a_01', { fx: [at('page', 'letter', .6)] }); stage('c18a_07', { fx: [at('murmur', 'window', .3)] });
+  run('c18a', 9, 12, { pic: 'i_gletter', bare: true }); run('c18b', 1, 5, { pic: 'i_gletter', bare: true }); stage('c18a_09', { fx: [at('page', 'letter', .6)] }); stage('c18b_02', { dark: .15 });
+  stage('c18b_06', { fx: [at('clock', 'going', .5)] }); stage('c18b_11', { fx: [at('cardput', 'away', .5)] });
+  // XIX
+  stage('c19b_04', { fx: [at('pour', 'wine', .4)] }); stage('c19b_06', { fx: [at('chairscrape', 'nearer', .6)], dark: .12 }); stage('c19b_08', { fx: [at('chairscrape', 'back', .6, .85)] });
+  stage('c19b_14', { fx: [at('doorshut', 'door', .5)] });
+  // XX
+  stage('c20a_01', { fx: [at('run1', 'chaise', .4, .8)] }); stage('c20b_01', { fx: [at('laugh', 'laughing', .3)] });
+  // XXI
+  stage('c21a_05', { fx: [at('drywalk', 'stopped', .4)] }); stage('c21a_09', { fx: [at('drywalk', 'walked', .4), at('drywalk', 'beside', .4, 1.1)] }); stage('c21b_01', { fx: [at('plop', 'water', .3, .7)] }); stage('c21b_15', { fx: [at('laugh', 'laughed', .25, .8)] });
+  stage('c21b_28', { fx: [at('rustle', 'Lizzy', .4)] });
+  // XXII
+  stage('c22a_12', { pic: 'i_ribbon', fx: [at('rustle', 'cloak', .5)] }); stage('c22a_13', { fx: [at('chairscrape', 'sat', .5)] }); stage('c22a_19', { dark: .2, fx: [at('doorshut', 'opened', .3, 1.6)] }); run('c22a', 20, 21, { dark: .2 });
+  stage('c22a_22', { fx: [at('splash1', 'water', .35, .6)] }); stage('c22a_27', { dark: .1 }); stage('c22a_30', { dark: .28, fx: [at('deep', 'fingers', .6)] }); stage('c22a_31', { dark: .2, fx: [at('sting', 'screamed', .45), at('splash2', 'house', .6, .7)] });
+  run('c22a', 32, 45, { dark: .16 }); stage('c22a_35', { fx: [at('clink', 'chandeliers', .5, 1.5), at('clink', 'another', .5, 1.3)] }); stage('c22a_38', { fx: [at('stumble', 'knees', .5)] }); stage('c22a_39', { fx: [at('land', 'sat', .7)] });
+  stage('c22a_42', { fx: [at('laugh', 'laugh', .3)] }); stage('c22a_51', { dark: .3, fx: [at('splash1', 'water', .4, .5)] }); stage('c22b_01', { fx: [at('chairscrape', 'chairs', .5), at('clink', 'chandeliers', .4, 1.4)] });
+  // XXIII
+  stage('c23a_05', { pic: 'i_watch', fx: [at('clock', 'watch', .4)] }); stage('c23a_12', { fx: [at('clink', 'rang', .5, 1.8), at('clink', 'tea', .4, 2)] }); stage('c23b_10', { fx: [at('knock3', 'application', .7)] }); stage('c23b_13', { fx: [at('knock1', 'listened', .35, .8)] });
+  for (const p of Object.values(DATA3).flat()) for (const l of p.lines) if (l[4].mus === undefined) delete l[4].mus;
+}
+
+// ---------- the small things to be touched ----------
+Object.assign(TOUCH, {
+  c16a_08: { say: 'Put down the bottle', at: [150, 196], r: 60, dur: 1.2, fx: [['clink', .1, .7, .8]] },
+  c16b_01: { say: 'Hold out your hand', face: 'DARCY', vis: 'rest', dur: 1.6, fx: [['rustle', 0, .4]] },
+  c17a_04: { say: 'Take the key', at: [172, 232], r: 55, dur: 1.2, fx: [['clink', 0, .6, 1.6], ['clink', .2, .4, 1.9]] },
+  c17b_01: { say: 'Shut the press', at: [108, 190], r: 80, dur: 1.4, fx: [['doorshut', 0, .7]], dark: .3 },
+  c17b_09: { say: 'Touch the ink', pic: 'i_book', at: [120, 150], r: 70, dur: 1.3, fx: [['plop', 0, .4, 1.6]] },
+  c17b_18: { say: 'Bring Mary\u2019s chair round', at: [108, 250], r: 80, dur: 1.5, fx: [['chairscrape', 0, .7], ['chairscrape', .5, .5, 1.1]] },
+  c17b_21: { say: 'Look up', at: [108, 70], r: 80, dur: 2.2, push: 1.5, fx: [['wind', 0, .4]], dark: .2 },
+  c18b_06: { say: 'Listen to his watch', face: 'WICK', vis: 'rest', dur: 2.6, fx: [0, .5, 1, 1.5, 2].map(t => ['clock', t, .5]) },
+  c19b_05: { say: 'Look at the vacant place', at: [176, 212], r: 55, dur: 1.8, push: 1.4, fx: [['chairscrape', .3, .6]] },
+  c19b_11: { say: 'Shut the door on them', at: [108, 180], r: 80, dur: 1.2, fx: [['doorshut', 0, .7]] },
+  c21b_14: { say: 'Put your hand on the rail', at: [146, 262], r: 60, dur: 1.6, fx: [['land', 0, .3, 1.4]] },
+  c22a_12: { say: 'Look at the bow', pic: 'i_ribbon', at: [108, 110], r: 70, dur: 1.5, push: 1.6, fx: [['rustle', 0, .5]] },
+  c22a_49: { say: 'Turn your back upon the window', at: [108, 190], r: 90, dur: 2, dark: .4, fx: [['rustle', 0, .5], ['splash1', .6, .4, .5]] },
+  c22a_54: { say: 'Give him your hand', face: 'DARCY', vis: 'rest', dur: 1.8, fx: [['curtsey', 0, .7]] },
+  c23a_11: { say: 'Take down the lamp', pic: 'i_lamp', at: [70, 150], r: 70, dur: 1.6, hold: 1, fx: [['clink', .1, .5, .7], ['rustle', .3, .4]] },
+  c23b_12: { say: 'Sit quite still', wait: 5, at: [108, 190], r: 0, dur: 1.2, fx: [['creakstep', .1, .5], ['creakstep', .6, .4, .9]] },
+});
+
+// ---------- the drawer ----------
+{
+  const list = KEEPS.list; delete KEEPS.list;
+  Object.assign(KEEPS, {
+    pails: ['A Green Bottle', 'Out of Mrs. Gardiner\u2019s dressing-case. He put it down.', 'It was never opened. It is a little emptier than it was.'],
+    below: ['A Wine-Glass', 'For listening at the floor. Mrs. Bennet lent it.', 'Held to the ear, somebody is still very much amused.'],
+    quarter: ['Lydia\u2019s Fan', 'She had it in the front parlour, for a quarter of an hour.', 'It has six days\u2019 dust upon it.'],
+    shoot: ['A Feather', 'All of the bird that Mr. Bingley is known to have hit.', 'The bird has been seen since, and does not seem to miss it.'],
+    shadow: ['No Compliments', 'Lady Catherine sent none to Mrs. Bennet. This is the card.', 'It is blank on both sides, and very thick.'],
+    inattentive: ['A Gate-Latch', 'Somebody lifted it for them. They did not see who.', 'It was lifted from the other side.'],
+    room: ['A Wet Glove', 'Left upon the ball-room floor at Pemberley.', 'It has not dried. It is not expected to.'],
+    list,
+  });
+  const ids = ['pails', 'below', 'quarter', 'shoot', 'shadow', 'inattentive', 'room']; KEEP_IDS.splice(KEEP_IDS.indexOf('list'), 0, ...ids); KEEP_GAMES.push(...ids);
+  KEEP_AT.length = 0; KEEP_IDS.forEach((k, i) => KEEP_AT.push({ k, x: 38 + i % 5 * 35, y: 82 + Math.floor(i / 5) * 43, s: 31, w: 35 })); // thirty things, five to a row
+}
+
+// ---------- the order of it ----------
+const VOL3 = 'Volume the Third';
+CHAPTERS.push(
+  { n: 'Chapter the Sixteenth', title: 'The Yellow House', line: 'In which Mr. Darcy puts down the bottle.', vol: VOL3 },
+  { n: 'Chapter the Seventeenth', title: 'Immediately Below', line: 'In which Mrs. Bennet is believed.', vol: VOL3 },
+  { n: 'Chapter the Eighteenth', title: 'A Quarter of an Hour', line: 'In which Lydia has a new gown.', vol: VOL3 },
+  { n: 'Chapter the Nineteenth', title: 'The Vacant Place', line: 'In which Mr. Bingley is only a tenant.', vol: VOL3 },
+  { n: 'Chapter the Twentieth', title: 'No Promise of the Kind', line: 'In which Lady Catherine takes no leave.', vol: VOL3 },
+  { n: 'Chapter the Twenty-First', title: 'The Little Wooden Bridge', line: 'In which the wood is quite dry.', vol: VOL3 },
+  { n: 'Chapter the Twenty-Second', title: 'Room for Two', line: 'In which Miss Darcy gives a ball.', vol: VOL3 },
+  { n: 'Chapter the Twenty-Third', title: 'Sit Quite Still', line: 'In which Mr. Darcy will see who it is.', vol: VOL3 });
+ROMAN.push('XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI', 'XXII', 'XXIII');
+let SAID20 = false, SAID22 = false; // heard through in the game; if the game was skipped, it is a scene
+FLOW.splice(FLOW.length - 1, 0,
+  { card: 15 }, { cut: 'c16a' }, { game: 'pails' }, { cut: 'c16b' },
+  { card: 16 }, { cut: 'c17a' }, { game: 'below' }, { cut: 'c17b' },
+  { card: 17 }, { cut: 'c18a' }, { game: 'quarter' }, { cut: 'c18b' },
+  { card: 18 }, { cut: 'c19a' }, { game: 'shoot' }, { cut: 'c19b' },
+  { card: 19 }, { cut: 'c20a' }, { game: 'shadow' }, { cut: 'c20q', only: () => !SAID20 }, { cut: 'c20b' },
+  { card: 20 }, { cut: 'c21a' }, { game: 'inattentive' }, { cut: 'c21b' },
+  { card: 21 }, { cut: 'c22a' }, { game: 'room' }, { cut: 'c22q', only: () => !SAID22 }, { cut: 'c22b' },
+  { card: 22 }, { cut: 'c23a' }, { cut: 'c23b' });
+{
+  const NEW = [['pails', 'XVI', 'The Number of Horses'], ['below', 'XVII', 'Immediately Below'], ['quarter', 'XVIII', 'Above a Quarter of an Hour'], ['shoot', 'XIX', 'Mr. Bingley Shoots'], ['shadow', 'XX', 'The Wrong Side of the Sun'], ['inattentive', 'XXI', 'Wholly Inattentive'], ['room', 'XXII', 'Room for Two']];
+  GAME_LIST.splice(GAME_LIST.indexOf(null), 0, ...NEW); GAME_IDS.length = 0; GAME_IDS.push(...GAME_LIST.filter(Boolean).map(g => g[0]));
+  const at = r => GAME_LIST.findIndex(g => g && g[1] === r), bonus = GAME_LIST.slice(GAME_LIST.indexOf(null));
+  GAMES_PER.splice(0, 9, GAME_LIST.slice(0, at('VI')), GAME_LIST.slice(at('VI'), at('XI')), [...GAME_LIST.slice(at('XI'), at('XVI')), ...bonus], NEW);
+  // Mr. Darcy came back from London with grey at his temples: from Chapter XIX his face is the other drawing of it
+  DATA.ports.push('DARCY2', 'HOST'); const VS = ['', ...DATA.vis.map(v => '_' + v)], young = {}; let grey = false;
+  const temples = on => { if (on === grey || !IMG['port/DARCY2']) return; for (const v of VS) { young[v] = young[v] || IMG['port/DARCY' + v]; IMG['port/DARCY' + v] = on ? IMG['port/DARCY2' + v] : young[v]; } grey = on; };
+  const step = stepMode; stepMode = (i, from) => { const s = FLOW[i]; if (s.game === 'shadow') SAID20 = false; if (s.game === 'room') SAID22 = false; temples(chapterOf(i) >= 18); return step(i, from); };
+  for (const [id, set] of [['shadow', v => { SAID20 = v; }], ['room', v => { SAID22 = v; }]]) { const g = GAMES[id]; if (g) GAMES[id] = onWin => g(() => { set(window.__G.result !== null); onWin(); }); }
+}
+// somebody who had come to the end when the end was Chapter XV goes on from there
+if (!STORE.getItem('tnso_save') && STORE.getItem('tnso_max') === '14') { SAVE.max = 15; SAVE.put(cardStep(15)); }
+else if (STORE.getItem('tnso_max') === '14' && BEST.get('fishing')) SAVE.max = 15;
+
+// ---------- the end of the book ----------
+End = function () {
+  let t = 0; AU.music('longbourn', 2); AU.ambience('none');
+  const CRED = ['Adapted from the novella', 'Pride and Prejudice', 'and Things Not Spoken Of,', 'after Jane Austen.', '', 'Pixel art made with PixelLab.', 'Voices made with ElevenLabs.', 'Type: IM Fell, by Igino Marini.'];
+  const M = {};
+  M.update = dt => { t += dt; };
+  M.draw = () => {
+    drawScene('pemberley', t * .5, { at: t }); rect(0, 0, W, H, '#0b0907', .5);
+    { const g = ctx.createLinearGradient(0, 30, 0, 350); g.addColorStop(0, 'rgba(11,9,7,0)'); g.addColorStop(.12, 'rgba(11,9,7,.72)'); g.addColorStop(.88, 'rgba(11,9,7,.72)'); g.addColorStop(1, 'rgba(11,9,7,0)'); ctx.fillStyle = g; ctx.fillRect(0, 30, W, 320); }
+    const a = clamp(t * .5, 0, 1), b = clamp(t * .5 - .8, 0, 1), lit = BEST.total(GAME_IDS);
+    txt('The End', W / 2, 92, { align: 'center', size: 30, italic: true, color: INK, a }); rect(W / 2 - 26, 106, 52, .6, GOLD, a * .7);
+    CRED.forEach((l, i) => txt(l, W / 2, 136 + i * 15, { align: 'center', size: 11, italic: true, color: '#c8b896', a: b }));
+    txt(`${lit} of ${GAME_IDS.length * 3} candles lit`, W / 2, 272, { align: 'center', size: 12, sc: true, color: GOLD, a: b }); { const s = esteem(lit); txt(s, W / 2, 288, { align: 'center', size: Math.min(11, 11 * 190 / measure(s, { size: 11, italic: true })), italic: true, color: '#d8c8a8', a: b }); }
+    drawPost();
+    if (t > 3 && button({ x: W / 2 - 70, y: 316, w: 140, h: 32 }, 'TO THE TITLE', { size: 14, pulse: true })) go(Title);
+  };
+  return M;
+};
