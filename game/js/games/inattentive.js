@@ -8,7 +8,8 @@ GAMES.inattentive = onWin => {
   // what is in their way, and where. self: it gets out of the way without being asked (they are near the end)
   const COURSE = [['gate', 900], ['sheep', 1480], ['log', 2020], ['bough', 2560], ['gate', 3100], ['sheep', 3560, -20], ['sheep', 3740, 22], ['log', 4520], ['bough', 4960], ['gate', 5360], ['sheep', 5720],
     ['log', 6020], ['gate', 6360], ['sheep', 6540], ['bough', 6920], ['sheep', 7420, -16], ['log', 7590, 14], ['gate', 7960], ['sheep', 8300, 0, 1], ['gate', 8660, 0, 1]];
-  const KITTY = [4130, 7060], NAME = { gate: 'the gate', sheep: 'a sheep', log: 'a log', bough: 'a bough' };
+  const KITTY = [4130, 7060], NAME = { gate: 'the gate', sheep: 'a sheep', log: 'a log', bough: 'a bough' }, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+  const MAY = Math.round(LIMIT * (1 + .2 * Math.min(3, FAILS.inattentive || 0))); // what the frame will make of it: a little more is forgiven each time it is lost
   let dist = 0, k = 'walk', t = 0, step = 0, noticed = 0, streak = 0, ents = [], kit = null, kitN = 0, told = 0, tex = null, btex = null, foot = 0, rings = [], cleared = 0, firstKit = true, facing = 0;
   const C = Chat();
   const mips = c => { const o = [c]; for (let i = 0; i < 2; i++) { const a = o[i], n = document.createElement('canvas'); n.width = a.width >> 1; n.height = Math.max(1, a.height >> 1); const g = n.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(a, 0, 0, n.width, n.height); o.push(n); } return o; };
@@ -21,7 +22,7 @@ GAMES.inattentive = onWin => {
   // where a thing is on the glass: the middle of its foot, how large, and the box it fills
   const SIZE = { gate: [94, 49], sheep: [41, 39], log: [47, 25], bough: [150, 70] };
   function place(e) { const r = e.at - dist, z = Z(r), [w, h] = SIZE[e.k], x = SX(e.x, r), y = SY(r); return { r, z, x, y, box: e.k === 'bough' ? { x: x - w * .55 / z, y: y - 104 / z, w: w / z, h: h / z } : { x: x - w / 2 / z, y: y - h / z, w: w / z, h: h / z } }; }
-  const inWay = e => !e.decor && !e.cleared && e.at - dist > 4 && e.at - dist < 1150;
+  const inWay = e => !e.decor && !e.cleared && !e.seen && e.at - dist > 4 && e.at - dist < 1150;
   function clear(G, e, by) { e.cleared = true; e.by = by; const p = place(e), cx = p.box.x + p.box.w / 2, cy = p.box.y + p.box.h / 2;
     AU.sfx(e.k === 'gate' ? 'creakstep' : e.k === 'sheep' ? 'sheep' : e.k === 'log' ? 'land' : 'rustle', e.k === 'sheep' ? .5 : .7, e.k === 'gate' ? .8 : 1);
     if (by === 'hand') { cleared++; cheer(streak > 1 && streak % 4 === 3 ? 'Unobserved.' : '', clamp(cx, 30, W - 30), clamp(cy, 80, 300), streak++); G.learned(); } }
@@ -32,11 +33,11 @@ GAMES.inattentive = onWin => {
     id: 'inattentive', title: 'Wholly Inattentive', music: 'meadow', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
     how: { goal: 'They are talking, and will look at nothing. Clear the way before them.', rows: [
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#8a9a4c'); rect(x - 12, y - 22, 24, 44, '#a88a5c'); const u = (q % 2.2) / 2.2, o = ease(clamp(u * 3 - 1.2, 0, 1)); gate(x, y + 14, .46, o); tapping(x + 6, y + 2, q); }, 'TAP whatever is IN THEIR WAY, before they come to it.'],
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#8a9a4c'); rect(x - 12, y - 22, 24, 44, '#a88a5c'); Guests.draw('darcy', x + 7, y + 21, { tall: 36, dir: 'S' }); Guests.draw('eliz', x - 7, y + 21, { tall: 36, dir: 'S' }); txt('!', x + 18, y - 6, { size: 16, color: '#ffb09a' }); }, 'If they have to NOTICE three things, they will go home by the road.'],
+      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#8a9a4c'); rect(x - 12, y - 22, 24, 44, '#a88a5c'); Guests.draw('darcy', x + 7, y + 21, { tall: 36, dir: 'S' }); Guests.draw('eliz', x - 7, y + 21, { tall: 36, dir: 'S' }); txt('!', x + 18, y - 6, { size: 16, color: '#ffb09a' }); }, `If they have to NOTICE ${NUM[MAY]} things, they will go home by the road.`],
     ] },
     hint: 'TAP each thing in the path while it is still a long way off.',
     winText: 'A mile and a half, by the fields. Neither of them could afterwards have said which fields.',
-    score: { hi: false, marks: [1, 0], how: 'let them notice nothing at all.', get: () => ({ v: noticed, text: noticed ? `They noticed ${noticed === 1 ? 'one thing' : 'two things'}` : 'They noticed nothing whatever' }) },
+    score: { hi: false, marks: [1, 0], how: 'let them notice nothing at all.', get: () => ({ v: noticed, text: noticed ? `They noticed ${noticed === 1 ? 'one thing' : (NUM[noticed] || noticed) + ' things'}` : 'They noticed nothing whatever' }) },
     near: () => { const u = dist / MID; return u > .8 ? 'They were very nearly at the water.' : u > .45 ? 'They had come rather more than half way.' : 'They had not come half way.'; },
     init(G) { lay(); G.dbg = () => ({ dist, k, noticed, cleared, water: dist > B0 - 1150, ents: ents.filter(inWay).map(e => { const p = place(e); return { k: e.k, r: Math.round(p.r), x: p.box.x + p.box.w / 2, y: p.box.y + p.box.h / 2, self: !!e.self }; }).sort((a, b) => a.r - b.r), kit: kit && kit.st, kx: kit && kit.x, ky: kit && kit.y - 40 }); },
     update(G, dt) {
@@ -55,8 +56,8 @@ GAMES.inattentive = onWin => {
           else if (water && inp.y > HY + 6 && inp.y < 300) { rings.push([inp.x, inp.y, 0]); AU.sfx('plop', .3, 1.3); if (!told) { told = 1; pop('It does not need you.', W / 2, 180, '#e8f0e4', 1.2); } } }
       }
       for (const e of ents) { if (e.decor) continue; const r = e.at - dist; if (e.cleared) { e.u = Math.min(1, e.u + dt / (e.k === 'sheep' ? 1.4 : .6)); continue; }
-        if (e.self && r < 330) { clear(G, e, 'self'); const b = place(e).box; pop(e.k === 'gate' ? 'It opened of its own accord.' : 'It got up of its own accord.', W / 2, clamp(b.y - 8, 90, 200), '#e8f0d8', 1.1); }                    // it knows them by now
-        else if (r <= (e.k === 'bough' ? 34 : 40) && k === 'walk') { notice(G, `They noticed ${NAME[e.k]}.`); G.after(.6, () => clear(G, e, 'them')); } }
+        if (e.self && r < 560) { clear(G, e, 'self'); const b = place(e).box; pop(e.k === 'gate' ? 'It opened of its own accord.' : 'It got up of its own accord.', W / 2, clamp(b.y - 8, 90, 200), '#e8f0d8', 1.1); }                    // it knows them by now
+        else if (r <= (e.k === 'bough' ? 34 : 40) && k === 'walk' && !e.seen) { e.seen = true; notice(G, `They noticed ${NAME[e.k]}.`); G.after(.6, () => clear(G, e, 'them')); } }
       // Kitty, who had gone, and has come back to ask
       if (!kit && kitN < KITTY.length && dist > KITTY[kitN] && k === 'walk') { kitN++; kit = { st: 'come', t: 0, x: 34, y: H + 70 }; }
       if (kit) { kit.t += dt; const hx = W / 2 - 54, hy = PY + 16;
@@ -78,7 +79,7 @@ GAMES.inattentive = onWin => {
       if (k === 'end') { }
       else if (kit && kit.st === 'ask') { if (firstKit || kit.t > 2.6) alarm('TAP Kitty, to answer her.', y, calm); if (firstKit && kit.t > .8) tapping(kit.x + 6, kit.y - 46, TIME); }
       else if (dist > B0 - 1150) { if (!way) alarm('Nothing to touch now. Let them walk.', y, calm); }
-      else if (G.teach && way && way.at - dist < 900) { alarm(`TAP ${NAME[way.k]}, before they come to it.`, y, calm); const p = place(way); tapping(p.box.x + p.box.w / 2 + 3, p.box.y + p.box.h / 2, TIME); }
+      else if (G.teach && way && way.at - dist < 900 && k === 'walk') { alarm(`TAP ${NAME[way.k]}, before they come to it.`, y, calm); const p = place(way); tapping(p.box.x + p.box.w / 2 + 3, p.box.y + p.box.h / 2, TIME); }
     },
   };
   // ---------- the picture ----------
@@ -108,11 +109,12 @@ GAMES.inattentive = onWin => {
   function thing(e, T) {
     const r = e.at - dist, z = Z(r), x = SX(e.x, r), y = SY(r), s = 1 / z, far = clamp((r - 900) / 900, 0, 1), a = 1 - far * .75; if (z <= .2) return;
     ctx.save(); ctx.globalAlpha = a;
-    if (!e.decor && !e.cleared && r < 620 && r > 0) { const b = place(e).box, hot = r < 240; softly(b.x + b.w / 2, b.y + b.h / 2, b.w * .75 + 8, b.h * .75 + 8, hot ? '255,150,110' : '255,232,160', (hot ? .34 : .2) * (.6 + .4 * Math.sin(TIME * (hot ? 10 : 5)))); }
+    if (!e.decor && !e.cleared && !e.seen && !e.self && r < 900 && r > 0) { const b = place(e).box, hot = r < 240; softly(b.x + b.w / 2, b.y + b.h / 2, b.w * .75 + 9, b.h * .75 + 9, hot ? '255,150,110' : '255,236,150', (hot ? .5 : .4) * (.62 + .38 * Math.sin(TIME * (hot ? 10 : 5))) / a);
+      const q = .5 + .5 * Math.sin(TIME * (hot ? 10 : 4.5)), R = Math.max(b.w, b.h * 1.2) * .58 + 5 + q * 1.5; ctx.save(); ctx.globalAlpha = 1; ctx.strokeStyle = hot ? `rgba(255,176,130,${.6 + .3 * q})` : `rgba(255,246,206,${.34 + .3 * q})`; ctx.lineWidth = hot ? 1.3 : 1; ctx.beginPath(); ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, R, R * .78, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } // a ring of light about whatever may be touched: a log on a brown track is not easily seen
     if (e.k === 'gate') gate(x, y, s * .62, ease(e.u));
     else if (e.k === 'sheep') { const u = e.u, go_ = e.side * u * 150; spr('run_sheep' + e.v, SX(e.x + go_, r), y + (u > 0 && u < 1 ? -Math.abs(Math.sin(u * 16)) * 3 * s : 0), s * .8, { flip: u > 0 ? e.side > 0 : e.v === 1 }); }
     else if (e.k === 'log') { const u = ease(e.u); spr('run_log', SX(e.x + e.side * u * 140, r), y - 12 * s, s * .9, { rot: e.side * u * 7, ay: .5 }); }
-    else if (e.k === 'bough') { const u = ease(e.u); spr('run_bough', SX(e.x + 118, r), y - 34 * s, s * .8, { ax: 1, ay: .82, rot: u * .95, a: 1 - u * .35 }); }
+    else if (e.k === 'bough') { const u = ease(e.u), r1 = r + 6, s1 = 1 / Z(r1); spr('run_elm', SX(e.x + 130, r1), SY(r1) + 3 * s1, s1 * .95); spr('run_bough', SX(e.x + 118, r), y - 34 * s, s * .8, { ax: 1, ay: .82, rot: u * .95, a: 1 - u * .35 }); }
     else if (e.k === 'bush') spr('run_bush' + e.v, x, y + 2 * s, s * e.s, { flip: e.flip });
     else if (e.k === 'elm') spr('run_elm', x, y + 3 * s, s * e.s, { flip: e.flip });
     else if (e.k === 'scare') spr('run_scare', x, y, s * e.s);

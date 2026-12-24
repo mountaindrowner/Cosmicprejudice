@@ -2,7 +2,7 @@
 'use strict';
 DATA.scenes.push('qu_room', 'qu_fg', 'qu_glass', 'qu_fan', 'qu_tea', 'qu_cup', 'qu_cards', 'qu_hand', 'qu_bonnet', 'qu_clock', 'qu_i_glass', 'qu_i_fan', 'qu_i_tea', 'qu_i_cards', 'qu_i_window', 'qu_i_bonnet');
 GAMES.quarter = onWin => {
-  const DAY = 12.5, DAYS = 6, LONG = DAY * DAYS, TALL = 124, DOOR = [94, 190], MID = [132, 213], BONNET = [198, 166];
+  const DAY = 12.5, DAYS = 6, LONG = DAY * DAYS, DOOR = [96, 185], MID = [132, 213], BONNET = [198, 166];
   // what there is in the room to amuse her. at: where it is; stand: where she stands to it; from: the day on which it is first thought of
   const THINGS = {
     glass: { at: [37, 120], r: 20, stand: [50, 211], dir: 'W', snd: ['curtsey', .5], say: 'La! I look very well in this glass.' },
@@ -16,16 +16,18 @@ GAMES.quarter = onWin => {
   const L = { x: MID[0], y: MID[1], dir: 'S', walk: 0, to: null, then: null, sp: 60 };
   let k = 'idle', t = 0, want = null, left = 0, limit = 1, wait = 1.6, doors = 0, bored = 0, done = 0, last = null, said = {}, queue = ['glass', 'fan', 'window'], sun = 0, wrong = 0, worn = 0, gone = 0, used = null, away = 0;
   const C = Chat(), day = G => Math.min(DAYS - 1, Math.floor(G.t / DAY));
+  // the room is painted from above and near: she is smaller the farther off she stands (by the doorway she comes to the latch of it, and no higher)
+  const tall = () => 81 + (L.y - 190) * .5;
   const go_ = q => { k = q; t = 0; };
   const walkTo = (p, sp, then) => { L.to = p; L.sp = sp; L.then = then; };
-  const hitLydia = () => inp.x > L.x - 24 && inp.x < L.x + 24 && inp.y > L.y - TALL * .9 && inp.y < L.y + 10;
+  const hitLydia = () => inp.x > L.x - 24 && inp.x < L.x + 24 && inp.y > L.y - tall() * .95 && inp.y < L.y + 10;
   const hitThing = id => { const q = THINGS[id]; return id === 'window' ? inRect(inp.x, inp.y, WINDOW) && inp.y < 142 : Math.hypot(inp.x - q.at[0], inp.y - q.at[1]) < q.r; };
   const here = (G, id) => (THINGS[id].from || 0) <= day(G);
   function think(G) { // what she would like next: the new thing, if there is one; or else anything but what she has just had
     let id = queue.shift();
     if (!id) for (const n of ['tea', 'cards']) if (here(G, n) && !said[n] && last !== n) id = n;
     if (!id) id = pick(Object.keys(THINGS).filter(n => here(G, n) && n !== last));
-    want = id; limit = left = lerp(6.4, 4.2, clamp(G.t / LONG, 0, 1)) * G.kind + (done < 2 ? 3 : 0); go_('want'); wrong = 0; AU.sfx('ui_tap', .35, 1.5);
+    want = id; limit = left = lerp(6.4, 3.4, clamp(G.t / LONG, 0, 1)) * G.kind + (done < 2 ? 3 : 0); go_('want'); wrong = 0; AU.sfx('ui_tap', .35, 1.5);
   }
   function amuse(G, id) { // she goes to it
     const q = THINGS[id]; last = id; done++; want = null; used = id; cheer('', q.at[0], q.at[1], Math.min(5, done - 1)); G.learned(); go_('go');
@@ -42,9 +44,9 @@ GAMES.quarter = onWin => {
     ] },
     hint: 'TOUCH the thing she is thinking of. If she walks to the door, TOUCH LYDIA.',
     winText: 'Lydia was taken to her aunt\u2019s in Gracechurch Street. She complained of the wait all the way there.',
-    score: { hi: false, marks: [1, 0], how: 'never let her get as far as the door.', get: () => ({ v: doors, text: doors ? `She got as far as the door ${doors === 1 ? 'once' : doors === 2 ? 'twice' : doors + ' times'}` : 'She never got as far as the door' }) },
+    score: { hi: false, marks: [2, 0], how: 'amuse her every time, before she sets off for the door.', get: () => ({ v: bored, text: bored ? `She set off for the door ${['', 'once', 'twice', 'three times', 'four times', 'five times', 'six times', 'seven times', 'eight times', 'nine times', 'ten times'][bored] || bored + ' times'}` : 'She never once set off for the door' }) },
     near: G => { const m = Math.max(1, Math.floor(clamp(G.t / LONG, 0, 1) * 15)); return `The clock had got through ${m} minute${m === 1 ? '' : 's'}.`; },
-    init(G) { G.dbg = () => ({ k, t, want, left, limit, doors, bored, done, day: day(G), time: G.t, x: L.x, y: L.y, at: want ? THINGS[want].at : null, bonnet: BONNET, worn }); },
+    init(G) { G.dbg = () => ({ k, t, want, left, limit, doors, bored, done, day: day(G), time: G.t, x: L.x, y: L.y, tall: tall(), at: want ? THINGS[want].at : null, bonnet: BONNET, worn }); },
     start() { C.say('LYDIA', 'Lord, how slow he is!'); },
     update(G, dt) {
       t += dt; C.update(dt);
@@ -55,7 +57,7 @@ GAMES.quarter = onWin => {
       if (k === 'papa') { if (tap && Math.hypot(inp.x - BONNET[0], inp.y - BONNET[1]) < 26) { go_('fetch'); cheer('', BONNET[0], BONNET[1], 5); walkTo([188, 217], 64, () => { worn = 1; L.dir = 'S'; AU.sfx('rustle', .6); C.say('LYDIA', 'Papa! What a fuss. I have not been here a quarter of an hour.', { now: 1 }); go_('fuss'); }); } return; }
       if (k === 'fetch') return;
       if (k === 'fuss') { if (t > 1.2 && !L.to && !away) { away = 1; walkTo(DOOR, 40, () => { L.dir = 'N'; }); } if (t > 1.5 && !C.busy() && !L.to) G.win(); return; }
-      if (G.t >= LONG && (k === 'idle' || k === 'want' || k === 'use')) { want = null; L.to = null; go_('papa'); C.say('MRB', 'Lydia. Put on your bonnet.', { now: 1 }); AU.sfx('knock3', .7); L.dir = 'N'; return; }
+      if (G.t >= LONG && (k === 'idle' || k === 'want' || k === 'use' || k === 'home')) { want = null; L.to = null; go_('papa'); C.say('MRB', 'Lydia. Put on your bonnet.', { now: 1 }); AU.sfx('knock3', .7); L.dir = 'N'; return; }
       if (k === 'idle') { if (t > wait) think(G); }
       else if (k === 'want') {
         left -= dt;
@@ -63,7 +65,7 @@ GAMES.quarter = onWin => {
           if (id === want) amuse(G, id); else if (id) { wrong++; left -= .7; oops('Not that.', THINGS[id].at[0], Math.max(40, THINGS[id].at[1] - 6)); } }
         if (k === 'want' && left <= 0) toDoor(G);
       }
-      else if (k === 'use') { if (t > 1.9) { go_('idle'); wait = rnd(.7, 1.3); used = null; } }
+      else if (k === 'use') { if (t > 1.6) { used = null; go_('home'); walkTo(MID, 64, () => { L.dir = 'S'; go_('idle'); wait = rnd(.3, .7); }); } } // and back to the middle of the room, where nothing is behind her
       else if (k === 'huff') { if (tap && hitLydia()) return back(G); if (t > .7) { const far = Math.hypot(DOOR[0] - L.x, DOOR[1] - L.y); go_('bored'); walkTo(DOOR, far / (Math.max(2.3, far / 30) * G.kind), () => { L.dir = 'N'; doors++; go_('door'); AU.sfx('creakstep', .7); shake(.8, .2); }); } }
       else if (k === 'bored') { if (tap && hitLydia()) back(G); }
       else if (k === 'door') { if (tap && hitLydia()) back(G); else if (t > 2.5 * G.kind) { go_('down'); AU.sfx('stairs', .8); } }
@@ -89,9 +91,9 @@ GAMES.quarter = onWin => {
       if (d >= 1) { img('qu_tea', 160, 151); }
       if (d >= 3) img('qu_cup', 136, 221);
       // Lydia, and the table she may be behind
-      const a = 1 - gone;
+      const a = 1 - gone, TALL = tall(), sc = TALL / 124;
       Guests.draw('lydia', L.x, L.y, { tall: TALL, dir: L.dir, walk: L.to || k === 'down' ? L.walk : undefined, a });
-      if (worn) img('qu_bonnet', L.x - 11, L.y - TALL * .8 - 9, { a });
+      if (worn) img('qu_bonnet', L.x - 11 * sc, L.y - TALL * .8 - 9 * sc, { a, s: sc });
       if (k === 'use' && used) { const q = THINGS[used]; for (let i = 0; i < 3; i++) { const z = (TIME * 1.6 + i / 3) % 1; rect(q.at[0] + Math.sin(i * 2.1 + TIME * 3) * 9, q.at[1] - 6 - z * 14, 1.5, 1.5, '#fff0c0', 1 - z); } }
       img('qu_fg', 0, 0);
       if (d >= 2) { img('qu_hand', 132, 222); img('qu_hand', 104, 226, { flip: true }); if (d >= 4) img('qu_hand', 119, 233); } else img('qu_cards', 124, 222);
@@ -105,7 +107,7 @@ GAMES.quarter = onWin => {
       if (k === 'want' && want) { const bx = clamp(L.x + 4, 24, W - 24), by = Math.max(46, L.y - TALL * .84 - 24); thought(bx, by, want, left / limit, 17); img('qu_i_' + want, bx - IMG['qu_i_' + want].width / 2, by - IMG['qu_i_' + want].height / 2);
         const q = THINGS[want], help = G.teach || done < 2 || left / limit < .5 || wrong || (q.from && !said[want]); if (help) { const z = (TIME * 1.2) % 1; ctx.save(); ctx.strokeStyle = '#ffe6a8'; ctx.lineWidth = 1.2; ctx.globalAlpha = 1 - z; ctx.beginPath(); ctx.arc(q.at[0], q.at[1], 9 + z * 12, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
         if (G.teach && t > .8) tapping(q.at[0] + 3, q.at[1] + 4, TIME); }
-      if (k === 'huff' || k === 'bored' || k === 'door') { const z = (TIME * 1.6) % 1; ctx.save(); ctx.strokeStyle = '#ffb09a'; ctx.lineWidth = 1.4; ctx.globalAlpha = 1 - z; ctx.beginPath(); ctx.ellipse(L.x, L.y - TALL * .4, 20 + z * 10, 44 + z * 10, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); if (!bored || bored < 2 || k === 'door') tapping(L.x + 4, L.y - TALL * .45, TIME); }
+      if (k === 'huff' || k === 'bored' || k === 'door') { const z = (TIME * 1.6) % 1; ctx.save(); ctx.strokeStyle = '#ffb09a'; ctx.lineWidth = 1.4; ctx.globalAlpha = 1 - z; ctx.beginPath(); ctx.ellipse(L.x, L.y - TALL * .42, 17 + z * 9, 38 + z * 9, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); if (!bored || bored < 2 || k === 'door') tapping(L.x + 4, L.y - TALL * .45, TIME); }
       // the clock on the chimney-piece, and what it makes of the time
       const m = clamp(G.t / LONG, 0, 1) * 15; rect(4, 2, 50, 48, '#0b0806', .72); img('qu_clock', 6, 4);
       { ctx.save(); ctx.translate(30, 29); ctx.lineCap = 'round'; ctx.strokeStyle = '#1c130c'; ctx.lineWidth = 1.4; const am = (m / 60) * Math.PI * 2, ah = (11 + m / 60) / 12 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(ah) * 4.2, -Math.cos(ah) * 4.2); ctx.stroke(); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(am) * 6.6, -Math.cos(am) * 6.6); ctx.stroke(); ctx.restore(); }
@@ -116,7 +118,7 @@ GAMES.quarter = onWin => {
       else if (k === 'huff' || k === 'bored') alarm('TOUCH LYDIA!', 346);
       else if (k === 'door') alarm('TOUCH LYDIA! She is going down!', 346);
       else if (k === 'papa') say('TOUCH her BONNET.');
-      else if (k === 'go' || k === 'use') say('Good. She is amused.');
+      else if (k === 'go' || k === 'use' || k === 'home') say('Good. She is amused.');
     },
   };
   function back(G) { L.to = null; C.say('LYDIA', 'Oh, very well.', { now: 1 }); cheer('', L.x, L.y - 50, 2); G.back = 1; go_('back'); walkTo(MID, 56, () => { L.dir = 'S'; go_('idle'); wait = .8; }); }

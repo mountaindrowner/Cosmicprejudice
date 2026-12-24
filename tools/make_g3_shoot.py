@@ -68,3 +68,25 @@ def flying(ang):
     o.paste(body, (cx - body.width // 2, cy - body.height // 2), body); return edge(o.crop(o.getbbox()))
 flying(32).save(G + 'sh_bird0.png'); flying(-24).save(G + 'sh_bird1.png'); edge(sit).save(G + 'sh_sit.png')
 print('made', [f for f in sorted(os.listdir(G)) if f.startswith('sh_')])
+
+# Mr. Bingley's gun: a fowling-piece set down pixel by pixel, the butt to the left; it is turned about his shoulder in the game.
+# (A stand-in of our own making, in the place of the plain stroke there was before.)
+def gun():
+    W_, H_ = 56, 11; im = Image.new('RGBA', (W_, H_), (0, 0, 0, 0)); px = im.load()
+    OUT, W1, W2, W3, S1, S2, S3, BR = (28, 20, 14, 255), (150, 98, 58, 255), (116, 72, 40, 255), (82, 50, 28, 255), (170, 172, 178, 255), (120, 122, 130, 255), (78, 80, 90, 255), (201, 164, 106, 255)
+    body = {}
+    for x in range(0, 17):                       # the stock: deep at the butt, and narrowing to the wrist
+        top = 3 if x > 5 else 2; bot = 8 - round(x * 3 / 16)
+        for y in range(top, bot + 1): body[(x, y)] = W1 if y == top else W3 if y == bot else W2
+    for x in range(17, 38): body[(x, 6)] = W3; body[(x, 5)] = W2          # the fore-end under the barrel
+    for x in range(15, 55): body[(x, 3)] = S1; body[(x, 4)] = S2 if x < 54 else S3   # the barrel
+    for x in range(38, 55): body[(x, 5)] = S3                              # the ramrod
+    for p in [(15, 2), (16, 2), (17, 2), (16, 1)]: body[p] = BR            # the lock, and the cock above it
+    for p in [(12, 7), (13, 8), (14, 8), (15, 8), (16, 7)]: body[p] = BR   # the guard
+    for (x, y) in list(body):                                              # and a dark line round all of it
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in body and 0 <= q[0] < W_ and 0 <= q[1] < H_: px[q] = OUT
+    for q, c in body.items(): px[q] = c
+    return im
+gun().save(G + 'sh_gun.png')

@@ -12,26 +12,29 @@ GAMES.shadow = done => {
     8: [['intended', 1], ['cradles', 2], ['union', 1]], 12: [['Every', 1], ['Every', 1], ['receive', 2], ['invite', 2], ['known', 1]],
     14: [['head', 'hand', 1.9]], 17: [['never', 1], ['uneasiness', 2]], 19: [['meaning', 2], ['brought', 1], ['due', 2], ['never', 1], ['answered', 3]],
   };
-  const STILL = 10, IDLE = { 2: 1, 5: 1, 12: 1, 17: 1, 19: 1 };   // while she speaks of her mother it stands still; where it will not wait to be given a word
-  const LX = c => 24 + c * 42, HALF = 18, EY = 250, V = 190, WARN = 1.05, HOLD = .55, INKC = '#0a1020';
+  const STILL = 10, IDLE = { 2: 1, 5: 1, 8: 1, 12: 1, 17: 1, 19: 1 };   // while she speaks of her mother it stands still; where it will not wait to be given a word
+  const LX = c => 24 + c * 42, HALF = 18, EY = 250, V = 190, WARN = 1.15, HOLD = .55, INKC = '#0a1020';
   const sc = document.createElement('canvas'); sc.width = W; sc.height = H; const g = sc.getContext('2d'); g.imageSmoothingEnabled = false;
-  let i = 0, st = 0, dur = 3, saveAt = 0, todo = [], pos = 0, idle = 0, ex = 108, tx = 108, lx = 78, E = 84, k = 'talk', t = 0, lost = 0, cold = 0, safe = 0, scroll = 0, step = 0, cut = null, moved = 0, dodged = 0, ev = 0, word = null, told = 0, sun = 0, laughD = 2.4, lastX = 108;
+  let i = 0, st = 0, dur = 3, vh = null, vAt = -1, saveAt = 0, todo = [], pos = 0, idle = 0, ex = 108, tx = 108, lx = 78, E = 84, k = 'talk', t = 0, lost = 0, cold = 0, safe = 0, scroll = 0, step = 0, cut = null, moved = 0, dodged = 0, ev = 0, word = null, told = 0, sun = 0, laughD = 2.4, lastX = 108;
   let cols = [0, 1, 2, 3, 4].map(() => ({ k: 'none', t: 0 }));
   const pagesOf = {}; // a long speech is shown a sentence or two at a time
   function pages(s) { if (pagesOf[s]) return pagesOf[s]; const out = []; let cur = '', at = 0; for (const q of s.match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [s]) { if (cur && (cur + q).length > 112) { out.push([at, cur.trim()]); at += cur.length; cur = ''; } cur += q; } if (cur.trim()) out.push([at, cur.trim()]); return pagesOf[s] = out; }
-  function speak(n) { i = n; st = 0; saveAt = n; pos = 0; idle = 0; todo = (DO[n + 1] || []).slice(); const v = DATA.vo[TALK[n].id] ? AU.say(TALK[n].id) : null; dur = v ? v.dur + .45 : TALK[n].text.length / 16.5 + .7; }
+  function speak(n) { i = n; st = 0; vAt = -1; saveAt = n; pos = 0; idle = 0; todo = (DO[n + 1] || []).slice(); const v = vh = DATA.vo[TALK[n].id] ? AU.say(TALK[n].id) : null; dur = v ? v.dur + .45 : TALK[n].text.length / 16.5 + .7; }
+  const heard = () => vh && vh.src && !vh.held && !vh.ended && AU.voice === vh; // a recording is being played: it keeps the time (unless it has stopped dead, when the game must not)
   function spoken() { // how many letters of it have been said: by the recording, if there is one
     const s = TALK[i].text, v = DATA.vo[TALK[i].id], ws = s.split(' '); if (!v || !v.w || v.w.length !== ws.length) return s.length * clamp(st / (dur - .45), 0, 1);
     let c = 0; for (let q = 0; q < ws.length; q++) { if (v.w[q][1] > st) break; c += ws[q].length + 1; } return Math.min(c, s.length); }
   const lane = () => clamp(Math.round((ex - 24) / 42), 0, 4), In = c => c >= 0 && c <= 4;
-  function fire(G, n, wt) { // the grass darkens where they are coming
-    const me = lane(); let set, hand = false;
-    if (n === 'hand') { const gap = pick([me - 2, me - 1, me + 1, me + 2].filter(In)); set = [0, 1, 2, 3, 4].filter(c => c !== gap); hand = true; }
-    else if (n === 3) { const a = clamp(me - rint(0, 2), 0, 2); set = [a, a + 1, a + 2]; }
-    else if (n === 2) set = [me, me === 0 ? 1 : me === 4 ? 3 : me + pick([-1, 1])];
-    else set = [me];
+  // somewhere to go: a strip within two of her that is light, and nothing older coming down between her and it
+  const light = c => In(c) && cols[c].k !== 'warn' && cols[c].k !== 'down';
+  function fire(G, n, wt) { // the grass darkens where they are coming. Not if it would leave her nowhere to stand: then it waits
+    const me = lane(), outs = [me - 1, me + 1, me - 2, me + 2].filter(f => light(f) && light(me + Math.sign(f - me)));
+    if (!outs.length) return false;
+    const out = pick(outs), hand = n === 'hand', near = [0, 1, 2, 3, 4].filter(c => c !== me && c !== out && cols[c].k === 'none').sort((a, b) => Math.abs(a - me) - Math.abs(b - me) || Math.random() - .5);
+    const set = [me].concat(near.slice(0, hand ? 4 : n - 1));
     ev++; idle = 0; let any = false; for (const c of set) if (cols[c].k === 'none') { cols[c] = { k: 'warn', t: 0, w: (wt || WARN) * G.kind, hand, ev, tip: 0 }; any = true; }
     if (any) AU.sfx('creakstep', hand ? .6 : .3, hand ? .5 : .65);
+    return true;
   }
   function caught(G) {
     lost++; G.composure = Math.max(0, G.composure - .25 / G.kind); cut = AU.hold(); k = 'cold'; t = 0; safe = 2.6; word = null;
@@ -48,7 +51,7 @@ GAMES.shadow = done => {
     hint: 'Watch the grass. Where it DARKENS, step out of it at once.',
     composureFail: 'She was quite cold, and went in.',
     winText: 'The shadow was back under the eaves before the carriage was out of the paddock. Nobody at Longbourn had missed it.',
-    score: { hi: false, marks: [2, 0], how: 'never let the shadow touch her.', get: () => { const v = lost + broken; return { v, text: v ? `Everything heard, and ${['', 'once', 'twice', 'three times', 'four times', 'five times', 'six times'][v] || v + ' times'} in the shade` : 'Everything heard, and never once in the shade' }; } },
+    score: { hi: false, marks: [2, 0], how: 'never let the shadow touch her.', get: () => { const v = lost + broken; return { v, text: v ? `Everything heard, and ${['', 'once', 'twice'][v] || (['', '', '', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][v] || v) + ' times'} in the shade` : 'Everything heard, and never once in the shade' }; } },
     near: () => `She will go on from \u201c${TALK[saveAt].text.split(' ').slice(0, 3).join(' ').replace(/[.,?!]$/, '')}\u2026\u201d`,
     init(G) { AU.preload(TALK.map(q => AU.voUrl(q.id)).concat(DATA.vo.g_sd_laugh ? [AU.voUrl('g_sd_laugh')] : [])); lost = 0; i = saveAt = Math.min(kept, N - 1); kept = 0; if (!saveAt) broken = 0; E = 84 + saveAt * 2.6;
       G.dbg = () => ({ i, n: N, k, st, dur, ex, tx, E, cols: cols.map(c => c.k), warn: cols.map(c => c.k === 'warn' ? +(c.w - c.t).toFixed(2) : 0), lost, safe, laugh: [108, 340], composure: G.composure }); },
@@ -62,8 +65,8 @@ GAMES.shadow = done => {
       else { lastX = ex; ex += clamp(tx - ex, -V * dt, V * dt); if (k !== 'back') { scroll += 22 * dt; step += dt * (Math.abs(ex - lastX) > .2 ? 2.4 : 1.5); } }
       lx = lerp(lx, clamp(ex * .5 + 54 + (ex < 108 ? 22 : -22), 30, W - 30), Math.min(1, dt * .8));
       if (k === 'talk') { // the speech is the clock
-        st += dt; const at = spoken(), still = i + 1 === STILL;
-        while (todo.length) { const [w, n, wt] = todo[0], p = TALK[i].text.indexOf(w, pos); if (p < 0) { todo.shift(); continue; } if (at < p + 1) break; pos = p + w.length; todo.shift(); word = { w: w.replace(/[.,!?]/g, ''), t: 0 }; fire(G, n, wt); }
+        { const vt = heard() ? vh.time() : -1; st = vt > vAt ? vt : st + dt; vAt = vt; } const at = spoken(), still = i + 1 === STILL;
+        while (todo.length) { const [w, n, wt] = todo[0], p = TALK[i].text.indexOf(w, pos); if (p < 0) { todo.shift(); continue; } if (at < p + 1 || !fire(G, n, wt)) break; pos = p + w.length; todo.shift(); word = { w: w.replace(/[.,!?]/g, ''), t: 0 }; }
         if (IDLE[i + 1] && cols.every(c => c.k === 'none') && (idle += dt) > 2.3 * G.kind && st < dur - 1.2) fire(G, 1);
         E = lerp(E, 84 + i * 2.6 + (i + 1 === 4 ? -8 : 0), Math.min(1, dt * (still ? 0 : .7)));
         if (st > dur) { if (i < N - 1) speak(i + 1); else { k = 'laugh'; t = 0; for (const c of cols) if (c.k !== 'none') { c.k = 'back'; c.t = 0; c.hit = true; } } }
@@ -83,7 +86,7 @@ GAMES.shadow = done => {
       const T = G.t + (G.state === 'intro' ? G.st : 0), im = IMG.sd_lawn, still = i + 1 === STILL && k === 'talk';
       if (im) { const o = -(scroll % 384); ctx.drawImage(im, 0, o); ctx.drawImage(im, 0, o + 384); } else rect(0, 0, W, H, '#6f9a44');
       const e = E + (still || k !== 'talk' ? 0 : Math.sin(T * .9) * 1.5);
-      for (let c = 0; c < 5; c++) { const q = cols[c]; if (q.k === 'warn') { const u = q.t / q.w; rect(LX(c) - HALF, e, HALF * 2, H - e, INKC, .07 + .25 * u + (u > .6 ? .05 * Math.sin(TIME * 30) : 0)); } } // the grass darkens a moment before it comes
+      for (let c = 0; c < 5; c++) { const q = cols[c]; if (q.k === 'warn') { const u = q.t / q.w; rect(LX(c) - HALF, e, HALF * 2, H - e, INKC, Math.min(.16, u * 1.6) + .2 * u + (u > .6 ? .05 * Math.sin(TIME * 30) : 0)); } } // the grass darkens a moment before it comes: enough to be seen at once, and more
       // the two ladies; the elder a little nearer the house, which suits her
       const ly = Math.min(e + 46, EY - 36), cold_ = k === 'cold', going = k !== 'back' && !cold_ && G.state !== 'intro';
       Guests.draw('mrslong', lx, ly, { tall: 62, dir: 'S', walk: going ? step : undefined, filter: 'saturate(.28) brightness(.62)' });
@@ -97,7 +100,7 @@ GAMES.shadow = done => {
       const calm = { fill: '#33291a', color: '#ffe6b0' };
       if (k === 'laugh' || k === 'back') {
         if (k === 'laugh') { alarm('There is only one thing to be done.', 32, calm); if (button(LAUGH, 'LAUGH', { size: 16, pulse: true })) { } if (t > 2.5) tapping(LAUGH.x + LAUGH.w - 22, LAUGH.y + 16, TIME); }
-        else if (t < laughD) said('ELIZ', 'g_sd_laugh', 'I beg your pardon, ma\u2019am.', 99, clamp(t * 6, 0, 1));
+        else if (t < laughD) said('ELIZ', 'g_sd_laugh', ((DATA.script.game_lines || {}).g_sd_laugh || [])[1] || 'I beg your pardon, ma\u2019am.', 99, clamp(t * 6, 0, 1));
         return;
       }
       const L = TALK[i], pg = pages(L.text), at = spoken(), n = Math.max(0, pg.findIndex((p, j) => j === pg.length - 1 || at < pg[j + 1][0] - 1));

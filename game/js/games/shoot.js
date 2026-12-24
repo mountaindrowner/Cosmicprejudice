@@ -1,12 +1,12 @@
 // Chapter XIX: Mr. Bingley Shoots. He aims where he is told, and hits somewhere else: always as far off, and always on the same side.
 'use strict';
-DATA.scenes.push('sh_field', 'sh_sit', 'sh_bird0', 'sh_bird1');
+DATA.scenes.push('sh_field', 'sh_sit', 'sh_bird0', 'sh_bird1', 'sh_gun');
 GAMES.shoot = onWin => {
-  const NEED = 5, CHARGES = 12, MAN = [108, 346], TALL = 100, SHOULDER = [118, 281], POSTS = [[74, 127], [141, 127]], MISS = [26, 31, 36, 41, 46];
+  const NEED = 5, CHARGES = 12, MAN = [108, 346], TALL = 100, SHOULDER = [122, 280], LEN = 46, POSTS = [[74, 127], [141, 127]], MISS = [26, 31, 36, 41, 46];
   const side = Math.random() < .5 ? -1 : 1, SIDE = side > 0 ? 'RIGHT' : 'LEFT', OTHER = side > 0 ? 'LEFT' : 'RIGHT';
   let n = 0, left = CHARGES, shots = 0, flown = 0, misses = 0, reload = 0, bird = null, next = 1.2, aim = null, mark = null, gun = [.34, -.94], kick = 0, pleased = 0, told = {}, feathers = [], smoke = [], fallen = [], done = 0, lastHit = -9;
   const C = Chat(), off = () => [side * MISS[Math.min(n, 4)], -MISS[Math.min(n, 4)] * .3];
-  const tip = () => [SHOULDER[0] + gun[0] * 34, SHOULDER[1] + gun[1] * 34 + kick * 3];
+  const tip = () => [SHOULDER[0] + gun[0] * LEN, SHOULDER[1] + gun[1] * LEN + kick * 3]; // the gun is long enough to be seen past his head, whichever way it points
   const once = (key, who, text, o) => { if (told[key]) return false; told[key] = 1; C.say(who, text, o); return true; };
   // the birds, in the order in which they come. They mind him less and less
   function rise(G) {
@@ -55,7 +55,7 @@ GAMES.shoot = onWin => {
     ] },
     hint: 'Look where the smoke is. He always misses on the SAME side. TAP as far on the OTHER side of the bird.',
     winText: 'Five birds. Mr. Bingley was asked to stay to dinner, and Mr. Darcy with him.',
-    score: { hi: false, marks: [10, 8], how: 'five birds with eight charges.', get: () => ({ v: shots, text: `Five birds with ${['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][shots] || shots} charges` }) },
+    score: { hi: false, marks: [9, 7], how: 'five birds with seven charges.', get: () => ({ v: shots, text: `Five birds with ${['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][shots] || shots} charges` }) },
     near: () => n ? `He had ${['', 'one', 'two', 'three', 'four'][n]} of the five.` : 'The birds were not at all alarmed.',
     init(G) { G.dbg = () => ({ n, left, shots, flown, misses, reload, side, off: off(), done, bird: bird && { x: bird.x, y: bird.y, mode: bird.mode, alive: bird.alive, sat: !!bird.sat, vx: bird.mode === 'fly' ? bird.vx : 0, t: bird.t } }); },
     start() { },
@@ -90,8 +90,8 @@ GAMES.shoot = onWin => {
       for (const p of smoke) softly(p.x, p.y, p.r * (1 + p.t), p.r * (1 + p.t), '236,232,220', .5 * (1 - p.t / p.life));
       // the gentlemen
       Guests.draw('darcy', 38, 352, { tall: 96, dir: 'NE' });
-      { const q = tip(), sx = SHOULDER[0], sy = SHOULDER[1] + kick * 3, at = u => [sx + gun[0] * 34 * u, sy + gun[1] * 34 * u]; ctx.save(); ctx.lineCap = 'round'; // his gun: the stock at his shoulder, and the barrel
-        for (const [w, c, u0, u1] of [[3.8, '#1a1009', -.2, 1], [2.4, '#6b4526', -.2, .34], [1.5, '#55575c', .34, 1]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...at(u0)); ctx.lineTo(...at(u1)); ctx.stroke(); } ctx.restore();
+      { const q = tip(), sx = SHOULDER[0], sy = SHOULDER[1] + kick * 3, im = IMG.sh_gun; // his gun, turned about his shoulder: the butt behind it, the muzzle where he is aiming
+        if (im) { ctx.save(); ctx.translate(sx, sy); ctx.rotate(Math.atan2(gun[1], gun[0])); ctx.drawImage(im, -9, -4); ctx.restore(); }
         if (kick > .5) { softly(q[0], q[1], 12, 12, '255,220,140', kick); softly(q[0], q[1], 4, 4, '255,250,220', kick); } }
       Guests.draw('bingley', MAN[0], MAN[1] + kick * 1.5, { tall: TALL, dir: 'N' });
       if (bird && bird.mode === 'gun') { const b = bird; if (b.sat) turned('sh_sit', b.x, b.y + Math.sin(T * 3) * .5, { s: .8 }); else turned('sh_bird' + (Math.floor(T * 9) % 2), b.x, b.y, { s: b.s }); }

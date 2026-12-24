@@ -27,13 +27,14 @@ def tea(wpot, wcup):
     pot = small(Image.open(A + 'props_tea_0.png'), wpot); cup = small(Image.open(A + 'k_cupb_0.png'), wcup)
     o = Image.new('RGBA', (wpot + wcup - 2, max(pot.height, cup.height)), (0, 0, 0, 0)); o.paste(pot, (0, o.height - pot.height), pot); o.paste(cup, (wpot - 2, o.height - cup.height), cup); return edge(o)
 tea(20, 12).save(G + 'qu_i_tea.png'); tea(15, 9).save(G + 'qu_tea.png'); edge(small(Image.open(A + 'k_cupb_0.png'), 9)).save(G + 'qu_cup.png')
-back = Image.open(A + 'k_pack_0.png')
+back = Image.open(A + 'k_pack_0.png').convert('RGBA')  # the blue of the backs made stronger, or so small they are only grey
+_a = back.split()[3]; back = ImageEnhance.Contrast(ImageEnhance.Color(back.convert('RGB')).enhance(2.1)).enhance(1.15).convert('RGBA'); back.putalpha(_a)
 def hand(n, w, spread):  # n cards, held out
     c = small(back, w, 1.2); o = Image.new('RGBA', (w * 3 + n * 3, int(c.height * 1.5)), (0, 0, 0, 0))
     for i in range(n):
         r = c.rotate(spread * (n / 2 - i - .5), expand=True, resample=Image.BICUBIC); a = r.split()[3].point(lambda v: 255 if v > 120 else 0); r.putalpha(a); o.paste(r, (i * 3, o.height // 2 - r.height // 2), r)
     return edge(o.crop(o.getbbox()))
-hand(4, 9, 16).save(G + 'qu_i_cards.png'); edge(small(back, 7, 1.2)).save(G + 'qu_cards.png'); hand(3, 6, 14).save(G + 'qu_hand.png')
+hand(3, 12, 20).save(G + 'qu_i_cards.png'); edge(small(back, 8, 1.2)).save(G + 'qu_cards.png'); hand(3, 7, 16).save(G + 'qu_hand.png')
 # her bonnet, till there is a painting of one: the work-basket turned over, and a ribbon to it
 lr = Image.open(G + 'lucas_room.png').convert('RGBA'); bk = ImageOps.mirror(lr).crop((69, 196, 108, 216)); mk = Image.new('L', bk.size, 0); ImageDraw.Draw(mk).ellipse((0, -18, 38, 19), fill=255); bk.putalpha(mk)
 bon = Image.new('RGBA', (44, 30), (0, 0, 0, 0)); bon.paste(ImageOps.flip(bk), (2, 2), ImageOps.flip(bk)); brim = bk.crop((0, 12, 39, 20)).resize((44, 7)); bon.paste(brim, (0, 19), brim)
