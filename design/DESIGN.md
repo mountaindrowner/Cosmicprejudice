@@ -82,6 +82,8 @@ Checkpoint at every chapter card.
 | 12 | The Plan of Pemberley | XIII | **The Plan.** Read the letter. Tilt the plan of the ground floor until the lines go down into the paper. Find the wet footprint. |
 | 13 | The Old Family | XIV–XV | **Pemberley.** Tour the house with Mrs. Reynolds. Find the three windows of the room on the plan. Don't open the breakfast-room door twice. |
 
+**Chapters XI to XV are now planned in [CHAPTERS-11-15.md](CHAPTERS-11-15.md), which replaces the games in the last four rows above.**
+
 ### Volume III — The Gate
 
 | # | Chapter | Source | Mini-game |

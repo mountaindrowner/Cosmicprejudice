@@ -1,0 +1,1173 @@
+{
+ "status": "draft: no voice or picture has been made for any of this",
+ "cuts": {
+  "c11a": [
+   {
+    "bg": "rosings_room",
+    "mus": "collins",
+    "amb": "none",
+    "cast": [
+     "LADYC",
+     "ELIZ"
+    ],
+    "lines": [
+     [
+      "c11a_01",
+      "LADYC",
+      "You did not curtsey to the lake as you came up the drive, Miss Bennet. I saw you from the window.",
+      "[imperious] You did not curtsey to the lake as you came up the drive, Miss Bennet. I saw you from the window."
+     ],
+     [
+      "c11a_02",
+      "ELIZ",
+      "I did not know it was expecting me, ma'am.",
+      "[lightly, civil] I did not know it was expecting me, ma'am."
+     ],
+     [
+      "c11a_03",
+      "LADYC",
+      "Everything is expecting you, Miss Bennet. That is the whole purpose of manners.",
+      "[with finality] Everything is expecting you, Miss Bennet. That is the whole purpose of manners."
+     ],
+     [
+      "c11a_04",
+      "N",
+      "Elizabeth had been prepared to dislike Lady Catherine. She had hardly expected to be so much entertained.",
+      "Elizabeth had been prepared to dislike Lady Catherine. She had hardly expected to be so much entertained."
+     ]
+    ]
+   },
+   {
+    "bg": "rosings_table",
+    "mus": "collins",
+    "amb": "none",
+    "cast": [
+     "LADYC",
+     "COLLINS",
+     "ELIZ",
+     "ANNE"
+    ],
+    "lines": [
+     [
+      "c11a_05",
+      "N",
+      "The dining-room at Rosings was larger than the house. Elizabeth had counted the windows on approaching it, and was very well satisfied as to the extent of the building.",
+      "The dining-room at Rosings was larger than the house. Elizabeth had counted the windows on approaching it, and was very well satisfied as to the extent of the building."
+     ],
+     [
+      "c11a_06",
+      "N",
+      "Yet from her seat at dinner she could distinguish, beyond the last pair of footmen, at least twenty more windows, through some of which the sun was rising.",
+      "Yet from her seat at dinner she could distinguish, beyond the last pair of footmen, at least twenty more windows, through some of which the sun was rising."
+     ],
+     [
+      "c11a_07",
+      "LADYC",
+      "The table is two hundred feet. It was three hundred in my mother's time.",
+      "[complacent] The table is two hundred feet. It was three hundred in my mother's time."
+     ],
+     [
+      "c11a_08",
+      "COLLINS",
+      "Exceedingly fine, your ladyship. Exceedingly long.",
+      "[rapturous] Exceedingly fine, your ladyship. Exceedingly long."
+     ],
+     [
+      "c11a_09",
+      "N",
+      "An application for the salt coming from a great way down, Elizabeth handed it to the gentleman on her left. She watched it pass from hand to hand till she wished very much that she had left off watching it a little sooner.",
+      "An application for the salt coming from a great way down, Elizabeth handed it to the gentleman on her left. She watched it pass from hand to hand till she wished very much that she had left off watching it a little sooner."
+     ],
+     [
+      "c11a_10",
+      "N",
+      "The salt returned with a small slip of paper under it.",
+      "The salt returned with a small slip of paper under it."
+     ],
+     [
+      "c11a_11",
+      "ANNE",
+      "Do not read it.",
+      "[very quietly, quickly] Do not read it."
+     ],
+     [
+      "c11a_12",
+      "N",
+      "Her mother was occupied in discovering by what extraordinary neglect of duty Mrs. Bennet had suffered five daughters to be out at once. Anne drew the paper towards her, folded it twice and put it into her glove.",
+      "Her mother was occupied in discovering by what extraordinary neglect of duty Mrs. Bennet had suffered five daughters to be out at once. Anne drew the paper towards her, folded it twice and put it into her glove."
+     ],
+     [
+      "c11a_13",
+      "ELIZ",
+      "Is it for you?",
+      "[whispering] Is it for you?"
+     ],
+     [
+      "c11a_14",
+      "ANNE",
+      "It generally is.",
+      "[quietly, matter of fact] It generally is."
+     ]
+    ]
+   }
+  ],
+  "c11b": [
+   {
+    "bg": "rosings_room",
+    "mus": "moon",
+    "amb": "none",
+    "cast": [
+     "ELIZ",
+     "DARCY",
+     "LADYC"
+    ],
+    "lines": [
+     [
+      "c11b_01",
+      "N",
+      "At Easter the party was enlarged by the arrival of Mr. Darcy and Colonel Fitzwilliam. The latter, an agreeable, well-bred man, talked to Elizabeth so much on their first evening together, that when she went to the instrument she was in excellent spirits for an attack upon his cousin.",
+      "At Easter the party was enlarged by the arrival of Mr. Darcy and Colonel Fitzwilliam. The latter, an agreeable, well-bred man, talked to Elizabeth so much on their first evening together, that when she went to the instrument she was in excellent spirits for an attack upon his cousin."
+     ],
+     [
+      "c11b_02",
+      "ELIZ",
+      "You mean to frighten me, Mr. Darcy, by coming in all this state to hear me? There is a stubbornness about me that never can bear to be frightened at the will of others. My courage always rises with every attempt to intimidate me.",
+      "[playful, spirited] You mean to frighten me, Mr. Darcy, by coming in all this state to hear me? There is a stubbornness about me that never can bear to be frightened at the will of others. My courage always rises with every attempt to intimidate me."
+     ],
+     [
+      "c11b_03",
+      "DARCY",
+      "I know it.",
+      "[simply] I know it."
+     ],
+     [
+      "c11b_04",
+      "N",
+      "She had reckoned upon a denial, and played several bars very ill.",
+      "She had reckoned upon a denial, and played several bars very ill."
+     ],
+     [
+      "c11b_05",
+      "ELIZ",
+      "Tell your cousin how very necessary it is that I should practise.",
+      "[lightly, to the Colonel] Tell your cousin how very necessary it is that I should practise."
+     ],
+     [
+      "c11b_06",
+      "DARCY",
+      "I believe Miss Bennet is right. I have neglected the instrument myself, and find on sitting down to it that I cannot play at all.",
+      "[grave, with hidden humour] I believe Miss Bennet is right. I have neglected the instrument myself, and find on sitting down to it that I cannot play at all."
+     ],
+     [
+      "c11b_07",
+      "N",
+      "Elizabeth turned about in astonishment. He was smiling.",
+      "Elizabeth turned about in astonishment. He was smiling."
+     ],
+     [
+      "c11b_08",
+      "N",
+      "From the other end of the room Lady Catherine announced that, had she ever learnt, she should have been a great proficient. Darcy looked down at the music. Elizabeth was obliged to begin again.",
+      "From the other end of the room Lady Catherine announced that, had she ever learnt, she should have been a great proficient. Darcy looked down at the music. Elizabeth was obliged to begin again."
+     ]
+    ]
+   },
+   {
+    "bg": "hs_grove",
+    "mus": "moon",
+    "amb": "birds",
+    "cast": [
+     "ELIZ"
+    ],
+    "lines": [
+     [
+      "c11b_09",
+      "N",
+      "His visits to the parsonage became frequent. His encounters with her in her favourite walk were so much more frequent still that, in compassion for him, she told him expressly which it was. He came again the next morning.",
+      "His visits to the parsonage became frequent. His encounters with her in her favourite walk were so much more frequent still that, in compassion for him, she told him expressly which it was. He came again the next morning."
+     ],
+     [
+      "c11b_10",
+      "N",
+      "On the following day she met the Colonel instead. From him she learnt by accident that Darcy had lately congratulated himself on preserving a friend from a most imprudent marriage. There had been very strong objections to the lady's family.",
+      "On the following day she met the Colonel instead. From him she learnt by accident that Darcy had lately congratulated himself on preserving a friend from a most imprudent marriage. There had been very strong objections to the lady's family."
+     ],
+     [
+      "c11b_11",
+      "N",
+      "Elizabeth walked home, read all Jane's letters, and was obliged by a violent headache to decline going to Rosings for tea.",
+      "Elizabeth walked home, read all Jane's letters, and was obliged by a violent headache to decline going to Rosings for tea."
+     ]
+    ]
+   }
+  ],
+  "c12a": [
+   {
+    "bg": "hunsford",
+    "mus": "moon",
+    "amb": "none",
+    "cast": [
+     "ELIZ",
+     "DARCY"
+    ],
+    "lines": [
+     [
+      "c12a_01",
+      "N",
+      "The person whose letters Elizabeth was reading when the bell rang was so far from complaining of anybody, that she had the greatest difficulty in doing justice to the extent of her injuries.",
+      "The person whose letters Elizabeth was reading when the bell rang was so far from complaining of anybody, that she had the greatest difficulty in doing justice to the extent of her injuries."
+     ],
+     [
+      "c12a_02",
+      "N",
+      "The entrance of Mr. Darcy supplied the deficiency.",
+      "The entrance of Mr. Darcy supplied the deficiency."
+     ],
+     [
+      "c12a_03",
+      "N",
+      "He enquired for her health, sat down, got up again, and after walking about the room for several minutes came towards her.",
+      "He enquired for her health, sat down, got up again, and after walking about the room for several minutes came towards her."
+     ],
+     [
+      "c12a_04",
+      "DARCY",
+      "In vain I have struggled. It will not do. My feelings will not be repressed. You must allow me to tell you how ardently I admire and love you.",
+      "[agitated, struggling, sincere] In vain I have struggled. It will not do. My feelings will not be repressed. You must allow me to tell you how ardently I admire and love you."
+     ],
+     [
+      "c12a_05",
+      "N",
+      "A little star appeared in the glass of the window nearest him.",
+      "A little star appeared in the glass of the window nearest him."
+     ],
+     [
+      "c12a_06",
+      "N",
+      "Elizabeth's astonishment was beyond expression. She stared, coloured, doubted, and was silent. He considered it sufficient encouragement.",
+      "Elizabeth's astonishment was beyond expression. She stared, coloured, doubted, and was silent. He considered it sufficient encouragement."
+     ],
+     [
+      "c12a_07",
+      "N",
+      "There was much in what followed to gratify a woman who had believed herself disliked. Had he been less particular in accounting for the length of time during which he had wished to dislike her, she might have attended to it with pleasure.",
+      "There was much in what followed to gratify a woman who had believed herself disliked. Had he been less particular in accounting for the length of time during which he had wished to dislike her, she might have attended to it with pleasure."
+     ],
+     [
+      "c12a_08",
+      "N",
+      "Of her connexions he spoke with a warmth which left her nothing to wish for on the score of his insensibility to the distinction between them.",
+      "Of her connexions he spoke with a warmth which left her nothing to wish for on the score of his insensibility to the distinction between them."
+     ],
+     [
+      "c12a_09",
+      "N",
+      "He had done. She had been some time ready.",
+      "He had done. She had been some time ready."
+     ]
+    ]
+   }
+  ],
+  "c12q": [
+   {
+    "bg": "i_pane",
+    "mus": "tension",
+    "amb": "none",
+    "cast": [
+     "ELIZ",
+     "DARCY"
+    ],
+    "lines": [
+     [
+      "c12q_01",
+      "ELIZ",
+      "I might as well enquire why, with so evident a design of offending and insulting me, you chose to tell me that you liked me against your will, against your reason, and even against your character?",
+      "[cold, controlled anger] I might as well enquire why, with so evident a design of offending and insulting me, you chose to tell me that you liked me against your will, against your reason, and even against your character?"
+     ],
+     [
+      "c12q_02",
+      "N",
+      "He started.",
+      "He started."
+     ],
+     [
+      "c12q_03",
+      "ELIZ",
+      "But I have other provocations. Can you deny that you have been the means of separating two people who were formed for each other? That you have ruined, perhaps for ever, the happiness of a most beloved sister?",
+      "[anger rising] But I have other provocations. Can you deny that you have been the means of separating two people who were formed for each other? That you have ruined, perhaps for ever, the happiness of a most beloved sister?"
+     ],
+     [
+      "c12q_04",
+      "DARCY",
+      "I have no wish of denying that I did everything in my power to separate my friend from your sister. To him at least I have been kinder than towards myself.",
+      "[stiff, forced calm] I have no wish of denying that I did everything in my power to separate my friend from your sister. To him at least I have been kinder than towards myself."
+     ],
+     [
+      "c12q_05",
+      "N",
+      "The crack ran the length of the pane.",
+      "The crack ran the length of the pane."
+     ],
+     [
+      "c12q_06",
+      "ELIZ",
+      "And Mr. Wickham? To whom do you do a kindness in reducing him to poverty?",
+      "[sharp] And Mr. Wickham? To whom do you do a kindness in reducing him to poverty?"
+     ],
+     [
+      "c12q_07",
+      "DARCY",
+      "You take an eager interest in that gentleman's concerns.",
+      "[bitter] You take an eager interest in that gentleman's concerns."
+     ],
+     [
+      "c12q_08",
+      "ELIZ",
+      "Who that knows what his misfortunes have been can help feeling an interest in him?",
+      "[warmly] Who that knows what his misfortunes have been can help feeling an interest in him?"
+     ],
+     [
+      "c12q_09",
+      "DARCY",
+      "His misfortunes!",
+      "[with contempt] His misfortunes!"
+     ],
+     [
+      "c12q_10",
+      "N",
+      "She had never seen such a look of contempt. It did her the service of putting an end to every consideration of what he might be suffering.",
+      "She had never seen such a look of contempt. It did her the service of putting an end to every consideration of what he might be suffering."
+     ],
+     [
+      "c12q_11",
+      "ELIZ",
+      "Had you behaved in a more gentlemanlike manner, I might have felt some concern in refusing you. I had not known you a month before I felt that you were the last man in the world whom I could ever be prevailed on to marry.",
+      "[deliberate, final] Had you behaved in a more gentlemanlike manner, I might have felt some concern in refusing you. I had not known you a month before I felt that you were the last man in the world whom I could ever be prevailed on to marry."
+     ],
+     [
+      "c12q_12",
+      "N",
+      "He turned to the window. For an instant she thought he meant to put his hands against it, as he had done at Netherfield. Instead he stepped aside.",
+      "He turned to the window. For an instant she thought he meant to put his hands against it, as he had done at Netherfield. Instead he stepped aside."
+     ],
+     [
+      "c12q_13",
+      "DARCY",
+      "Will you come away from the glass?",
+      "[quiet, courteous, strained] Will you come away from the glass?"
+     ]
+    ]
+   }
+  ],
+  "c12b": [
+   {
+    "bg": "hunsford",
+    "mus": "moon",
+    "amb": "wind",
+    "cast": [
+     "ELIZ",
+     "DARCY",
+     "CHAR"
+    ],
+    "lines": [
+     [
+      "c12b_01",
+      "N",
+      "She obeyed him. Every pane fell in.",
+      "She obeyed him. Every pane fell in."
+     ],
+     [
+      "c12b_02",
+      "N",
+      "He waited till he had satisfied himself that she was unhurt, made a short apology for having taken up so much of her time, and left her.",
+      "He waited till he had satisfied himself that she was unhurt, made a short apology for having taken up so much of her time, and left her."
+     ],
+     [
+      "c12b_03",
+      "N",
+      "She cried for half an hour. On the return of the family, Charlotte was so good as to discover, before her husband had well got into the room, that the glazier at Westerham was a very idle fellow, and that nothing would be done unless Mr. Collins went himself.",
+      "She cried for half an hour. On the return of the family, Charlotte was so good as to discover, before her husband had well got into the room, that the glazier at Westerham was a very idle fellow, and that nothing would be done unless Mr. Collins went himself."
+     ]
+    ]
+   }
+  ],
+  "c13a": [
+   {
+    "bg": "hs_grove",
+    "mus": "moon",
+    "amb": "birds",
+    "cast": [
+     "ELIZ",
+     "DARCY"
+    ],
+    "lines": [
+     [
+      "c13a_01",
+      "N",
+      "Mr. Darcy was waiting for her next morning at the entrance to the grove. He put a letter into her hand, requested that she would do him the honour of reading it, and was out of sight before she could determine whether she ought to take it.",
+      "Mr. Darcy was waiting for her next morning at the entrance to the grove. He put a letter into her hand, requested that she would do him the honour of reading it, and was out of sight before she could determine whether she ought to take it."
+     ],
+     [
+      "c13a_02",
+      "N",
+      "There were two sheets closely written on all four sides. A third, having very little upon it, was the first she looked at.",
+      "There were two sheets closely written on all four sides. A third, having very little upon it, was the first she looked at."
+     ],
+     [
+      "c13a_03",
+      "N",
+      "It was a plan of the ground floor of Pemberley.",
+      "It was a plan of the ground floor of Pemberley."
+     ],
+     [
+      "c13a_04",
+      "N",
+      "She began at the beginning.",
+      "She began at the beginning."
+     ],
+     [
+      "c13a_05",
+      "DARCY",
+      "Be not alarmed, madam, on receiving this letter, by the apprehension of its containing any repetition of those sentiments, or renewal of those offers, which were last night so disgusting to you.",
+      "[reading a letter, formal, wounded] Be not alarmed, madam, on receiving this letter, by the apprehension of its containing any repetition of those sentiments, or renewal of those offers, which were last night so disgusting to you."
+     ],
+     [
+      "c13a_06",
+      "N",
+      "So far she was quite satisfied of his being as disagreeable on paper as in person.",
+      "So far she was quite satisfied of his being as disagreeable on paper as in person."
+     ],
+     [
+      "c13a_07",
+      "N",
+      "Of Jane he wrote at length. He had observed her particularly on the night of the ball. Her countenance and manner were open, cheerful and engaging as ever, with no symptom of peculiar regard. He had believed her indifferent. His objections to her family he neither concealed nor withdrew.",
+      "Of Jane he wrote at length. He had observed her particularly on the night of the ball. Her countenance and manner were open, cheerful and engaging as ever, with no symptom of peculiar regard. He had believed her indifferent. His objections to her family he neither concealed nor withdrew."
+     ],
+     [
+      "c13a_08",
+      "DARCY",
+      "There is one part of my conduct which I cannot defend. I knew your sister to be in town. Bingley did not. Had I been as secure of the justice of my opinion as I represented myself to be, I might surely have trusted him to see her.",
+      "[reading a letter, ashamed, honest] There is one part of my conduct which I cannot defend. I knew your sister to be in town. Bingley did not. Had I been as secure of the justice of my opinion as I represented myself to be, I might surely have trusted him to see her."
+     ],
+     [
+      "c13a_09",
+      "N",
+      "Elizabeth walked on a little way before she read that sentence again.",
+      "Elizabeth walked on a little way before she read that sentence again."
+     ],
+     [
+      "c13a_10",
+      "N",
+      "Wickham had accepted three thousand pounds in lieu of the living, spent the money, and on the death of the incumbent applied for the presentation. Of this Colonel Fitzwilliam could satisfy her. Of the circumstances which followed, Darcy begged her to make no use which might expose his sister.",
+      "Wickham had accepted three thousand pounds in lieu of the living, spent the money, and on the death of the incumbent applied for the presentation. Of this Colonel Fitzwilliam could satisfy her. Of the circumstances which followed, Darcy begged her to make no use which might expose his sister."
+     ],
+     [
+      "c13a_11",
+      "DARCY",
+      "She was then fifteen. She had known him from her infancy, and been used to receive from him a thousand little attentions, of the sort which nobody knows better how to pay to a child. I came to Ramsgate two days before they were to have gone off together. She told me the whole herself.",
+      "[reading a letter, low, controlled] She was then fifteen. She had known him from her infancy, and been used to receive from him a thousand little attentions, of the sort which nobody knows better how to pay to a child. I came to Ramsgate two days before they were to have gone off together. She told me the whole herself."
+     ],
+     [
+      "c13a_12",
+      "DARCY",
+      "There was one particular which she could not account for. He had desired her to leave upon the breakfast table a letter acquainting me with their flight, and to conceal herself afterwards in a closet adjoining the room till I had read it. She was to observe me narrowly, and above all things to notice what happened to my shadow.",
+      "[reading a letter, puzzled, troubled] There was one particular which she could not account for. He had desired her to leave upon the breakfast table a letter acquainting me with their flight, and to conceal herself afterwards in a closet adjoining the room till I had read it. She was to observe me narrowly, and above all things to notice what happened to my shadow."
+     ],
+     [
+      "c13a_13",
+      "DARCY",
+      "She had been so easy as to believe him when he called it a trial of my affection for her. You will understand why I cannot bear to hear her blame herself for it.",
+      "[reading a letter, tender] She had been so easy as to believe him when he called it a trial of my affection for her. You will understand why I cannot bear to hear her blame herself for it."
+     ],
+     [
+      "c13a_14",
+      "DARCY",
+      "Her fortune is thirty thousand pounds. There was a further inducement. A key to the room marked on the enclosed plan is in my sister's keeping. By the old settlement her husband would have the right of using it. A gentleman in debt to our neighbours might turn such a privilege to very good account.",
+      "[reading a letter, dry, exact] Her fortune is thirty thousand pounds. There was a further inducement. A key to the room marked on the enclosed plan is in my sister's keeping. By the old settlement her husband would have the right of using it. A gentleman in debt to our neighbours might turn such a privilege to very good account."
+     ],
+     [
+      "c13a_15",
+      "DARCY",
+      "You will wonder at my troubling you with the particulars of a house into which you have declined coming. I ought to have put you in possession of them before I asked you.",
+      "[reading a letter, quietly rueful] You will wonder at my troubling you with the particulars of a house into which you have declined coming. I ought to have put you in possession of them before I asked you."
+     ],
+     [
+      "c13a_16",
+      "N",
+      "She unfolded the plan.",
+      "She unfolded the plan."
+     ],
+     [
+      "c13a_17",
+      "N",
+      "Where the room should have been, the lines of the drawing went down into the paper.",
+      "Where the room should have been, the lines of the drawing went down into the paper."
+     ]
+    ]
+   }
+  ],
+  "c13b": [
+   {
+    "bg": "hs_grove",
+    "mus": "night",
+    "amb": "none",
+    "cast": [
+     "ELIZ",
+     "DARCY"
+    ],
+    "lines": [
+     [
+      "c13b_01",
+      "N",
+      "By moving it a little she could see beneath the edge of a stair a second flight, much worn in the middle, and on the lowest step the print of a small wet foot.",
+      "By moving it a little she could see beneath the edge of a stair a second flight, much worn in the middle, and on the lowest step the print of a small wet foot."
+     ],
+     [
+      "c13b_02",
+      "DARCY",
+      "My father took me down at eight years old. He was a young man when we entered. He was not so when we came up. My mother was still pouring out the tea.",
+      "[reading a letter, plain, remembering] My father took me down at eight years old. He was a young man when we entered. He was not so when we came up. My mother was still pouring out the tea."
+     ],
+     [
+      "c13b_03",
+      "DARCY",
+      "The gate is there. My father, on the only occasion on which I ventured to ask him what lay beyond it, told me that it was asleep, and that I must make it the business of my life to keep it so. I have endeavoured to obey him.",
+      "[reading a letter, sincere, burdened] The gate is there. My father, on the only occasion on which I ventured to ask him what lay beyond it, told me that it was asleep, and that I must make it the business of my life to keep it so. I have endeavoured to obey him."
+     ],
+     [
+      "c13b_04",
+      "DARCY",
+      "The farther I go from Pemberley the greater is the exertion required of me, and there are moments, particularly when I am much agitated, in which I could almost persuade myself that I had never left it. At Netherfield you were so good as to assist me. Last night I exposed you to a danger of which I had given you no warning.",
+      "[reading a letter, confessing] The farther I go from Pemberley the greater is the exertion required of me, and there are moments, particularly when I am much agitated, in which I could almost persuade myself that I had never left it. At Netherfield you were so good as to assist me. Last night I exposed you to a danger of which I had given you no warning."
+     ],
+     [
+      "c13b_05",
+      "DARCY",
+      "You may apply to my cousin with perfect confidence as to all that concerns Mr. Wickham. For the rest you have only my word.",
+      "[reading a letter, subdued] You may apply to my cousin with perfect confidence as to all that concerns Mr. Wickham. For the rest you have only my word."
+     ],
+     [
+      "c13b_06",
+      "DARCY",
+      "I will only add, God bless you.",
+      "[reading a letter, gently] I will only add, God bless you."
+     ],
+     [
+      "c13b_07",
+      "N",
+      "She turned the plan over. The back was dry and smooth. She could feel the little stairs through her glove.",
+      "She turned the plan over. The back was dry and smooth. She could feel the little stairs through her glove."
+     ],
+     [
+      "c13b_08",
+      "N",
+      "For two hours she walked, reading, recollecting, and trying with less and less success to recover her first indignation. How came Wickham to have told her, on the second evening of their acquaintance, what Darcy could hardly bring himself to tell her now?",
+      "For two hours she walked, reading, recollecting, and trying with less and less success to recover her first indignation. How came Wickham to have told her, on the second evening of their acquaintance, what Darcy could hardly bring himself to tell her now?"
+     ],
+     [
+      "c13b_09",
+      "N",
+      "Had there been a single person present at her aunt's who might not have heard him? She had thought his confidence in her a very pretty compliment. She could even recollect having moved her chair a little nearer, that it might be paid her with greater convenience.",
+      "Had there been a single person present at her aunt's who might not have heard him? She had thought his confidence in her a very pretty compliment. She could even recollect having moved her chair a little nearer, that it might be paid her with greater convenience."
+     ],
+     [
+      "c13b_10",
+      "N",
+      "And Jane! Charlotte had seen it. Charlotte, who loved Jane and wished to see her married, had seen the danger at once.",
+      "And Jane! Charlotte had seen it. Charlotte, who loved Jane and wished to see her married, had seen the danger at once."
+     ],
+     [
+      "c13b_11",
+      "ELIZ",
+      "Till this moment I never knew myself.",
+      "[quietly, humbled] Till this moment I never knew myself."
+     ],
+     [
+      "c13b_12",
+      "N",
+      "She had reached the stile at which she had yesterday been so certain of knowing everybody else.",
+      "She had reached the stile at which she had yesterday been so certain of knowing everybody else."
+     ]
+    ]
+   }
+  ],
+  "c14a": [
+   {
+    "bg": "longbourn_drawing",
+    "mus": "longbourn",
+    "amb": "none",
+    "cast": [
+     "ELIZ",
+     "JANE"
+    ],
+    "lines": [
+     [
+      "c14a_01",
+      "N",
+      "Of all that could with propriety be told Jane, Elizabeth told nearly the whole. From motives of tenderness she suppressed the circumstance of Bingley's having been kept in ignorance of her visit to town. She had the satisfaction, for about five minutes, of thinking how much kinder she was than Darcy.",
+      "Of all that could with propriety be told Jane, Elizabeth told nearly the whole. From motives of tenderness she suppressed the circumstance of Bingley's having been kept in ignorance of her visit to town. She had the satisfaction, for about five minutes, of thinking how much kinder she was than Darcy."
+     ],
+     [
+      "c14a_02",
+      "ELIZ",
+      "Jane, there is something else.",
+      "[hesitating] Jane, there is something else."
+     ],
+     [
+      "c14a_03",
+      "N",
+      "Jane heard it in silence.",
+      "Jane heard it in silence."
+     ],
+     [
+      "c14a_04",
+      "JANE",
+      "I think I should have liked to be allowed to make him uncomfortable.",
+      "[gently, after thought] I think I should have liked to be allowed to make him uncomfortable."
+     ],
+     [
+      "c14a_05",
+      "N",
+      "Elizabeth embraced her.",
+      "Elizabeth embraced her."
+     ]
+    ]
+   },
+   {
+    "bg": "library",
+    "mus": "longbourn",
+    "amb": "none",
+    "cast": [
+     "ELIZ",
+     "MRB"
+    ],
+    "lines": [
+     [
+      "c14a_06",
+      "N",
+      "The regiment was going to Brighton. Mrs. Forster, the Colonel's young wife, had invited Lydia to accompany her.",
+      "The regiment was going to Brighton. Mrs. Forster, the Colonel's young wife, had invited Lydia to accompany her."
+     ],
+     [
+      "c14a_07",
+      "N",
+      "Elizabeth, in the privacy of the library, gave her father a very earnest account of the sort of man Wickham was, of his having already persuaded a girl of Lydia's age to consent to an elopement, and of her reasons for concealing the young lady's name.",
+      "Elizabeth, in the privacy of the library, gave her father a very earnest account of the sort of man Wickham was, of his having already persuaded a girl of Lydia's age to consent to an elopement, and of her reasons for concealing the young lady's name."
+     ],
+     [
+      "c14a_08",
+      "MRB",
+      "Then we must hope that Lydia's want of thirty thousand pounds may do for her what all our instructions have failed to accomplish.",
+      "[dry, amused] Then we must hope that Lydia's want of thirty thousand pounds may do for her what all our instructions have failed to accomplish."
+     ],
+     [
+      "c14a_09",
+      "ELIZ",
+      "Papa, you do not know what else he may want.",
+      "[earnest] Papa, you do not know what else he may want."
+     ],
+     [
+      "c14a_10",
+      "MRB",
+      "Nor do I know what Lydia may want if she stays at home. I shall hear of it, however, every hour of the day. Let her go, Lizzy. We shall have no peace till she has exposed herself in some public place or other.",
+      "[indolent, dry] Nor do I know what Lydia may want if she stays at home. I shall hear of it, however, every hour of the day. Let her go, Lizzy. We shall have no peace till she has exposed herself in some public place or other."
+     ],
+     [
+      "c14a_11",
+      "N",
+      "He held out his hand. She had seldom left the library without having been restored to good humour by her father. It cost her something to go away while he was still holding it out.",
+      "He held out his hand. She had seldom left the library without having been restored to good humour by her father. It cost her something to go away while he was still holding it out."
+     ]
+    ]
+   },
+   {
+    "bg": "longbourn_breakfast",
+    "mus": "longbourn",
+    "amb": "none",
+    "cast": [
+     "KITTY",
+     "LYDIA"
+    ],
+    "lines": [
+     [
+      "c14a_12",
+      "N",
+      "Lydia's letters were short, very dear in postage, and so variously directed to her sisters that Kitty, by adding together what was meant for the others, generally contrived to have a tolerable one for herself.",
+      "Lydia's letters were short, very dear in postage, and so variously directed to her sisters that Kitty, by adding together what was meant for the others, generally contrived to have a tolerable one for herself."
+     ],
+     [
+      "c14a_13",
+      "LYDIA",
+      "On Tuesday the sea stood UP, Kitty, all of it at once, and you never saw such a number of things at the bottom, the streets quite plain, and a coach going along one of them as fast as we were.",
+      "[breathless, delighted] On Tuesday the sea stood UP, Kitty, all of it at once, and you never saw such a number of things at the bottom, the streets quite plain, and a coach going along one of them as fast as we were."
+     ]
+    ]
+   }
+  ],
+  "c14b": [
+   {
+    "bg": "longbourn_breakfast",
+    "mus": "longbourn",
+    "amb": "none",
+    "cast": [
+     "KITTY",
+     "LYDIA"
+    ],
+    "lines": [
+     [
+      "c14b_01",
+      "LYDIA",
+      "Denny's nose bled all down his new coat. Wickham knew the place directly, for he told us there would be a yellow house at the corner, and so there was.",
+      "[gossiping, delighted] Denny's nose bled all down his new coat. Wickham knew the place directly, for he told us there would be a yellow house at the corner, and so there was."
+     ],
+     [
+      "c14b_02",
+      "LYDIA",
+      "I asked him who lived there, and he said a gentleman to whom he was under the greatest obligations. You may suppose how we plagued him to take us to call.",
+      "[careless, giggling] I asked him who lived there, and he said a gentleman to whom he was under the greatest obligations. You may suppose how we plagued him to take us to call."
+     ],
+     [
+      "c14b_03",
+      "LYDIA",
+      "There were a great many fish in the assembly rooms afterwards. I danced with Pratt.",
+      "[offhand] There were a great many fish in the assembly rooms afterwards. I danced with Pratt."
+     ],
+     [
+      "c14b_04",
+      "N",
+      "Kitty cried for two days because she had not been there.",
+      "Kitty cried for two days because she had not been there."
+     ]
+    ]
+   }
+  ],
+  "c15a": [
+   {
+    "bg": "pemberley",
+    "mus": "title",
+    "amb": "birds",
+    "cast": [
+     "ELIZ",
+     "MRSG"
+    ],
+    "lines": [
+     [
+      "c15a_01",
+      "N",
+      "It was settled that Elizabeth should go into Derbyshire with the Gardiners. It was settled, with rather more difficulty, that she should see Pemberley. The assurance of a chambermaid at Lambton that the family were away effected in an instant what her aunt's eloquence had been unable to accomplish in a whole evening.",
+      "It was settled that Elizabeth should go into Derbyshire with the Gardiners. It was settled, with rather more difficulty, that she should see Pemberley. The assurance of a chambermaid at Lambton that the family were away effected in an instant what her aunt's eloquence had been unable to accomplish in a whole evening."
+     ],
+     [
+      "c15a_02",
+      "N",
+      "For half a mile they ascended through a wood. Where the trees ceased, the eye was instantly caught by the house on the opposite side of the valley, standing well on rising ground, with the hills behind and a sheet of water of considerable extent before it.",
+      "For half a mile they ascended through a wood. Where the trees ceased, the eye was instantly caught by the house on the opposite side of the valley, standing well on rising ground, with the hills behind and a sheet of water of considerable extent before it."
+     ],
+     [
+      "c15a_03",
+      "N",
+      "Elizabeth was delighted. She had never seen a place for which nature had done more, or where natural beauty had been so little counteracted by an awkward taste. And at that moment she felt that to be mistress of Pemberley might be something!",
+      "Elizabeth was delighted. She had never seen a place for which nature had done more, or where natural beauty had been so little counteracted by an awkward taste. And at that moment she felt that to be mistress of Pemberley might be something!"
+     ],
+     [
+      "c15a_04",
+      "N",
+      "Then she recognised the three windows of the room on the plan.",
+      "Then she recognised the three windows of the room on the plan."
+     ]
+    ]
+   },
+   {
+    "bg": "pem_hall",
+    "mus": "netherfield",
+    "amb": "none",
+    "cast": [
+     "REYN",
+     "ELIZ",
+     "MRSG"
+    ],
+    "lines": [
+     [
+      "c15a_05",
+      "N",
+      "Mrs. Reynolds, the housekeeper, was a very civil woman, who had known her master from his being four years old, and could not be persuaded by Mr. Gardiner that there had ever been a better boy, landlord, brother or master. Of his temper she spoke with particular warmth.",
+      "Mrs. Reynolds, the housekeeper, was a very civil woman, who had known her master from his being four years old, and could not be persuaded by Mr. Gardiner that there had ever been a better boy, landlord, brother or master. Of his temper she spoke with particular warmth."
+     ],
+     [
+      "c15a_06",
+      "ELIZ",
+      "He never raises his voice, then?",
+      "[curious] He never raises his voice, then?"
+     ],
+     [
+      "c15a_07",
+      "REYN",
+      "Oh, yes, miss. You should hear him calling the dogs.",
+      "[fond, cheerful] Oh, yes, miss. You should hear him calling the dogs."
+     ],
+     [
+      "c15a_08",
+      "N",
+      "This little piece of information did more towards reconciling Elizabeth to the possibility of his being a happy man than all the rest.",
+      "This little piece of information did more towards reconciling Elizabeth to the possibility of his being a happy man than all the rest."
+     ],
+     [
+      "c15a_09",
+      "MRSG",
+      "He must be very unwilling to leave such a place.",
+      "[kindly] He must be very unwilling to leave such a place."
+     ],
+     [
+      "c15a_10",
+      "REYN",
+      "Oh! exceedingly so, ma'am. He has never been able to leave it altogether.",
+      "[comfortable, sincere] Oh! exceedingly so, ma'am. He has never been able to leave it altogether."
+     ],
+     [
+      "c15a_11",
+      "MRSG",
+      "I thought he was a great deal in town?",
+      "[mildly puzzled] I thought he was a great deal in town?"
+     ],
+     [
+      "c15a_12",
+      "REYN",
+      "Yes, ma'am. A great deal of him is.",
+      "[placid] Yes, ma'am. A great deal of him is."
+     ]
+    ]
+   },
+   {
+    "bg": "pem_breakfast",
+    "mus": "night",
+    "amb": "none",
+    "cast": [
+     "REYN",
+     "ELIZ"
+    ],
+    "lines": [
+     [
+      "c15a_13",
+      "N",
+      "In the breakfast-room a young woman was setting out a tea-tray. Mrs. Reynolds looked surprised, begged their pardon, and shut the door.",
+      "In the breakfast-room a young woman was setting out a tea-tray. Mrs. Reynolds looked surprised, begged their pardon, and shut the door."
+     ],
+     [
+      "c15a_14",
+      "REYN",
+      "I understood they were gone.",
+      "[a little put out, low] I understood they were gone."
+     ],
+     [
+      "c15a_15",
+      "ELIZ",
+      "Is the family come back?",
+      "[alarmed] Is the family come back?"
+     ],
+     [
+      "c15a_16",
+      "REYN",
+      "No, ma'am. It is the old family.",
+      "[placid] No, ma'am. It is the old family."
+     ],
+     [
+      "c15a_17",
+      "N",
+      "She led them by another passage to the gallery. Elizabeth had a great desire to go back. She had seen, beside the lady pouring out the tea, a little boy of eight in a brown coat, his hand extended to take a piece of bread and butter.",
+      "She led them by another passage to the gallery. Elizabeth had a great desire to go back. She had seen, beside the lady pouring out the tea, a little boy of eight in a brown coat, his hand extended to take a piece of bread and butter."
+     ],
+     [
+      "c15a_18",
+      "N",
+      "In the gallery she found him grown up, and smiling at her in a manner which she was quite ashamed to recollect how well she knew.",
+      "In the gallery she found him grown up, and smiling at her in a manner which she was quite ashamed to recollect how well she knew."
+     ]
+    ]
+   },
+   {
+    "bg": "pem_water",
+    "mus": "moon",
+    "amb": "birds",
+    "cast": [
+     "ELIZ",
+     "DARCY",
+     "MRSG"
+    ],
+    "lines": [
+     [
+      "c15a_19",
+      "N",
+      "They met the original on their way to the river.",
+      "They met the original on their way to the river."
+     ],
+     [
+      "c15a_20",
+      "N",
+      "Elizabeth, to whom the sight of Mr. Darcy was at that moment exceedingly distressing, had recourse to the water. There she could distinguish her uncle, her aunt, and even the little dog which had followed them from the house, with the greatest exactness.",
+      "Elizabeth, to whom the sight of Mr. Darcy was at that moment exceedingly distressing, had recourse to the water. There she could distinguish her uncle, her aunt, and even the little dog which had followed them from the house, with the greatest exactness."
+     ],
+     [
+      "c15a_21",
+      "N",
+      "Of Mr. Darcy, though he stood between the two, she could make out very little.",
+      "Of Mr. Darcy, though he stood between the two, she could make out very little."
+     ],
+     [
+      "c15a_22",
+      "N",
+      "He raised his hand to take off his hat.",
+      "He raised his hand to take off his hat."
+     ],
+     [
+      "c15a_23",
+      "N",
+      "The whole of the opposite shore moved.",
+      "The whole of the opposite shore moved."
+     ],
+     [
+      "c15a_24",
+      "DARCY",
+      "I hope that your father and mother are well.",
+      "[courteous, embarrassed] I hope that your father and mother are well."
+     ],
+     [
+      "c15a_25",
+      "N",
+      "His coming home a day before he was expected was accounted for three times. Elizabeth was so much occupied in explaining why she had come at all, that she missed the explanation every time.",
+      "His coming home a day before he was expected was accounted for three times. Elizabeth was so much occupied in explaining why she had come at all, that she missed the explanation every time."
+     ],
+     [
+      "c15a_26",
+      "N",
+      "On his desiring an introduction to her friends she had the additional embarrassment of recollecting how often she had wished him the mortification of knowing that her uncle was in trade.",
+      "On his desiring an introduction to her friends she had the additional embarrassment of recollecting how often she had wished him the mortification of knowing that her uncle was in trade."
+     ],
+     [
+      "c15a_27",
+      "N",
+      "Within ten minutes the two gentlemen had made an appointment to fish together.",
+      "Within ten minutes the two gentlemen had made an appointment to fish together."
+     ],
+     [
+      "c15a_28",
+      "MRSG",
+      "I believe you told me he was a very proud man.",
+      "[teasing] I believe you told me he was a very proud man."
+     ],
+     [
+      "c15a_29",
+      "ELIZ",
+      "I am sure, aunt, I told you nothing about his fishing.",
+      "[dry, flustered] I am sure, aunt, I told you nothing about his fishing."
+     ]
+    ]
+   }
+  ],
+  "c15b": [
+   {
+    "bg": "pem_music",
+    "mus": "netherfield",
+    "amb": "none",
+    "cast": [
+     "ELIZ",
+     "GEORG",
+     "DARCY"
+    ],
+    "lines": [
+     [
+      "c15b_01",
+      "N",
+      "Miss Darcy waited on her the following day. She was shy, tall, and so anxious to be liked that Elizabeth soon forgot to be afraid of her. When they dined at Pemberley, Miss Bingley, enquiring very particularly after the militia, had the pleasure of seeing Georgiana lose her colour.",
+      "Miss Darcy waited on her the following day. She was shy, tall, and so anxious to be liked that Elizabeth soon forgot to be afraid of her. When they dined at Pemberley, Miss Bingley, enquiring very particularly after the militia, had the pleasure of seeing Georgiana lose her colour."
+     ],
+     [
+      "c15b_02",
+      "N",
+      "Elizabeth asked her for the name of a little air she had played that morning. A difficulty about the composer carried them very comfortably through the departure of the regiment.",
+      "Elizabeth asked her for the name of a little air she had played that morning. A difficulty about the composer carried them very comfortably through the departure of the regiment."
+     ],
+     [
+      "c15b_03",
+      "N",
+      "Later, at the instrument, Georgiana moved a little way along the seat.",
+      "Later, at the instrument, Georgiana moved a little way along the seat."
+     ],
+     [
+      "c15b_04",
+      "GEORG",
+      "Would you turn for me? My brother is so very bad at it.",
+      "[shy, hopeful] Would you turn for me? My brother is so very bad at it."
+     ],
+     [
+      "c15b_05",
+      "ELIZ",
+      "I should have supposed him exact to a fault.",
+      "[amused] I should have supposed him exact to a fault."
+     ],
+     [
+      "c15b_06",
+      "GEORG",
+      "He waits till I have quite done with the page. By that time I have generally done without it.",
+      "[shy, warming] He waits till I have quite done with the page. By that time I have generally done without it."
+     ],
+     [
+      "c15b_07",
+      "N",
+      "Across the room Darcy was watching them. Elizabeth laughed. He could have had no idea of what was said, yet she saw him laugh too, with as much freedom as any man in Derbyshire.",
+      "Across the room Darcy was watching them. Elizabeth laughed. He could have had no idea of what was said, yet she saw him laugh too, with as much freedom as any man in Derbyshire."
+     ],
+     [
+      "c15b_08",
+      "N",
+      "She looked involuntarily towards the long windows. A fly was walking up the glass.",
+      "She looked involuntarily towards the long windows. A fly was walking up the glass."
+     ]
+    ]
+   }
+  ]
+ },
+ "game_lines": {
+  "g_mn_lake": [
+   "LADYC",
+   "The lake, Miss Bennet."
+  ],
+  "g_mn_salt": [
+   "LADYC",
+   "The salt is wanted."
+  ],
+  "g_mn_up": [
+   "LADYC",
+   "Sit up."
+  ],
+  "g_mn_age": [
+   "LADYC",
+   "Pray, what is your age?"
+  ],
+  "g_mn_win": [
+   "LADYC",
+   "You will wish to admire the windows."
+  ],
+  "g_mn_wait": [
+   "LADYC",
+   "Nobody has begun."
+  ],
+  "g_mn_chair": [
+   "LADYC",
+   "That chair is taken."
+  ],
+  "g_mn_look": [
+   "LADYC",
+   "One does not look down the table."
+  ],
+  "g_mn_fish": [
+   "LADYC",
+   "You will take a little fish."
+  ],
+  "g_mn_again": [
+   "LADYC",
+   "Again."
+  ],
+  "g_mn_good": [
+   "LADYC",
+   "You have been tolerably brought up."
+  ],
+  "g_mn_bad": [
+   "LADYC",
+   "I shall mention this to your mother."
+  ],
+  "g_mn_col1": [
+   "COLLINS",
+   "Exceedingly long!"
+  ],
+  "g_mn_col2": [
+   "COLLINS",
+   "I counted them myself, your ladyship."
+  ],
+  "g_mn_anne": [
+   "ANNE",
+   "Not that one."
+  ],
+  "g_se_go": [
+   "KITTY",
+   "I should have gone a great deal farther than Lydia."
+  ],
+  "g_se_back": [
+   "KITTY",
+   "I should have come back directly."
+  ],
+  "g_se_wet": [
+   "KITTY",
+   "I should not have minded the bonnet."
+  ],
+  "g_se_house": [
+   "KITTY",
+   "And there was the yellow house."
+  ],
+  "g_se_l1": [
+   "LYDIA",
+   "Come along! It is only the sea."
+  ],
+  "g_se_l2": [
+   "LYDIA",
+   "La! It is sitting down!"
+  ],
+  "g_se_l3": [
+   "LYDIA",
+   "Denny says it never does it twice."
+  ],
+  "g_fi_1": [
+   "GARD",
+   "A very fine piece of water, sir."
+  ],
+  "g_fi_2": [
+   "GARD",
+   "Ah! There he is."
+  ],
+  "g_fi_3": [
+   "GARD",
+   "Gently, now. Gently."
+  ],
+  "g_fi_4": [
+   "GARD",
+   "He has thought better of it."
+  ],
+  "g_fi_5": [
+   "GARD",
+   "I do not know this one. Do you put them back?"
+  ],
+  "g_fi_6": [
+   "GARD",
+   "Somebody has lost a hat."
+  ],
+  "g_fi_7": [
+   "GARD",
+   "This is a large one. I cannot see the end of him."
+  ],
+  "g_fi_8": [
+   "GARD",
+   "I believe, sir, I have got hold of the other side."
+  ],
+  "g_fi_9": [
+   "GARD",
+   "Very good sport. Very good sport indeed."
+  ],
+  "g_fi_d1": [
+   "DARCY",
+   "Pray make use of my rod, sir."
+  ],
+  "g_fi_d2": [
+   "DARCY",
+   "We generally do."
+  ],
+  "g_fi_d3": [
+   "DARCY",
+   "Then I should let it go, sir."
+  ]
+ },
+ "new_voices": {
+  "ANNE": "Anne de Bourgh: young, faint, exact",
+  "REYN": "Mrs. Reynolds: about sixty, warm, placid",
+  "GEORG": "Georgiana: sixteen, shy",
+  "GARD": "Mr. Gardiner: about fifty, cheerful, sensible"
+ }
+}
