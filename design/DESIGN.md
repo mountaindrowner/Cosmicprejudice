@@ -159,3 +159,14 @@ Rules that follow for the games and pictures:
 - What is in the drawer is worked out from the candles already kept (`tnso_best`), so old players find theirs there; nothing new is saved.
 - The four games that are not in the story are offered between chapters (`INVITES`; `{ ask }` steps in `FLOW`): Where Is Everybody? after II, Lady Lucas Deals after III, A Little Soup after V, The Master of Ceremonies after VI (not VII: that ball is at Netherfield, and Miss Bingley would hardly be shown in at her own door). Each may be declined, is not offered again once won, and is always open in the list of games. Nothing is locked.
 - Pictures: `assets/art16_manifest.json`, made ready by `tools/make_keeps.py`. Check: `node tools/qa/keeps.js`.
+
+## After the first full play-test
+- **The Sash**: her thumbs are to the middle; the lawn has a meter, and every good heave sinks it a little, so that one sees what the window is for.
+- **Lady Lucas Deals**: the next card is a reflection, bent to the bowl of the spoon.
+- **The Person in the Corner**: all four things stand on the table.
+- **The Northern Reel**: a second ring closes on the first, and that is the moment. Earlier taps count, and the game allows for a slow telephone.
+- **Sitting Up**: a step is three heavy treads, each nearer, and nothing else in the house sounds like it. Owl, dog, snoring and Maria are named, and do no harm.
+- **A Lamp**: callers walk up the wall, start when the light finds them, bow, and walk down again. One who gets in is seen standing by her.
+- **A Little Soup**: the skin comes off before the backbone. The second fish is a sole, and is skinned from the tail.
+- **The Master of Ceremonies**: a knock, a shutter, a face, a card put through. Those let in come from the left and go in to the dancing.
+- A second, spookier version is kept for later: see `NOCT.md`.
