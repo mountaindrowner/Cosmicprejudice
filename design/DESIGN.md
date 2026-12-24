@@ -169,4 +169,4 @@ Rules that follow for the games and pictures:
 - **A Lamp**: callers walk up the wall, start when the light finds them, bow, and walk down again. One who gets in is seen standing by her.
 - **A Little Soup**: the skin comes off before the backbone. The second fish is a sole, and is skinned from the tail.
 - **The Master of Ceremonies**: a knock, a shutter, a face, a card put through. Those let in come from the left and go in to the dancing.
-- A second, spookier version is kept for later: see `NOCT.md`.
+- A second, spookier version is kept for later: see `NACHT.md`.

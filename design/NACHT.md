@@ -1,0 +1,116 @@
+# Nacht: the plan
+
+The same ten chapters, told by something less well-disposed. **Nothing here is built yet.**
+
+## The idea in one paragraph
+
+Something has noticed the player. It is never named, shown whole, or explained. It has excellent manners, and it is learning how the game is played so that it may take part. First it listens. Then it copies a sound, a voice, a button. By Chapter X it knows the player's name, their habits and what time it is. That gives every trick a reason, and lets the menace grow without a word of explanation.
+
+## Kept apart from the present game
+
+- Its own link, title page, saved place and keepsake drawer. The present game never mentions it.
+- The same games, scenes and pictures underneath, with the haunting laid over them. A mend to one mends both.
+- The haunting is a separate piece that is simply absent from the present game, and a test will prove the present game is unchanged.
+
+## What we take from other games
+
+| Game | What it did | What we do with it |
+|---|---|---|
+| *Metal Gear Solid* (Psycho Mantis) | Remarked on the player's own saved games and habits. Beaten by moving the controller to the other socket | It remarks on what you really did. Once, the way to beat it is outside the rules of the game |
+| *Eternal Darkness* | Pretended to turn down the volume and delete the save, then took it back | One false disaster, over in seconds |
+| *Alien: Isolation* | Measured how hard it was pressing the player, and backed off at the peak | Our pacing: see "Keeping it unpredictable" |
+| *Doki Doki Literature Club*, *Pony Island* | Made the menus part of the horror | Pause, Sound, Look Back and the drawer are all fair game |
+| *Year Walk*, *Distraint* | Horror on a phone from sound and atmosphere, with few sudden shocks | Headphones, silence, and very few loud moments |
+| *FAITH* | Left things out, and let the player fill them in | We never show it whole |
+
+## Four stages
+
+| Chapters | Stage | What the player feels |
+|---|---|---|
+| I to III | **It listens** | "Did I imagine that?" |
+| IV and V | **It copies** | "That was not me." |
+| VI to VIII | **It takes part** | "It is playing against me." |
+| IX and X | **It knows you** | "How does it know that?" |
+
+## Keeping it unpredictable
+
+**Two kinds of moment.** About three in each chapter are fixed, because they belong to the story. The rest are drawn from a larger pool, so two people playing side by side do not get the same evening.
+
+**How they are spaced**
+- The quiet between them runs from under a minute to a whole scene and a whole game. It is never regular.
+- After a big moment it usually goes quiet. About one time in five, it does not.
+- No trick is used twice in one playing, and never two of the same sort running.
+- Whole games go by with nothing in them at all. Waiting for it is half the fright.
+- Roughly six in ten can be put down to imagination, three in ten cannot, and one in ten is a real shock.
+
+**A pattern, taught and then broken.** In Chapters I to III a candle dips just before something happens. The player learns it without being told. In IV the candle dips and nothing comes. In VI something comes and the candle never moved. After that they cannot trust the quiet either.
+
+**No proof.** Go back to check a strange line in Look Back, and it reads quite normally. Later, Look Back holds a line that was never said.
+
+## The seven ways in
+
+1. **Touch.** A button does not answer. A card you swiped comes back. The coaching hand points at the wrong thing.
+2. **The edge of the screen.** A figure for a quarter of a second, always in a corner you are not using.
+3. **Sound.** A step half a beat after yours. A knock in one ear only. The rain stops, except on the left.
+4. **Voices.** Recordings we already have, in the wrong place. Mr. Wickham's "There you are" when you come back to the game after putting the phone down.
+5. **Faces.** A portrait whose eyes have moved. Somebody still smiling after the scene has changed.
+6. **Words.** One word altered in a line, and put right before you are sure.
+7. **What it knows.** Your name, the hour, how often you lost, whom you turned away, how long you were gone.
+
+## Chapter by chapter
+
+| | In the story | In the games |
+|---|---|---|
+| **Opening** | The same title page, later at night. "By what name shall you be announced?" If you decline: "Very well. We shall find it out." | |
+| **I** | Almost clean. One low knock beneath the narrator. At breakfast there is a chair too many. | **Tea or Coffee?** One request comes while nobody's mouth is moving. **Yes, Mama:** near the end you swipe NO; the card comes back, and answers YES. |
+| **II** | The hand under the carpet rises at the very place you last touched the screen. | **Matchmaking:** a gentleman you sent away is standing at the edge of the screen. **The accident retold:** one choice of word is the true one, and it is what gets read back. **Where Is Everybody?** You are asked to find yourself. The whole crowd turns to look. |
+| **III** | Something coming up the rooms, one door nearer each time you tap. | **The repeating rooms:** nothing in the room has changed. The pause button is on the wrong side. **Lady Lucas:** she plays to beat the card you were *about* to play. The way to win is to put your thumb over the spoon, so that she cannot see you. |
+| **IV** | The false disaster: the title page, your place gone, only BEGIN. Press it, and you hear "Pray make haste." You are still at the window. | **Lower Meadows:** a second set of footsteps. Pause, and they go on for two more. **The Sash:** finger-marks appear on the outside of the glass, where *your* fingers have been. |
+| **V** | A place is laid for the Patron. A speech box opens for him, and stays open, empty. | **Original Readings:** in one flash, a line that is not in the book. **The soup and the fish:** the sole breathes when its skin comes off. Her ladyship counts the bones. One of them is wearing a ring. |
+| **VI** | The eye over the church follows your finger, for the rest of the chapter. "He asked her the time", and the clock shows the real time where you are. | **The compass:** it turns from the street and points out of the screen, at you. **The Master of Ceremonies:** a knock, an empty slot, and a card with your name. It is on the list. The ink is wet. |
+| **VII** | "Which of the Bingleys is she speaking to?" By now, neither. | **The Northern Reel:** in the great glass Elizabeth stops dancing and turns round, while yours goes on. You are told to hold on; and, when it ought to be over, you are not told to let go. |
+| **VIII** | Mr. Collins is refused three times. Each time, the button says something nearer to YES. | **Sitting Up:** the voice at the door tries Mama, then Maria, then you by name. The feet go from under the door. They come back at the bottom edge of your screen. |
+| **IX** | Jane's letter mentions, kindly, how often you have been lost in the meadows. The number is right. | **The Person in the Corner:** her last remark is not Jane's name. It is yours. She had been at the trouble of learning it. |
+| **X** | The lamp in the window. After the last line, the drawer opens by itself. There is a visiting card in it. | **A Lamp for Miss de Bourgh:** one caller does not mind the light. He is not looking at her window. |
+| **Afterwards** | Open it another day, and the title page has one more window lit. It knows how long you were gone. | |
+
+These are the fixed moments. The pool of loose ones comes on top.
+
+## More menace, a little gore
+
+- Seen for a moment, dealt with politely, never dwelt on: a tooth in the sugar, a finger-nail in the window-frame, Mr. Harrington's shoe with something still in it.
+- No torture, nothing done to children, and no blood for its own sake. The horror stays in good society.
+- The story and its secrets stay as written. The haunting must not give away anything that comes after Chapter X.
+
+## Fair play
+
+1. **It never makes you lose.** If a button will not answer, the clock stops too.
+2. **It never looks like a broken game for long.** Something must happen within about three seconds.
+3. **Leaving always works.** Pause and the way out are never truly taken away.
+4. **It only pretends about itself.** No imitation phone alerts or messages. It never asks for the camera, microphone, contacts or location.
+5. **What it knows stays on the phone.**
+6. **No strobing.** Never more than three flashes in a second, which is the accepted safety limit. There is a plain warning before the title page.
+7. **A gentler setting** without sudden pictures or loud noises.
+
+One limit: Android phones can shudder at the right moment. iPhones do not let a web game do that, so nothing will depend on it.
+
+## Building it
+
+1. **The frame.** Separate link, title, name, warning, saved place; the haunting itself; and a hidden panel for setting off any moment, so that each can be judged by itself.
+2. **Chapters I to III, complete.** You play these before anything else is made. If they do not frighten, we change the method and not only the tricks.
+3. **Chapters IV to VII.**
+4. **Chapters VIII to X, and afterwards.**
+5. **Tuning.** Many simulated evenings, to check that no two run alike, nothing causes a loss, nothing gets stuck, and the present game has not changed.
+
+**What it will use.** Most voices are ones we have. New ones would be perhaps 25 to 40 short lines, chiefly whispers and near-copies of people we know. A name typed by the player can be written, but not spoken. About 25 new pictures, some 500 PixelLab generations out of the 4,736 left, and about 20 sounds.
+
+## To settle
+
+- **The name.** First spelt *Noct*, now *Nacht*, which is German for "night". This plan uses *Nacht*.
+- **The gore.** Is the level above right?
+- **New voice lines.** None will be recorded until they are asked for.
+
+## Where this comes from
+
+Search summaries, and general knowledge of these games. The longer articles could not be opened from here.
+[Psycho Mantis](https://en.wikipedia.org/wiki/Psycho_Mantis) · [Eternal Darkness](https://www.dreadcentral.com/editorials/481054/nroke-reality-the-unsettling-results-of-eternal-darkness-sanity-effects/) · [Alien: Isolation](https://www.gamedeveloper.com/design/the-perfect-organism-the-ai-of-alien-isolation) · [FAITH](https://gamasutra.com/design/eight-tools-for-creating-chilling-horror-from-the-maker-of-i-faith-i-) · [Doki Doki Literature Club](https://www.pcgamer.com/au/doki-doki-literature-club-hides-a-gruesome-horror-game-under-its-cute-surface/) · [Horror on phones](https://www.gamesradar.com/best-mobile-horror-games) · [Flash safety](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)
