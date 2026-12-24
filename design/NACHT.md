@@ -96,19 +96,21 @@ Asked for by the user, after the manner of Junji Ito, and on top of everything a
 
 **How it differs from I to III.** There the fright is a doubt: did I see that? Here you are quite sure of what you saw, and cannot stop looking.
 
-**One idea to a chapter** (to be agreed before any is made)
+**One idea to a chapter** (proposed; to be agreed before any is made)
 
 | | The absurd thing |
 |---|---|
-| **IV** | The mud of the Lower Meadows has kept the shape of everybody who ever crossed. The prints fit. One of them is exactly yours, and it is a little deeper each time |
-| **V** | Mr. Collins's neck. He bows, and goes on bowing |
-| **VI** | Everybody in Meryton has begun to lean the same way as the needle. By evening they have grown so |
+| **IV** | The mud has not finished with her. Six inches deep when she arrives; a little higher at every line; and it has begun to have finger-nails. Everybody in the room is civil about it |
+| **V** | Mr. Collins's neck. He bows, and goes on bowing: along the table, round the candlesticks, and back to look at you |
+| **VI** | Everybody in Meryton has begun to lean the same way as the needle. By the card-party they have grown so |
 | **VII** | The dancers' hands will not come apart. By the last figure there are no hands, only the one long arm that goes round the room |
-| **VIII** | The key-hole. It is the shape of a person, and somebody finds that they fit |
-| **IX** | Jane's acquaintance has a great many joints, and folds, very neatly, to take up less room |
-| **X** | The faces in the lit windows of the lane are all the one face, a little larger in each |
+| **VIII** | Charlotte's grey ribbon. There is always a little more of it. It is coming out of her wrist, and she is winding it very neatly upon a card. (In X she gives Miss de Bourgh "a yard of mine") |
+| **IX** | Jane's acquaintance has a great many joints, and folds, very neatly, to take up less room: once for every minute of the thirteen |
+| **X** | The faces in the lit windows of the lane are all the one face, a little larger in each. In the last there is room only for the eye |
 
-**Limits.** The fair-play rules stand: nothing done to children, no torture, and the story's own secrets kept. In the gentler setting these come up slowly instead of all at once.
+Two earlier ideas were put aside: foot-prints that fit (IV), and a key-hole in the shape of a person (VIII). Both came too near to a story of Junji Ito's.
+
+**Limits.** The fair-play rules stand: nothing done to children (in VI the apprentice stands quite straight), no torture, and the story's own secrets kept. In the gentler setting these come up slowly instead of all at once.
 
 ## Fair play
 
