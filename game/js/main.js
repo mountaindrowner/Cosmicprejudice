@@ -1,18 +1,20 @@
 // main.js: loading, the main loop
 'use strict';
 (async function boot() {
-  let prog = 0, total = 1, started = false, loaded = false, loadedAt = 0;
+  let prog = 0, total = 1, started = false, loaded = false, loadedAt = 0; const tq = TitlePic.look();
   const loader = {
     update() { },
     draw() {
-      rect(0, 0, W, H, '#0b0907');
-      if (loaded) { ctx.save(); ctx.globalAlpha = clamp((TIME - loadedAt) * .4, 0, 1) * .3; drawScene('title', TIME * .5, { at: TIME }); ctx.restore(); }
-      txt('Things Not Spoken Of', W / 2, H / 2 - 18, { align: 'center', size: 20, italic: true, color: INK, shadow: false });
-      rect(W / 2 - 50, H / 2, 100, 1, 'rgba(201,164,106,.25)');
-      rect(W / 2 - 50, H / 2, 100 * prog / total, 1, GOLD);
-      if (loaded) txt('Tap to begin', W / 2, H / 2 + 30, { align: 'center', size: 16, sc: true, color: GOLD, a: .5 + .5 * Math.sin(TIME * 4), shadow: false });
-      else txt('A candle is being lit...', W / 2, H / 2 + 24, { align: 'center', size: 12, italic: true, color: DIM, shadow: false });
-      drawPost();
+      const day = tq.day; // while it is still spring behind the title, the first page is a light one
+      rect(0, 0, W, H, day ? '#f4eee2' : '#0b0907');
+      if (loaded) { ctx.save(); ctx.globalAlpha = clamp((TIME - loadedAt) * .4, 0, 1) * (day ? .6 : .3); drawScene('title_now', TIME * .5, { at: TIME }); ctx.restore(); }
+      if (day && loaded) { const g = ctx.createLinearGradient(0, H / 2 - 70, 0, H / 2 + 74), k = .62 * clamp((TIME - loadedAt) * .4, 0, 1); g.addColorStop(0, 'rgba(255,250,242,0)'); g.addColorStop(.35, `rgba(255,250,242,${k})`); g.addColorStop(.7, `rgba(255,250,242,${k})`); g.addColorStop(1, 'rgba(255,250,242,0)'); ctx.fillStyle = g; ctx.fillRect(0, H / 2 - 70, W, 144); }
+      txt('Things Not Spoken Of', W / 2, H / 2 - 18, { align: 'center', size: 20, italic: true, color: day ? '#7d1f3f' : INK, shadow: false });
+      rect(W / 2 - 50, H / 2, 100, 1, day ? 'rgba(181,83,110,.25)' : 'rgba(201,164,106,.25)');
+      rect(W / 2 - 50, H / 2, 100 * prog / total, 1, day ? '#b5536e' : GOLD);
+      if (loaded) txt('Tap to begin', W / 2, H / 2 + 30, { align: 'center', size: 16, sc: true, color: day ? '#8a2f4c' : GOLD, a: .5 + .5 * Math.sin(TIME * 4), shadow: false });
+      else txt(day ? 'The curtains are being drawn back...' : 'A candle is being lit...', W / 2, H / 2 + 24, { align: 'center', size: 12, italic: true, color: day ? '#8d6670' : DIM, shadow: false });
+      drawPost({ vig: 1 - tq.b });
     }
   };
   MODE = loader;
@@ -48,9 +50,9 @@
     ...imgs.map(([k, u]) => (LIVE[k] ? loadPainting(u) : loadImage(u)).then(im => { if (im) IMG[k] = im; prog++; })),
     ...DATA.ports.map(ch => loadImage(`assets/port/${ch}.png`).then(im => { if (im) cut(ch, im); prog++; })),
     ...sfx.concat(gameVo).map(u => AU.preload([u]).then(() => prog++)),
-    AU.load(AU.musUrl('title')).then(() => prog++),
+    AU.load(AU.musUrl(tq.s < 14 ? 'longbourn' : 'title')).then(() => prog++),
   ]);
-  loaded = true; loadedAt = TIME;
+  TitlePic.set(); loaded = true; loadedAt = TIME;
   // a first tap unlocks audio on phones
   loader.update = () => {
     if (!started && (inp.tap || new URLSearchParams(location.search).has('autostart'))) {

@@ -30,7 +30,7 @@ function button(r, label, o = {}) {
   ctx.strokeStyle = o.border || GOLD; ctx.lineWidth = .75 + pulse * .75; ctx.strokeRect(r.x + .5, r.y + .5, r.w - 1, r.h - 1);
   if (o.pulse) { ctx.globalAlpha *= .25 * pulse; ctx.strokeRect(r.x - 1.5, r.y - 1.5, r.w + 3, r.h + 3); }
   ctx.restore();
-  txt(label, r.x + r.w / 2, r.y + r.h / 2 + (o.size || 9) * .36, { align: 'center', size: o.size || 9, sc: o.sc !== false, color: o.color || INK, a: o.a });
+  txt(label, r.x + r.w / 2, r.y + r.h / 2 + (o.size || 9) * .36, { align: 'center', size: o.size || 9, sc: o.sc !== false, color: o.color || INK, a: o.a, shadow: o.shadow });
   if (o.a !== undefined && o.a < .5) return false;
   if (tapIn(o.pad ? { x: r.x, y: r.y - o.pad, w: r.w, h: r.h + o.pad * 2 } : r)) { AU.sfx('ui_tap', .5); return true; }
   return false;

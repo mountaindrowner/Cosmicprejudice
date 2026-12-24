@@ -130,7 +130,7 @@ function txt(s, x, y, o = {}) {
   ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'alphabetic';
   if (o.a !== undefined) ctx.globalAlpha *= o.a;
   if (o.spacing) ctx.letterSpacing = o.spacing + 'px';
-  if (o.halo) { ctx.save(); ctx.shadowColor = 'rgba(8,6,4,.95)'; ctx.shadowBlur = 3 * K; ctx.fillStyle = 'rgba(8,6,4,.6)'; ctx.fillText(s, x, y); ctx.fillText(s, x, y); ctx.restore(); }
+  if (o.halo) { ctx.save(); ctx.shadowColor = o.haloColor || 'rgba(8,6,4,.95)'; ctx.shadowBlur = 3 * K; ctx.fillStyle = o.haloColor ? o.haloColor.replace(/[\d.]+\)$/, '.6)') : 'rgba(8,6,4,.6)'; ctx.fillText(s, x, y); ctx.fillText(s, x, y); ctx.restore(); }
   if (o.shadow !== false) { ctx.fillStyle = o.shadowColor || 'rgba(0,0,0,.6)'; ctx.fillText(s, x + .5, y + .5); }
   ctx.fillStyle = o.color || '#efe4cc'; ctx.fillText(s, x, y);
   ctx.restore();
@@ -169,7 +169,7 @@ let vignette = null;
 function drawPost(o = {}) {
   // vignette
   if (!vignette) { vignette = ctx.createRadialGradient(W / 2, H * .45, H * .25, W / 2, H * .45, H * .75); vignette.addColorStop(0, 'rgba(0,0,0,0)'); vignette.addColorStop(1, 'rgba(0,0,0,.55)'); }
-  ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
+  if (o.vig === undefined || o.vig > 0) { ctx.save(); if (o.vig !== undefined) ctx.globalAlpha *= o.vig; ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H); ctx.restore(); } // (the title, by daylight, has less of it)
   // grain
   ctx.save(); ctx.globalAlpha = .5; ctx.imageSmoothingEnabled = false;
   const gx = -rint(0, 127), gy = -rint(0, 127);

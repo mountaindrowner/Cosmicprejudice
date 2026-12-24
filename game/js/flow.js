@@ -57,7 +57,7 @@ function stepMode(i, from) {
   if (s.game) { FREE = false; return GAMES[s.game](next); }
   // an invitation: not made again to somebody who has already won it
   if (s.ask) return BEST.get(s.ask) ? stepMode(i + 1) : Invite(s.ask, () => go(() => { FREE = false; return GAMES[s.ask](next); }), next);
-  STORE.removeItem('tnso_save');
+  STORE.removeItem('tnso_save'); STORE.setItem('tnso_done', '1'); // the picture behind the title is as it was meant to be
   return End();
 }
 function startAt(i) { go(() => stepMode(i)); }
@@ -119,23 +119,29 @@ const vols = () => [...new Set(CHAPTERS.map(c => c.vol))];
 function tabButton(r, s, on) { const z = Math.min(11, 11 * (r.w - 7) / measure(s, { size: 11, sc: true })); if (!on) return button(r, s, { size: z }); rect(r.x, r.y, r.w, r.h, GOLD, .9); txt(s, r.x + r.w / 2, r.y + r.h / 2 + 4, { align: 'center', size: z, sc: true, color: '#1a130c', shadow: false }); return false; }
 function Title(open) {
   let t = open ? 1.2 : 0, sub = open || null, volume = 0;
-  AU.music('title'); AU.ambience('wind', .5);
+  // the picture is as far gone as the story is: see titlepic.js. While it is still daylight there, the words are dark upon it
+  const tp = TitlePic.set(), day = tp.day;
+  const C = day ? { top: '#5e2a3c', and: '#8d6670', ink: '#7d1f3f', rule: '#b5536e', sub: '#6b2136', small: '#fffaf0', name: '#6a4050' } : { top: '#d8c8a8', and: DIM, ink: INK, rule: GOLD, sub: GOLD, small: '#c8b896', name: '#d8c8a8' };
+  const B = day ? { fill: 'rgba(255,251,243,.88)', border: '#a9606f', color: '#4a1f2e', shadow: false } : {}, HL = day ? { halo: true, haloColor: 'rgba(255,252,246,.95)', shadow: false } : {};
+  const under = tp.s < 8 ? 'A Romance, in Three Volumes' : tp.s < 16 ? 'In Three Volumes' : 'Chapters I to ' + ROMAN[CHAPTERS.length - 1];
+  AU.music(tp.s < 14 ? 'longbourn' : 'title'); AU.ambience('wind', lerp(.5, .12, tp.b)); // (main.js makes the same choice of music, to have it ready)
   const M = {};
   M.update = dt => { t += dt; };
   M.draw = () => {
-    drawScene('title', t);
-    rect(0, 0, W, H, '#0b0907', .25);
+    drawScene('title_now', t);
+    if (tp.sun) { const g = ctx.createRadialGradient(200, 0, 10, 200, 0, 260); g.addColorStop(0, 'rgba(255,240,190,.34)'); g.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } // the sun, while there is one
+    rect(0, 0, W, H, '#0b0907', .25 * (1 - tp.b));
     const a = clamp(t * .6, 0, 1);
     // title block
-    const g = ctx.createLinearGradient(0, 40, 0, 200); g.addColorStop(0, 'rgba(8,6,5,.78)'); g.addColorStop(.7, 'rgba(8,6,5,.5)'); g.addColorStop(1, 'rgba(8,6,5,0)');
+    const g = ctx.createLinearGradient(0, 40, 0, 200), v = day ? '255,252,246' : '8,6,5', va = day ? .8 : .22 + .78 * (1 - tp.b); g.addColorStop(0, `rgba(${v},${.78 * va})`); g.addColorStop(.7, `rgba(${v},${.5 * va})`); g.addColorStop(1, `rgba(${v},0)`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, 200);
-    txt('Pride and Prejudice', W / 2, 50, { align: 'center', size: 14, sc: true, color: '#d8c8a8', a, spacing: .6 });
-    txt('and', W / 2, 67, { align: 'center', size: 12, italic: true, color: DIM, a });
-    txt('Things', W / 2, 98, { align: 'center', size: 30, italic: true, color: INK, a });
-    txt('Not Spoken Of', W / 2, 128, { align: 'center', size: 30, italic: true, color: INK, a });
-    rect(W / 2 - 30, 140, 60, .6, GOLD, a * .8);
-    txt('Chapters I to ' + ROMAN[CHAPTERS.length - 1], W / 2, 157, { align: 'center', size: 12, sc: true, color: GOLD, a, halo: true });
-    drawPost();
+    txt('Pride and Prejudice', W / 2, 50, { align: 'center', size: 14, sc: true, color: C.top, a, spacing: .6, ...HL });
+    txt('and', W / 2, 67, { align: 'center', size: 12, italic: true, color: C.and, a, ...HL });
+    txt('Things', W / 2, 98, { align: 'center', size: 30, italic: true, color: C.ink, a, ...HL });
+    txt('Not Spoken Of', W / 2, 128, { align: 'center', size: 30, italic: true, color: C.ink, a, ...HL });
+    rect(W / 2 - 30, 140, 60, .6, C.rule, a * .8);
+    txt(under, W / 2, 157, { align: 'center', size: day ? 13 : 12, sc: !day, italic: day, color: C.sub, a, halo: true, ...HL });
+    drawPost({ vig: 1 - tp.b });
     if (t < 1.2) return;
     if (sub === 'chapters') return drawChapters();
     if (sub === 'games') return drawGames();
@@ -143,16 +149,16 @@ function Title(open) {
     const place = SAVE.read(), has = place.step >= 0, x = 28, w = W - 56; const kept = Keep.count(); let y = kept ? has ? 183 : 214 : has ? 206 : 236;
     if (has) {
       const c = chapterOf(place.step), g = FLOW[place.step].game, name = 'Chapter ' + ROMAN[c] + ': ' + (g ? GAME_LIST.find(q => q && q[0] === g)[2] : CHAPTERS[c].title), f = { size: 11.5, italic: true };
-      if (button({ x, y, w, h: 44 }, '', { pulse: true })) { AU.unlock(); go(() => stepMode(place.step, place.line)); }
-      txt('CONTINUE', W / 2, y + 20, { align: 'center', size: 16, sc: true }); txt(name, W / 2, y + 35, { align: 'center', ...f, size: Math.min(11.5, 11.5 * (w - 12) / measure(name, f)), color: '#d8c8a8' }); y += 51;
+      if (button({ x, y, w, h: 44 }, '', { pulse: true, ...B })) { AU.unlock(); go(() => stepMode(place.step, place.line)); }
+      txt('CONTINUE', W / 2, y + 20, { align: 'center', size: 16, sc: true, color: B.color, shadow: !day }); txt(name, W / 2, y + 35, { align: 'center', ...f, size: Math.min(11.5, 11.5 * (w - 12) / measure(name, f)), color: C.name, shadow: !day }); y += 51;
     }
-    if (button({ x, y, w, h: 34 }, has ? 'BEGIN AGAIN' : 'BEGIN', { pulse: !has, size: has ? 14 : 16 })) { AU.unlock(); startAsk(0); } y += 41;
+    if (button({ x, y, w, h: 34 }, has ? 'BEGIN AGAIN' : 'BEGIN', { pulse: !has, size: has ? 14 : 16, ...B })) { AU.unlock(); startAsk(0); } y += 41;
     const chs = SAVE.max > 0 || has, half = chs ? (w - 7) / 2 : w;
-    if (chs && button({ x, y, w: half, h: 32 }, 'CHAPTERS', { size: 11.5 })) { sub = 'chapters'; volume = Math.max(0, vols().indexOf(CHAPTERS[has ? chapterOf(place.step) : SAVE.max].vol)); }
-    if (button({ x: x + w - half, y, w: half, h: 32 }, 'GAMES', { size: 11.5 })) sub = 'games'; y += 39;
-    if (kept && button({ x, y, w, h: 30 }, 'KEEPSAKES', { size: 12.5, pulse: !STORE.getItem('tnso_drawer') })) { AU.unlock(); AU.sfx('drawer', .9); STORE.setItem('tnso_drawer', '1'); sub = 'drawer'; }
-    if (smallButton({ x: W - 84, y: H - 30, w: 78, h: 22 }, AU.muted ? 'SOUND OFF' : 'SOUND', 11)) over(soundPanel(() => over(null)));
-    txt('After Jane Austen', 8, H - 15, { size: 11, italic: true, color: '#c8b896' });
+    if (chs && button({ x, y, w: half, h: 32 }, 'CHAPTERS', { size: 11.5, ...B })) { sub = 'chapters'; volume = Math.max(0, vols().indexOf(CHAPTERS[has ? chapterOf(place.step) : SAVE.max].vol)); }
+    if (button({ x: x + w - half, y, w: half, h: 32 }, 'GAMES', { size: 11.5, ...B })) sub = 'games'; y += 39;
+    if (kept && button({ x, y, w, h: 30 }, 'KEEPSAKES', { size: 12.5, pulse: !STORE.getItem('tnso_drawer'), ...B })) { AU.unlock(); AU.sfx('drawer', .9); STORE.setItem('tnso_drawer', '1'); sub = 'drawer'; }
+    if (day ? button({ x: W - 84, y: H - 30, w: 78, h: 22 }, AU.muted ? 'SOUND OFF' : 'SOUND', { pad: 5, size: 11, ...B }) : smallButton({ x: W - 84, y: H - 30, w: 78, h: 22 }, AU.muted ? 'SOUND OFF' : 'SOUND', 11)) over(soundPanel(() => over(null)));
+    txt('After Jane Austen', 8, H - 15, { size: 11, italic: true, color: C.small });
   };
   // the list of games, on a few pages, so that every line of it is large enough for a thumb
   function drawGames() {
