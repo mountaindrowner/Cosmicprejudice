@@ -140,3 +140,13 @@ Nothing is bought without saying the number first and being told yes.
 2. The story scenes, from pictures we already have.
 3. Voices. *Done.*
 4. The scenes, touches and keepsakes; then the same sweeps as before.
+
+## The sweep after the voices
+
+- **The Pane** was silent the first time through: its speeches are now fetched before it begins, the faces speak, the words light and the stars come on the spoken word, and a pause or a fallen pane holds the speech and goes on from the same place. After a loss it goes on from the speech reached, and the panes lost before still count. START OVER starts over.
+- **Manners at Rosings:** an order may be obeyed as soon as it is given. To say nothing is a right answer to the question of age. The first order is spoken when play begins.
+- **The Sea Stood Up:** a tap is not a walk. The first walk waits for the player. Kitty does not come home from the yellow house by herself: one has to let go. To bring back nothing at all is a loss.
+- **The Third Sheet:** a small nudge near the place is not counted as a false tap, and the place itself is a little wider.
+- **Any game:** a pause holds whoever is speaking, and RESUME goes on from the same word.
+- **Every iPhone:** Safari has no `ctx.filter`. `core.js` does the same by hand there. To try it elsewhere, delete `CanvasRenderingContext2D.prototype.filter` before the page loads.
+- **Story:** Mr. Darcy and Lady Catherine do not smile for the sake of a vowel. The ball, the card-party and Lucas Lodge are seen when they are remembered.

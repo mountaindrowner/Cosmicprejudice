@@ -4,6 +4,29 @@ const W = 216, H = 384;
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
 let K = 1, OX = 0, OY = 0, DPR = 1;
+// Safari, and so every iPhone, does not know ctx.filter. Whatever is darkened, greyed or blurred by it is there done by hand, on a sheet of its own.
+if (!('filter' in CanvasRenderingContext2D.prototype)) {
+  const P = CanvasRenderingContext2D.prototype, { save, restore, drawImage } = P, F = new WeakMap(), state = c => { let q = F.get(c); if (!q) F.set(c, q = { f: 'none', was: [] }); return q; };
+  Object.defineProperty(P, 'filter', { configurable: true, get() { return state(this).f; }, set(v) { state(this).f = v || 'none'; } });
+  P.save = function () { const q = state(this); q.was.push(q.f); save.call(this); }; P.restore = function () { const q = state(this); if (q.was.length) q.f = q.was.pop(); restore.call(this); };
+  const sheet = document.createElement('canvas'), g = sheet.getContext('2d'), turned = new WeakMap();
+  const hue = (im, f) => { // only the slippers change their colour: each is done once and kept
+    let m = turned.get(im); if (!m) turned.set(im, m = {}); if (m[f]) return m[f]; const c = m[f] = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); drawImage.call(x, im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (const [, n, v] of f.matchAll(/([a-z-]+)\(([\d.-]+)/g)) { const a = +v; let M; if (n === 'hue-rotate') { const t = a * Math.PI / 180, C = Math.cos(t), S = Math.sin(t); M = [.213 + C * .787 - S * .213, .715 - C * .715 - S * .715, .072 - C * .072 + S * .928, .213 - C * .213 + S * .143, .715 + C * .285 + S * .14, .072 - C * .072 - S * .283, .213 - C * .213 - S * .787, .715 - C * .715 + S * .715, .072 + C * .928 + S * .072]; } else if (n === 'saturate') M = [.213 + .787 * a, .715 - .715 * a, .072 - .072 * a, .213 - .213 * a, .715 + .285 * a, .072 - .072 * a, .213 - .213 * a, .715 - .715 * a, .072 + .928 * a]; else if (n === 'sepia') { const q = 1 - a; M = [.393 + .607 * q, .769 - .769 * q, .189 - .189 * q, .349 - .349 * q, .686 + .314 * q, .168 - .168 * q, .272 - .272 * q, .534 - .534 * q, .131 + .869 * q]; } else if (n === 'brightness') M = [a, 0, 0, 0, a, 0, 0, 0, a]; else continue;
+      for (let i = 0; i < p.length; i += 4) { const [r, k, b] = [p[i], p[i + 1], p[i + 2]]; p[i] = M[0] * r + M[1] * k + M[2] * b; p[i + 1] = M[3] * r + M[4] * k + M[5] * b; p[i + 2] = M[6] * r + M[7] * k + M[8] * b; } }
+    x.putImageData(d, 0, 0); return c;
+  };
+  P.drawImage = function (im, ...a) {
+    const f = state(this).f; if (f === 'none' || this === g) return drawImage.call(this, im, ...a);
+    if (/hue-rotate\((?!12deg)/.test(f)) { state(this).f = 'none'; this.drawImage(hue(im, f), ...a); state(this).f = f; return; }
+    const [sx, sy, sw, sh, dx, dy, dw, dh] = a.length === 8 ? a : [0, 0, im.width, im.height, a[0], a[1], a.length > 2 ? a[2] : im.width, a.length > 2 ? a[3] : im.height], w = Math.max(1, Math.ceil(sw)), h = Math.max(1, Math.ceil(sh)); if (!(sw > 0 && sh > 0)) return;
+    if (sheet.width < w || sheet.height < h) { sheet.width = Math.max(sheet.width, w); sheet.height = Math.max(sheet.height, h); } else g.clearRect(0, 0, w, h);
+    const over = (how, c, al) => { g.globalCompositeOperation = how; g.globalAlpha = al; g.fillStyle = c; g.fillRect(0, 0, w, h); }, again = (how, al) => { g.globalCompositeOperation = how; g.globalAlpha = al; drawImage.call(g, im, sx, sy, sw, sh, 0, 0, w, h); };
+    g.imageSmoothingEnabled = false; again('source-over', 1);
+    for (const [, n, v] of f.matchAll(/([a-z-]+)\(([\d.-]+)/g)) { const q = +v; if (n === 'brightness' && q < 1) over('source-atop', '#000', 1 - q); else if (n === 'brightness' && q > 1) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, q - 1); drawImage.call(g, sheet, 0, 0, w, h, 0, 0, w, h); again('destination-in', 1); } else if (n === 'saturate' && q < 1) { over('saturation', '#808080', 1 - q); again('destination-in', 1); } else if (n === 'contrast' && q < 1) over('source-atop', '#808080', 1 - q); }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; drawImage.call(this, sheet, 0, 0, w, h, dx, dy, dw, dh);
+  };
+}
 const IMG = {};
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -118,7 +141,7 @@ function wrap(s, maxW, o) {
 // ---------- effects ----------
 const FX = { sx: 0, sy: 0, shakeT: 0, shakeA: 0, flashT: 0, flashC: '#fff', flashD: 1, fade: 0, fadeTo: 0, fadeSpd: 3, fadeCb: null, dark: 0 };
 function shake(a, t) { FX.shakeA = Math.max(FX.shakeA, a); FX.shakeT = Math.max(FX.shakeT, t); }
-function flash(c, t) { FX.flashC = c; FX.flashT = t; FX.flashD = t; }
+function flash(c, t, a = .7) { FX.flashC = c; FX.flashT = t; FX.flashD = t; FX.flashA = a; }
 function fxUpdate(dt) {
   if (FX.shakeT > 0) { FX.shakeT -= dt; const a = FX.shakeA * clamp(FX.shakeT * 3, 0, 1); FX.sx = rnd(-a, a); FX.sy = rnd(-a, a); }
   else { FX.sx = FX.sy = 0; FX.shakeA = 0; }
@@ -145,6 +168,6 @@ function drawPost(o = {}) {
   for (let y = gy; y < H; y += 128) for (let x = gx; x < W; x += 128) ctx.drawImage(grainCv, x, y);
   ctx.restore();
   if (FX.dark > 0) rect(0, 0, W, H, '#000', FX.dark);
-  if (FX.flashT > 0) rect(0, 0, W, H, FX.flashC, FX.flashT / FX.flashD * .7);
+  if (FX.flashT > 0) rect(0, 0, W, H, FX.flashC, FX.flashT / FX.flashD * FX.flashA);
   if (FX.fade > 0) rect(0, 0, W, H, '#0b0907', FX.fade);
 }

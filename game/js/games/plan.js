@@ -9,10 +9,12 @@ GAMES.plan = onWin => {
     { at: [-58, -34], see: 'It goes down from this side.', false_: [34, 22], rooms: [['Cellar', 16, 74, 48, 34], ['Cellar', 152, 74, 48, 34], ['Cellar', 40, 236, 48, 32], ['Not on the plan', 104, 236, 72, 32]], note: 'Damp.' },
     { at: [30, 48], see: 'Somebody has been down before.', rooms: [['', 16, 74, 48, 34], ['', 152, 74, 48, 34]], note: 'Here I put down my pen.' },
   ];
-  let n = 0, k = 'look', t = 0, d = [0, 0], v = [0, 0], from = null, wrong = 0, layers = [], close = 0, dwell = 0, idle = 0, deep = 0, big = 0, moved = 0, tick = 0, order = 0, fooled = 0;
+  let n = 0, k = 'look', t = 0, d = [0, 0], v = [0, 0], from = null, wrong = 0, layers = [], close = 0, dwell = 0, idle = 0, deep = 0, big = 0, moved = 0, tick = 0, order = 0, fooled = 0, held_ = 0;
   const S = () => SHEETS[n], C = Chat();
   // ---- drawing with a pen. Every sheet is made once, a layer to each depth
   function pen(f) { const c = document.createElement('canvas'); c.width = (W + 160) * 2; c.height = (H + 160) * 2; const g = c.getContext('2d'); g.scale(2, 2); g.translate(80, 80); g.lineCap = 'round'; f(g); return c; }
+  const shade = c => { const s = document.createElement('canvas'); s.width = c.width / 2; s.height = c.height / 2; const g = s.getContext('2d'); g.drawImage(c, 0, 0, s.width, s.height); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, s.width, s.height); return s; }; // what it throws on the paper
+  let grove = null; const GROVE = () => { const im = IMG.hs_grove; if (grove || !im) return grove; let a = im, w = 180, h = 320, x = 20, y = 60; for (const k of [90, 45, 23, 60]) { const c = document.createElement('canvas'), H2 = Math.round(k * 16 / 9); c.width = k; c.height = H2; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(a, x, y, w, h, 0, 0, k, H2); a = c; x = y = 0; w = k; h = H2; } return grove = a; }; // the trees she is walking under, too near the eye to be sharp
   const wob = (g, x1, y1, x2, y2, w = 1, c = INK, a = 1) => { const m = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 9)); g.strokeStyle = c; g.globalAlpha = a; g.lineWidth = w; g.beginPath(); for (let q = 0; q <= m; q++) { const u = q / m, j = q && q < m ? .45 : 0; g[q ? 'lineTo' : 'moveTo'](lerp(x1, x2, u) + rnd(-j, j), lerp(y1, y2, u) + rnd(-j, j)); } g.stroke(); g.globalAlpha = 1; };
   const poly = (g, p, fill, w = 1, c = INK) => { if (fill) { g.fillStyle = fill; g.beginPath(); p.forEach(([x, y], q) => g[q ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.fill(); } if (w) p.forEach((a, q) => { const b = p[(q + 1) % p.length]; wob(g, a[0], a[1], b[0], b[1], w, c); }); };
   const hatch = (g, x, y, w, h, s = 4, a = .4) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); for (let q = -h; q < w; q += s) wob(g, x + q, y + h, x + q + h, y, .6, INK, a); g.restore(); };
@@ -32,7 +34,7 @@ GAMES.plan = onWin => {
     const d = g.getImageData(0, 0, 60, 96); for (let q = 0; q < 60 * 96; q++) { const a = d.data[q * 4 + 3], x = q % 60, y = q / 60 | 0; d.data[q * 4 + 3] = a > 130 ? ((x + y) % 2 ? 235 : 200) : 0; } g.putImageData(d, 0, 0); return c; })();
   function print(g, x, y, s, rot) { g.save(); g.translate(x, y); g.rotate(rot); g.imageSmoothingEnabled = false; g.scale(s / 2.5, s / 2.5); g.drawImage(PRINT, -28, -46); g.restore(); } // a wet mark, and nothing but a mark
   function make() { // [depth, picture, is it part of what is to be found]
-    const s = S(), L = [], put = (z, f, part = 1) => L.push({ z, c: pen(f), part });
+    const s = S(), L = [], put = (z, f, part = 1) => { const c = pen(f); L.push({ z, c, part, sh: part && shade(c) }); };
     put(0, g => { poly(g, [[8, 66], [W - 8, 66], [W - 8, 290], [8, 290]], null, 2); poly(g, [[12, 70], [W - 12, 70], [W - 12, 286], [12, 286]], null, .7); s.rooms.forEach(r => room(g, ...r)); }, 0);
     if (n === 0) { put(.35, g => doorPart(g, 3)); put(-.45, g => doorPart(g, 0)); put(.95, g => doorPart(g, 1)); put(-.95, g => doorPart(g, 2)); }
     if (n === 1) { const N = 6; for (const [z, q] of [[1.05, 2], [.7, 1], [.4, 0]]) put(z, g => { for (let i = 0; i < N; i++) if (i % 3 === q) step(g, i, N); }); put(-.75, g => { const a = CX - 40, b = CX + 46, y = CY - 52, h = 98; for (const [x, w] of [[a - 38, 38], [b, 38]]) { poly(g, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], '#d2c096', 1.4); hatch(g, x, y, w, h, 5, .5); } poly(g, [[a - 38, y - 15], [b + 38, y - 15], [b + 38, y], [a - 38, y]], '#d2c096', 1.4); hatch(g, a - 38, y - 15, b - a + 76, 15, 5, .5); }); }
@@ -52,29 +54,29 @@ GAMES.plan = onWin => {
     score: { hi: false, marks: [4, 1], how: 'do not tap what is not there.', get: () => ({ v: wrong, text: wrong ? `Four sheets down, and ${wrong === 1 ? 'one step' : wrong + ' steps'} that ${wrong === 1 ? 'was' : 'were'} not there` : 'Four sheets down, and never a false step' }) },
     init(G) { make(); G.dbg = () => ({ n, k, t, d: [...d], at: S().at, off: off(), wrong }); },
     update(G, dt) {
-      const held = inp.down && inp.grace <= 0; t += dt; tick -= dt; close = lerp(close, clamp(1 - off() / 26, 0, 1), Math.min(1, dt * 8)); C.update(dt);
+      const held = inp.down && inp.grace <= 0; if (inp.tap) held_ = 0; else if (held) held_ += dt; t += dt; tick -= dt; close = lerp(close, clamp(1 - off() / 26, 0, 1), Math.min(1, dt * 8)); C.update(dt);
       if (k === 'look') { idle += dt;
         if (inp.tap || !from && held) from = [inp.x, inp.y, d[0], d[1], G.t]; if (!held && !inp.rel) from = null;
         const kx = inp.keys ? (inp.keys.ArrowRight ? 1 : 0) - (inp.keys.ArrowLeft ? 1 : 0) : 0, ky = inp.keys ? (inp.keys.ArrowDown ? 1 : 0) - (inp.keys.ArrowUp ? 1 : 0) : 0;
         if (from && held) { const nx = from[2] + (inp.x - from[0]) * .8, ny = from[3] + (inp.y - from[1]) * .8; v = [(nx - d[0]) / Math.max(dt, .008), (ny - d[1]) / Math.max(dt, .008)]; d = [nx, ny]; if (Math.hypot(inp.x - from[0], inp.y - from[1]) > 6) moved = 1; }
         else { if (kx || ky) { d[0] += kx * 34 * dt; d[1] += ky * 34 * dt; moved = 1; } v = v.map(q => q * Math.exp(-dt * 7)); d = [d[0] + v[0] * dt, d[1] + v[1] * dt]; }
         d = [clamp(d[0], -74, 74), clamp(d[1], -64, 64)]; if (Math.hypot(...v) > 40 && tick <= 0) { tick = .24; AU.sfx('rustle', .16, 1.3); }
-        const o = off(), slow = Math.hypot(...v) < 60; if (o < 9 && slow) { const u = Math.min(1, dt * 5); d = [lerp(d[0], S().at[0], u), lerp(d[1], S().at[1], u)]; if (from) from = [inp.x, inp.y, d[0], d[1], from[4]]; dwell += dt; if (dwell > .3) { d = [...S().at]; v = [0, 0]; k = 'found'; t = 0; from = null; AU.sfx('good', .9, 1 + n * .1); AU.sfx('creakstep', .7, .8); cheer(S().see, W / 2, 96, n + 2); burst(CX, CY, 18, '#ffe0a0'); G.learned(); } } else dwell = 0;
+        const o = off(), slow = Math.hypot(...v) < 60; if (o < 11 && slow) { const u = Math.min(1, dt * 5); d = [lerp(d[0], S().at[0], u), lerp(d[1], S().at[1], u)]; if (from) from = [inp.x, inp.y, d[0], d[1], from[4]]; dwell += dt; if (dwell > .3) { d = [...S().at]; v = [0, 0]; k = 'found'; t = 0; from = null; AU.sfx('good', .9, 1 + n * .1); AU.sfx('creakstep', .7, .8); cheer(S().see, W / 2, 96, n + 2); burst(CX, CY, 18, '#ffe0a0'); G.learned(); } } else dwell = 0;
         const F = S().false_; if (F && !fooled && Math.hypot(d[0] - F[0], d[1] - F[1]) < 8) { fooled = 1; pop('That one goes up.', W / 2, 96, '#ffe0a0', 1.2); }
-        if (inp.rel && Math.hypot(inp.x - inp.sx, inp.y - inp.sy) < 6 && inp.y > 64 && inp.y < 292 && moved && Math.hypot(...v) < 20) { wrong++; pop(pick(['Only ink.', 'That is the floor.', 'Not there.']), clamp(inp.x, 40, W - 40), inp.y - 12, '#7a2a1a', 1.1); AU.sfx('ui_bad', .5); } }
+        if (inp.rel && Math.hypot(inp.x - inp.sx, inp.y - inp.sy) < 6 && inp.y > 64 && inp.y < 292 && moved && close < .2 && held_ < .4 && Math.hypot(...v) < 20) { wrong++; pop(pick(['Only ink.', 'That is the floor.', 'Not there.']), clamp(inp.x, 40, W - 40), inp.y - 12, '#7a2a1a', 1.1); AU.sfx('ui_bad', .5); } }
       else if (k === 'found') { if (tapped() && t > .35 || t > 9) { k = 'down'; t = 0; AU.sfx(n ? 'stairs' : 'hatch', .9); AU.sfx('deep', .6, 1 + n * -.08); } else if (t > 1 && n === 3 && !order) { order = 1; G.after(.6, () => { AU.sfx('squelch', .9, .6); shake(1.5, .3); }); } }
       else if (k === 'down') { if (n === 3) { if (t > .2) { k = 'other'; t = 0; } } else if (t > 1.25) { n++; make(); d = [0, 0]; v = [0, 0]; k = 'look'; t = 0; idle = 0; dwell = 0; close = 0; if (n === 2) C.say('ELIZ', 'It goes a good deal farther than the paper does.'); } }
       else if (k === 'other') { if (t > .9 && !big) { big = 1; AU.sfx('squelch', 1, .5); AU.sfx('deep', .9); shake(2, .4); C.say('ELIZ', 'And somebody came up.'); } if (t > 4.4) return G.win(); }
     },
     draw(G) {
       const T = G.t + (G.state === 'intro' ? G.st : 0), fnd = k !== 'look', w = k === 'down' && n < 3 ? ease(clamp(t / 1.2, 0, 1)) : 0;
-      rect(0, 0, W, H, '#2a2f22'); const gr = IMG.sash_lawn; if (gr) { ctx.save(); ctx.filter = 'brightness(.8) saturate(1.2)'; ctx.drawImage(gr, 0, 200, 216, 220, 0, 0, W, 220); ctx.drawImage(gr, 0, 200, 216, 220, 0, 200, W, 220); ctx.restore(); } for (let q = 0; q < 9; q++) softly((q * 57 + 20) % W, (q * 91) % H + Math.sin(T * .6 + q) * 5, 34, 22, '210,220,140', .07); // leaves over her head, moving
+      rect(0, 0, W, H, '#2a2f22'); const gr = GROVE(); if (gr) { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(gr, 0, 0, W, H); ctx.restore(); rect(0, 0, W, H, '#141a10', .42); } for (let q = 0; q < 9; q++) softly((q * 57 + 20) % W, (q * 91) % H + Math.sin(T * .6 + q) * 5, 34, 22, '210,220,140', .07); // leaves over her head, moving
       const px = d[0] * .10, py = d[1] * .10; ctx.save(); ctx.translate(px, py);
       softly(CX + 6, 184, 130, 170, '0,0,0', .5); paper(3, 34, W - 6, 280); ctx.fillStyle = 'rgba(120,90,50,.16)'; ctx.fillRect(3, 126, W - 6, 1); ctx.fillRect(3, 220, W - 6, 1); ctx.fillRect(CX - .5, 34, 1, 280); if (n) { ctx.fillStyle = `rgba(60,80,96,${n * .055})`; ctx.fillRect(3, 34, W - 6, 280); }
       ctx.save(); ctx.beginPath(); ctx.rect(3, 34, W - 6, 280); ctx.clip();
       if (w) { ctx.translate(CX, CY); ctx.scale(1 + w * w * 5, 1 + w * w * 5); ctx.translate(-CX - w * 6, -CY - w * 6); }
       const at = S().at, sh = .5 + .5 * Math.sin(TIME * 5); if (fnd) softly(CX, CY + 4, 78, 80, '255,200,110', .28 + .12 * sh);
-      for (const L of layers) { const o = L.part ? [(d[0] - at[0]) * L.z, (d[1] - at[1]) * L.z] : [0, 0], a = L.part ? 1 : fnd ? .3 : .62; ctx.save(); ctx.globalAlpha = a; if (L.part && !fnd) { ctx.save(); ctx.globalAlpha = .13; ctx.filter = 'brightness(0)'; ctx.drawImage(L.c, -80 + o[0] + 1.5 + L.z * 2.5, -80 + o[1] + 3 + L.z * 1.5, W + 160, H + 160); ctx.restore(); } ctx.drawImage(L.c, -80 + o[0], -80 + o[1], W + 160, H + 160); ctx.restore(); }
+      for (const L of layers) { const o = L.part ? [(d[0] - at[0]) * L.z, (d[1] - at[1]) * L.z] : [0, 0], a = L.part ? 1 : fnd ? .3 : .62; ctx.save(); ctx.globalAlpha = a; if (L.part && !fnd) { ctx.save(); ctx.globalAlpha = .13; ctx.drawImage(L.sh, -80 + o[0] + 1.5 + L.z * 2.5, -80 + o[1] + 3 + L.z * 1.5, W + 160, H + 160); ctx.restore(); } ctx.drawImage(L.c, -80 + o[0], -80 + o[1], W + 160, H + 160); ctx.restore(); }
       if (n === 3 && fnd) footmarks(T);
       if (S().note) txt(S().note, CX, 304, { align: 'center', size: 12, italic: true, color: n > 1 ? WET : INK, a: .85 });
       ctx.restore(); if (w) rect(-10, -10, W + 20, H + 20, '#0b0b10', clamp(w * 1.7 - .7, 0, 1)); ctx.restore();

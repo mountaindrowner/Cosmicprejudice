@@ -62,7 +62,8 @@ function MiniGame(cfg, onWin) {
   const begin = () => { G.state = 'play'; G.st = 0; settle(); if (cfg.start) cfg.start(G); };
   const again = () => setMode(GAMES[cfg.id](onWin));
   const leave = () => { if (G.state === 'out') return; G.state = 'out'; onWin(); };
-  const pause = () => { if (G.state === 'play' && !G.paused) { G.paused = true; AU.stopVoice(); AU.sfx('page', .5); } };
+  const pause = () => { if (G.state === 'play' && !G.paused) { G.paused = true; G.said = AU.hold(); AU.sfx('page', .5); } }, unpause = () => { G.paused = false; settle(); AU.release(G.said); G.said = null; // whoever was speaking goes on from the same word
+  };
 
   cfg.init(G); window.__G = G; // for test bots
   if (cfg.music) AU.music(cfg.music);
@@ -72,7 +73,7 @@ function MiniGame(cfg, onWin) {
   const PAUSE = { x: px > W - 24 ? W - 19 : px - 2, y: py > H - 24 ? H - 19 : Math.max(2, py - 2), w: 17, h: 17 }, PAUSE_HIT = { x: PAUSE.x - 6, y: PAUSE.y - 6, w: 29, h: 29 };
   const M = { pause };
   M.update = dt => {
-    if (G.paused) { if (inp.hit.Escape || inp.hit.KeyP) { G.paused = false; settle(); } return; }
+    if (G.paused) { if (inp.hit.Escape || inp.hit.KeyP) unpause(); return; }
     G.st += dt;
     if (G.state === 'play') {
       if (inp.hit.Escape || inp.hit.KeyP || tapIn(PAUSE_HIT)) { inp.tap = false; inp.hit = {}; pause(); return; }
@@ -109,7 +110,7 @@ function MiniGame(cfg, onWin) {
     box(24, 106, W - 48, FREE ? 164 : 198);
     txt(cfg.title, W / 2, 127, { align: 'center', size: 13, sc: true, color: GOLD });
     const b = (y, label, o) => button({ x: 38, y, w: W - 76, h: 27 }, label, { size: 12, ...o });
-    if (b(139, 'RESUME', { pulse: true })) { G.paused = false; settle(); }
+    if (b(139, 'RESUME', { pulse: true })) unpause();
     else if (b(171, 'START OVER')) again();
     else if (b(203, FREE ? 'TO THE LIST' : 'SKIP THIS GAME')) { G.paused = false; leave(); }
     else if (FREE) { if (b(235, 'SOUND')) over(soundPanel(() => over(null))); }
@@ -169,7 +170,7 @@ function MiniGame(cfg, onWin) {
     rect(0, 0, W, H, '#060403', .94 * a);
     const ml = even(G.msg, 190, { size: 13, italic: true });
     ml.forEach((l, i) => txt(l, W / 2, H / 2 - 26 - (ml.length - 1 - i) * 16, { align: 'center', size: 13, italic: true, color: '#e8d9bd', a }));
-    if (G.near) txt(G.near, W / 2, H / 2 - 7, { align: 'center', size: 10.5, italic: true, color: GOLD, a: clamp(G.st * 2 - 1, 0, 1) });
+    if (G.near) txt(G.near, W / 2, H / 2 - 7, { align: 'center', size: Math.min(10.5, 10.5 * 204 / measure(G.near, { size: 10.5, italic: true })), italic: true, color: GOLD, a: clamp(G.st * 2 - 1, 0, 1) });
     if (cfg.hint) { const b = clamp(G.st * 2 - 1.4, 0, 1), l = even(cfg.hint, 184, { size: 12 }); l.forEach((q, i) => rich(q, W / 2, H / 2 + 56 + i * 15, { align: 'center', size: 12, a: b })); txt('It will be a little easier this time.', W / 2, H / 2 + 62 + l.length * 15, { align: 'center', size: 10.5, italic: true, color: DIM, a: b }); }
     if (G.st < .8 || G.state !== 'lose') return;
     // fail softly: the story can always go on

@@ -5,10 +5,10 @@ GAMES.sea = onWin => {
   const WALKS = [8.5, 5.4, 7.2, 4.4, 6.2], CROWD = [0, 1.06, .84, .58, .30]; // how long it stands (more or less); and how far off somebody is
   const LOOT = [[1, ['gr_cup', 'lu_spoon', 'gr_bell']], [2, ['k_teacoffee', 'rl_shoe', 'k_yesmama']], [3, ['teapot', 'k_reel', 'lm_lamp']], [5, ['k_meadow', 'k_yesmama', 'teapot']], [8, ['k_everybody', 'k_ceremonies', 'k_everybody']]];
   const sizeOf = { gr_cup: 30, lu_spoon: 34, gr_bell: 32, rl_shoe: 30, teapot: 42, lm_lamp: 40 };
-  let n = 0, k = 'stand', t = 0, u = 0, face = 1, carry = [], total = 0, lost = 0, walks = 0, items = [], T0 = 0, sign = 0, front = Y0, homeT = 0, knock = 0, knocked = 0, step = 0, gent = 1.2, drips = [], shade = 0, wet = 0, bigk = 0, bob = 0, moved = 0, seen = 0;
+  let n = 0, k = 'stand', t = 0, u = 0, face = 1, carry = [], total = 0, lost = 0, walks = 0, items = [], T0 = 0, sign = 0, front = Y0, homeT = 0, knock = 0, knocked = 0, step = 0, gent = 1.2, drips = [], shade = 0, wet = 0, bigk = 0, bob = 0, moved = 0, far = 0, seen = 0;
   const C = Chat(), py = v => Y0 + (Y1 - Y0) * Math.pow(1 - v, 1.45), ps = v => lerp(.27, 1, Math.pow(1 - v, 1.45)), px = (v, side) => lerp(108, 113, v) + side * lerp(52, 11, 1 - Math.pow(1 - v, 1.3));
   const worth = () => carry.reduce((s, c) => s + c.v, 0), LEAN = G => 2.1 * G.kind;
-  function lay(G) { T0 = WALKS[n] + (n ? rnd(-.6, .6) : 0); sign = 0; t = 0; k = 'stand'; front = Y0; shade = 0; carry = []; knocked = 0; knock = 0; homeT = 0; moved = 0; gent = CROWD[n] || 9; items = LOOT.map(([v, p], i) => ({ v, pic: p[(n + i) % p.length], u: .2 + i * .16, side: (i + n) % 2 ? 1 : -1, got: 0 })); }
+  function lay(G) { T0 = WALKS[n] + (n ? rnd(-.6, .6) : 0); sign = 0; t = 0; k = 'stand'; front = Y0; shade = 0; carry = []; knocked = 0; knock = 0; homeT = 0; moved = far = 0; gent = CROWD[n] || 9; items = LOOT.map(([v, p], i) => ({ v, pic: p[(n + i) % p.length], u: .2 + i * .16, side: (i + n) % 2 ? 1 : -1, got: 0 })); }
   const cfg = {
     id: 'sea', title: 'The Sea Stood Up', music: 'meadow', amb: 'wind', pauseAt: [W - 16, 4], composureBar: false,
     how: { goal: 'Kitty was not there. This is how she would have done it.', rows: [
@@ -25,12 +25,12 @@ GAMES.sea = onWin => {
       C.update(dt); const held = inp.down && inp.grace <= 0; bob += dt; bigk = Math.max(0, bigk - dt * 2.5); wet = Math.max(0, wet - dt);
       for (const d of drips) { d.v += 170 * dt; d.y += d.v * dt; } drips = drips.filter(d => d.y < d.to || (AU, false));
       if (k === 'stand' || k === 'lean') {
-        t += dt; const safe = moved && u <= 0; if (safe) homeT += dt; if (safe && homeT > .7 && t < T0 + 1) t = T0 + 1; // nobody is kept waiting
-        if (held && !knocked && !(safe && homeT > .05)) { const was = u; u = Math.min(.965, u + OUT * dt); moved = 1; face = 1; if (u < .965) step += dt; if (was < .2 && u >= .2) G.learned(); }
+        if (moved || n) t += dt; far = Math.max(far, u); const safe = moved && u <= 0; // the first time, the sea waits for her if (safe) homeT += dt; if (safe && homeT > .7 && t < T0 + 1) t = T0 + 1; // nobody is kept waiting
+        if (held && !(safe && homeT > .05)) { const was = u; u = Math.min(.965, u + OUT * dt); moved = 1; face = 1; if (u < .965) step += dt; if (was < .2 && u >= .2) G.learned(); }
         else if (u > 0) { u = Math.max(0, u - BACK * dt); face = -1; step += dt * 1.9; if (u <= 0) bank(G); }
         if ((face > 0 ? held && u < .965 : u > 0) && Math.floor(step * 3.2) !== Math.floor((step - dt * (face > 0 ? 1 : 1.9)) * 3.2)) AU.sfx('splash1', .16, rnd(1.4, 1.8));
-        for (const q of items) if (!q.got && Math.abs(q.u - u) < .02 && u > .05) { q.got = 1; carry.push(q); AU.sfx('good', .5, 1 + carry.length * .12); burst(px(q.u, q.side), py(q.u) - 10, 9, '#ffe6a8'); pop(`+${q.v}`, px(u, 0), py(u) - 84 * ps(u) - 28, GOLD, 1.2); bigk = 1; }
-        if (u >= .96 && held && !knocked) { knock += dt; if (knock > .35 && knock - dt <= .35) { AU.sfx('knock3', .9); } if (knock > 1.15) { knocked = 1; carry.push({ v: 12, pic: null }); pop('Nobody came. +12', W / 2, 118, GOLD, 1.3); if (!seen) { seen = 1; C.say('KITTY', 'And there was the yellow house.', { now: 1 }); } } }
+        for (const q of items) if (!q.got && Math.abs(q.u - u) < .02 && u > .05) { q.got = 1; carry.push(q); AU.sfx('good', .5, 1 + carry.length * .12); burst(px(q.u, q.side), py(q.u) - 10, 9, '#ffe6a8'); pop(`+${q.v}`, px(u, 0), Math.max(100, py(u) - 86 * ps(u) - 18) - 20, GOLD, 1.2); bigk = 1; }
+        if (u >= .96 && held && !knocked) { knock += dt; if (knock > .35 && knock - dt <= .35) { AU.sfx('knock3', .9); } if (knock > 1.15) { knocked = 1; carry.push({ v: 12, pic: null }); pop('Nobody came. +12', W / 2, 142, GOLD, 1.3); if (!seen) { seen = 1; C.say('KITTY', 'And there was the yellow house.', { now: 1 }); } } }
         if (sign < 1 && t > T0) { sign = 1; AU.sfx('plop', .9, 1.3); }
         if (sign < 2 && t > T0 + 1.25) { sign = 2; for (const q of [0, .42, .84]) G.after(q, () => AU.sfx('clink', .8, .55)); }
         if (sign < 3 && t > T0 + 2.4) { sign = 3; k = 'lean'; AU.sfx('rumble', 1); if (u > .1) C.say('LYDIA', 'La! It is sitting down!', { now: 1 }); }
@@ -41,7 +41,7 @@ GAMES.sea = onWin => {
       } else if (k === 'down') {
         t += dt; front = lerp(Y0, H + 40, easeOut(clamp(t / .75, 0, 1))); if (u > 0 && front > py(u) && !wet) { wet = 9; walks++; const w = worth(); lost += w; carry = []; u = 0; moved = 0; AU.sfx('ui_bad', .8); if (w) pop('Everything is wet.', W / 2, 220, '#ffc8b0', 1.3); C.say('KITTY', 'I should not have minded the bonnet.', { now: 1 }); }
         if (t > 1.5) { k = 'up'; t = 0; } }
-      else if (k === 'up') { t += dt; front = lerp(H + 40, Y0, ease(clamp(t / 1.1, 0, 1))); if (t > 1.15) { wet = 0; n++; if (n >= WALKS.length) { n = 4; k = 'end'; return G.win(); } u = 0; face = 1; lay(G); if (n === 1) C.say('KITTY', 'I should have gone a great deal farther than Lydia.', { now: 1 }); if (n === 3) C.say('LYDIA', 'Denny says it never does it twice.', { now: 1 }); } }
+      else if (k === 'up') { t += dt; front = lerp(H + 40, Y0, ease(clamp(t / 1.1, 0, 1))); if (t > 1.15) { wet = 0; n++; if (n >= WALKS.length) { n = 4; k = 'end'; return total ? G.win() : G.fail('Kitty came home from Brighton with nothing whatever. She had not been there, and it was still thought very careless of her.'); } u = 0; face = 1; lay(G); if (n === 1) C.say('KITTY', 'I should have gone a great deal farther than Lydia.', { now: 1 }); if (n === 3) C.say('LYDIA', 'Denny says it never does it twice.', { now: 1 }); } }
     },
     draw(G) {
       const T = G.t + (G.state === 'intro' ? G.st : 0), lean = k === 'lean' ? ease(clamp((t - T0 - 2.4) / LEAN(G), 0, 1)) : 0;
@@ -62,7 +62,7 @@ GAMES.sea = onWin => {
       count(`Walk ${n + 1} of 5`, 8); { const s = `Brought back: ${total}`, w = measure(s, { size: 10.5 }); count(s, W - 40 - w); }
       if (C.now) C.draw(8, 24, W - 16); const say = (s, bad) => alarm(s, C.now ? 62 : 32, bad ? {} : { fill: '#1f3634', color: '#d8f0e6' });
       if (k === 'lean' && u > 0) say(held() ? 'It is LEANING! LET GO!' : 'RUN!', 1); else if (k === 'lean') say('Safe. It is sitting down.');
-      else if (k === 'stand' && sign === 2 && u > 0) say('The bells are ringing under it.', n < 1); else if (k === 'stand' && sign === 1 && u > 0) say('It is DRIPPING.');
+      else if (k === 'stand' && knocked && face > 0 && u > .9) say('Nobody is in. LET GO, and run!', 1); else if (k === 'stand' && sign === 2 && u > 0) say('The bells are ringing under it.', n < 1); else if (k === 'stand' && sign === 1 && u > 0) say('It is DRIPPING.');
       else if (k === 'stand' && !moved) say(n ? 'It has stood up again. HOLD to go.' : 'HOLD to walk out.'); else if (k === 'stand' && u > 0 && n === 0) say(carry.length ? 'Farther out, or LET GO and run back?' : 'Keep holding...');
       if (carry.length && u > 0) { const y = py(u) - 86 * ps(u) - 18; tag(`${worth()} in her apron`, px(u, 0), Math.max(100, y), { size: 11.5 + bigk * 2, color: '#ffe0a0' }); }
       if (G.teach && !moved && !inp.down && k === 'stand') coachHold(150, 300);
@@ -70,7 +70,8 @@ GAMES.sea = onWin => {
   };
   const held = () => inp.down && inp.grace <= 0;
   function coachHold(x, y) { glove(x, y + Math.max(0, Math.sin(TIME * 3)) * 3, 1, .5 + .5 * Math.sin(TIME * 6)); }
-  function bank(G) { if (!moved) return; walks++; homeT = 0; const w = worth(); if (w) { total += w; if (w >= 19) grand('Much admired!', `${w} in one walk`, 240); else cheer(`+${w}`, 108, 262, Math.min(6, carry.length)); if (n === 0) C.say('KITTY', 'I should have come back directly.', { now: 1 }); } carry = []; }
+  function bank(G) { if (!moved) return; if (far < .19) { moved = far = 0; face = 1; return; } // she only put her foot out: that was not a walk
+    walks++; homeT = 0; const w = worth(); if (w) { total += w; if (w >= 19) grand('Much admired!', `${w} in one walk`, 240); else cheer(`+${w}`, 108, 262, Math.min(6, carry.length)); if (n === 0) C.say('KITTY', 'I should have come back directly.', { now: 1 }); } carry = []; }
   function thing(q, T) { const s = ps(q.u), im = IMG[q.pic]; if (!im) return; const h = (sizeOf[q.pic] || 40) * s, k2 = h / Math.max(im.width, im.height), x = px(q.u, q.side), y = py(q.u); softly(x, y, 13 * s, 4 * s, '2,10,10', .6); softly(x, y - h * .4, 17 * s, 15 * s, '255,236,170', .16 + .1 * Math.sin(T * 3 + q.v)); turned(q.pic, x, y + 1, { s: k2, ay: 1, rot: q.pic === 'lu_spoon' ? .9 : 0 }); }
   function kitty(T) { if (wet && k !== 'stand') return; const s = ps(u), run = u > 0 && (face < 0 || held()); Guests.draw('kitty', px(u, 0), py(u), { tall: 90 * s, dir: u <= 0 ? (moved ? 'S' : 'N') : face > 0 ? 'N' : 'S', walk: run ? step * 1.6 : undefined }); }
   function sea(T, lean, bot, over) { // the sea, upright. When it leans it is nearer, and darker underneath

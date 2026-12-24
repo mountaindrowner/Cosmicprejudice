@@ -201,7 +201,7 @@ function Cut(id, onDone, at = {}) {
     for (const side of ['L', 'R']) {
       const ch = shown[side], face = touch && touch.d.face === ch, active = face || !touch && ch === who && !narr; if (!ch || touch && !face || bare || pic && !active) continue; // over a close-up, only whoever is speaking
       const talking = active && !face && voice && !voice.done();
-      const vis = talking ? visemeAt(line[0], vt) : face && touch.t >= 0 ? touch.d.vis : 'rest';
+      const vis = talking ? mouth(ch, line[0], vt) : face && touch.t >= 0 ? touch.d.vis : 'rest';
       const x = side === 'L' ? -6 : W - 90;
       portrait(ch, x, BY - 92, { s: .75, flip: side === 'L', vis, dim: !active, talking, a: active ? 1 : .85 });
     }

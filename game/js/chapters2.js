@@ -22,6 +22,7 @@ Object.assign(NAMES, { ANNE: 'Miss de Bourgh', REYN: 'Mrs. Reynolds', GEORG: 'Ge
 Object.assign(LOC, {
   rosings_room: 'The drawing-room at Rosings', rosings_table: 'The dining-room at Rosings', hs_grove: 'The grove, near the parsonage', hunsford_b: 'The parsonage, Hunsford', hunsford_e: 'The little back room, Hunsford',
   pemberley: 'Pemberley, Derbyshire', pem_hall: 'Pemberley: the great stairs', pem_door: 'Pemberley: the breakfast-room', i_gallery: 'Pemberley: the gallery', pem_water: 'By the water at Pemberley', pem_music: 'The music-room at Pemberley',
+  i_sea: 'Brighton, by Lydia\u2019s account', i_yellow: 'Brighton, by Lydia\u2019s account', i_fishes: 'Brighton, by Lydia\u2019s account',
 });
 Object.assign(SCN, {
   rosings_room: { motes: true, push: true }, rosings_table: { candle: true, push: true }, hs_grove: { mist: true }, hunsford_b: { motes: true }, pemberley: { mist: true }, pem_hall: { motes: true },
@@ -82,6 +83,7 @@ let SHORE = -1, LAKE = -1; // seconds since he took off his hat; since she curts
   run('c13a', 5, 8, { pic: 'i_dletter' }); run('c13a', 10, 16, { pic: 'i_dletter' }); stage('c13a_12', { dark: .28, mus: 'tension' }); stage('c13a_13', { mus: 'moon' }); stage('c13a_10', { fx: [at('page', 'Wickham', .5)] });
   stage('c13a_17', { pic: 'i_plan', fx: [at('deep', 'down', .8)], dark: .15 });
   run('c13b', 1, 3, { pic: 'i_plan' }); stage('c13b_01', { fx: [at('plop', 'wet', .6, .8)] }); run('c13b', 4, 6, { pic: 'i_dletter' }); stage('c13b_03', { fx: [at('rumble', 'asleep', .35)], dark: .2 }); stage('c13b_07', { pic: 'i_back', fx: [at('page', 'turned', .7)] }); stage('c13b_08', { mus: 'moon' });
+  stage('c13a_07', { pic: 'nf_ball', dark: .22 }); stage('c13b_09', { pic: 'phillips_party', dark: .22 }); stage('c13b_10', { pic: 'lucas_party', dark: .22 }); // what she remembers
   stage('c14a_11', { fx: [at('creakstep', 'away', .5)] }); stage('c14a_12', { pic: 'i_letter', fx: [at('page', 'letters', .6)] }); stage('c14a_13', { pic: 'i_sea', fx: [at('grand', 'up', .4, .7)], mus: 'moon' });
   run('c14b', 1, 2, { pic: 'i_yellow' }); stage('c14b_01', { mus: 'moon' }); stage('c14b_03', { pic: 'i_fishes', mus: 'assembly', fx: [at('plop', 'fish', .5)] }); stage('c14b_04', { mus: 'longbourn' });
   stage('c15a_07', { fx: [at('dog', 'dogs', .4)] });
@@ -99,7 +101,7 @@ Object.assign(TOUCH, {
     draw(t) { if (t < .9) return; const c = cutout('lake', 'i_lake', [53, 197, 112, 130], (r, g, b, x, y) => y > 220 && (y < 259 || y > 264) && Math.abs(x - 108) > 3); if (!c) return; const u = clamp((t - .9) / 1.7, 0, 1), d = Math.sin(u * Math.PI) * 6; ctx.save(); ctx.beginPath(); for (const [x, y, w, h] of [[53, 220, 52, 38], [111, 220, 52, 38], [53, 266, 52, 58], [111, 266, 52, 58]]) ctx.rect(x, y, w, h); ctx.clip(); rect(50, 218, 118, d + 2, '#66705c'); ctx.drawImage(c, 53, 197 + d); ctx.restore(); } },
   c11b_08: { say: 'Play the bar again', at: [72, 214], r: 54, dur: 2.2, push: 1.5, fx: [[0, 1], [.24, 1.12], [.48, 1.26], [.72, 1.34], [.98, 1.06], [1.36, 1.5]].map(([t, r]) => ['clink', t, .5, r]) },
   c12a_05: { say: 'Touch the star', at: [134, 82], r: 44, dur: 1.4, push: 1.8, fx: [['drycrack', .1, .8, 1.2]], draw(t) { if (t < .1) return; const n = Math.min(1, (t - .1) * 7); ctx.save(); ctx.strokeStyle = '#ecf6fa'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(134, 82); [[131, 88], [134, 94], [130, 101]].forEach(([x, y], i) => { if (n > i / 3) ctx.lineTo(x, y); }); ctx.stroke(); ctx.restore(); } },
-  c13a_07: { say: 'Turn the page', at: [112, 190], tip: [10, 16], r: 80, dur: .9, fx: [['page', 0, .9]], draw(t) { leafOver('i_dletter', t); } },
+  c13a_07: { say: 'Turn the page', pic: 'i_dletter', at: [112, 190], tip: [10, 16], r: 80, dur: .9, fx: [['page', 0, .9]], draw(t) { leafOver('i_dletter', t); } },
   c13a_16: { say: 'Unfold it', at: [112, 190], tip: [10, 16], r: 80, dur: 1.7, fx: [['rustle', 0, .8], ['rustle', .4, .6, .8]], draw(t) { if (t < 0) return; const k = ease(clamp(t / 1.1, 0, 1)), im = IMG.i_plan; ctx.save(); ctx.beginPath(); ctx.rect(0, 195 - 100 * k, W, 200 * k); ctx.clip(); ctx.drawImage(im, 0, 0); ctx.restore(); if (k < 1) for (const y of [195 - 100 * k, 195 + 100 * k]) rect(46, y, 126, 1, '#5b4c3c', .5); } },
   c13b_07: { say: 'Feel for the stairs', at: [142, 214], r: 80, dur: 2.6, push: 1.7, fx: [0, .35, .7, 1.05, 1.4].map((t, i) => ['bootstep', t + .1, .5 - i * .08, .9 - i * .07]), // one, and one, and one, going down
     draw(t) { if (t < 0) return; for (let i = 0; i < 5; i++) { const a = clamp((t - .1 - i * .35) * 5, 0, 1); if (!a) continue; const x = 124 + i * 4, y = 194 + i * 9, w = 34 - i * 3; ctx.save(); ctx.translate(x, y); ctx.transform(1, -.23, .3, 1, 0, 0); rect(0, 0, w, 1.2, '#fff8e4', a); rect(0, 1.2, w, 3, '#a8916e', a * .5); ctx.restore(); } } },
@@ -150,6 +152,7 @@ GAME_LIST.splice(GAME_LIST.indexOf(null), 0, ['manners', 'XI', 'Manners at Rosin
 GAME_IDS.length = 0; GAME_IDS.push(...GAME_LIST.filter(Boolean).map(g => g[0])); { const v = GAME_LIST.findIndex(g => g && g[1] === 'VI'), x = GAME_LIST.findIndex(g => g && g[1] === 'XI'); GAMES_PER.splice(0, 9, GAME_LIST.slice(0, v), GAME_LIST.slice(v, x), GAME_LIST.slice(x)); }
 // somebody who had come to the end when the end was Chapter X goes on from there
 if (!STORE.getItem('tnso_save') && STORE.getItem('tnso_max') === '9') { SAVE.max = 10; SAVE.put(cardStep(10)); }
+else if (STORE.getItem('tnso_max') === '9' && BEST.get('lamp')) SAVE.max = 10; // or had come to the end, and begun again
 let SAID = false; // the quarrel was heard through in the game; if the game was skipped, it is a scene
 {
   const step = stepMode; stepMode = (i, from) => { const s = FLOW[i]; if (s.only && !from && !s.only()) return stepMode(i + 1); if (s.game === 'pane') SAID = false; return step(i, from); };

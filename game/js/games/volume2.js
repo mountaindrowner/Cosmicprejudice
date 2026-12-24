@@ -19,11 +19,12 @@ const readFor = s => Math.max(1.7, s.length / 15 + .7);
 // one swipe to a touch: which way, as soon as it is long enough to be sure of
 function Swipe() {
   let used = false;
-  return () => {
+  const f = () => {
     if (inp.tap) used = false; const k = inp.hit; if (k.ArrowUp) return 'up'; if (k.ArrowDown) return 'down'; if (k.ArrowLeft) return 'left'; if (k.ArrowRight) return 'right';
     if (used || !(inp.down || inp.rel) || inp.grace > 0) return null; const dx = inp.x - inp.sx, dy = inp.y - inp.sy; if (Math.hypot(dx, dy) < 22) return null;
     used = true; return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
   };
+  f.fresh = () => { used = false; inp.sx = inp.x; inp.sy = inp.y; }; return f; // wherever the finger is now, it begins from there
 }
 // a painting of land with water under it: the water is the same painting upside down, and never quite still.
 // sh: where the water begins. near: how much closer the farther shore has come (1 is where it ought to be). rings: [x, y, how old]

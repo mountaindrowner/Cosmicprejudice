@@ -1,7 +1,8 @@
 // Chapter XII: The Pane. She says no, at length. A crack comes into the glass at the first word, and has to be led about until the last.
 'use strict';
-{ let kept = +(new URLSearchParams(location.search).get('from') || 0); // the speech they had got to, when a window was lost: nobody has to be refused from the beginning
-GAMES.pane = onWin => {
+{ let kept = +(new URLSearchParams(location.search).get('from') || 0), broken = 0; // the speech they had got to, when a window was lost: nobody has to be refused from the beginning
+GAMES.pane = done => {
+  const onWin = () => { kept = broken = 0; done(); };
   const Z = 3.2, SX = 46.4, SY = 36, GX = 18, GY = 65, GW = 180, GH = 197, A = [GX + 5, GY + 5, GX + GW - 5, GY + GH - 5];
   const TALK = [
     ['ELIZ', 'I might as well enquire why, with so evident a design of offending and insulting me, you chose to tell me that you liked me against your will, against your reason, and even against your character?', ['offending', 'insulting']],
@@ -19,9 +20,12 @@ GAMES.pane = onWin => {
     ['DARCY', 'Will you come away from the glass?'],
   ];
   const ID = i => 'c12q_' + String(i + 1).padStart(2, '0'), LAST = 11;
-  let i = 0, st = 0, dur = 3, said = [], pts = [], ang = 0, hx = 0, hy = 0, len = 90, rush = 0, calm = 0, chips = [], glint = null, gt = 2, lost = 0, k = 'run', t = 0, word = null, shards = [], slide = 0, held_ = 0, taught = 0, gone = [], near = 9, aside = 0, warn = 0, eaten = 0, buzz = 0, look = 0, saveAt = 0;
+  let i = 0, st = 0, dur = 3, said = [], pts = [], ang = 0, hx = 0, hy = 0, len = 90, rush = 0, calm = 0, chips = [], glint = null, gt = 2, lost = 0, k = 'run', t = 0, word = null, shards = [], slide = 0, held_ = 0, taught = 0, gone = [], near = 9, aside = 0, warn = 0, eaten = 0, buzz = 0, look = 0, saveAt = 0, cut = null;
   const PANES = 4;
-  function speak(n) { i = n; st = 0; said = []; saveAt = kept = n >= LAST ? 0 : n; const v = DATA.vo[ID(n)] ? AU.say(ID(n)) : null; dur = v ? v.dur + .4 : TALK[n][1].length / 16.5 + .7; }
+  function speak(n) { i = n; st = 0; said = []; saveAt = Math.min(n, LAST - 1); const v = DATA.vo[ID(n)] ? AU.say(ID(n)) : null; dur = v ? v.dur + .4 : TALK[n][1].length / 16.5 + .7; }
+  function spoken() { // how many letters of it have been said: by the recording, if there is one
+    const s = TALK[i][1], v = DATA.vo[ID(i)], ws = s.split(' '); if (!v || !v.w || v.w.length !== ws.length) return s.length * clamp(st / (dur - .4), 0, 1);
+    let c = 0; for (let q = 0; q < ws.length; q++) { if (v.w[q][1] > st) break; c += ws[q].length + 1; } return Math.min(c, s.length); }
   function fresh() { hx = GX + GW * .5; hy = GY + GH - 9; ang = -Math.PI / 2; pts = [[hx, hy + 5, 0], [hx, hy, 1]]; chips = []; glint = null; gt = 1.6; rush = 0; calm = 1.6; k = 'run'; t = 0; }
   const speed = () => (19 + i * .75) * (rush > 0 ? 1.75 : 1) * (calm > 0 ? .62 : 1);
   const cfg = {
@@ -33,23 +37,23 @@ GAMES.pane = onWin => {
     ] },
     hint: 'Long, slow curves. Turn before you come to the frame.',
     winText: 'The glazier was sent for. He asked which of them had been standing nearest, and Lady Catherine sent the bill to the other.',
-    score: { hi: false, marks: [1, 0], how: 'finish what she has to say in one pane.', get: () => ({ v: lost, text: lost ? `Everything said, and ${['', 'one pane', 'two panes', 'three panes'][lost]} lost` : 'Everything said, and not a pane lost' }) },
-    near: () => `She had got as far as \u201c${TALK[saveAt][1].split(' ').slice(0, 4).join(' ')}\u2026\u201d and will go on from there.`,
-    init(G) { lost = 0; len = 84 + saveAt * 18; fresh(); i = saveAt = kept; G.dbg = () => ({ i, k, t, hx, hy, ang, len, chips: chips.map(c => [c.x, c.y]), glint: glint && [glint.x, glint.y], pts, lost, A, eaten }); },
+    score: { hi: false, marks: [1, 0], how: 'finish what she has to say in one pane.', get: () => { const v = lost + broken; return { v, text: v ? `Everything said, and ${['', 'one pane', 'two panes', 'three panes', 'four panes', 'five panes', 'six panes'][v] || v + ' panes'} lost` : 'Everything said, and not a pane lost' }; } },
+    near: () => `She will go on from \u201c${TALK[saveAt][1].split(' ').slice(0, 3).join(' ').replace(/[.,?!]$/, '')}\u2026\u201d`,
+    init(G) { AU.preload(TALK.map((_, n) => AU.voUrl(ID(n)))); lost = 0; i = saveAt = kept; kept = 0; if (!saveAt) broken = 0; len = Math.min(150, 84 + saveAt * 9); fresh(); G.dbg = () => ({ i, k, t, hx, hy, ang, len, chips: chips.map(c => [c.x, c.y]), glint: glint && [glint.x, glint.y], pts, lost, A, eaten }); },
     start() { speak(saveAt); },
     update(G, dt) {
       const held = inp.down && inp.grace <= 0; look += dt;
       if (word && (word.t += dt) > 1.1) word = null; for (const s of shards) { s.t += dt; if (s.t > s.d) { s.v += 420 * dt; s.y += s.v * dt; s.x += s.u * dt; s.r += s.w * dt; } } shards = shards.filter(s => s.y < H + 60);
       if (k !== 'fall' && k !== 'slide' && k !== 'done' && G.state === 'play') { // the speech is the clock
-        st += dt; const T = TALK[i], at = T[1].length * clamp(st / (dur - .4), 0, 1);
+        st += dt; const T = TALK[i], at = spoken();
         for (const w of T[2] || []) { const p = T[1].indexOf(w); if (at > p + w.length * .5 && !said.includes(w)) { said.push(w); strike(w); } }
         if (st > dur) { if (i === LAST - 1) { k = 'still'; t = 0; } if (i < TALK.length - 1) { len += 18; speak(i + 1); } else if (k !== 'away') { k = 'away'; t = 0; } }
         if (i >= LAST) aside = Math.min(1, aside + dt * .4);
       }
-      if (k === 'run') run(G, dt, held); t += dt;
-      if (k === 'fall') { if (t > 1.5) { if (lost >= PANES) return G.fail('There was no more window. He begged her pardon, and she was obliged to stop.'); k = 'slide'; t = 0; } }
-      else if (k === 'slide') { slide = ease(clamp(t / .7, 0, 1)); if (t > .7) { slide = 0; gone.push(1); fresh(); } }
-      else if (k === 'away') { if (inp.tap) held_ = 1; if (held_ && inp.down && Math.hypot(inp.x - inp.sx, inp.y - inp.sy) > 26 || t > 9 || inp.hit.ArrowDown) { k = 'done'; t = 0; shatter(); AU.sfx('crack', 1); AU.sfx('crack', .9, .7); G.after(.25, () => AU.sfx('crack', 1, 1.3)); G.after(.6, () => AU.sfx('clink', .9, 1.4)); shake(3, .8); kept = 0; } }
+      if (k === 'run') run(G, dt, held); else warn = Math.max(0, warn - dt * 4); t += dt;
+      if (k === 'fall') { if (t > 1.5) { if (lost >= PANES) { kept = saveAt; broken += lost; return G.fail('There was no more window. He begged her pardon, and she was obliged to stop.'); } k = 'slide'; t = 0; } }
+      else if (k === 'slide') { slide = ease(clamp(t / .7, 0, 1)); if (t > .7) { slide = 0; gone.push(1); fresh(); AU.release(cut); cut = null; } }
+      else if (k === 'away') { if (inp.tap) held_ = 1; if (held_ && inp.down && Math.hypot(inp.x - inp.sx, inp.y - inp.sy) > 26 || t > 9 || inp.hit.ArrowDown) { k = 'done'; t = 0; shatter(); AU.sfx('crack', 1); AU.sfx('crack', .9, .7); G.after(.25, () => AU.sfx('crack', 1, 1.3)); G.after(.6, () => AU.sfx('clink', .9, 1.4)); shake(3, .8); } }
       else if (k === 'done' && t > 2.4) return G.win();
     },
     draw(G) {
@@ -59,7 +63,7 @@ GAMES.pane = onWin => {
       if (G.state !== 'play') return;
       count(`Panes left: ${PANES - lost}`, 8); { const w = 92; meter(W - 40 - w, 13, w, Math.min(1, (i + st / dur) / LAST), 'She has said', { back: true, size: 9 }); }
       const who = TALK[i][0], L = wrap(TALK[i][1], who === 'N' ? 184 : 152, { size: 11.5, italic: true }), h = Math.max(34, L.length * 13.5 + 13), y = Math.min(GY + GH + 14, H - h - 6), a = clamp(st * 6, 0, 1);
-      if (k !== 'done') { box(6, y, W - 12, h, { a }); if (who !== 'N') headIcon(who, 11, y + (h - 28) / 2, 28, speaking(who) || 'rest'); const at = TALK[i][1].length * clamp(st / (dur - .4), 0, 1); let c = 0; // each word is lit as it is said
+      if (k !== 'done') { box(6, y, W - 12, h, { a }); if (who !== 'N') headIcon(who, 11, y + (h - 28) / 2, 28, AU.voice && AU.voice.id === ID(i) ? mouth(who, ID(i), AU.voice.time()) : 'rest'); const at = spoken(); let c = 0; // each word is lit as it is said
         L.forEach((l, n) => { const cen = who === 'N', x0 = cen ? W / 2 - measure(l, { size: 11.5, italic: true }) / 2 : 46; let x = x0; for (const w of l.split(' ')) { const hot = (TALK[i][2] || []).some(q => q.split(' ').some(z => w.replace(/[.,?]/g, '') === z)); txt(w, x, y + 16 + n * 13.5, { size: 11.5, italic: true, a: a * (at >= c ? 1 : .66), color: hot && at >= c ? '#ff9a78' : INK }); x += measure(w + ' ', { size: 11.5, italic: true }); c += w.length + 1; } }); }
       if (word) { const u = word.t, s = 27 + 5 * easeOut(clamp(u * 5, 0, 1)), z = Math.min(s, s * 160 / measure(word.w, { size: s, italic: true })); txt(word.w, W / 2, GY + GH / 2 + 8, { align: 'center', size: z, italic: true, color: '#ff8a68', a: .62 * clamp((1.1 - u) * 2, 0, 1) }); }
       if (k === 'away') { alarm('SWIPE, and come away from the glass.', 32, { fill: '#33291a', color: '#ffe6b0' }); coach('drag', 108, 190, 108, 250); }
@@ -69,7 +73,7 @@ GAMES.pane = onWin => {
   };
   const ghosts = {}; // a face in the glass has no edge to it
   function ghost(ch) { if (ghosts[ch]) return ghosts[ch]; const im = IMG['port/' + ch]; if (!im) return null; const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'destination-in'; const q = g.createRadialGradient(im.width * .5, im.height * .42, im.width * .22, im.width * .5, im.height * .42, im.width * .56); q.addColorStop(0, '#000'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, im.width, im.height); return ghosts[ch] = c; }
-  function strike(w) { word = { w: w.replace('!', ''), t: 0 }; rush = Math.max(rush, 1.0); AU.sfx('drycrack', .55, rnd(.9, 1.2)); shake(1.2, .2); flash('#fff', .12, .15); if (k !== 'run' || chips.length > 6) return;
+  function strike(w) { word = { w: w.replace('!', ''), t: 0 }; rush = Math.max(rush, 1.0); AU.sfx('drycrack', .55, rnd(.9, 1.2)); shake(1.2, .2); flash('#fff', .12, .12); if (k !== 'run' || chips.length > 6) return;
     for (let n = 0; n < 60; n++) { const x = rnd(A[0] + 16, A[2] - 16), y = rnd(A[1] + 16, A[3] - 16); if (Math.hypot(x - hx, y - hy) < 48 || chips.some(c => Math.hypot(c.x - x, c.y - y) < 32) || glint && Math.hypot(glint.x - x, glint.y - y) < 24) continue; chips.push({ x, y, t: 0, r: rnd(6, 9), a: rnd(0, 6) }); return; } }
   const free = (x, y, m) => x > A[0] + m && x < A[2] - m && y > A[1] + m && y < A[3] - m && !chips.some(c => Math.hypot(c.x - x, c.y - y) < c.r * .7 + m * .6);
   function body(x, y, r) { let d = 0; for (let n = pts.length - 2; n > 0; n--) { d += Math.hypot(pts[n + 1][0] - pts[n][0], pts[n + 1][1] - pts[n][1]); if (d > len) break; if (d > 26 && Math.hypot(pts[n][0] - x, pts[n][1] - y) < r) return true; } return false; }
@@ -85,7 +89,7 @@ GAMES.pane = onWin => {
     if (!glint && (gt -= dt) <= 0) for (let n = 0; n < 40; n++) { const x = rnd(A[0] + 20, A[2] - 20), y = rnd(A[1] + 20, A[3] - 20); if (free(x, y, 16) && Math.hypot(x - hx, y - hy) > 40 && !body(x, y, 12)) { glint = { x, y, t: 0 }; break; } }
     if (glint) { glint.t += dt; if (Math.hypot(glint.x - hx, glint.y - hy) < 13) { eaten++; cheer(pick(['Calmer.', 'Better.', 'Quite calm.']), glint.x, glint.y - 14, eaten); burst(glint.x, glint.y, 12, '#ffd88a'); AU.sfx('good', .6, 1 + (eaten % 6) * .08); len = Math.max(60, len - 46); calm = 2; rush = 0; if (chips.length > 2) chips.shift(); glint = null; gt = 2.4; G.learned(); } }
     const why = hx < A[0] || hx > A[2] || hy < A[1] || hy > A[3] ? 'It has reached the frame.' : chips.some(c => Math.hypot(c.x - hx, c.y - hy) < c.r * .62) ? 'It has met a star.' : body(hx, hy, 1.7) ? 'It has met itself.' : null;
-    if (why) { lost++; k = 'fall'; t = 0; word = null; AU.sfx('crack', 1, .8); AU.sfx('clink', .9, 1.3); shake(3, .6); oops(why, W / 2, GY + 34); shatter(); pts = []; chips = []; glint = null; warn = 0; }
+    if (why) { cut = AU.hold(); lost++; k = 'fall'; t = 0; word = null; AU.sfx('crack', 1, .8); AU.sfx('clink', .9, 1.3); shake(3, .6); oops(why, W / 2, GY + 34); shatter(); pts = []; chips = []; glint = null; warn = 0; }
   }
   function shatter() { const nx = 6, ny = 6, P = []; for (let b = 0; b <= ny; b++) for (let a = 0; a <= nx; a++) P.push([GX + GW * a / nx + (a && a < nx ? rnd(-10, 10) : 0), GY + GH * b / ny + (b && b < ny ? rnd(-10, 10) : 0)]); const Q = (a, b) => P[b * (nx + 1) + a];
     for (let b = 0; b < ny; b++) for (let a = 0; a < nx; a++) for (const T of [[Q(a, b), Q(a + 1, b), Q(a, b + 1)], [Q(a + 1, b), Q(a + 1, b + 1), Q(a, b + 1)]]) { const cx = (T[0][0] + T[1][0] + T[2][0]) / 3, cy = (T[0][1] + T[1][1] + T[2][1]) / 3; shards.push({ x: cx, y: cy, p: T.map(q => [q[0] - cx, q[1] - cy]), v: 0, u: rnd(-16, 16), r: 0, w: rnd(-3, 3), t: 0, d: Math.hypot(cx - hx, cy - hy) / 420 + rnd(0, .12), c: pick(['rgba(70,96,124,.55)', 'rgba(110,140,164,.5)', 'rgba(44,62,88,.6)', 'rgba(160,186,200,.45)']) }); } }

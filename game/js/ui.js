@@ -97,9 +97,11 @@ function meter(x, y, w, v, label, o = {}) {
 
 // speech bubble with a head icon (used in mini-games)
 // is this person speaking at this moment, and what is the mouth doing?  (null when silent)
+// the mouth of whoever is speaking. Mr. Darcy and Lady Catherine do not smile for the sake of a vowel
+const mouth = (ch, id, t) => { const v = visemeAt(id, t); return v === 'smile' && (ch === 'DARCY' || ch === 'LADYC') ? 'rest' : v; };
 function speaking(ch) {
   const v = AU.voice; if (!v) return null; const l = (DATA.script.game_lines || {})[v.id];
-  return l && l[0] === ch ? visemeAt(v.id, v.time()) : null;
+  return l && l[0] === ch ? mouth(ch, v.id, v.time()) : null;
 }
 // rings of sound going out from somebody who is speaking
 function speakRings(x, y, r) {

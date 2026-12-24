@@ -3,7 +3,7 @@
 Run after make_volume2.py. Writes game/assets/img. Name the ones wanted, or all are made."""
 import os, sys, json
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = os.path.join(R, "assets/raw/art"); G = os.path.join(R, "game/assets/img")
 W, H = 216, 384; rng = np.random.default_rng(7)
 def op(n):
@@ -114,7 +114,7 @@ def hunsford_b():  # the same room, and no glass in it
             elif side == 1: q = [(x0 + u * (x1 - x0) - w, y1), (x0 + u * (x1 - x0) + w, y1), (x0 + u * (x1 - x0) + r.integers(-2, 3), y1 - L)]
             elif side == 2: q = [(x0, y0 + u * (y1 - y0) - w), (x0, y0 + u * (y1 - y0) + w), (x0 + L * .7, y0 + u * (y1 - y0))]
             else: q = [(x1, y0 + u * (y1 - y0) - w), (x1, y0 + u * (y1 - y0) + w), (x1 - L * .7, y0 + u * (y1 - y0))]
-            q = [(min(max(a_, x0), x1), min(max(b_, y0), y1)) for a_, b_ in q]; d.polygon(q, fill=(206, 224, 226, 255), outline=(236, 246, 244, 255))
+            q = [(min(max(a_, x0), x1), min(max(b_, y0), y1)) for a_, b_ in q]; d.polygon(q, fill=(104, 124, 158, 255), outline=(186, 204, 220, 255))
     for n in range(90):  # and all of it on the floor
         x, y = r.integers(6, 104), r.integers(216, 300); w, h = r.integers(1, 6), r.integers(1, 4)
         if im.getpixel((int(x), int(y)))[0] > 40: d.polygon([(x, y), (x + w, y + r.integers(0, 2)), (x + w * .4, y + h)], fill=(214, 230, 228, 255))
@@ -144,7 +144,7 @@ def i_pane():  # as it is after his first word, after her second speech, and aft
     im3, gl, P = panes(img(arr(bg) * [1.25, 1.25, 1.2, 1]), None); d = ImageDraw.Draw(im3, "RGBA")
     for x0, y0, x1, y1 in P:
         for n in range(13):
-            s = q.integers(4); u = q.random(); L = q.integers(5, 17); w = q.integers(3, 9); c = (q.integers(80, 130), q.integers(110, 150), q.integers(140, 172), 235); X0, Y0, X1, Y1 = x0, y0, x1 - 2, y1 - 1; ax, ay = X0 + u * (X1 - X0), Y0 + u * (Y1 - Y0)
+            s = q.integers(4); u = q.random(); L = q.integers(5, 17); w = q.integers(3, 9); c = tuple(int(v * b_) for v in (96, 122, 146)) + (225,) if (b_ := q.uniform(.72, 1.22)) else 0; X0, Y0, X1, Y1 = x0, y0, x1 - 2, y1 - 1; ax, ay = X0 + u * (X1 - X0), Y0 + u * (Y1 - Y0)
             t = {0: [(ax - w, Y0), (ax + w, Y0), (ax + 2, Y0 + L)], 1: [(ax - w, Y1), (ax + w, Y1), (ax - 2, Y1 - L)], 2: [(X0, ay - w), (X0, ay + w), (X0 + L, ay)], 3: [(X1, ay - w), (X1, ay + w), (X1 - L, ay)]}[int(s)]
             d.polygon([(min(max(p_, X0), X1), min(max(r_, Y0), Y1)) for p_, r_ in t], fill=c, outline=(224, 238, 244, 255))
     a = arr(im3); a[wood] = o[wood]; save(img(a), "i_pane3")
@@ -156,7 +156,7 @@ def hands():  # hers, with the letter
 @makes
 def i_dletter():
     if not os.path.exists(os.path.join(G, "hs_grove.png")): hs_grove()
-    g = gm("hs_grove"); g = size(size(g.crop((20, 60, 200, 380)), 72, 128), W, H); im = img(arr(g) * [.72, .74, .70, 1]); im.alpha_composite(hands()); save(im, "i_dletter")
+    g = gm("hs_grove"); g = g.crop((20, 60, 200, 380)).convert("RGB").resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3)).quantize(56, dither=Image.Dither.NONE).convert("RGBA"); im = img(arr(g) * [.72, .74, .70, 1]); im.alpha_composite(hands()); save(im, "i_dletter")
 
 def linen(c=(1.12, 1.06, .93), gain=1.38):  # a table-cloth: the lining of the drawer, washed
     k = op("k_drawer").crop((28, 24, 188, 360)); return tone(size(k, W, H), .8, c, gain)
