@@ -50,13 +50,21 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-function loadImage(src) {
+function loadFile(src) {
   return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+}
+// small pictures lie together in one file, where the page has it (IMGPACK: name -> the picture in base64); otherwise each is its own file
+function loadImage(src) {
+  const p = typeof IMGPACK !== 'undefined' && IMGPACK[src]; if (!p) return loadFile(src);
+  try { const s = atob(p), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const blob = new Blob([u], { type: 'image/png' });
+    return createImageBitmap(blob).catch(() => new Promise((res, no) => { const im = new Image(); im.onload = () => res(im); im.onerror = no; im.src = URL.createObjectURL(blob); })).catch(() => loadFile(src));
+  } catch (e) { return loadFile(src); }
 }
 
 // a painting that will be moved must be readable, wherever the game is served from: fetched as data, not as a picture from elsewhere
 function loadPainting(src) {
-  return fetch(src).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => createImageBitmap(b)).catch(() => loadImage(src));
+  if (typeof IMGPACK !== 'undefined' && IMGPACK[src]) return loadImage(src);
+  return fetch(src).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => createImageBitmap(b)).catch(() => loadFile(src));
 }
 
 // ---------- input ----------
