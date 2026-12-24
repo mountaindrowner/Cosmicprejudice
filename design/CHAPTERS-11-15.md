@@ -122,21 +122,20 @@ XI a slip of paper, folded twice · XII a splinter of the parsonage window · XI
 
 **Voices.** 133 story lines and 34 short game lines, about 19,500 credits with the directions, of 92,600 left this month. Four new people, from the voices ElevenLabs already has: Anne de Bourgh, Mrs. Reynolds, Georgiana, Mr. Gardiner. One recording to a line.
 
-**Pictures.** A new one is 20 generations, a repainting of one we have is 15, a speaking portrait is 23.
+**Pictures.** The first list came to 334 generations. The rule now is to buy only what cannot be made from what we have, and that is nearly everything made.
 
-| | Which | Generations |
+| | How | Generations |
 |---|---|---|
-| New, 11 | the table at Rosings; the grove; the wet foot-print; the street under the sea; the sea standing; things from the sea; Pemberley from the wood; the breakfast-room; the gallery; the water; rod and float | 220 |
-| Repainted, 3 | the drawing-room at Rosings; the parsonage window; the music-room at Pemberley | 45 |
-| Speaking portraits, 3 | Mrs. Reynolds, Georgiana, Mr. Gardiner | 69 |
-| | **Expected** | **334** |
-| | **Never more than, without asking again** | **420** |
+| All five games | cut, repainted and joined from pictures already paid for (`tools/make_volume2.py`) | 0 |
+| The story scenes | Rosings from the long table and the Grosvenor Street room; the parsonage window; the grove from the garden and the phaeton; the street and the sea from the game; Pemberley and its water from the game; the gallery from the gold frame and Mr. Darcy's own portrait; the music-room from Mary's | 0 |
+| Three new faces | Mr. Gardiner, Mrs. Reynolds and Georgiana, from unused portraits | 0 |
+| Only if the free ones will not do | one picture of Pemberley from the wood (20); moving mouths for the three new faces (9) | up to 29 |
 
-Used again as they are: the parsonage, Longbourn, the library, Miss de Bourgh, the letters, the cast, the salt, the hat, the fish.
+Nothing is bought without saying the number first and being told yes.
 
 ## Order of work
 
-1. **Build all five games with pictures we already have**, and play them. No spending. A game that is no fun is changed here, before anything is bought for it.
-2. Pictures, for the games that are staying.
+1. **Build all five games with pictures we already have**, and play them. No spending. *Done: `game/next.html`, made by `tools/build_next.py`.* A game that is no fun is changed here, before anything is bought for it.
+2. The story scenes, from pictures we already have.
 3. Voices, when the script has been read and is right.
 4. The scenes, touches and keepsakes; then the same sweeps as before.

@@ -2,13 +2,13 @@
 'use strict';
 GAMES.sea = onWin => {
   const Y0 = 152, Y1 = 356, OUT = .15, BACK = .37; // the far end of the street, and the beach; how fast she goes, and how fast she comes back
-  const WALKS = [[8.5, 1.2], [6.4, .8], [9.5, 1], [4.6, 1], [7.6, 1.6]], CROWD = [0, 1.06, .84, .58, .30]; // how long it stands; and how far off somebody is
+  const WALKS = [8.5, 5.4, 7.2, 4.4, 6.2], CROWD = [0, 1.06, .84, .58, .30]; // how long it stands (more or less); and how far off somebody is
   const LOOT = [[1, ['gr_cup', 'lu_spoon', 'gr_bell']], [2, ['k_teacoffee', 'rl_shoe', 'k_yesmama']], [3, ['teapot', 'k_reel', 'lm_lamp']], [5, ['k_meadow', 'k_yesmama', 'teapot']], [8, ['k_everybody', 'k_ceremonies', 'k_everybody']]];
   const sizeOf = { gr_cup: 30, lu_spoon: 34, gr_bell: 32, rl_shoe: 30, teapot: 42, lm_lamp: 40 };
   let n = 0, k = 'stand', t = 0, u = 0, face = 1, carry = [], total = 0, lost = 0, walks = 0, items = [], T0 = 0, sign = 0, front = Y0, homeT = 0, knock = 0, knocked = 0, step = 0, gent = 1.2, drips = [], shade = 0, wet = 0, bigk = 0, bob = 0, moved = 0, seen = 0;
   const C = Chat(), py = v => Y0 + (Y1 - Y0) * Math.pow(1 - v, 1.45), ps = v => lerp(.27, 1, Math.pow(1 - v, 1.45)), px = (v, side) => lerp(108, 113, v) + side * lerp(52, 11, 1 - Math.pow(1 - v, 1.3));
   const worth = () => carry.reduce((s, c) => s + c.v, 0), LEAN = G => 2.1 * G.kind;
-  function lay(G) { const w = WALKS[n]; T0 = w[0] + rnd(-.8, .8); sign = 0; t = 0; k = 'stand'; front = Y0; shade = 0; carry = []; knocked = 0; knock = 0; homeT = 0; moved = 0; gent = CROWD[n] || 9; items = LOOT.map(([v, p], i) => ({ v, pic: p[(n + i) % p.length], u: .2 + i * .16, side: (i + n) % 2 ? 1 : -1, got: 0 })); }
+  function lay(G) { T0 = WALKS[n] + (n ? rnd(-.6, .6) : 0); sign = 0; t = 0; k = 'stand'; front = Y0; shade = 0; carry = []; knocked = 0; knock = 0; homeT = 0; moved = 0; gent = CROWD[n] || 9; items = LOOT.map(([v, p], i) => ({ v, pic: p[(n + i) % p.length], u: .2 + i * .16, side: (i + n) % 2 ? 1 : -1, got: 0 })); }
   const cfg = {
     id: 'sea', title: 'The Sea Stood Up', music: 'meadow', amb: 'wind', pauseAt: [W - 16, 4], composureBar: false,
     how: { goal: 'Kitty was not there. This is how she would have done it.', rows: [
@@ -18,7 +18,7 @@ GAMES.sea = onWin => {
     ] },
     hint: 'Turn back when you hear the bells.',
     winText: 'Kitty went over it again that night, and brought back a great deal more. She could not account for the gentleman.',
-    score: { hi: true, marks: [55, 95], how: 'go nearly to the yellow house, and turn back when the bells ring.', get: () => ({ v: total, text: `${total} worth of things out of the sea` }) },
+    score: { hi: true, marks: [48, 88], how: 'go nearly to the yellow house, and turn back when the bells ring.', get: () => ({ v: total, text: `${total} worth of things out of the sea` }) },
     init(G) { lay(G); G.dbg = () => ({ n, k, t, u, sign, T0, total, carry: worth(), front, lean: LEAN(G), knocked }); },
     start() { C.say('LYDIA', 'Come along! It is only the sea.'); },
     update(G, dt) {
