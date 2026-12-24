@@ -88,7 +88,7 @@ let SHORE = -1, LAKE = -1; // seconds since he took off his hat; since she curts
   run('c14b', 1, 2, { pic: 'i_yellow' }); stage('c14b_01', { mus: 'moon' }); stage('c14b_03', { pic: 'i_fishes', mus: 'assembly', fx: [at('plop', 'fish', .5)] }); stage('c14b_04', { mus: 'longbourn' });
   stage('c15a_07', { fx: [at('dog', 'dogs', .4)] });
   stage('c15a_13', { pic: 'pem_breakfast', fx: [at('clink', 'tea-tray', .5), at('doorshut', 'shut', .8)] }); stage('c15a_17', { pic: 'i_bread', fx: [at('creakstep', 'passage', .4), at('clink', 'bread', .5, 1.3)] }); stage('c15a_18', { bg: 'i_gallery', mus: 'moon' });
-  stage('c15a_23', { fx: [at('rumble', 'whole', .7), at('deep', 'moved', .4)] }); stage('c15b_02', { pic: 'i_music' }); run('c15b', 3, 6, { pic: 'i_music' }); stage('c15b_07', { pic: 'i_smile2', fx: [at('laugh', 'laughed', .3)] }); stage('c15b_08', { pic: 'i_fly', mus: 'none' });
+  stage('c15a_23', { fx: [at('rumble', 'whole', .45), at('deep', 'moved', .4)] }); stage('c15b_02', { pic: 'i_music' }); run('c15b', 3, 6, { pic: 'i_music' }); stage('c15b_07', { pic: 'i_smile2', fx: [at('laugh', 'laughed', .3)] }); stage('c15b_08', { pic: 'i_fly', mus: 'none' });
   for (const id of ['c13a_09', 'c14b_04', 'c15a_18']) of[id][4].bare = true; // whoever was speaking is not in the room
   { const p = DATA2.c13b[0], n = p.lines.findIndex(l => l[0] === 'c13b_08'); DATA2.c13b.push({ ...p, mus: 'moon', cast: ['ELIZ'], lines: p.lines.splice(n) }); } // the letter is finished
   const pan = (id, bg) => { for (const p of Object.values(DATA2).flat()) if (p.lines[0][0] === id) p.bg = bg; }; pan('c12b_01', 'hunsford_b'); pan('c12a_01', 'hunsford_e'); pan('c15a_13', 'pem_door');

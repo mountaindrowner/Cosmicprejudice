@@ -33,7 +33,7 @@ GAMES.sea = onWin => {
         if (u >= .96 && held && !knocked) { knock += dt; if (knock > .35 && knock - dt <= .35) { AU.sfx('knock3', .9); } if (knock > 1.15) { knocked = 1; carry.push({ v: 12, pic: null }); pop('Nobody came. +12', W / 2, 142, GOLD, 1.3); if (!seen) { seen = 1; C.say('KITTY', 'And there was the yellow house.', { now: 1 }); } } }
         if (sign < 1 && t > T0) { sign = 1; AU.sfx('plop', .9, 1.3); }
         if (sign < 2 && t > T0 + 1.25) { sign = 2; for (const q of [0, .42, .84]) G.after(q, () => AU.sfx('clink', .8, .55)); }
-        if (sign < 3 && t > T0 + 2.4) { sign = 3; k = 'lean'; AU.sfx('rumble', 1); if (u > .1) C.say('LYDIA', 'La! It is sitting down!', { now: 1 }); }
+        if (sign < 3 && t > T0 + 2.4) { sign = 3; k = 'lean'; AU.sfx('rumble', .5); if (u > .1) C.say('LYDIA', 'La! It is sitting down!', { now: 1 }); }
         if (sign && Math.random() < dt * (sign > 1 ? 34 : 15)) { const x = rnd(8, W - 8); drips.push({ x, y: rnd(20, 60), v: 0, to: Y0 + rnd(4, 60) }); }
         shade = lerp(shade, k === 'lean' ? 1 : sign > 1 ? .35 : 0, Math.min(1, dt * 1.6)); if (k === 'lean') shake(.6, .1);
         if (t > T0 + 2.4 + LEAN(G)) { k = 'down'; t = 0; AU.sfx('splash2', 1, .6); AU.sfx('thunder', .7, .8); shake(3, .7); }
