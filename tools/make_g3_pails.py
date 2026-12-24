@@ -72,8 +72,9 @@ def pool(box, k, name, grow=1):
     o.alpha_composite(ImageEnhance.Brightness(im).enhance(.78)); trim(o).save(G + name + '.png'); return o.size
 print('puddles', pool((108, 48, 182, 102), .44, 'pa_puddle0'), pool((108, 48, 182, 102), .8, 'pa_big', 2))
 
-# ---- a pail, turned over (a barrel of the same yard, lightened and narrowed) ----
-st = op('nd_street'); bar = st.crop((39, 48, 59, 82)); bar = ImageEnhance.Brightness(bar).enhance(2.7); bar = ImageEnhance.Color(bar).enhance(1.7)
+# ---- a pail, turned over (a barrel of the same yard, lightened, warmed and narrowed) ----
+st = op('nd_street'); bar = st.crop((39, 48, 59, 82)); bar = ImageEnhance.Contrast(ImageEnhance.Brightness(bar).enhance(3.4)).enhance(1.1)
+ba = np.array(bar).astype(float); ba[..., :3] = np.clip(ba[..., :3] * .2 + ba[..., :3].mean(2, keepdims=True) * np.array([1.45, .98, .55]) * .8, 0, 255); bar = Image.fromarray(ba.astype('uint8'), 'RGBA')   # the colour of wood (lightened by itself, the shadows of the yard go blue)
 w, h = bar.size; msk = Image.new('L', (w * 4, h * 4), 0); d = ImageDraw.Draw(msk); d.ellipse((2, 0, w * 4 - 3, 34), fill=255); d.rectangle((2, 17, w * 4 - 3, h * 4 - 22), fill=255); d.ellipse((2, h * 4 - 40, w * 4 - 3, h * 4 - 1), fill=255)
 bar.putalpha(msk.resize((w, h), Image.LANCZOS).point(lambda v: 255 if v > 120 else 0))
 pail = Image.new('RGBA', (w + 8, h), (0, 0, 0, 0))

@@ -17,17 +17,17 @@ GAMES.room = done => {
   const tip = () => { const [dx, dy] = dir(); return [AX + dx * (len - 14), AY + dy * (len - 14)]; };
   function giveWay(G, ps, text) { // somebody standing by himself has been seen
     for (const p of ps) { p.st = 'down'; p.to = null; p.t = 0; } if (sel && ps.includes(sel)) sel = null; downs++; found = 1; AU.sfx('deep', .55, 1.2); AU.sfx('curtsey', .6, .8); shake(1.6, .3); pop(text || (ps[0].m ? 'He gave way.' : 'She gave way.'), clamp(ps[0].x, 50, W - 50), ps[0].y - 46, '#ffb09a', 1.2);
-    if (downs >= limit(G)) { kept = now ? now.n - 1 : heard; G.fail('The company gave way once more, and then there was nowhere left to give way to.'); }
+    if (downs >= limit(G)) { kept = Math.max(from, now ? now.n - 1 : heard); G.fail('The company gave way once more, and then there was nowhere left to give way to.'); }
   }
   function join(G, a, b) {
     a.st = b.st = 'pair'; a.t = b.t = 0; const c = { a, b, cx: (a.x + b.x) / 2, cy: Math.max(a.y, b.y), ph: rnd(6), t: 0 }; couples.push(c); const n = couples.length;
     cheer(n < NEED ? `Room for ${['', '', 'four', 'six', 'eight', 'ten', 'twelve', 'fourteen'][n]}` : '', clamp(c.cx, 50, W - 50), c.cy - 44, n - 2); G.learned();
     if (a.id === 'bingley' || b.id === 'bingley') { tell(2, 3); armOn = 1; AU.sfx('hush', .6, .6); }
-    if (a.id === 'goulding' || b.id === 'goulding') tell(4, 5, 6, 7, 8);
+    if (a.id === 'goulding' || b.id === 'goulding') { tell(4, 5, 6, 7, 8); if (from >= 8) AU.music('assembly', 1.5); } // the violin strikes up when it is told of; or at once, if that has been heard already
     slow = 0; if (n >= NEED) { k = 'end'; endT = 0; sel = null; tell(9); grand('Eight couples', 'and a dance which nobody knows', 96); }
   }
   function touch(G) {
-    const [tx, ty] = tip(); if (armOn && len > 60 && Math.hypot(inp.x - tx, inp.y - ty) < 12) { const ps = sel ? [sel] : []; if (ps.length) giveWay(G, ps, 'You have not been introduced.'); else { downs++; found = 1; shake(1.6, .3); AU.sfx('deep', .55, 1.2); pop('You have not been introduced.', W / 2, 150, '#ffb09a', 1.2); if (downs >= limit(G)) { kept = now ? now.n - 1 : heard; G.fail('The company gave way once more, and then there was nowhere left to give way to.'); } } return; }
+    const [tx, ty] = tip(); if (armOn && len > 60 && Math.hypot(inp.x - tx, inp.y - ty) < 12) { const ps = sel ? [sel] : []; if (ps.length) giveWay(G, ps, 'You have not been introduced.'); else { downs++; found = 1; shake(1.6, .3); AU.sfx('deep', .55, 1.2); pop('You have not been introduced.', W / 2, 150, '#ffb09a', 1.2); if (downs >= limit(G)) { kept = Math.max(from, now ? now.n - 1 : heard); G.fail('The company gave way once more, and then there was nowhere left to give way to.'); } } return; }
     let p = null, best = 19; for (const o of P) if (o.st === 'down' || o.st === 'up') { const d = Math.hypot(inp.x - o.x, inp.y - (o.y - 15)); if (d < best) { best = d; p = o; } } if (!p) return;
     const first = couples.length < 2, said = (s, o = p) => { pop(s, clamp(o.x, 56, W - 56), o.y - 46, '#ffe0a0', 1.1); AU.sfx('ui_bad', .4); };
     if (first && p.id !== 'bingley' && p.id !== 'jane') return said('Not before Jane.');
@@ -64,7 +64,7 @@ GAMES.room = done => {
       // the arm: in at the window, and to and fro across the room. A company that does nothing gives way of itself
       const going = k === 'end' && (now && now.n === 9 && now.t > 1.5 || !now && !q.length); if (k === 'end') endT += dt;
       if (going) { len = Math.max(0, len - dt * 70); if (len <= 0 && !now && !q.length && endT > 2.5) return G.win(); }
-      if (k === 'play' && !P.some(p => p.st === 'walk') && (slow += dt) > (couples.length < 2 ? 21 : 16) * G.kind) { slow = 0; downs++; found = 1; AU.sfx('deep', .5, 1.1); AU.sfx('curtsey', .6, .8); shake(1.2, .3); pop('The company gave way.', W / 2, 150, '#ffb09a', 1.2); if (sel) { sel.st = 'down'; sel = null; } if (downs >= limit(G)) { kept = now ? now.n - 1 : heard; return G.fail('The company gave way once more, and then there was nowhere left to give way to.'); } }
+      if (k === 'play' && !P.some(p => p.st === 'walk') && (slow += dt) > (couples.length < 2 ? 21 : 16) * G.kind) { slow = 0; downs++; found = 1; AU.sfx('deep', .5, 1.1); AU.sfx('curtsey', .6, .8); shake(1.2, .3); pop('The company gave way.', W / 2, 150, '#ffb09a', 1.2); if (sel) { sel.st = 'down'; sel = null; } if (downs >= limit(G)) { kept = Math.max(from, now ? now.n - 1 : heard); return G.fail('The company gave way once more, and then there was nowhere left to give way to.'); } }
       if (armOn && !going) {
         if (k !== 'end' || len >= LMAX) len = Math.min(LMAX, len + dt * 60); const T = (11.5 - Math.min(couples.length, 7) * .55) * G.kind; if (len > 80) ph += dt * Math.PI * 2 / T; ang = A0 + (A1 - A0) * (.5 - .5 * Math.cos(ph));
         const side = Math.sin(ph) >= 0 ? 1 : -1; if (side !== lastTurn) { lastTurn = side; AU.sfx('hush', .35, .55); }

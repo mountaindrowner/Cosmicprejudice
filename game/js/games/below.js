@@ -18,7 +18,7 @@ GAMES.below = onWin => {
       [(x, y, q) => { img('char_room', x - 25 - 150, y - 22 - 190); glass(x - 2, y - 10, 1.1); const p = (q % 1.6) / 1.6; glove(x, y + 8 + (p > .5 ? 7 : 0), 1, 0); if (p > .5) { ctx.save(); ctx.globalAlpha = 1 - (p - .5) * 2; ctx.strokeStyle = '#ffe6a8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x - 2, y - 10, 5 + (p - .5) * 26, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } }, 'LET GO where it is LOUDEST.'],
     ] },
     hint: 'Move the glass slowly, and watch the word over it. LET GO when it says LOUDEST.',
-    score: { hi: false, marks: [70, 45], how: 'find her sooner.', get: () => ({ v: gone ? 999 : Math.round(seek), text: gone ? 'Nothing found, and her mother\u2019s patience gone' : `Nothing found, in ${Math.round(seek)} seconds` }) },
+    score: { hi: false, marks: [70, 45], get how() { return gone ? 'move the glass slowly; let go when it says LOUDEST.' : 'find her sooner.'; }, get: () => ({ v: gone ? 999 : Math.round(seek), text: gone ? 'Nothing found, and her mother\u2019s patience gone' : `Nothing found, in ${Math.round(seek)} seconds` }) },
     init(G) {
       st = 0; k = 'seek'; t = 0; lis = { x: 108, y: 150 }; on = false; held = 0; u = 0; d = 999; seek = 0; pat = PAT * G.kind; wrong = 0; has = []; round = 0; rows = G.kind >= 1.4 ? [0, 1, 2, 2] : [0, 1, 2, 2, 2]; out = 0; fly = []; tick = lau = 0; told = {}; gone = false; ever = false; heard = 0;
       piles = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) piles.push({ c, r, n: 0 }); aim();
@@ -29,7 +29,8 @@ GAMES.below = onWin => {
       for (const h of has) h.t += dt; has = has.filter(h => h.t < .9); for (const f of fly) { f.t += dt; f.vy += 520 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; } fly = fly.filter(f => f.y < H + 60);
       if (k === 'seek') {
         seek += dt; pat = PAT * G.kind - seek; const down = inp.down && inp.grace <= 0;
-        if (down) { if (!on) held = 0; on = true; ever = true; held += dt; lis.x = clamp(inp.x, 14, W - 14); lis.y = clamp(inp.y - UP, 34, H - 70); }
+        // another finger come down counts from its own beginning: one that only brushes the glass is no guess
+        if (down) { if (!on || (inp.tap && !inp.rel)) held = 0; on = true; ever = true; held += dt; lis.x = clamp(inp.x, 14, W - 14); lis.y = clamp(inp.y - UP, 34, H - 70); }
         else if (on) { on = false; if (!inp.down && inp.grace <= 0 && held > .25) letGo(G); }
         d = Math.hypot(lis.x - tgt[0], lis.y - tgt[1]); u = clamp(1 - d / 160, 0, 1) * (st === 2 ? 1 - .1 * round : 1); if (st === 2 && want && over(want, lis.x, lis.y)) d = 0;
         if (on) {
@@ -39,7 +40,7 @@ GAMES.below = onWin => {
           if (st === 0 && !told.lower && held > 5 && lis.y < tgt[1] - 44) lower();
           if (st === 1 && !told.kitty && u > .62) { told.kitty = 1; C.say('KITTY', 'I can hear her. Oh, Lizzy, I can hear her!'); }
         }
-        if (pat <= 0) { gone = true; C.clear(); return G.win('Mrs. Bennet said that she would look herself, as soon as she was well enough to be moved.'); }
+        if (pat <= 0 && k === 'seek') { gone = true; FAILS.below = (FAILS.below || 0) + 1; C.clear(); return G.win('Mrs. Bennet said that she would look herself, as soon as she was well enough to be moved.'); }
       } else if (k === 'found') {
         if (t > 1.3 && !C.busy()) { if (st === 2) return G.win(`${numberOf(out * 4)} pair of sheets lay in the passage. Hill had never counted above twelve.`); k = 'fade'; t = 0; AU.sfx(st === 1 ? 'drawer' : 'creakstep', .7, .8); }
       } else if (k === 'fade') {
@@ -88,7 +89,7 @@ GAMES.below = onWin => {
       wrong++; seek += 4; AU.sfx('ui_bad', .4); pop(u > .62 ? 'Near. Not there.' : 'Nothing there.', clamp(lis.x, 50, W - 50), Math.max(lis.y - 30, 100), '#ffd8b0', 1.15);
       if (st === 0 && lis.y < tgt[1] - 30) lower(); return;
     }
-    const p = piles.find(p => over(p, lis.x, lis.y)); if (!p) return;
+    const p = piles.find(p => over(p, lis.x, lis.y)); if (!p) return pop('Only the shelf.', clamp(lis.x, 50, W - 50), Math.max(lis.y - 30, 100), '#ffd8b0');
     const [cx, cy] = centre(p); p.n++; out++; fly.push({ x: cx, y: cy, vx: rnd(-50, 50), vy: -150, rot: 0, vr: rnd(-3, 3), t: 0 }); AU.sfx('rustle', .7, 1.2); AU.sfx('cardput', .5, .8);
     if (p !== want) { wrong++; seek += 3; pop('Only linen.', cx, Math.max(cy - 34, 100), '#ffd8b0', 1.15); return; }
     round++; G.learned();

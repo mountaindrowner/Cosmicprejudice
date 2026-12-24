@@ -19,6 +19,7 @@ Object.assign(NAMES, { MISSH: 'Miss Harrington', HOST: 'The Landlady' });
 // ---------- the rooms ----------
 // Several are rooms the story has been in before, under another name; some are standing in for pictures not yet made (marked so)
 Object.assign(LOC, {
+  i_gletter: '', // a letter is read wherever its reader happens to be
   lambton: 'The inn at Lambton', mrsb_room: 'Mrs. Bennet\u2019s dressing-room', linen: 'The linen-press, Longbourn', lawn_night: 'The lawn at Longbourn', shrubbery: 'The shrubbery, Longbourn', stubble: 'Mr. Bennet\u2019s stubble',
   wilderness: 'The little wilderness, Longbourn', lane: 'The lane to Lucas Lodge', bridge: 'The little wooden bridge', pem_ball: 'The ball-room at Pemberley', pem_window: 'Pemberley: the long windows',
   pem_library: 'The library at Pemberley', pem_small: 'The little breakfast-room', pem_gate: 'Pemberley', harringtons: 'The Harringtons\u2019, Meryton', i_listen: 'The Harringtons\u2019, Meryton',
@@ -89,7 +90,7 @@ Object.assign(TOUCH, {
   c17a_04: { say: 'Take the key', at: [172, 232], r: 55, dur: 1.2, fx: [['clink', 0, .6, 1.6], ['clink', .2, .4, 1.9]] },
   c17b_01: { say: 'Shut the press', at: [108, 190], r: 80, dur: 1.4, fx: [['doorshut', 0, .7]], dark: .3 },
   c17b_09: { say: 'Touch the ink', pic: 'i_book', at: [120, 150], r: 70, dur: 1.3, fx: [['plop', 0, .4, 1.6]] },
-  c17b_18: { say: 'Bring Mary\u2019s chair round', at: [108, 250], r: 80, dur: 1.5, fx: [['chairscrape', 0, .7], ['chairscrape', .5, .5, 1.1]] },
+  c17b_18: { say: 'Bring Mary\u2019s chair round', at: [78, 226], r: 60, dur: 1.5, fx: [['chairscrape', 0, .7], ['chairscrape', .5, .5, 1.1]] },
   c17b_21: { say: 'Look up', at: [108, 70], r: 80, dur: 2.2, push: 1.5, fx: [['wind', 0, .4]], dark: .2 },
   c18b_06: { say: 'Listen to his watch', face: 'WICK', vis: 'rest', dur: 2.6, fx: [0, .5, 1, 1.5, 2].map(t => ['clock', t, .5]) },
   c19b_05: { say: 'Look at the vacant place', at: [176, 212], r: 55, dur: 1.8, push: 1.4, fx: [['chairscrape', .3, .6]] },
@@ -150,6 +151,8 @@ FLOW.splice(FLOW.length - 1, 0,
   DATA.ports.push('DARCY2', 'HOST'); const VS = ['', ...DATA.vis.map(v => '_' + v)], young = {}; let grey = false;
   const temples = on => { if (on === grey || !IMG['port/DARCY2']) return; for (const v of VS) { young[v] = young[v] || IMG['port/DARCY' + v]; IMG['port/DARCY' + v] = on ? IMG['port/DARCY2' + v] : young[v]; } grey = on; };
   const step = stepMode; stepMode = (i, from) => { const s = FLOW[i]; if (s.game === 'shadow') SAID20 = false; if (s.game === 'room') SAID22 = false; temples(chapterOf(i) >= 18); return step(i, from); };
+  // a game chosen from the list has the face of its own chapter, whichever chapter was read last
+  for (const [id, r] of GAME_LIST.filter(Boolean)) { const g = GAMES[id], old = ROMAN.indexOf(r) >= 18; if (g) GAMES[id] = onWin => { if (FREE) temples(old); return g(onWin); }; }
   for (const [id, set] of [['shadow', v => { SAID20 = v; }], ['room', v => { SAID22 = v; }]]) { const g = GAMES[id]; if (g) GAMES[id] = onWin => g(() => { set(window.__G.result !== null); onWin(); }); }
 }
 // somebody who had come to the end when the end was Chapter XV goes on from there

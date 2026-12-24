@@ -6,7 +6,7 @@ GAMES.pails = onWin => {
   const SPOTS = [[64, 136], [154, 158, 1], [54, 192, 1], [170, 266], [56, 304], [158, 322, 1]], BIG = [84, 244], HOME = [[20, 366], [47, 368], [33, 349]], TROUGH = [172, 362];
   const RATTLE = 3.1, TOP = 62, OUT = 418, STOP = 150;
   const lane = y => 106 + 38 * Math.exp(-Math.pow((y - 244) / 58, 2)); // the way out goes round the large one
-  let P, pails, horse, out, over, strikes, next, big, trough, told, said1, done, steam, drops, first;
+  let P, pails, horse, out, over, strikes, next, big, trough, told, said1, done, steam, drops, first, bigOver;
   const C = Chat(), limit = G => G.kind >= 1.4 ? 5 : 4;
   const puff = (x, y, n = 1, v = 1) => { for (let i = 0; i < n; i++) steam.push({ x: x + rnd(-9, 9), y: y + rnd(-3, 3), vx: rnd(-7, 7) * v, vy: rnd(-34, -16) * v, t: 0, life: rnd(.6, 1.2), r: rnd(3, 6) * v }); };
   const spit = (x, y, n) => { for (let i = 0; i < n; i++) drops.push({ x, y, vx: rnd(-46, 46), vy: rnd(-70, -24), t: 0 }); };
@@ -20,13 +20,13 @@ GAMES.pails = onWin => {
       [(x, y, t) => { img('nd_street', x - 25 - 50, y - 22 - 250, {}); for (let i = 0; i < 3; i++) img('pa_pail', x - 24 + i * 12 + (i === 1 ? Math.sin(t * 40) * .8 : 0), y - 12 + (i === 1 ? -5 : 2)); }, 'There are only THREE pails. Leave the quiet puddles alone.'],
       [(x, y, t) => { img('nd_street', x - 25 - 80, y - 22 - 180, {}); const u = (t % 2.4) / 2.4; const hy = y - 26 + (u < .5 ? u * 22 : (1 - u) * 22); ctx.save(); ctx.imageSmoothingEnabled = true; img('pa_horse', x - 16, hy, { s: .5 }); ctx.restore(); img('pa_puddle0', x + 1, y + 6, { s: .7 }); if (u > .4) for (let i = 0; i < 3; i++) softly(x + 12 + i * 3, y + 10 - ((t * 20 + i * 7) % 18), 5, 5, '240,240,232', .55); }, 'If one BOILS OVER, the horse goes in again.'],
     ] },
-    hint: 'TOUCH a puddle as soon as it begins to bubble. Leave the quiet ones alone, and a pail will be free.',
+    get hint() { return bigOver >= 2 ? 'The LARGE puddle is too large for a pail. TOUCH the TROUGH, and that goes over it.' : 'TOUCH a puddle as soon as it begins to bubble. Leave the quiet ones alone, and a pail will be free.'; },
     winText: 'The carriage was at the door in five minutes. The pails were left where they were.',
     score: { hi: false, marks: [1, 0], how: 'let nothing boil over.', get: () => ({ v: strikes, text: strikes ? `Four horses out; it boiled over ${strikes === 1 ? 'once' : strikes === 2 ? 'twice' : strikes + ' times'}` : 'Four horses out, and nothing boiled over' }) },
     near: () => out ? `${['', 'One horse', 'Two horses', 'Three horses'][out]} had been got out.` : 'Not one horse had been got out.',
     init(G) {
       P = SPOTS.map(([x, y, flip]) => ({ x, y, flip, k: 'still', t: 0, T: 4, snd: 0 })); pails = HOME.map(([x, y]) => ({ x, y, hx: x, hy: y, tx: x, ty: y, fx: x, fy: y, t: 1, busy: false, on: null, there: true }));
-      horse = { i: 0, k: 'wait', y: TOP, t: -1.6, w: 0 }; out = over = strikes = told = said1 = done = first = 0; next = 2.2; big = { k: 'still', t: 0, T: 11, snd: 0 }; trough = { k: 'home', t: 0 }; steam = []; drops = [];
+      horse = { i: 0, k: 'wait', y: TOP, t: -1.6, w: 0 }; out = over = strikes = told = said1 = done = first = bigOver = 0; next = 2.2; big = { k: 'still', t: 0, T: 11, snd: 0 }; trough = { k: 'home', t: 0 }; steam = []; drops = [];
       G.dbg = () => ({ out, strikes, horse: { k: horse.k, y: Math.round(horse.y), i: horse.i }, P: P.map(p => [p.x, p.y, p.k, +p.t.toFixed(2), +p.T.toFixed(2)]), free: pails.filter(p => !p.busy).length, big: { k: big.k, t: +big.t.toFixed(2) }, told, trough: trough.k, BIG, TROUGH, done });
     },
     start() { C.say('HOST', 'Four horses for the gentleman, Tom.'); },
@@ -40,7 +40,7 @@ GAMES.pails = onWin => {
       const going = horse.k === 'out';
       if (going && (next -= dt) <= 0) {
         const q = P.filter(p => p.k === 'still'), boiling = P.filter(p => p.k === 'boil').length, most = [1, 2, 3, 3][out];
-        if (q.length && boiling < most) { const p = pick(q); p.k = 'boil'; p.t = 0; p.snd = 0; p.T = ([4.6, 3.9, 3.3, 3.5][out] + (first ? 0 : 3)) * G.kind; if (!first) { first = 1; G.after(1.1, () => C.say('HOST', 'Never mind that. It does it in wet weather.')); } }
+        if (q.length && boiling < most) { const p = pick(q); p.k = 'boil'; p.t = 0; p.snd = 0; p.T = ([4.4, 3.5, 2.9, 3][out] + (first ? 0 : 3)) * G.kind; if (!first) { first = 1; G.after(1.1, () => C.say('HOST', 'Never mind that. It does it in wet weather.')); } }
         next = [3.4, 2.3, 1.55, 1.9][out] * rnd(.8, 1.2) * (G.kind > 1 ? 1.15 : 1);
       }
       for (const p of P) {
@@ -51,7 +51,7 @@ GAMES.pails = onWin => {
       }
       // the large one, when three are out
       if (big.k === 'boil') {
-        big.t += dt; const u = big.t / big.T; if ((big.snd -= dt) <= 0) { big.snd = lerp(.3, .1, u); AU.sfx('plop', .2 + .25 * u, .8 + u * .5); } if (Math.random() < dt * (5 + u * 12)) puff(BIG[0] + rnd(-16, 16), BIG[1] - 4, 1, .8 + u * .5);
+        if (trough.k === 'home') big.t += dt; const u = big.t / big.T; // it waits while the trough is on its way if ((big.snd -= dt) <= 0) { big.snd = lerp(.3, .1, u); AU.sfx('plop', .2 + .25 * u, .8 + u * .5); } if (Math.random() < dt * (5 + u * 12)) puff(BIG[0] + rnd(-16, 16), BIG[1] - 4, 1, .8 + u * .5);
         if (!told && big.t > 3.2) tell(); if (u >= 1) { boilOver(G, null, BIG[0], BIG[1], 2); big.t = 0; }
       } else if (big.k === 'trough' && Math.random() < dt * 2.5) puff(BIG[0] + pick([-30, 30]), BIG[1] + 4, 1, .5);
       if (trough.k === 'fly') { trough.t += dt / .65; if (trough.t >= 1) { trough.k = 'on'; big.k = 'trough'; AU.sfx('land', .9, .7); AU.sfx('stamp', .6, .8); shake(1.6, .25); cheer('', BIG[0], BIG[1], 4); G.learned(); } }
@@ -117,10 +117,10 @@ GAMES.pails = onWin => {
   function arc(x, y, r, u) { ctx.save(); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * .62, 0, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1.8; ctx.strokeStyle = u > .7 ? (Math.sin(TIME * 18) > 0 ? '#ff6a50' : '#ffb09a') : '#ffd070'; ctx.beginPath(); ctx.ellipse(x, y, r, r * .62, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(u, 0, 1)); ctx.stroke(); ctx.restore(); }
   function tell() { if (told) return; told = 1; C.say('HOST', 'That one wants the trough.', { now: 1 }); }
   function boilOver(G, p, x, y, v = 1) {
-    strikes++; over = 1.3; if (p) { p.k = 'over'; p.t = 0; } puff(x, y, 9 * v, 1.3 * v); spit(x, y, 12 * v); AU.sfx('hush', .8, .7); AU.sfx('splash1', .7, .9); shake(1.6 * v, .35); pop('It has boiled over!', clamp(x, 60, W - 60), y - 22, '#ffb09a', 1.2);
-    const h = horse; if (h.k === 'out' || h.k === 'stand') { h.k = 'shy'; h.t = 0; AU.sfx('stamp', .7, 1.2); }
+    strikes++; over = 1.3; if (p) { p.k = 'over'; p.t = 0; } else bigOver++; puff(x, y, 9 * v, 1.3 * v); spit(x, y, 12 * v); AU.sfx('hush', .8, .7); AU.sfx('splash1', .7, .9); shake(1.6 * v, .35); pop('It has boiled over!', clamp(x, 60, W - 60), y - 22, '#ffb09a', 1.2);
+    const h = horse, back = h.k === 'out' || h.k === 'stand'; if (back) { h.k = 'shy'; h.t = 0; AU.sfx('stamp', .7, 1.2); }
     if (strikes >= limit(G)) { C.clear(); return G.after(.9, () => G.fail('The horses would not come out again. The carriage was ordered for the morning.')); }
-    if (!said1 || (strikes === 3 && !C.busy())) { said1 = 1; C.say('HOST', 'Take him in again, Tom, till it has done.', { now: 1 }); }
+    if (back && (!said1 || (strikes === 3 && !C.busy()))) { said1 = 1; C.say('HOST', 'Take him in again, Tom, till it has done.', { now: 1 }); }
   }
   function landed(G, p) {
     const s = p.on;

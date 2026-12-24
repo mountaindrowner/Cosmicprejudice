@@ -51,7 +51,8 @@ function Cut(id, onDone, at = {}) {
   setTimeout(() => { ready = true; }, 5000);
 
   let room = null; // where we are, whatever picture is held up in front of it
-  function setBg(b) { if (b === bg) return; prevBg = bg; bg = b; bgFade = prevBg ? 0 : 1; const l = LOC[b] || LOC[room]; if (l && l !== locText) { locText = l; locT = 0; } }
+  // a close picture may say that it is nowhere in particular ('' in LOC): then no place is named over it
+  function setBg(b) { if (b === bg) return; prevBg = bg; bg = b; bgFade = prevBg ? 0 : 1; const l = b in LOC ? LOC[b] : LOC[room]; if (l === '') locT = 9; else if (l && l !== locText) { locText = l; locT = 0; } }
   function startPanel(i) {
     pi = i; li = -1; pt = 0; const p = panels[pi]; shown = {}; props = [];
     room = p.bg; // the first line puts it up, or the close-up it opens on
