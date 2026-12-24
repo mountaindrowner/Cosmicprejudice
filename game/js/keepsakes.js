@@ -24,7 +24,8 @@ const KEEPS = {
 const KEEP_IDS = Object.keys(KEEPS), KEEP_GAMES = KEEP_IDS.filter(k => k !== 'list');
 const Keep = {
   // 0: not here. 1, 2: it is here. 3: and there is more to be said of it. The list comes when all the rest have, by itself
-  n(k) { if (k !== 'list') { const b = BEST.get(k); return b ? clamp(Math.floor(+b.n || 0), 0, 3) : 0; } const l = KEEP_GAMES.map(Keep.n); return l.every(n => n) ? (l.every(n => n === 3) ? 3 : 1) : 0; },
+  n(k) { if (k !== 'list') { const b = BEST.get(k); return b ? clamp(Math.floor(+b.n || 0), 0, 3) : 0; } const l = KEEP_GAMES.map(Keep.n); return l.every(n => n) ? (l.every(n => n === 3) ? 3 : 1) : Keep.listed ? 1 : 0; },
+  get listed() { return STORE.getItem('tnso_list') === '1'; }, // it has been given, and is not taken back when there is more to find
   count: () => KEEP_IDS.filter(k => Keep.n(k)).length,
   // what a win has just brought: 'new', 'more', or nothing
   since(id, old, now) { return !KEEPS[id] ? null : !old ? 'new' : (+old.n || 0) < 3 && now === 3 ? 'more' : null; },
@@ -68,20 +69,20 @@ function keepPanel(k, why, on) {
 }
 // after a win: show what it has brought, and the list if that was the last of them; then go on
 function putAway(id, why, on) {
-  const l = Keep.n('list'), list = why === 'new' && l ? (l === 3 ? 'more' : 'new') : why === 'more' && l === 3 ? 'more' : null;
-  over(keepPanel(id, why, list ? () => over(keepPanel('list', list === 'more' && why === 'new' ? 'new' : list, on)) : on));
+  const l = Keep.n('list'), had = Keep.listed, list = l && !had ? 'new' : l === 3 ? 'more' : null; if (l) STORE.setItem('tnso_list', '1');
+  over(keepPanel(id, why, list ? () => over(keepPanel('list', list, on)) : on));
 }
-// the drawer itself, three in a row
-const KEEP_AT = KEEP_IDS.map((k, i) => ({ k, x: 48 + i % 3 * 60, y: 81 + Math.floor(i / 3) * 44 }));
+// the drawer itself, four in a row
+const KEEP_AT = [], layKeeps = () => { KEEP_AT.length = 0; KEEP_IDS.forEach((k, i) => KEEP_AT.push({ k, x: 41.5 + i % 4 * 44.4, y: 82 + Math.floor(i / 4) * 43, s: 37, w: 44 })); }; layKeeps();
 function drawDrawer(shut) {
   if (IMG.k_drawer) ctx.drawImage(IMG.k_drawer, 0, 0, W, H); else rect(0, 0, W, H, '#8a8c78');
   const INKS = { color: '#2a2219', shadow: false, align: 'center' }, c = Keep.count();
   txt('Keepsakes', W / 2, 43, { ...INKS, size: 17, sc: true });
   txt(c ? c >= KEEP_IDS.length ? 'Everything is here' : `${c} put away. Touch one to look at it` : 'Win a game, and something is put here', W / 2, 56, { ...INKS, size: 11, italic: true });
   for (const q of KEEP_AT) {
-    const n = Keep.n(q.k), r = { x: q.x - 29, y: q.y - 21, w: 58, h: 42 }; if (q.k === 'list' && !n) continue;
-    const hot = inp.down && inRect(inp.x, inp.y, r); drawKeep(q.k, q.x, q.y - (hot && n ? 1.5 : 0), 40, n > 0);
-    if (n === 3) candleGlow(q.x + 20, q.y + 13);
+    const n = Keep.n(q.k), u = q.w || 58, r = { x: q.x - u / 2, y: q.y - 21, w: u, h: 42 }; if (q.k === 'list' && !n) continue;
+    const hot = inp.down && inRect(inp.x, inp.y, r); drawKeep(q.k, q.x, q.y - (hot && n ? 1.5 : 0), q.s || 40, n > 0);
+    if (n === 3) candleGlow(q.x + u / 2 - 7, q.y + 13);
     if (tapIn(r)) { AU.unlock(); AU.sfx(n ? 'rustle' : 'ui_tap', .6); over(keepPanel(q.k)); return; }
   }
   if (button({ x: W / 2 - 46, y: 330, w: 92, h: 28 }, 'BACK', { size: 13 }) || inp.hit.Escape) { AU.sfx('drawer', .7, .85); shut(); }

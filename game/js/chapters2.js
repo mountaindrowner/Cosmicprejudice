@@ -1,6 +1,8 @@
 // chapters2.js: Chapters XI to XV, added to the story after flow.js. The words are in data2.js; here is where they are said, what is seen, and what is to be touched.
 'use strict';
 Object.assign(DATA.script.cuts, DATA2);
+DATA.scenes.push('mn_table', 'mn_hand', 'mn_fan', 'mn_slip', 'mn_window', 'mn_arm', 'mn_lake', 'pn_window', 'pl_hand_l', 'pl_hand_r', 'se_street', 'se_wall', 'se_house', 'fi_trout', 'fi_trout2', 'fi_hat', 'fi_odd', 'fi_house', 'fi_shore', 'fi_bank', 'fi_gard', 'rosings_room', 'rosings_table', 'i_lake', 'i_slip', 'i_music_r', 'hs_grove', 'hunsford_e', 'hunsford_b', 'i_pane', 'i_pane2', 'i_pane3', 'i_dletter', 'i_plan', 'i_back', 'lb_hand', 'i_sea', 'i_yellow', 'i_fishes', 'pemberley', 'pem_hall', 'pem_door', 'pem_breakfast', 'i_bread', 'i_gallery', 'pem_music', 'i_music', 'i_fly', 'pw_uncle', 'pw_aunt', 'pw_darcy', 'pw_hat', 'pw_shore', 'i_smile', 'i_smile2', 'k_manners', 'k_pane', 'k_plan', 'k_sea', 'k_fishing');
+DATA.ports.push('ANNE', 'REYN', 'GEORG', 'GARD');
 Object.assign(NAMES, { ANNE: 'Miss de Bourgh', REYN: 'Mrs. Reynolds', GEORG: 'Georgiana', GARD: 'Mr. Gardiner' });
 
 // ---------- lines nobody has recorded yet: up for as long as they take to read ----------
@@ -117,7 +119,7 @@ function leafOver(name, t) { // the uppermost sheet goes over to the left; the o
 
 // ---------- the drawer ----------
 {
-  const list = KEEPS.list; delete KEEPS.list;
+  if (Keep.n('list')) STORE.setItem('tnso_list', '1'); const list = KEEPS.list; delete KEEPS.list;
   Object.assign(KEEPS, {
     manners: ['A Slip of Paper', 'Folded twice. Anne asked her not to read it.', 'She has not read it. It has been folded a third time.'],
     pane: ['A Splinter of Glass', 'From the parsonage window. It was in her sleeve.', 'It still has a little of that evening in it.'],
@@ -126,13 +128,13 @@ function leafOver(name, t) { // the uppermost sheet goes over to the left; the o
     fishing: ['A Hat', 'Mr. Gardiner caught it. It was returned to nobody.', 'It is still wet. It was put away in June.'],
     list,
   });
-  KEEP_IDS.splice(KEEP_IDS.indexOf('list'), 0, 'manners', 'pane', 'plan', 'sea', 'fishing'); KEEP_GAMES.push('manners', 'pane', 'plan', 'sea', 'fishing');
+  KEEP_IDS.splice(KEEP_IDS.indexOf('list'), 0, 'manners', 'pane', 'plan', 'sea', 'fishing'); KEEP_GAMES.push('manners', 'pane', 'plan', 'sea', 'fishing'); layKeeps();
 }
 
 // ---------- the order of it ----------
 const VOL2 = 'Volume the Second';
 CHAPTERS.push(
-  { n: 'Chapter the Eleventh', title: 'Two Hundred Feet', line: 'In which Elizabeth passes the salt.', vol: VOL2 },
+  { n: 'Chapter the Eleventh', title: 'Two Hundred Feet', line: 'In which Elizabeth passes the salt.', vol: VOL2, note: 'Nobody has a voice from here. The lines are to be read.' },
   { n: 'Chapter the Twelfth', title: 'Come Away from the Glass', line: 'In which Mr. Darcy explains himself.', vol: VOL2 },
   { n: 'Chapter the Thirteenth', title: 'The Plan of Pemberley', line: 'In which there is a third sheet.', vol: VOL2 },
   { n: 'Chapter the Fourteenth', title: 'Kitty Was Not There', line: 'In which Lydia writes from Brighton.', vol: VOL2 },
@@ -145,6 +147,9 @@ FLOW.splice(FLOW.length - 1, 0,
   { card: 13 }, { cut: 'c14a' }, { game: 'sea' }, { cut: 'c14b' },
   { card: 14 }, { cut: 'c15a' }, { game: 'fishing' }, { cut: 'c15b' });
 GAME_LIST.splice(GAME_LIST.indexOf(null), 0, ['manners', 'XI', 'Manners at Rosings'], ['pane', 'XII', 'The Pane'], ['plan', 'XIII', 'The Third Sheet'], ['sea', 'XIV', 'The Sea Stood Up'], ['fishing', 'XV', 'Mr. Gardiner Goes Fishing']);
+GAME_IDS.length = 0; GAME_IDS.push(...GAME_LIST.filter(Boolean).map(g => g[0])); { const v = GAME_LIST.findIndex(g => g && g[1] === 'VI'), x = GAME_LIST.findIndex(g => g && g[1] === 'XI'); GAMES_PER.splice(0, 9, GAME_LIST.slice(0, v), GAME_LIST.slice(v, x), GAME_LIST.slice(x)); }
+// somebody who had come to the end when the end was Chapter X goes on from there
+if (!STORE.getItem('tnso_save') && STORE.getItem('tnso_max') === '9') { SAVE.max = 10; SAVE.put(cardStep(10)); }
 let SAID = false; // the quarrel was heard through in the game; if the game was skipped, it is a scene
 {
   const step = stepMode; stepMode = (i, from) => { const s = FLOW[i]; if (s.only && !from && !s.only()) return stepMode(i + 1); if (s.game === 'pane') SAID = false; return step(i, from); };

@@ -33,6 +33,7 @@ for n in json.load(open(os.path.join(R, "assets/nacht_sounds.json"))):
     if os.path.exists(src) and not os.path.exists(dst): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", "silenceremove=start_periods=1:start_threshold=-50dB,loudnorm=I=-20:TP=-2:LRA=11" + (",volume=9.5dB,alimiter=limit=0.85" if n == "nb_shock" else ""), "-ar", "44100", "-ac", "1", "-b:a", "80k", dst], check=True)
 # the page
 p = open(os.path.join(R, "game/index.html")).read()
+p = re.sub(r'<script src="js/(games/(volume2|manners|pane|plan|sea|fishing)|data2|chapters2)\.js"></script>\n', "", p)  # it has only the first chapters
 p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: the first three chapters of a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
 tag = lambda n: f'<script src="js/nacht/{n}.js"></script>\n'
 def after(s, mark, add): assert s.count(mark) == 1, mark; return s.replace(mark, mark + "\n" + add.rstrip("\n"))

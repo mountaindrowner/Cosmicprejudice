@@ -74,7 +74,7 @@ function Card(c, onDone) {
   const ch = CHAPTERS[c]; let t = 0, out = false;
   AU.music('none', 1.2); AU.ambience('none'); AU.sfx('page', .7);
   const M = {};
-  M.update = dt => { t += dt; if (!out && (t > 5.2 || (t > 1 && tapped()))) { out = true; onDone(); } };
+  M.update = dt => { t += dt; if (!out && (t > (ch.note ? 8 : 5.2) || (t > 1 && tapped()))) { out = true; onDone(); } };
   M.draw = () => {
     rect(0, 0, W, H, '#0b0907');
     const a = clamp(t * .8, 0, 1);
@@ -85,6 +85,7 @@ function Card(c, onDone) {
     rect(W / 2 - 26, 156, 52, .6, GOLD, a * .7);
     const TS = { size: 25, italic: true }, LS = { size: 13, italic: true }, lines = even(ch.title, 200, TS), sub = even(ch.line, 190, LS);
     lines.forEach((l, i) => txt(l, W / 2, 190 + i * 28, { align: 'center', ...TS, color: INK, a: clamp(t * .8 - .3, 0, 1) }));
+    if (ch.note) even(ch.note, 180, { size: 12, italic: true }).forEach((l, i) => txt(l, W / 2, 326 + i * 15, { align: 'center', size: 12, italic: true, color: '#d0c2a4', a: clamp(t * .8 - 1.2, 0, 1) }));
     sub.forEach((l, i) => txt(l, W / 2, 192 + lines.length * 28 + i * 16, { align: 'center', ...LS, color: '#c8b896', a: clamp(t * .8 - .9, 0, 1) }));
     drawPost();
   };
@@ -104,17 +105,20 @@ const GAME_LIST = [
   ['soup', '\u2766', 'A Little Soup, a Little Fish'], ['ceremonies', '\u2766', 'The Master of Ceremonies'],
 ];
 const GAME_IDS = GAME_LIST.filter(Boolean).map(g => g[0]);
-const playFree = id => go(() => { FREE = true; gamesPage = GAMES_PER[0].some(g => g[0] === id) ? 0 : 1; return GAMES[id](() => go(() => Title('games'))); });
+const playFree = id => go(() => { FREE = true; gamesPage = Math.max(0, GAMES_PER.findIndex(p => p.some(g => g && g[0] === id))); return GAMES[id](() => go(() => Title('games'))); });
 let gamesPage = 0; // the page of the list last looked at
 const GAMES_PER = [GAME_LIST.slice(0, 8), GAME_LIST.slice(8)];
 function nextGame(id) { playFree(GAME_IDS[(GAME_IDS.indexOf(id) + 1) % GAME_IDS.length]); }
 // what the neighbourhood says of her, by candles lit
 function esteem(n) {
-  return n >= 48 ? 'Truly accomplished. Lady Catherine has been told.' : n >= 38 ? 'Greatly accomplished, for Hertfordshire.' : n >= 24 ? 'Very agreeable. Mrs. Long says so.'
+  const of = GAME_IDS.length * 3; return n >= of * .94 ? 'Truly accomplished. Lady Catherine has been told.' : n >= of * .74 ? 'Greatly accomplished, for Hertfordshire.' : n >= of * .47 ? 'Very agreeable. Mrs. Long says so.'
     : n >= 10 ? 'Tolerable, I suppose.' : n > 0 ? 'Not yet much spoken of.' : 'Win a game to light a candle.';
 }
+const vols = () => [...new Set(CHAPTERS.map(c => c.vol))];
+// one of a row of pages: the one that is open is lit, and does nothing
+function tabButton(r, s, on) { const z = Math.min(11, 11 * (r.w - 7) / measure(s, { size: 11, sc: true })); if (!on) return button(r, s, { size: z }); rect(r.x, r.y, r.w, r.h, GOLD, .9); txt(s, r.x + r.w / 2, r.y + r.h / 2 + 4, { align: 'center', size: z, sc: true, color: '#1a130c', shadow: false }); return false; }
 function Title(open) {
-  let t = open ? 1.2 : 0, sub = open || null;
+  let t = open ? 1.2 : 0, sub = open || null, volume = 0;
   AU.music('title'); AU.ambience('wind', .5);
   const M = {};
   M.update = dt => { t += dt; };
@@ -130,7 +134,7 @@ function Title(open) {
     txt('Things', W / 2, 98, { align: 'center', size: 30, italic: true, color: INK, a });
     txt('Not Spoken Of', W / 2, 128, { align: 'center', size: 30, italic: true, color: INK, a });
     rect(W / 2 - 30, 140, 60, .6, GOLD, a * .8);
-    txt('Chapters I to X', W / 2, 157, { align: 'center', size: 12, sc: true, color: GOLD, a, halo: true });
+    txt('Chapters I to ' + ROMAN[CHAPTERS.length - 1], W / 2, 157, { align: 'center', size: 12, sc: true, color: GOLD, a, halo: true });
     drawPost();
     if (t < 1.2) return;
     if (sub === 'chapters') return drawChapters();
@@ -144,13 +148,13 @@ function Title(open) {
     }
     if (button({ x, y, w, h: 34 }, has ? 'BEGIN AGAIN' : 'BEGIN', { pulse: !has, size: has ? 14 : 16 })) { AU.unlock(); startAsk(0); } y += 41;
     const chs = SAVE.max > 0 || has, half = chs ? (w - 7) / 2 : w;
-    if (chs && button({ x, y, w: half, h: 32 }, 'CHAPTERS', { size: 11.5 })) sub = 'chapters';
+    if (chs && button({ x, y, w: half, h: 32 }, 'CHAPTERS', { size: 11.5 })) { sub = 'chapters'; volume = Math.max(0, vols().indexOf(CHAPTERS[has ? chapterOf(place.step) : SAVE.max].vol)); }
     if (button({ x: x + w - half, y, w: half, h: 32 }, 'GAMES', { size: 11.5 })) sub = 'games'; y += 39;
     if (kept && button({ x, y, w, h: 30 }, 'KEEPSAKES', { size: 12.5, pulse: !STORE.getItem('tnso_drawer') })) { AU.unlock(); AU.sfx('drawer', .9); STORE.setItem('tnso_drawer', '1'); sub = 'drawer'; }
     if (smallButton({ x: W - 84, y: H - 30, w: 78, h: 22 }, AU.muted ? 'SOUND OFF' : 'SOUND', 11)) over(soundPanel(() => over(null)));
     txt('After Jane Austen', 8, H - 15, { size: 11, italic: true, color: '#c8b896' });
   };
-  // the list of games, on two pages, so that every line of it is large enough for a thumb
+  // the list of games, on a few pages, so that every line of it is large enough for a thumb
   function drawGames() {
     rect(0, 0, W, H, '#000', .84);
     box(6, 6, W - 12, H - 12);
@@ -170,19 +174,24 @@ function Title(open) {
       y += 28.6;
     });
     if (button({ x: 13, y: 345, w: 62, h: 26 }, 'BACK', { size: 12, color: '#d0c2a4' })) sub = null;
-    if (button({ x: 82, y: 345, w: W - 95, h: 26 }, gamesPage ? 'CHAPTERS I TO V' : 'MORE GAMES', { size: 11.5 })) gamesPage = 1 - gamesPage;
+    const ps = GAMES_PER.filter(p => p.length), w = (W - 95 - 4 * (ps.length - 1)) / ps.length; if (ps.length < 2) return;
+    ps.forEach((p, i) => { const s = p.filter(Boolean).filter(g => ROMAN.includes(g[1])), on = i === gamesPage; if (tabButton({ x: 82 + i * (w + 4), y: 345, w, h: 26 }, s[0][1] + '\u2013' + s[s.length - 1][1], on)) gamesPage = i; });
   }
   function drawChapters() {
     rect(0, 0, W, H, '#000', .84);
     box(6, 6, W - 12, H - 12);
     txt('Chapters', W / 2, 27, { align: 'center', size: 16, sc: true, color: GOLD });
+    const vs = vols(); let y = 38;
     CHAPTERS.forEach((ch, i) => {
-      const open = i <= SAVE.max, r = { x: 13, y: 37 + i * 30, w: W - 26, h: 27 }, a = open ? 1 : .4;
+      if (ch.vol !== vs[volume]) return;
+      const open = i <= SAVE.max, r = { x: 13, y, w: W - 26, h: 33 }, a = open ? 1 : .4; y += 37.5;
       const hit = button(r, '', { a });
-      txt(ROMAN[i], r.x + 16, r.y + 18, { align: 'center', size: 11.5, sc: true, color: GOLD, a }); txt(open ? ch.title : 'Not reached yet', r.x + 33, r.y + 18, { size: open ? 13 : 11.5, italic: !open, color: INK, a });
+      txt(ROMAN[i], r.x + 18, r.y + 21, { align: 'center', size: 12, sc: true, color: GOLD, a }); txt(open ? ch.title : 'Not reached yet', r.x + 37, r.y + 21, { size: open ? Math.min(13.5, 13.5 * 146 / measure(ch.title, { size: 13.5 })) : 12, italic: !open, color: INK, a });
       if (hit && open) { AU.unlock(); startAsk(cardStep(i)); }
     });
-    if (button({ x: W / 2 - 40, y: 344, w: 80, h: 27 }, 'BACK', { size: 12, color: '#d0c2a4' })) sub = null;
+    if (vs.length < 2) { if (button({ x: W / 2 - 40, y: 344, w: 80, h: 27 }, 'BACK', { size: 12, color: '#d0c2a4' })) sub = null; return; }
+    if (button({ x: 13, y: 344, w: 62, h: 27 }, 'BACK', { size: 12, color: '#d0c2a4' })) sub = null;
+    vs.forEach((v, i) => { const w = (W - 99) / 2; if (tabButton({ x: 82 + i * (w + 4), y: 344, w, h: 27 }, 'Volume ' + ROMAN[i], i === volume)) volume = i; });
   }
   return M;
 }
@@ -195,14 +204,13 @@ function End() {
   const M = {};
   M.update = dt => { t += dt; };
   M.draw = () => {
-    drawScene('longbourn_ext', t * .5, { at: t });
+    drawScene(IMG.pemberley ? 'pemberley' : 'longbourn_ext', t * .5, { at: t });
     rect(0, 0, W, H, '#0b0907', .55);
     { const g = ctx.createLinearGradient(0, 40, 0, 330); g.addColorStop(0, 'rgba(11,9,7,0)'); g.addColorStop(.15, 'rgba(11,9,7,.7)'); g.addColorStop(.85, 'rgba(11,9,7,.7)'); g.addColorStop(1, 'rgba(11,9,7,0)'); ctx.fillStyle = g; ctx.fillRect(0, 40, W, 290); }
     const a = clamp(t * .5, 0, 1);
-    txt('End of the', W / 2, 78, { align: 'center', size: 15, italic: true, color: INK, a }); txt('Tenth Chapter', W / 2, 103, { align: 'center', size: 25, italic: true, color: INK, a });
+    txt('End of the', W / 2, 78, { align: 'center', size: 15, italic: true, color: INK, a }); txt(CHAPTERS[CHAPTERS.length - 1].n.replace('Chapter the ', '') + ' Chapter', W / 2, 103, { align: 'center', size: 25, italic: true, color: INK, a });
     rect(W / 2 - 26, 115, 52, .6, GOLD, a * .7);
-    txt('Volume the Second continues with', W / 2, 136, { align: 'center', size: 12, italic: true, color: '#d8c8a8', a });
-    txt('Everything Is Expecting You', W / 2, 153, { align: 'center', size: 12.5, sc: true, color: GOLD, a });
+    txt('Volume the Second goes on.', W / 2, 142, { align: 'center', size: 13, italic: true, color: '#d8c8a8', a });
     CRED.forEach((l, i) => txt(l, W / 2, 186 + i * 15, { align: 'center', size: 11, italic: true, color: '#c8b896', a: clamp(t * .5 - .8, 0, 1) }));
     drawPost();
     if (t > 3 && button({ x: W / 2 - 70, y: 316, w: 140, h: 32 }, 'TO THE TITLE', { size: 14, pulse: true })) go(Title);

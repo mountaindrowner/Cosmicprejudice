@@ -30,12 +30,3 @@ Title = function (open) {
     foot(false); drawPost();
   } };
 };
-End = function () {
-  let t = 0; AU.music('night'); AU.ambience('none');
-  return { update(dt) { t += dt; }, draw() {
-    drawScene('pemberley', t * .5, { at: t }); rect(0, 0, W, H, '#0b0907', .6); const a = clamp(t * .5, 0, 1);
-    txt('End of the', W / 2, 130, { align: 'center', size: 15, italic: true, color: INK, a }); txt('Fifteenth Chapter', W / 2, 158, { align: 'center', size: 25, italic: true, color: INK, a }); rect(W / 2 - 26, 172, 52, .6, GOLD, a * .7);
-    txt('Volume the Second goes on.', W / 2, 196, { align: 'center', size: 13, italic: true, color: '#d8c8a8', a }); drawPost();
-    if (t > 2.5 && button({ x: W / 2 - 70, y: 300, w: 140, h: 34 }, 'TO THE TITLE', { size: 14, pulse: true })) go(Title);
-  } };
-};
