@@ -63,7 +63,7 @@ function Cut(id, onDone, at = {}) {
     const p = panels[pi]; if (line && STILL[line[0]] && !still) { holdStill(); return; }
     li++; touch = null;
     if (li >= p.lines.length) { if (pi + 1 < panels.length) startPanel(pi + 1); else finish(); return; }
-    line = p.lines[li]; if (at.onLine) at.onLine(line[0]); lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
+    line = p.lines[li]; window.CUT_LINE = line[0]; if (at.onLine) at.onLine(line[0]); lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
     const ex = line[4] || {};
     pic = ex.pic || null; bare = !!ex.bare; if (ex.bg) room = ex.bg; setBg(pic || room);
     if (ex.mus) AU.music(ex.mus);

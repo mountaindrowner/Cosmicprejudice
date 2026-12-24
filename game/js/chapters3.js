@@ -3,6 +3,22 @@
 Object.assign(DATA.script.cuts, DATA3); Object.assign(DATA.script.game_lines, LINES3);
 Object.assign(NAMES, { MISSH: 'Miss Harrington', HOST: 'The Landlady' });
 
+// ---------- the stars over the lawn, on the Wednesday. They are all there when she looks up; then some are not; and those that are left come nearer ----------
+Live.MAKE.stars = (P, o) => {
+  const h = n => { const x = Math.sin(n * 91.7 + 1.3) * 43758.5453; return x - Math.floor(x); }, S = [];
+  for (let i = 0; S.length < o.n && i < 4000; i++) { const x = 2 + Math.floor(h(i) * (P.w - 4)), y = 2 + Math.floor(h(i + .5) * 150), v = P.src[y * P.w + x], r = v & 255, b = v >> 16 & 255;
+    if (b - r > 14 && b > 70 && !S.some(q => Math.abs(q.x - x) + Math.abs(q.y - y) < 5)) S.push({ x, y, big: h(i + .25) > .8, goes: clamp(.55 * (.5 + .5 * Math.sin(x * .045 + 1) * Math.cos(y * .06)) + .45 * h(i + .75), 0, .999), ph: h(i + .1) * 9 }); } // they go a patch at a time, which is what leaves the spaces unequal
+  const put = (out, k, a) => { const v = out[k], q = 1 - a; out[k] = (255 << 24 | (v >> 16 & 255) * q + 236 * a << 16 | (v >> 8 & 255) * q + 244 * a << 8 | (v & 255) * q + 255 * a) >>> 0; };
+  let gone = 0, near = 0, last = 0;
+  return (out, t) => { const dt = clamp(t - last, 0, .2), L = window.CUT_LINE || ''; last = t;
+    const want = L === 'c17b_21' ? .5 : L === 'c17b_22' || L === 'c17b_23' ? .78 : L === 'c17b_24' || L === 'c17b_25' ? .86 : 0, close = L === 'c17b_22' || L === 'c17b_23' || L === 'c17b_24' || L === 'c17b_25' ? 1 : 0;
+    gone = want > gone ? Math.min(want, gone + dt * .11) : want; near = close > near ? Math.min(1, near + dt * .16) : close;
+    for (const s of S) { if (s.goes < gone) continue; const a = .72 + .28 * Math.sin(t * 2.2 + s.ph), k = s.y * P.w + s.x; put(out, k, clamp(a + near * .4, 0, 1));
+      if (s.big || near > .3) for (const d of [-1, 1, -P.w, P.w]) put(out, k + d, (s.big ? .32 : 0) + near * .45);
+      if (near > .7 && s.big) for (const d of [-P.w - 1, -P.w + 1, P.w - 1, P.w + 1, -2, 2, -2 * P.w, 2 * P.w]) put(out, k + d, (near - .7) * 1.1); } };
+};
+LIVE.lawn_night = [{ fx: 'stars', n: 90 }, { fx: 'fog', poly: [[0, 250], [216, 240], [216, 384], [0, 384]], col: [150, 158, 176], sp: 3, a: .2, sx: .45, sy: 2.2, gate: .46 }];
+
 // ---------- lines nobody has recorded yet: up for as long as they take to read ----------
 {
   const quiet = {};
