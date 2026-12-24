@@ -7,7 +7,8 @@ A = os.path.join(R, "assets/raw"); G = os.path.join(R, "game/assets")
 E = os.path.join(A, "enc")  # made here one by one, then packed together for the game (an artifact may hold 512 files)
 for d in ("img", "port", "music", "pack"): os.makedirs(os.path.join(G, d), exist_ok=True)
 for d in ("port", "vo", "sfx"): os.makedirs(os.path.join(E, d), exist_ok=True)
-S = json.load(open(os.path.join(R, "design/script.json")))
+S = json.load(open(os.path.join(R, "design/script.json"))); S2 = json.load(open(os.path.join(R, "design/script_11_15.json")))
+for k in ("voices", "game_lines"): S[k].update(S2[k])  # Chapters XI to XV: what is said in their games. Their story is in data2.js
 picks = json.load(open(os.path.join(R, "assets/picks.json")))
 
 def cp(src, dst):

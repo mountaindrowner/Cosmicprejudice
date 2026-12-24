@@ -1029,145 +1029,191 @@
  "game_lines": {
   "g_mn_lake": [
    "LADYC",
-   "The lake, Miss Bennet."
+   "The lake, Miss Bennet.",
+   "[imperious] The lake, Miss Bennet."
   ],
   "g_mn_salt": [
    "LADYC",
-   "The salt is wanted."
+   "The salt is wanted.",
+   "[imperious, clipped] The salt is wanted."
   ],
   "g_mn_up": [
    "LADYC",
-   "Sit up."
+   "Sit up.",
+   "[sharp, imperious] Sit up."
   ],
   "g_mn_age": [
    "LADYC",
-   "Pray, what is your age?"
+   "Pray, what is your age?",
+   "[imperious, inquisitive] Pray, what is your age?"
   ],
   "g_mn_win": [
    "LADYC",
-   "You will wish to admire the windows."
+   "You will wish to admire the windows.",
+   "[complacent, imperious] You will wish to admire the windows."
   ],
   "g_mn_wait": [
    "LADYC",
-   "Nobody has begun."
+   "Nobody has begun.",
+   "[icy, imperious] Nobody has begun."
   ],
   "g_mn_chair": [
    "LADYC",
-   "That chair is taken."
+   "That chair is taken.",
+   "[imperious, firm] That chair is taken."
   ],
   "g_mn_look": [
    "LADYC",
-   "One does not look down the table."
+   "One does not look down the table.",
+   "[cold warning] One does not look down the table."
   ],
   "g_mn_fish": [
    "LADYC",
-   "You will take a little fish."
+   "You will take a little fish.",
+   "[imperious, not a question] You will take a little fish."
   ],
-  "g_mn_again": [
+  "g_mn_slip": [
    "LADYC",
-   "Again."
+   "You will not read that.",
+   "[cold, final] You will not read that."
   ],
-  "g_mn_good": [
+  "g_mn_arm": [
    "LADYC",
-   "You have been tolerably brought up."
+   "The salt, Miss Bennet.",
+   "[imperious, slower] The salt, Miss Bennet."
   ],
-  "g_mn_bad": [
-   "LADYC",
-   "I shall mention this to your mother."
-  ],
-  "g_mn_col1": [
+  "g_mn_col": [
    "COLLINS",
-   "Exceedingly long!"
+   "It has never done that for me.",
+   "[wounded, wistful] It has never done that for me."
   ],
-  "g_mn_col2": [
-   "COLLINS",
-   "I counted them myself, your ladyship."
+  "g_mn_thank": [
+   "ELIZ",
+   "Thank you.",
+   "[very civil, a little faint] Thank you."
   ],
-  "g_mn_anne": [
-   "ANNE",
-   "Not that one."
+  "g_pl_paper": [
+   "ELIZ",
+   "It goes a good deal farther than the paper does.",
+   "[puzzled, quiet] It goes a good deal farther than the paper does."
+  ],
+  "g_pl_up": [
+   "ELIZ",
+   "And somebody came up.",
+   "[quiet, uneasy] And somebody came up."
   ],
   "g_se_go": [
    "KITTY",
-   "I should have gone a great deal farther than Lydia."
+   "I should have gone a great deal farther than Lydia.",
+   "[envious, excited] I should have gone a great deal farther than Lydia."
   ],
   "g_se_back": [
    "KITTY",
-   "I should have come back directly."
+   "I should have come back directly.",
+   "[a little frightened] I should have come back directly."
   ],
   "g_se_wet": [
    "KITTY",
-   "I should not have minded the bonnet."
+   "I should not have minded the bonnet.",
+   "[plaintive, insisting] I should not have minded the bonnet."
   ],
   "g_se_house": [
    "KITTY",
-   "And there was the yellow house."
+   "And there was the yellow house.",
+   "[hushed, thrilled] And there was the yellow house."
   ],
   "g_se_l1": [
    "LYDIA",
-   "Come along! It is only the sea."
+   "Come along! It is only the sea.",
+   "[laughing, calling out] Come along! It is only the sea."
   ],
   "g_se_l2": [
    "LYDIA",
-   "La! It is sitting down!"
+   "La! It is sitting down!",
+   "[delighted, shrieking a little] La! It is sitting down!"
   ],
   "g_se_l3": [
    "LYDIA",
-   "Denny says it never does it twice."
+   "Denny says it never does it twice.",
+   "[careless, giggling] Denny says it never does it twice."
   ],
   "g_fi_1": [
    "GARD",
-   "A very fine piece of water, sir."
+   "A very fine piece of water, sir.",
+   "[admiring, cheerful] A very fine piece of water, sir."
   ],
   "g_fi_2": [
    "GARD",
-   "Ah! There he is."
+   "Ah! There he is.",
+   "[pleased, quietly excited] Ah! There he is."
   ],
   "g_fi_3": [
    "GARD",
-   "Gently, now. Gently."
+   "Gently, now. Gently.",
+   "[softly, to a fish] Gently, now. Gently."
   ],
   "g_fi_4": [
    "GARD",
-   "He has thought better of it."
+   "He has thought better of it.",
+   "[good-humoured, resigned] He has thought better of it."
   ],
   "g_fi_5": [
    "GARD",
-   "I do not know this one. Do you put them back?"
+   "I do not know this one. Do you put them back?",
+   "[cheerfully puzzled, polite] I do not know this one. Do you put them back?"
   ],
   "g_fi_6": [
    "GARD",
-   "Somebody has lost a hat."
+   "Somebody has lost a hat.",
+   "[mild, observing] Somebody has lost a hat."
   ],
   "g_fi_7": [
    "GARD",
-   "This is a large one. I cannot see the end of him."
+   "This is a large one. I cannot see the end of him.",
+   "[interested, a little strained] This is a large one. I cannot see the end of him."
   ],
   "g_fi_8": [
    "GARD",
-   "I believe, sir, I have got hold of the other side."
+   "I believe, sir, I have got hold of the other side.",
+   "[polite, straining, slightly puzzled] I believe, sir, I have got hold of the other side."
   ],
   "g_fi_9": [
    "GARD",
-   "Very good sport. Very good sport indeed."
+   "Very good sport. Very good sport indeed.",
+   "[hearty, out of breath] Very good sport. Very good sport indeed."
   ],
   "g_fi_d1": [
    "DARCY",
-   "Pray make use of my rod, sir."
+   "Pray make use of my rod, sir.",
+   "[courteous] Pray make use of my rod, sir."
   ],
   "g_fi_d2": [
    "DARCY",
-   "We generally do."
+   "We generally do.",
+   "[grave, perfectly civil] We generally do."
   ],
   "g_fi_d3": [
    "DARCY",
-   "Then I should let it go, sir."
+   "Then I should let it go, sir.",
+   "[calm, courteous, perfectly serious] Then I should let it go, sir."
   ]
  },
- "new_voices": {
-  "ANNE": "Anne de Bourgh: young, faint, exact",
-  "REYN": "Mrs. Reynolds: about sixty, warm, placid",
-  "GEORG": "Georgiana: sixteen, shy",
-  "GARD": "Mr. Gardiner: about fifty, cheerful, sensible"
+ "voices": {
+  "ANNE": {
+   "name": "Miss de Bourgh",
+   "voice": "Pq1mYZe3vRvysasMNyaJ"
+  },
+  "REYN": {
+   "name": "Mrs. Reynolds",
+   "voice": "RILOU7YmBhvwJGDGjNmP"
+  },
+  "GEORG": {
+   "name": "Georgiana",
+   "voice": "m0MqfGOWTAfVVEaz4KxX"
+  },
+  "GARD": {
+   "name": "Mr. Gardiner",
+   "voice": "FHdWO7KrgI1s3BQNEc57"
+  }
  }
 }

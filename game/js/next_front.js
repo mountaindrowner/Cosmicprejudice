@@ -6,7 +6,7 @@
     'rosings_room', 'rosings_table', 'i_lake', 'i_slip', 'i_music_r', 'hs_grove', 'hunsford_e', 'hunsford_b', 'i_pane', 'i_pane2', 'i_pane3', 'i_dletter', 'i_plan', 'i_back', 'longbourn_drawing', 'library', 'longbourn_breakfast', 'lb_hand', 'i_sea', 'i_yellow', 'i_fishes',
     'pemberley', 'pem_hall', 'pem_door', 'pem_breakfast', 'i_bread', 'i_gallery', 'pem_music', 'i_music', 'i_fly', 'pw_uncle', 'pw_aunt', 'pw_darcy', 'pw_hat', 'pw_shore', 'i_smile', 'i_smile2', 'k_manners', 'k_pane', 'k_plan', 'k_sea', 'k_fishing'];
   DATA.scenes = want; DATA.sprites = []; DATA.ports = ['ELIZ', 'DARCY', 'KITTY', 'LYDIA', 'LADYC', 'COLLINS', 'ANNE', 'CHAR', 'JANE', 'MRB', 'MRSG', 'REYN', 'GEORG', 'GARD'];
-  DATA.script.game_lines = {}; GAME_LIST.length = 0; FLOW.splice(0, cardStep(10)); // the ten chapters before are not on this page
+  for (const k in DATA.script.game_lines) if (!/^g_(mn|pl|se|fi)_/.test(k)) delete DATA.script.game_lines[k]; GAME_LIST.length = 0; FLOW.splice(0, cardStep(10)); // the ten chapters before are not on this page
   GAME_LIST.push(['manners', 'XI', 'Manners at Rosings'], ['pane', 'XII', 'The Pane'], ['plan', 'XIII', 'The Third Sheet'], ['sea', 'XIV', 'The Sea Stood Up'], ['fishing', 'XV', 'Mr. Gardiner Goes Fishing']);
   GAME_IDS.length = 0; GAME_IDS.push(...GAME_LIST.map(g => g[0]));
 }
@@ -26,7 +26,6 @@ Title = function (open) {
     if (has) { const c = chapterOf(at.step); if (button({ x: 14, y, w: W - 28, h: 34 }, 'CONTINUE CHAPTER ' + ROMAN[c], { size: 13, pulse: true })) { AU.unlock(); go(() => stepMode(at.step, at.line)); } y += 41; }
     for (let c = 10; c < 15; c++) { const r = { x: 14, y, w: W - 28, h: 33 }, name = CHAPTERS[c].title; if (button(r, '', { pulse: !has && c === 10 })) { AU.unlock(); startAsk(cardStep(c)); } txt(ROMAN[c], 34, y + 21.5, { align: 'center', size: 13, sc: true, color: GOLD }); txt(name, 52, y + 21.5, { size: Math.min(14, 14 * 144 / measure(name, { size: 14 })) }); y += 38; }
     if (button({ x: 14, y: y + 4, w: W - 28, h: 30 }, 'ONLY THE GAMES', { size: 12.5 })) sub = 'games'; y += 50;
-    if (!has) even('Nobody has a voice yet. The lines are to be read.', 190, { size: 12, italic: true }).forEach((l, i) => txt(l, W / 2, y + i * 14, { align: 'center', size: 12, italic: true, color: '#d0c2a4' }));
     foot(false); drawPost();
   } };
 };

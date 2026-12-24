@@ -1,6 +1,6 @@
 # Chapters XI to XV: script and games
 
-**Status: built, not voiced, and joined to the main game.** The words are read until they are recorded, and the card of Chapter XI says so. The five games and all the scenes are on the page `game/next.html` (`tools/make_volume2.py` and `tools/make_scenes2.py` make the pictures, `tools/build_script2.py` the words, `game/js/chapters2.js` the staging, `tools/build_next.py` the page). Every picture was made out of ones the project already had: nothing was bought. No line has been recorded; until then each stays up for as long as it takes to read. The script is in `design/script_11_15.json`, in the form the game already reads. It is the revised text word for word; only "said Mr. Bennet" and the like are left out, because the portrait shows who is speaking.
+**Status: built, voiced, and joined to the main game.** The five games and all the scenes are on the page `game/next.html` (`tools/make_volume2.py` and `tools/make_scenes2.py` make the pictures, `tools/build_script2.py` the words, `game/js/chapters2.js` the staging, `tools/build_next.py` the page). Every picture was made out of ones the project already had: nothing was bought. Every line has been recorded once (a line with no recording would stay up for as long as it takes to read). The script is in `design/script_11_15.json`, in the form the game already reads. It is the revised text word for word; only "said Mr. Bennet" and the like are left out, because the portrait shows who is speaking.
 
 One game to a chapter. Each is a kind of play that is not in Chapters I to X, and each is one finger and one rule.
 
@@ -120,7 +120,7 @@ XI a slip of paper, folded twice · XII a splinter of the parsonage window · XI
 
 ## What it would cost
 
-**Voices.** 133 story lines and 34 short game lines, about 19,500 credits with the directions, of 92,600 left this month. Four new people, from the voices ElevenLabs already has: Anne de Bourgh, Mrs. Reynolds, Georgiana, Mr. Gardiner. One recording to a line.
+**Voices.** Done: 133 story lines and 34 short game lines, one recording to a line, 9,955 credits (speech was at half price). The four new people have voices ElevenLabs already had, named in `design/script_11_15.json`: Anne de Bourgh, Mrs. Reynolds, Georgiana, Mr. Gardiner. The recordings are kept with `tools/keep_batch.py`; the quiet ones are lifted in `assets/vo_lift.json`.
 
 **Pictures.** The first list came to 334 generations. The rule now is to buy only what cannot be made from what we have, and that is nearly everything made.
 
@@ -137,5 +137,5 @@ Nothing is bought without saying the number first and being told yes.
 
 1. **Build all five games with pictures we already have**, and play them. No spending. *Done: `game/next.html`, made by `tools/build_next.py`.* A game that is no fun is changed here, before anything is bought for it.
 2. The story scenes, from pictures we already have.
-3. Voices, when the script has been read and is right.
+3. Voices. *Done.*
 4. The scenes, touches and keepsakes; then the same sweeps as before.
