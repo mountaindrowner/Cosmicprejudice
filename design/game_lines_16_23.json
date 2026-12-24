@@ -1,0 +1,219 @@
+{
+ "game_lines": {
+  "g_pa_four": [
+   "HOST",
+   "Four horses for the gentleman, Tom.",
+   "[brisk, calling across a yard] Four horses for the gentleman, Tom."
+  ],
+  "g_pa_wet": [
+   "HOST",
+   "Never mind that. It does it in wet weather.",
+   "[brisk, quite unconcerned] Never mind that. It does it in wet weather."
+  ],
+  "g_pa_one": [
+   "HOST",
+   "That is one.",
+   "[calling, counting] That is one."
+  ],
+  "g_pa_two": [
+   "HOST",
+   "Two. Mind the grey.",
+   "[calling, counting] Two. Mind the grey."
+  ],
+  "g_pa_three": [
+   "HOST",
+   "Three.",
+   "[calling, counting] Three."
+  ],
+  "g_pa_and4": [
+   "HOST",
+   "And four.",
+   "[calling, satisfied] And four."
+  ],
+  "g_pa_back": [
+   "HOST",
+   "Take him in again, Tom, till it has done.",
+   "[patient, a little put out] Take him in again, Tom, till it has done."
+  ],
+  "g_pa_trough": [
+   "HOST",
+   "That one wants the trough.",
+   "[matter of fact] That one wants the trough."
+  ],
+  "g_pa_done": [
+   "HOST",
+   "There. And not five minutes lost.",
+   "[pleased with herself] There. And not five minutes lost."
+  ],
+  "g_bl_lower": [
+   "MRSB",
+   "Lower, Lizzy. She is lower than that.",
+   "[fretful, calling from her bed] Lower, Lizzy. She is lower than that."
+  ],
+  "g_bl_hear": [
+   "MRSB",
+   "There! Did you hear? She is laughing at us.",
+   "[aggrieved, triumphant] There! Did you hear? She is laughing at us."
+  ],
+  "g_bl_floor": [
+   "MRSB",
+   "Not the wall, child. The floor.",
+   "[impatient] Not the wall, child. The floor."
+  ],
+  "g_bl_press": [
+   "MRSB",
+   "The linen-press. I said the linen-press.",
+   "[exasperated] The linen-press. I said the linen-press."
+  ],
+  "g_bl_kitty": [
+   "KITTY",
+   "I can hear her. Oh, Lizzy, I can hear her!",
+   "[sobbing, frightened] I can hear her. Oh, Lizzy, I can hear her!"
+  ],
+  "g_bl_l1": [
+   "LYDIA",
+   "Lord! how I laughed!",
+   "[laughing helplessly, muffled, a long way off] Lord! how I laughed!"
+  ],
+  "g_bl_l2": [
+   "LYDIA",
+   "What a good joke it will be!",
+   "[giggling, muffled, a long way off] What a good joke it will be!"
+  ],
+  "g_bl_l3": [
+   "LYDIA",
+   "I can hardly speak for laughing.",
+   "[breathless with laughter, muffled, far away] I can hardly speak for laughing."
+  ],
+  "g_qu_slow": [
+   "LYDIA",
+   "Lord, how slow he is!",
+   "[bored, flouncing] Lord, how slow he is!"
+  ],
+  "g_qu_sure": [
+   "LYDIA",
+   "I am sure it is above a quarter of an hour.",
+   "[pettish] I am sure it is above a quarter of an hour."
+  ],
+  "g_qu_time": [
+   "LYDIA",
+   "What a time he is settling it!",
+   "[impatient, yawning] What a time he is settling it!"
+  ],
+  "g_qu_down": [
+   "LYDIA",
+   "I shall go down and hurry him.",
+   "[decided, careless] I shall go down and hurry him."
+  ],
+  "g_qu_well": [
+   "LYDIA",
+   "Oh, very well.",
+   "[sulky, giving way] Oh, very well."
+  ],
+  "g_qu_tea": [
+   "LYDIA",
+   "Somebody has brought tea. How civil!",
+   "[pleased, careless] Somebody has brought tea. How civil!"
+  ],
+  "g_qu_sun": [
+   "LYDIA",
+   "I do think the sun sets very often here.",
+   "[idly, not in the least troubled] I do think the sun sets very often here."
+  ],
+  "g_qu_glass": [
+   "LYDIA",
+   "La! I look very well in this glass.",
+   "[delighted with herself] La! I look very well in this glass."
+  ],
+  "g_qu_fan": [
+   "LYDIA",
+   "When I am married I shall have a dozen fans.",
+   "[gleeful] When I am married I shall have a dozen fans."
+  ],
+  "g_qu_cards": [
+   "LYDIA",
+   "Who has dealt for two? I shall play both hands.",
+   "[careless, amused] Who has dealt for two? I shall play both hands."
+  ],
+  "g_qu_papa": [
+   "MRB",
+   "Lydia. Put on your bonnet.",
+   "[in a passion, very quiet, not to be argued with] Lydia. Put on your bonnet."
+  ],
+  "g_qu_fuss": [
+   "LYDIA",
+   "Papa! What a fuss. I have not been here a quarter of an hour.",
+   "[astonished, laughing] Papa! What a fuss. I have not been here a quarter of an hour."
+  ],
+  "g_sh_cap": [
+   "BINGLEY",
+   "Capital! Did you see him go?",
+   "[delighted, having missed] Capital! Did you see him go?"
+  ],
+  "g_sh_hedge": [
+   "BINGLEY",
+   "I believe that was the hedge.",
+   "[cheerful, apologetic] I believe that was the hedge."
+  ],
+  "g_sh_near": [
+   "BINGLEY",
+   "I nearly had him, Darcy. Upon my word I did.",
+   "[eager] I nearly had him, Darcy. Upon my word I did."
+  ],
+  "g_sh_aim": [
+   "BINGLEY",
+   "I am sure I aimed straight at him.",
+   "[puzzled, good-humoured] I am sure I aimed straight at him."
+  ],
+  "g_sh_hit": [
+   "BINGLEY",
+   "I say! I have hit one.",
+   "[astonished, overjoyed] I say! I have hit one."
+  ],
+  "g_sh_else": [
+   "DARCY",
+   "You did aim straight at him. I should try aiming somewhere else.",
+   "[dry, perfectly civil] You did aim straight at him. I should try aiming somewhere else."
+  ],
+  "g_sh_part": [
+   "MRB",
+   "They take you for part of the hedge, sir.",
+   "[dry] They take you for part of the hedge, sir."
+  ],
+  "g_sh_oblige": [
+   "MRB",
+   "The birds are very much obliged to you, Mr. Bingley.",
+   "[dry, amused] The birds are very much obliged to you, Mr. Bingley."
+  ],
+  "g_sh_five": [
+   "MRB",
+   "Five. Mrs. Bennet will be able to offer you some.",
+   "[dry, satisfied] Five. Mrs. Bennet will be able to offer you some."
+  ],
+  "g_sd_laugh": [
+   "ELIZ",
+   "I beg your pardon, ma'am.",
+   "[breaking into warm, helpless laughter, then recovering] I beg your pardon, ma'am."
+  ],
+  "g_in_go": [
+   "KITTY",
+   "Lizzy, may I go now?",
+   "[timid, hopeful, catching up] Lizzy, may I go now?"
+  ],
+  "g_in_well": [
+   "KITTY",
+   "Oh! Very well.",
+   "[meekly, going away] Oh! Very well."
+  ]
+ },
+ "voices": {
+  "MISSH": {
+   "name": "Miss Harrington",
+   "voice": "LxN8dyndjhJGesWKq1RH"
+  },
+  "HOST": {
+   "name": "The Landlady",
+   "voice": "o3VmAbShcfeiya1jsTgE"
+  }
+ }
+}
