@@ -129,7 +129,8 @@ XI a slip of paper, folded twice · XII a splinter of the parsonage window · XI
 | All five games | cut, repainted and joined from pictures already paid for (`tools/make_volume2.py`) | 0 |
 | The story scenes | Rosings from the long table and the Grosvenor Street room; the parsonage window; the grove from the garden and the phaeton; the street and the sea from the game; Pemberley and its water from the game; the gallery from the gold frame and Mr. Darcy's own portrait; the music-room from Mary's | 0 |
 | Three new faces | Mr. Gardiner, Mrs. Reynolds and Georgiana, from unused portraits | 0 |
-| Only if the free ones will not do | one picture of Pemberley from the wood (20); moving mouths for the three new faces (9) | up to 29 |
+| Moving mouths for the four new faces | bought (`tools/gen_visemes2.py`); only the face is taken from them, by `tools/make_scenes2.py` | 12 |
+| Only if the free one will not do | one picture of Pemberley from the wood | up to 20 |
 
 Nothing is bought without saying the number first and being told yes.
 

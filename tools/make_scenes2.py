@@ -285,7 +285,15 @@ def things():  # what is moved about in the scenes, and what is kept
 
 @makes
 def faces():  # nobody new was painted: portraits which were not chosen, a little altered
-    def strip(im, n): o = Image.new("RGBA", (768, 128)); [o.paste(im, (128 * k, 0)) for k in range(6)]; o.save(os.path.join(R, "game/assets/port", n + ".png"), optimize=True); print(n)
+    FACE = {"ANNE": [(34, 40), (68, 40), (76, 62), (80, 76), (80, 95), (36, 95)], "GEORG": [(37, 44), (66, 44), (73, 62), (77, 74), (77, 90), (37, 90)], "REYN": [(36, 38), (70, 38), (80, 60), (80, 84), (72, 90), (36, 84)], "GARD": [(28, 30), (72, 30), (76, 44), (80, 60), (78, 74), (66, 84), (28, 80)]}
+    SOFT = {"ANNE": {"open": "teeth", "round": "teeth"}, "GEORG": {"open": "teeth"}}  # the one speaks in an undertone and the other is shy
+    def strip(im, n):  # the portrait, then the five mouths (tools/gen_visemes2.py)
+        o = Image.new("RGBA", (768, 128)); o.paste(im, (0, 0)); m = Image.new("L", (128, 128)); ImageDraw.Draw(m).polygon(FACE[n], fill=255)  # only the face is taken from them: the cap, the coat and the dress keep still
+        for k, v in enumerate(("rest", "open", "round", "teeth", "smile")):
+            f = os.path.join(R, "assets/raw/art", f"v_{n}_{SOFT.get(n, {}).get(v, v)}.png"); q = im.copy()
+            if os.path.exists(f): q.paste(Image.open(f).convert("RGBA").resize((128, 128), Image.NEAREST), (0, 0), m)
+            o.paste(q, (128 * (k + 1), 0))
+        o.save(os.path.join(R, "game/assets/port", n + ".png"), optimize=True); print(n)
     def hair(im, col, gain=1.0, k=.9, below=None):  # the yellow of it
         a = arr(im); r, g, b = a[..., 0], a[..., 1], a[..., 2]; m = (r - b > 62) & (g > b * 1.18) & (r - g < 70); m &= (np.arange(128)[:, None] < (below or 86)); f = Image.new("L", (128, 128)); ImageDraw.Draw(f).polygon([(40, 34), (44, 28), (54, 28), (56, 40), (72, 42), (71, 60), (77, 64), (78, 86), (56, 86), (44, 76), (37, 56), (37, 44)], fill=255); m &= (r - b > r * .44) & (np.array(f) == 0); l = lum(a); s = np.clip(m * k, 0, 1)[..., None]; a[..., :3] = a[..., :3] * (1 - s) + np.stack([l * c * gain for c in col], -1) * s; return img(a)
     g = op("p_JANE_1"); strip(hair(g, (.62, .46, .38), .8), "GEORG"); n = op("p_JANE_3"); a = hair(n, (.98, .90, .78), .95); strip(img(arr(a) * [.93, .95, .97, 1]), "ANNE")
