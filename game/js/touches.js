@@ -37,6 +37,7 @@ const TOUCH = {
     draw(t) { const s = IMG.s_teabell; if (!s) return; const a = t < 0 || t > .9 ? 0 : Math.sin(t * 38) * .3, up = t < 0 || t > 1.05 ? 0 : 6 * Math.sin(Math.PI * clamp(t / 1.05, 0, 1)); // taken up by the handle, shaken, and put back
       ctx.save(); ctx.translate(126, 241); if (up < 1) rect(-4, -1, 8, 1.5, '#3a2a22', .35); ctx.translate(0, -up); ctx.rotate(a); img(s, -s.width / 2, -s.height); ctx.restore(); },
   },
+  c3b_06: { say: 'See who is looking at you', face: 'DARCY', vis: 'rest', dur: 1.6, fx: [['rustle', .2, .3]] },
   c4b_16: { say: 'Go to the window', at: [110, 120], r: 54, dur: 1.6, push: 2.1, fx: [['creakstep', 0, .6], ['creakstep', .6, .5, 1.1]] },
   c5a_06: { // where there is no chair, and nobody
     say: 'Lay one more place', at: [113, 257], r: 40, dur: 1.4, stays: true, fx: [['clink', .1, .7, .8], ['clink', .32, .4, 1.4]],
@@ -50,6 +51,7 @@ const TOUCH = {
   },
   c7a_06: { say: 'Say something about the dance', face: 'DARCY', vis: 'smile', dur: 1.5, fx: [['curtsey', 0, .6]] },
   c7a_12: { say: 'Look in the great glass', at: [84, 120], r: 56, dur: 1.6, push: 2, dark: .25, hold: ['c7a_13', 'c7a_14'], fx: [['hush', .2, .6]] },
+  c7b_05: { say: 'Look at him', face: 'DARCY', vis: 'rest', dur: 1.7, fx: [['rustle', 0, .3]] },
   c7b_09: { // Mary's music: the right-hand leaf goes over
     say: 'Turn the page for Mary', at: [66, 166], r: 44, dur: 1.3, fx: [['page', 0, .9]],
     draw(t) { if (t < 0 || t > .62) return; const im = cutout('leaf', 'i_mary', [58, 144, 30, 44], () => true); if (!im) return; const th = ease(clamp(t / .55, 0, 1)) * Math.PI, c = Math.cos(th), s = Math.sin(th);

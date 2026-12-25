@@ -74,7 +74,7 @@ function Card(c, onDone) {
   const ch = CHAPTERS[c]; let t = 0, out = false;
   AU.music('none', 1.2); AU.ambience('none'); AU.sfx('page', .7);
   const M = {};
-  M.update = dt => { t += dt; if (!out && (t > (ch.note ? 8 : 5.2) || (t > 1 && tapped()))) { out = true; onDone(); } };
+  M.update = dt => { t += dt; if (!out && (t > (ch.note || ch.of ? 8.5 : 5.2) || (t > 1 && tapped()))) { out = true; onDone(); } };
   M.draw = () => {
     rect(0, 0, W, H, '#0b0907');
     const a = clamp(t * .8, 0, 1);
@@ -86,6 +86,9 @@ function Card(c, onDone) {
     const TS = { size: 25, italic: true }, LS = { size: 13, italic: true }, lines = even(ch.title, 200, TS), sub = even(ch.line, 190, LS);
     lines.forEach((l, i) => txt(l, W / 2, 190 + i * 28, { align: 'center', ...TS, color: INK, a: clamp(t * .8 - .3, 0, 1) }));
     if (ch.note) even(ch.note, 180, { size: 12, italic: true }).forEach((l, i) => txt(l, W / 2, 326 + i * 15, { align: 'center', size: 12, italic: true, color: '#d0c2a4', a: clamp(t * .8 - 1.2, 0, 1) }));
+    let oy = 294; if (ch.of) ch.of.forEach((s, k) => {   // what each of them thinks of the other just now: opinions.js
+      const S = { size: 12.5, italic: true }, ls = even(s, 192, S), y = oy, b = clamp(t * 1.2 - 2 - k * 1.5, 0, 1);
+      txt(k ? 'Mr. Darcy, of Elizabeth' : 'Elizabeth, of Mr. Darcy', W / 2, y, { align: 'center', size: 10.5, sc: true, color: GOLD, a: b * .85 }); ls.forEach((l, i) => txt(l, W / 2, y + 14 + i * 13.5, { align: 'center', ...S, color: '#e4d6b8', a: b })); oy += 27 + ls.length * 13.5; });
     sub.forEach((l, i) => txt(l, W / 2, 192 + lines.length * 28 + i * 16, { align: 'center', ...LS, color: '#c8b896', a: clamp(t * .8 - .9, 0, 1) }));
     drawPost();
   };
