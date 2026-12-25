@@ -181,3 +181,4 @@ Rules that follow for the games and pictures:
 - **A Lamp for Miss de Bourgh**: nobody climbs a wall. Gentlemen come in at the gate and go up the stairs, and are seen passing the two windows under hers. Her three candles, and every candle of the lists and results, are the painted one (`tools/make_candles.py`).
 - **Manners at Rosings**: nine orders, not twelve. The clock waits while an order is read, longer the first time a kind is met; and an order not understood the first time is given once more and not counted.
 - **The four games offered at the ends of chapters** are listed under their chapters (II, III, V, VI), and each is offered as what else happened that evening, with its place and time.
+- The thirteen lines of talk in the Northern Reel are recorded (`g_rl_t01` to `g_rl_t13`, one take each, 376 ElevenLabs credits), Elizabeth and Mr. Darcy in their own voices; eight of the quieter ones are raised in `assets/vo_lift.json`.

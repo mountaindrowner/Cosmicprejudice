@@ -3530,6 +3530,71 @@
    "JANE",
    "Tea, if it is no trouble.",
    "[gently] Tea, if it is no trouble."
+  ],
+  "g_rl_t01": [
+   "ELIZ",
+   "You dance it very well, for a man who dislikes dancing.",
+   "[lightly, teasing, a little out of breath] You dance it very well, for a man who dislikes dancing."
+  ],
+  "g_rl_t02": [
+   "DARCY",
+   "I dislike it less than I did an hour ago.",
+   "[quietly, dry, meaning it] I dislike it less than I did an hour ago."
+  ],
+  "g_rl_t03": [
+   "ELIZ",
+   "Are the floors always so at Netherfield?",
+   "[lightly, puzzled, glancing down] Are the floors always so at Netherfield?"
+  ],
+  "g_rl_t04": [
+   "DARCY",
+   "Bingley took the house furnished.",
+   "[evenly, giving nothing away] Bingley took the house furnished."
+  ],
+  "g_rl_t05": [
+   "ELIZ",
+   "That would account for it.",
+   "[dryly amused] That would account for it."
+  ],
+  "g_rl_t06": [
+   "DARCY",
+   "You are smiling.",
+   "[low, observing] You are smiling."
+  ],
+  "g_rl_t07": [
+   "ELIZ",
+   "I am counting. At a ball it is the same thing.",
+   "[brightly, a little fixed] I am counting. At a ball it is the same thing."
+  ],
+  "g_rl_t08": [
+   "ELIZ",
+   "The lady in the glass is a step before me.",
+   "[quietly, uneasy, keeping her voice level] The lady in the glass is a step before me."
+  ],
+  "g_rl_t09": [
+   "DARCY",
+   "Pray do not oblige her.",
+   "[low, steady, grave] Pray do not oblige her."
+  ],
+  "g_rl_t10": [
+   "ELIZ",
+   "How many couple stood up with us?",
+   "[lightly, with something under it] How many couple stood up with us?"
+  ],
+  "g_rl_t11": [
+   "DARCY",
+   "Twelve.",
+   "[flatly, certain] Twelve."
+  ],
+  "g_rl_t12": [
+   "ELIZ",
+   "I make it four.",
+   "[quietly, composed] I make it four."
+  ],
+  "g_rl_t13": [
+   "DARCY",
+   "Then we had better not sit down.",
+   "[low, calm, decided] Then we had better not sit down."
   ]
  },
  "extra_voices": {
