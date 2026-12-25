@@ -54,7 +54,7 @@ const HA = (() => {
 
   // ---------- laid over the game's own drawing ----------
   const t0 = txt; txt = (s, x, y, o) => { for (const w of HA.words.concat(HA.always)) if (typeof s === 'string' && (w.from instanceof RegExp ? w.from.test(s) : w.whole ? s === w.from : s.includes(w.from)) && (!w.when || w.when())) { s = s.replace(w.from, w.to); if (w.o) { y += w.dy || 0; o = { ...o, ...w.o }; } w.met = w.met || HA.t; break; } return t0(s, x, y, o); };
-  const ds0 = drawScene; drawScene = (n, t, o) => { HA.scene = n; const q = HA.swap[n] || HA.base[n]; if (!q || !IMG[q]) { ds0(n, t, o); const s = HA.slow[n]; if (s && IMG[s.img] && s.k > 0) { ctx.save(); ctx.globalAlpha *= s.k; ctx.drawImage(IMG[s.img], CAM.x, CAM.y, W * CAM.z, H * CAM.z); ctx.restore(); } return; } ds0(q, t, o); if (n === 'title') drawMist(t); };
+  const ds0 = drawScene; drawScene = (n, t, o) => { HA.scene = n; const q = HA.swap[n] || HA.base[n]; if (!q || !IMG[q]) { ds0(n, t, o); const s = HA.slow[n]; if (s && IMG[s.img] && s.k > 0) { ctx.save(); ctx.globalAlpha *= s.k; ctx.drawImage(IMG[s.img], CAM.x, CAM.y, W * CAM.z, H * CAM.z); ctx.restore(); } return; } ds0(q, t, o); if (n === 'title' || n === 'title_now') drawMist(t); };
   const po0 = portrait; portrait = (ch, x, y, o = {}) => { if (HA.mode === 'cut') HA.drawn[o.dim ? 'listener' : 'speaker'] = { ch, t: HA.t }; const f = HA.faces[ch] || HA.faces[o.dim ? 'listener' : 'speaker']; if (f) { const k = typeof f === 'function' ? f(ch, o) : f; if (k && k.vis) return po0(ch, x, y, { ...o, ...k }); if (k && IMG['port/' + ch + '_' + k]) return po0(ch, x, y, { ...o, vis: k, dim: false, a: 1 }); } return po0(ch, x, y, o); };
   HA.drawn = {}; HA.has = (who, k) => { const d = HA.drawn[who]; return !!(d && HA.t - d.t < .1 && IMG['port/' + d.ch + '_' + (k || 'stare')]); }; // is there anybody there, and have we another face for them
   const gl0 = glove; glove = (x, y, a, press) => { HA.gloved = HA.t; HA.gloveAt = [x, y]; if (HA.glove <= 0) return gl0(x, y, a, press); paw(x, y, a); };
@@ -114,7 +114,7 @@ const HA = (() => {
   HA.can = m => { const c = HA.where(), ch = Math.max(1, HA.chapter()); return m.where.includes(c) && (HA.trial || ch >= (m.from || 1) && !(m.level === 3 && D.shocks[ch])) && !(m.level === 3 && HA.soft()) && (!m.when || m.when()); };
   HA.choose = () => {
     const all = LOOSE.filter(m => !m.event && !KNOWN.used.includes(m.id) && (!D.last || D.last.kind !== m.kind) && HA.can(m)); if (!all.length) return null;
-    const r = HA.rand(), ch = Math.max(1, HA.chapter()), [a, b] = [[.6, .94], [.45, .88], [.32, .82]][Math.min(ch, 3) - 1], lv = r < a ? 1 : r < b ? 2 : 3, at = all.filter(m => m.level === lv), some = at.length ? at : all.filter(m => m.level < 3); if (!some.length) return null;
+    const r = HA.rand(), ch = Math.max(1, HA.chapter()), [a, b] = [[.6, .94], [.45, .88], [.32, .82], [.3, .8], [.3, .8], [.26, .76], [.26, .76]][Math.min(ch, 7) - 1], lv = r < a ? 1 : r < b ? 2 : 3, at = all.filter(m => m.level === lv), some = at.length ? at : all.filter(m => m.level < 3); if (!some.length) return null;
     const button = all.filter(m => m.kind === 'button'); if (button.length && ch > 1 && HA.rand() < .3) return HA.pick(button); // there are few places for these, and they are the best of them
     const fresh = some.filter(m => !KNOWN.ever.includes(m.id)); return HA.pick(fresh.length ? fresh : some); // on a second telling, what was not met with in the first
   };
@@ -128,8 +128,12 @@ const HA = (() => {
     if (D.pending) { const p = D.pending; p.t -= dt; if (p.t <= 0) { D.pending = null; HA.dimTo = 0; if (HA.can(p.m) && HA.idle() && !HA.busy()) HA.fire(p.m); else D.wait = 6; } return; }
     if (HA.busy() || w === 'play' && HA.empty) return; D.wait -= dt; if (D.wait > 0 || !HA.idle()) return;
     const m = HA.choose(); if (!m) { D.wait = 4; return; }
-    // in the first three chapters the light always falls a little just before. Nobody is told; but they learn it. (It is not to be relied on afterwards.)
-    HA.dimTo = .2; HA.wait(.7, () => { HA.dimTo = 0; }); HA.sfx('nb_snuff', { vol: .12, low: 1400 }); D.pending = { m, t: lerp(1.6, 3.4, HA.rand()) };
+    // in the first three chapters the light always falls a little just before. Nobody is told; but they learn it. It is not to be relied on afterwards:
+    // from the fourth it falls, now and then, and nothing comes; and from the sixth a thing may come and the light never have moved
+    const ch = HA.chapter(), dip = () => { HA.dimTo = .2; HA.wait(.7, () => { HA.dimTo = 0; }); HA.sfx('nb_snuff', { vol: .12, low: 1400 }); };
+    if (ch >= 4 && !HA.trial && HA.rand() < .22) { dip(); D.dips = (D.dips || 0) + 1; D.wait = lerp(20, 70, HA.rand()); return; }
+    if (ch >= 6 && HA.rand() < .45) { D.pending = { m, t: lerp(.3, 1.2, HA.rand()) }; return; }
+    dip(); D.pending = { m, t: lerp(1.6, 3.4, HA.rand()) };
   };
   return HA;
 })();

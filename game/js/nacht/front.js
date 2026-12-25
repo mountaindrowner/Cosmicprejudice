@@ -2,28 +2,30 @@
 'use strict';
 // ---------- as much of it as is made ----------
 {
-  const only = ['teacoffee', 'yesmama', 'matchmaking', 'tableau', 'parlour', 'everybody', 'lucas'], keep = (a, f) => { const k = a.filter(f); a.length = 0; a.push(...k); };
+  const only = ['teacoffee', 'yesmama', 'matchmaking', 'tableau', 'everybody', 'parlour', 'lucas', 'meadow', 'sash', 'devotions', 'soup', 'needle', 'ceremonies', 'reel'], keep = (a, f) => { const k = a.filter(f); a.length = 0; a.push(...k); };
   FLOW.splice(FLOW.findIndex(s => s.card === NACHT.last)); FLOW.push({ end: true }); CHAPTERS.length = NACHT.last;
-  keep(GAME_LIST, g => g && only.includes(g[0])); keep(GAME_IDS, id => only.includes(id)); GAMES_PER[0] = GAME_LIST; GAMES_PER[1] = []; HA.never.push('MORE GAMES');
+  keep(GAME_LIST, g => g && only.includes(g[0])); for (const [id, r] of [['everybody', 'II'], ['lucas', 'III'], ['soup', 'V'], ['ceremonies', 'VI']]) GAME_LIST.find(g => g[0] === id)[1] = r; // each belongs to its chapter
+  GAME_LIST.sort((a, b) => only.indexOf(a[0]) - only.indexOf(b[0])); GAME_IDS.length = 0; GAME_IDS.push(...GAME_LIST.map(g => g[0])); GAMES_PER.length = 0; GAMES_PER.push(GAME_LIST.slice(0, 9), GAME_LIST.slice(9)); HA.never.push('MORE GAMES');
   for (const k in KEEPS) if (k !== 'list' && !only.includes(k)) delete KEEPS[k]; keep(KEEP_IDS, k => KEEPS[k]); keep(KEEP_GAMES, k => KEEPS[k]);
-  KEEP_AT.length = 0; KEEP_IDS.forEach((k, i) => KEEP_AT.push({ k, x: 48 + i % 3 * 60, y: 106 + Math.floor(i / 3) * 74 }));
+  layKeeps();
   Object.assign(KEEPS.teacoffee, { 2: 'It is warm. Somebody has only just put it down.' }); KEEPS.yesmama[2] = 'There is less in it than when you opened the drawer.'; KEEPS.matchmaking[2] = 'It has been kept moving, in the dark, so as not to be missed.'; KEEPS.tableau[2] = 'There is still something under it.';
-  KEEPS.parlour[2] = 'It turned, a moment ago.'; KEEPS.everybody[2] = 'Hold it up. No, not towards the room.'; KEEPS.lucas[2] = 'It is the one you were about to play.';
+  KEEPS.parlour[2] = 'It turned, a moment ago.'; KEEPS.meadow[2] = 'There are two sets of prints in the mud upon it.'; KEEPS.sash[2] = 'It has been tried from the outside.'; KEEPS.devotions[2] = 'The page it is open at was not there before.'; KEEPS.soup[2] = 'It has been counted. There is one too many.';
+  KEEPS.needle[2] = 'It does not point north. It points at whoever opens the drawer.'; KEEPS.ceremonies[2] = 'Your name is on it. The ink is wet.'; KEEPS.reel[2] = 'It is still warm from the other hand.'; KEEPS.everybody[2] = 'Hold it up. No, not towards the room.'; KEEPS.lucas[2] = 'It is the one you were about to play.';
   Object.defineProperty(KEEPS.list, 2, { get: () => KNOWN.name ? `The last thing upon it is ${KNOWN.name}.` : 'The last thing upon it is you.' });
-  esteem = n => n >= 21 ? 'Every candle is lit. It prefers them out.' : n >= 14 ? 'You are very much spoken of. Not up stairs.' : n >= 6 ? 'You have been noticed.' : n > 0 ? 'Not yet much spoken of.' : 'Win a game to light a candle.';
+  esteem = n => n >= 42 ? 'Every candle is lit. It prefers them out.' : n >= 26 ? 'You are very much spoken of. Not up stairs.' : n >= 9 ? 'You have been noticed.' : n > 0 ? 'Not yet much spoken of.' : 'Win a game to light a candle.';
 }
 // what belongs only to the chapters that are not made yet is not waited for
 {
-  const later = /^(run_|sash_|so_|nd_|rl_|st_|gr_|lm_|mc_(door|shut|desk)|mcp_|kitchen_|netherfield_|gracechurch|grosvenor|char_room|library|nf_ball|phillips_party|meryton|desk_top|meadow$|mary_desk|moon_lawn|lawn_piece|longbourn_dining|k_(meadow|sash|devotions|needle|reel|sitting|corner|lamp|soup|ceremonies)$)/;
+  const later = /^(st_|gr_|lm_|gracechurch|grosvenor|char_room|k_(sitting|corner|lamp)$)/;
   for (const k of ['scenes', 'sprites']) { HA.later = (HA.later || []).concat(DATA[k].filter(n => later.test(n))); DATA[k] = DATA[k].filter(n => !later.test(n)); }
 }
 // ---------- its pictures and sounds ----------
 HA.ready = false;
 HA.load = (async () => {
-  const P = ['title', 'title1', 'title2', 'ext1', 'drawing', 'drawing1', 'breakfast', 'assembly', 'carpet', 'party', 'lucas', 'rooms1', 'rooms2', 'under', 'face', 'face2', 'hole', 'grip_l', 'grip_r', 'spoon', 'edge', 'peep', 'maid', 'sugarbowl', 'creamjug', 'teapot', 'coffeepot', 'ports', 'nobody'].map(n => 'n_' + n);
+  const P = ['title', 'title1', 'title2', 'ext1', 'drawing', 'drawing1', 'breakfast', 'assembly', 'carpet', 'party', 'lucas', 'rooms1', 'rooms2', 'under', 'face', 'face2', 'hole', 'grip_l', 'grip_r', 'spoon', 'edge', 'peep', 'maid', 'sugarbowl', 'creamjug', 'teapot', 'coffeepot', 'ports', 'nobody', 'mud', 'mudhand_l', 'mudhand_r', 'print_l', 'print_r', 'eye', 'pupil', 'longarm', 'neck', 'netherfield_drawing', 'longbourn_dining', 'meryton', 'phillips_party', 'nf_ball'].map(n => 'n_' + n);
   await Promise.all(P.map(n => loadImage(`assets/nacht/${n}.png`).then(im => { if (im) IMG[n] = im; })));
   if (IMG.n_ports) ['stare', 'blank'].forEach((k, r) => ['MRSB', 'JANE', 'KITTY', 'MRB', 'ELIZ', 'CHAR', 'DARCY', r ? 'LONG' : 'SIRW'].forEach((ch, i) => { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(IMG.n_ports, -i * 128, -r * 128); IMG[`port/${ch}_${k}`] = c; }));
-  IMG['port/NOBODY_rest'] = IMG.n_nobody; HA.base.title = 'n_title'; HA.ready = true;
+  IMG['port/NOBODY_rest'] = IMG.n_nobody; HA.base.title = HA.base.title_now = 'n_title'; HA.ready = true;
   await Promise.all(['breath', 'scratch', 'hum', 'shock', 'drag', 'wet', 'dead', 'heart', 'tooth', 'door', 'snuff', 'strike'].map(n => AU.load(HA.url('nb_' + n))).concat(Object.values(SAYINGS).flat().map(s => AU.load(AU.voUrl(s[0])))));
 })();
 // ---------- how long it was left alone ----------
@@ -63,10 +65,12 @@ function Announce() {
 // ---------- the title ----------
 {
   const only = w => HA.always.push({ whole: true, when: () => HA.mode === 'title' || HA.mode === '', ...w });
-  only({ from: 'Things Not Spoken Of', to: NACHT.name, o: { size: 34 } }); only({ from: 'and', to: '' }); only({ from: 'Things', to: NACHT.name, o: { size: 54 }, dy: 13 }); only({ from: 'Not Spoken Of', to: 'and Things Not Spoken Of', o: { size: 13.5, color: '#d8c8a8' }, dy: 3 }); only({ from: 'Chapters I to X', to: 'Chapters I to III', o: {}, dy: 16 });
+  only({ from: 'Things Not Spoken Of', to: NACHT.name, o: { size: 34 } }); only({ from: 'and', to: '' }); only({ from: 'Things', to: NACHT.name, o: { size: 54 }, dy: 13 }); only({ from: 'Not Spoken Of', to: 'and Things Not Spoken Of', o: { size: 13.5, color: '#d8c8a8' }, dy: 3 }); only({ from: 'A Romance, notwithstanding', to: 'Chapters I to VII', o: {}, dy: 16 });
+  // the other game's title is a spring morning that darkens as it is read. This one was never anything but night
+  { const set0 = TitlePic.set, look0 = TitlePic.look, night = q => Object.assign(q, { flash: 0, figure: false, second: false, under: false, every: false }); TitlePic.set = () => night(set0(23)); TitlePic.look = () => night(look0(23)); }
   const title = Title; Title = open => {
     if (!KNOWN.warned) return Warning(); if (!KNOWN.asked) return Announce();
-    HA.base.title = KNOWN.ended ? 'n_title2' : SAVE.max > 0 ? 'n_title1' : 'n_title'; let hold = 0;
+    HA.base.title = HA.base.title_now = KNOWN.ended ? 'n_title2' : SAVE.max > 0 ? 'n_title1' : 'n_title'; let hold = 0;
     HA.titleOver = dt => { // hold the name of it for two seconds, and there is a list
       if (HA.modeT > 1.5 && GONE && !open && !OVER) txt(GONE, W / 2, 26, { align: 'center', size: 12, italic: true, color: '#c8b896', halo: true, a: clamp(HA.modeT * .7 - 1.4, 0, 1) });
       hold = inp.down && !OVER && Math.hypot(inp.x - W / 2, (inp.y - 95) * 1.4) < 70 ? hold + dt : 0; if (hold > 1.8) { hold = -99; AU.sfx('drawer', .8); inp.down = false; over(momentsPanel()); }
@@ -83,9 +87,9 @@ const lines0 = linesSoFar; linesSoFar = (step, upTo) => lines0(step >= 0 ? step 
 
 // ---------- the end, so far ----------
 End = () => {
-  let t = 0; HA.nextMode = 'end'; AU.music('none', 2); AU.ambience('wind', .7); KNOWN.ended = true; KNOWN.save(); HA.base.title = 'n_title2'; const m = Math.max(1, Math.round(KNOWN.minutes)), L = [`You have been here ${wordy(m)} minute${m > 1 ? 's' : ''}.`, `You have touched the glass ${KNOWN.touches} times.`, KNOWN.sent ? `You sent ${wordy(KNOWN.sent)} away. ${KNOWN.sent > 1 ? 'They have' : 'He has'} not gone far.` : KNOWN.under ? 'You looked under the table.' : 'You sent nobody away.', KNOWN.name ? `It has been very pleasant, ${KNOWN.name}.` : 'It has been very pleasant.'];
+  let t = 0; HA.nextMode = 'end'; AU.music('none', 2); AU.ambience('wind', .7); KNOWN.ended = true; KNOWN.save(); HA.base.title = HA.base.title_now = 'n_title2'; const m = Math.max(1, Math.round(KNOWN.minutes)), L = [`You have been here ${wordy(m)} minute${m > 1 ? 's' : ''}.`, `You have touched the glass ${KNOWN.touches} times.`, KNOWN.sent ? `You sent ${wordy(KNOWN.sent)} away. ${KNOWN.sent > 1 ? 'They have' : 'He has'} not gone far.` : KNOWN.under ? 'You looked under the table.' : 'You sent nobody away.', KNOWN.name ? `It has been very pleasant, ${KNOWN.name}.` : 'It has been very pleasant.'];
   return { update(dt) { t += dt; }, draw() {
-    drawScene('title', t * .5, { at: t }); rect(0, 0, W, H, '#050403', .5); const a = clamp(t * .5, 0, 1); txt('End of the', W / 2, 60, { align: 'center', size: 15, italic: true, color: INK, a }); txt('Third Chapter', W / 2, 86, { align: 'center', size: 25, italic: true, color: INK, a }); rect(W / 2 - 26, 98, 52, .6, GOLD, a * .7);
+    drawScene('title', t * .5, { at: t }); rect(0, 0, W, H, '#050403', .5); const a = clamp(t * .5, 0, 1); txt('End of the', W / 2, 60, { align: 'center', size: 15, italic: true, color: INK, a }); txt('Seventh Chapter', W / 2, 86, { align: 'center', size: 25, italic: true, color: INK, a }); rect(W / 2 - 26, 98, 52, .6, GOLD, a * .7);
     let y = 128; L.forEach((s, i) => { even(s, 184, { size: 14, italic: true }).forEach(l => { txt(l, W / 2, y, { align: 'center', size: 14, italic: true, color: i === 3 ? GOLD : '#e0d5bc', halo: true, a: clamp(t - 1.5 - i * 1.5, 0, 1) }); y += 17; }); y += 8; });
     ['After Jane Austen. Pixel art made with PixelLab.', 'Voices made with ElevenLabs. Type: IM Fell.'].forEach((l, i) => txt(l, W / 2, 364 + i * 13, { align: 'center', size: 10, italic: true, color: DIM, a })); drawPost(); if (t > 8.5 && button({ x: W / 2 - 70, y: 312, w: 140, h: 32 }, 'YOU MAY GO', { size: 14, pulse: true })) go(Title);
   } };

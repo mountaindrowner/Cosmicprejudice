@@ -153,6 +153,21 @@ Search summaries, and general knowledge of these games. The longer articles coul
 - The likelihood of the quiet, the plain and the shocking changes with each chapter (60/34/6, 45/43/12, 32/50/18). An evening has as a rule 6 to 11 loose moments, 13 seconds to ten minutes apart, and a second telling uses what the first did not.
 - Tests: `tools/qa/nacht_own.js`, `nacht_story.js`, `nacht_loose.js`, `nacht_evenings.js`; and any other test may be run upon it with `NODE_OPTIONS="--require ./tools/qa/on_nacht.js"`.
 
-## Notes kept for when Nacht is taken up again (not built)
+## As built (Chapters IV to VII)
 
-- **Lady Lucas Deals** (the old lady at the card-table; the phrases she says were liked as they are in the main game). In Nacht this one "can definitely be more difficult and more scary. More menacing too." To be done when the user says NACHT; nothing of it is built.
+**Dark from the start.** Nacht never shows daylight. Its title is the night picture from the first visit (the other game's spring title, which darkens a little with each chapter, is not used). Every story room is drawn through a cold, dim grade with the corners closing in, and the four games that were bright in the other game (Matchmaking, On Elizabeth's Account, Where Is Everybody, the soup) are graded the same way. The frights still build slowly; only the light is dark from the first page.
+
+
+Nothing was bought for these four chapters: every picture is made by `tools/build_nacht.py` from pictures the game had already, and every sound and voice is one we had. One more script, `later.js`, is laid over the game after `moments.js`.
+
+- **IV. The mud has not done with her.** In the drawing-room at Netherfield it rises a little at every line, with hands on its edge, till nobody can be seen above it; "six inches" is for a moment "nine". Nobody mentions the carpet. At "Pray make haste" there is only the title page, a BEGIN, and "No story is in progress" (it comes back when BEGIN is pressed, or by itself in fourteen seconds). In the Lower Meadows there is a second pair of feet for a third of the way, and two more steps after you pause. At the Sash, hand-marks come on the other side of the glass where your fingers have been, and somebody is at the upper pane for half a second (not in the gentler setting).
+- **V. Mr. Collins's neck.** From "the Patron's place" his head is carried on a neck that is a little longer at each line and looks from one end of the table to the other; at "a very long answer" there is one still, held in silence, of where it has got to. A speech-box is opened for the Patron, and nothing is said in it. In Original Readings his neck is longer in every room, and the third page reads for two seconds "... is reading this by a light that is not her own." In the soup game the fish, skinned, draws one breath.
+- **VI. Everybody leans.** The street and everybody in it lean a little more at every line, to the card-party. The eye over the church stays, small, and its pupil follows your finger. After "He asked her the time" you are told the time where you are sitting. In the Needle the game stops for four seconds and the compass points out of the glass at you. At the Master of Ceremonies the sixth knock is nobody, with your own name on the card and on the list; whichever you do is right.
+- **VII. The hands.** "That is his sister" reads for two seconds "That is his other." In the Northern Reel she turns round in the glass while the rest dance on; when the HOLD is over you are told you may let go, and that it has not; the two hands stay joined to the end; and in the last figure one arm goes round the room.
+- **Lady Lucas Deals** is harder and nearer: in the second room and the last the cards can be won only by looking in the spoon first; she is larger and greyer in every room, her eyes are lit, a second voice speaks under hers, and if she is kept waiting she raps the table. She never plays a card for you.
+- Eight more loose moments (it taps too, your touch leaves a hand, a second glove, it has kept its own score, the room the wrong way round, the floor not level, "Allow me", your name where hers should be). From the fourth chapter the light sometimes falls and nothing comes; from the sixth a thing may come and the light never have moved.
+- What would be better bought than made: the still of the neck (it is put together from his portrait and a drawn line), and a whispered line or two for the Patron.
+
+## Notes kept for when Nacht is taken up again
+
+- **Lady Lucas Deals** (the old lady at the card-table; the phrases she says were liked as they are in the main game). In Nacht this one "can definitely be more difficult and more scary. More menacing too." Built on the 25th of December with Chapters IV to VII: see above.

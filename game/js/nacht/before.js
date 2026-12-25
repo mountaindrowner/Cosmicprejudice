@@ -1,7 +1,7 @@
 // before.js: Nacht. The same game, told by something less well-disposed. Loaded straight after core.js, before anything has been read from the store.
 // Nothing in the game itself knows of any of this: everything in js/nacht is laid over it from outside. See design/NACHT.md
 'use strict';
-const NACHT = { name: 'Nacht', last: 3 }; // what it is called, here and nowhere else; and how many chapters of it are made
+const NACHT = { name: 'Nacht', last: 7 }; // what it is called, here and nowhere else; and how many chapters of it are made
 { // its own saves, apart from the other game's
   const real = STORE, own = k => 'nacht_' + k;
   STORE = { getItem: k => real.getItem(own(k)), setItem: (k, v) => real.setItem(own(k), v), removeItem: k => real.removeItem(own(k)) };
