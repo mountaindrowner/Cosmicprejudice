@@ -78,14 +78,14 @@ function drawDrawer(shut) {
   if (IMG.k_drawer) ctx.drawImage(IMG.k_drawer, 0, 0, W, H); else rect(0, 0, W, H, '#8a8c78');
   const INKS = { color: '#2a2219', shadow: false, align: 'center' }, c = Keep.count();
   txt('Keepsakes', W / 2, 43, { ...INKS, size: 17, sc: true });
-  txt(c ? c >= KEEP_IDS.length ? 'Everything is here' : `${c} put away. Touch one to look at it` : 'Win a game, and something is put here', W / 2, 56, { ...INKS, size: 11, italic: true });
+  txt(c ? c >= KEEP_IDS.length ? typeof Deep !== 'undefined' && Deep.open ? 'Everything is here, and so are you' : 'Everything is here' : `${c} put away. Touch one to look at it` : 'Win a game, and something is put here', W / 2, 56, { ...INKS, size: 11, italic: true });
   for (const q of KEEP_AT) {
     const n = Keep.n(q.k), u = q.w || 58, r = { x: q.x - u / 2, y: q.y - 21, w: u, h: 42 }; if (q.k === 'list' && !n) continue;
     const hot = inp.down && inRect(inp.x, inp.y, r); drawKeep(q.k, q.x, q.y - (hot && n ? 1.5 : 0), q.s || 40, n > 0);
     if (n === 3) candleGlow(q.x + u / 2 - 7, q.y + 13);
     if (tapIn(r)) { AU.unlock(); AU.sfx(n ? 'rustle' : 'ui_tap', .6); over(keepPanel(q.k)); return; }
   }
-  if (button({ x: W / 2 - 46, y: 330, w: 92, h: 28 }, 'BACK', { size: 13 }) || inp.hit.Escape) { AU.sfx('drawer', .7, .85); shut(); }
+  const lock = typeof Deep !== 'undefined'; if (button({ x: lock ? 21 : W / 2 - 46, y: 330, w: lock ? 60 : 92, h: 28 }, 'BACK', { size: 13 }) || inp.hit.Escape) { AU.sfx('drawer', .7, .85); shut(); }
 }
 function candleGlow(x, y) { rect(x, y, 2.5, 6, '#f4ead0'); rect(x + .5, y - 3, 1.5, 2.5, '#ffd080'); rect(x - 1, y - 4.5, 4.5, 5, '#ffb040', .3); } // all three were lit
 

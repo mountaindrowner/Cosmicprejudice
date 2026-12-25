@@ -108,9 +108,9 @@ const BOTS = {
     const n = d.bits.indexOf(b), to = [108 + Math.cos(n) * 12, 192 + Math.sin(n) * 12]; await p.drag([[b.x, b.y], [(b.x + to[0]) / 2, (b.y + to[1]) / 2], to], 40);
   },
   async needle(p, d) {
-    if (d.end) { if (d.end.k === 'under') { await think(); return p.tap(d.C.x, d.C.y + 12); } return sleep(80); }
-    if (!d.it) return sleep(60); if (d.it.k === 'go' && (SLOW || d.it.t < d.it.dur - .3)) return sleep(20);
-    await think(); d = await p.dbg(); if (!d.it) return; const g = slipUp(.15) ? (d.it.g + 1) % 6 : d.it.g; await p.tap(d.R[g].x, d.R[g].y); await sleep(250);
+    if (d.look > 0 || d.goal < 0 || d.cd > 0 || d.walking) return sleep(60); await think(); d = await p.dbg(); if (d.goal < 0 || d.walking || d.look > 0) return;
+    if (d.on === d.goal) { await p.tap(d.BTN.x + 50, d.BTN.y + 15); return sleep(200); } if (d.on >= 0 && slipUp(.12)) return p.tap(d.BTN.x + 50, d.BTN.y + 15);
+    if (!d.next) return sleep(80); let [x, y] = d.next; if (slipUp(.15)) [x, y] = [y, x]; const l = Math.hypot(x, y); await p.tap(d.sx + x / l * 34, d.sy - 12 + y / l * 34); await sleep(120);
   },
   async reel(p, d) {
     const h = d.notes.find(n => n.c === 'H'); if (h && !h.done && h.at < .1) { if (!p.held) { if (SLOW) await sleep(400); await p.down(108, 300); p.held = true; if (slipUp(.5)) { await sleep(1200); await p.up(); await sleep(450); await p.down(108, 300); } } return sleep(40); } if (p.held) { await p.up(); p.held = false; }
@@ -126,7 +126,7 @@ const BOTS = {
     if ((col || !c) && p.held) { await p.up(); p.held = false; return sleep(50); } if (col || !c) return sleep(60);
     if (SLOW) { c.x += (Math.random() - .5) * 26; c.y += (Math.random() - .5) * 26; } const tall = 44 + 22 * clamp((c.y - 286) / 60, 0, 1), at = [c.x, c.y - tall * .5 + 6]; if (!p.held) { await think(); await p.down(...at); p.held = true; } else await p.move(...at); return sleep(SLOW ? 420 : 50);
   },
-  async ceremonies(p, d) { if (d.phase === 'stamp' || d.phase === 'news') { await sleep(SLOW ? 1500 : 600); return p.tap(108, 200); } if (d.phase !== 'wait') return sleep(80); await think(); if (SLOW) await sleep(1500); const yes = slipUp(.12) ? !d.ok : d.ok; await p.tap(yes ? 58 : 158, 362); await sleep(150); },
+  async ceremonies(p, d) { if (d.phase === 'stamp' || d.phase === 'news') { await sleep(SLOW ? 1500 : 600); return p.tap(108, 200); } if (d.phase !== 'wait') return sleep(80); await think(); if (SLOW) await sleep(1500); if (d.masked && d.looks && Math.random() < .15) { await p.tap(172, 25); return sleep(300); } const yes = slipUp(.12) ? !d.ok : d.ok; await p.tap(yes ? 58 : 158, 362); await sleep(150); },
 };
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let bad = 0;

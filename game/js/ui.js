@@ -115,7 +115,7 @@ function bubble(ch, text, x, y, o = {}) {
   const a = o.a === undefined ? 1 : o.a;
   box(x, y, w, h, { a });
   const sp = o.vis ? null : speaking(ch); if (sp) speakRings(x + 17, y + h / 2, 13);
-  headIcon(ch, x + 4, y + (h - 26) / 2 + (sp ? Math.sin(TIME * 11) * .5 : 0), 26, o.vis || sp || 'rest');
+  ctx.save(); ctx.globalAlpha *= a; headIcon(ch, x + 4, y + (h - 26) / 2 + (sp ? Math.sin(TIME * 11) * .5 : 0), 26, o.vis || sp || 'rest'); ctx.restore();
   lines.forEach((l, i) => txt(l, x + 34, y + h / 2 - lines.length * lh / 2 + lh * .78 + i * lh, { size, italic: true, a }));
   if (o.timer !== undefined) rect(x + 2, y + h - 3, (w - 4) * clamp(o.timer, 0, 1), 1.5, o.timer < .35 ? '#c0503c' : GOLD, a);
   return { x, y, w, h };

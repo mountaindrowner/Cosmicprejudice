@@ -71,7 +71,7 @@ const AU = (() => {
     duck.gain.linearRampToValueAtTime(on ? .32 : 1, t + (on ? .25 : .8));
   }
   function play(h, b, from) {
-    const s = AC.createBufferSource(); s.buffer = b; s.connect(voiceBus); s.start(0, from);
+    const s = AC.createBufferSource(); s.buffer = b; s.playbackRate.value = h.rate || 1; s.connect(voiceBus); s.start(0, from);
     h.src = s; h.t0 = AC.currentTime - from; s.onended = () => { h.ended = true; if (voice === h) setDuck(false); };
     setDuck(true);
   }
@@ -85,11 +85,13 @@ const AU = (() => {
     if (h.src && b) play(h, b, Math.max(0, h.at - .15)); else h.t0 = AC.currentTime - h.at;
   }
   // voice: returns a handle with time() in seconds since start
-  function say(id) {
+  // back: the same words from the end to the beginning, in a voice let down a little
+  const turned = {}; function backwards(u, b) { if (turned[u]) return turned[u]; const c = AC.createBuffer(b.numberOfChannels, b.length, b.sampleRate); for (let i = 0; i < b.numberOfChannels; i++) c.copyToChannel(b.getChannelData(i).slice().reverse(), i); return turned[u] = c; }
+  function say(id, o = {}) {
     stopVoice();
-    const u = voUrl(id), b = got[u];
+    const u = voUrl(id), b0 = got[u], b = b0 && o.back ? backwards(u, b0) : b0;
     const h = { id, t0: AC.currentTime, dur: (DATA.vo[id] || {}).d || 2, ended: false, src: null };
-    if (b) { h.dur = b.duration; play(h, b, 0); } else { if (DATA.vo[id]) load(u).then(x => got[u] = x); h.silent = true; h.t0 = AC.currentTime; }
+    h.rate = o.rate; if (b) { h.dur = b.duration / (o.rate || 1); play(h, b, 0); } else { if (DATA.vo[id]) load(u).then(x => got[u] = x); h.silent = true; h.t0 = AC.currentTime; }
     h.time = () => h.held ? h.at : AC.currentTime - h.t0;
     h.done = () => h.held ? false : h.ended || (h.silent && h.time() > h.dur) || (!h.src && !h.silent);
     voice = h; return h;
