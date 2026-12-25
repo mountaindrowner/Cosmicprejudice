@@ -96,7 +96,9 @@ for y in range(62, 76):
         if fm[x, y][3] and max(fm[x, y][:3]) < 70: fm[x, y] = (0, 0, 0, 0)                 # no coat comes with it
 still.alpha_composite(face, (HEAD[0] - 36, HEAD[1] - 8))
 v = Image.new("L", (216, 384), 0); vd = ImageDraw.Draw(v); vd.ellipse((-70, -40, 286, 470), fill=255); v = v.filter(ImageFilter.GaussianBlur(40)); dark = Image.new("RGBA", (216, 384), (6, 5, 8, 255)); still = Image.composite(still, dark, v)
-save(still.convert("RGB"), "n_neck")
+bought = os.path.join(A, "n_neck2_0.png")                                                 # the same picture with the neck painted (bought; assets/art24_manifest.json)
+if os.path.exists(bought): save(Image.open(bought).convert("RGB"), "n_neck")
+elif not os.path.exists(os.path.join(O, "n_neck.png")): save(still.convert("RGB"), "n_neck")
 # rooms seen the wrong way round, with the candles out
 for n in ("netherfield_drawing", "longbourn_dining", "meryton", "phillips_party", "nf_ball"):
     r = ImageOps.mirror(op(n).convert("RGB")); gy = ImageOps.grayscale(r).convert("RGB"); r = Image.blend(r, gy, .7); r = ImageEnhance.Brightness(r).enhance(.42); r = ImageChops.multiply(r, Image.new("RGB", r.size, (200, 214, 255))); save(r, "n_" + n)

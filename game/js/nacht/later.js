@@ -153,7 +153,7 @@ fixed('prints', 'IV. The Sash: where your fingers have been', { game: 'sash' }, 
 // ---------- Chapter V ----------
 // a place is laid for him; and a box is opened for him to speak in. It stays open
 stepIn('c5a_11', {
-  start() { HA.silence(8); HA.sfx('chairscrape', { vol: .5, rate: .7, at: .5, low: 1800 }); HA.sfx('nb_breath', { vol: .8, at: 1.9, to: 2.4 }); },
+  start() { HA.silence(8); HA.sfx('chairscrape', { vol: .5, rate: .7, at: .5, low: 1800 }); HA.sfx('nb_breath', { vol: .8, at: 1.9, to: 2.4 }); HA.sfx('nb_presently', { vol: .95, at: 2.7, pan: -.35 }); /* one word, from the empty place: "Presently." */ },
   guard(S, dt, tap) { if (tap && S.t < 3.4) HA.sfx('ui_tap', { vol: .4, rate: .6, at: .25, low: 1400 }); if (S.t > 3.4 && tap || S.t > 9) return 'done'; },
   over(S) {
     const a = clamp(S.t * 3, 0, 1); rect(0, 0, W, BY, '#04050a', .3 * a); rect(4, 280, W - 8, H - 286, '#0c0907'); box(4, 280, W - 8, H - 286, { fill: 'rgba(12,9,7,.97)' });

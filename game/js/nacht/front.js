@@ -26,7 +26,7 @@ HA.load = (async () => {
   await Promise.all(P.map(n => loadImage(`assets/nacht/${n}.png`).then(im => { if (im) IMG[n] = im; })));
   if (IMG.n_ports) ['stare', 'blank'].forEach((k, r) => ['MRSB', 'JANE', 'KITTY', 'MRB', 'ELIZ', 'CHAR', 'DARCY', r ? 'LONG' : 'SIRW'].forEach((ch, i) => { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(IMG.n_ports, -i * 128, -r * 128); IMG[`port/${ch}_${k}`] = c; }));
   IMG['port/NOBODY_rest'] = IMG.n_nobody; HA.base.title = HA.base.title_now = 'n_title'; HA.ready = true;
-  await Promise.all(['breath', 'scratch', 'hum', 'shock', 'drag', 'wet', 'dead', 'heart', 'tooth', 'door', 'snuff', 'strike'].map(n => AU.load(HA.url('nb_' + n))).concat(Object.values(SAYINGS).flat().map(s => AU.load(AU.voUrl(s[0])))));
+  await Promise.all(['breath', 'scratch', 'hum', 'shock', 'drag', 'wet', 'dead', 'heart', 'tooth', 'door', 'snuff', 'strike', 'presently'].map(n => AU.load(HA.url('nb_' + n))).concat(Object.values(SAYINGS).flat().map(s => AU.load(AU.voUrl(s[0])))));
 })();
 // ---------- how long it was left alone ----------
 const GONE = (() => {

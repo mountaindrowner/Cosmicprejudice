@@ -155,6 +155,8 @@ Search summaries, and general knowledge of these games. The longer articles coul
 
 ## As built (Chapters IV to VII)
 
+**Bought afterwards, on the user's word.** Two things: the still of the long neck, repainted from our own made picture (one PixelLab edit, 15 generations; `assets/art24_manifest.json`), and one whispered word for the Patron's empty place, "Presently.", in the Narrator's voice (one take, 11 ElevenLabs credits; `nb_presently`).
+
 **Dark from the start.** Nacht never shows daylight. Its title is the night picture from the first visit (the other game's spring title, which darkens a little with each chapter, is not used). Every story room is drawn through a cold, dim grade with the corners closing in, and the four games that were bright in the other game (Matchmaking, On Elizabeth's Account, Where Is Everybody, the soup) are graded the same way. The frights still build slowly; only the light is dark from the first page.
 
 
