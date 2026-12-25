@@ -132,7 +132,7 @@ One limit: Android phones can shudder at the right moment. iPhones do not let a 
 4. **Chapters VIII to X, and afterwards.**
 5. **Tuning.** Many simulated evenings, to check that no two run alike, nothing causes a loss, nothing gets stuck, and the present game has not changed.
 
-**What it will use.** Most voices are ones we have. New ones would be perhaps 25 to 40 short lines, chiefly whispers and near-copies of people we know. A name typed by the player can be written, but not spoken. About 25 new pictures, some 500 PixelLab generations out of the 4,736 left, and about 20 sounds.
+**What it will use.** Most voices are ones we have. New ones would be perhaps 25 to 40 short lines, chiefly whispers and near-copies of people we know. A name typed by the player can be written, but not spoken (a few can: see "Names it can say"). About 25 new pictures, some 500 PixelLab generations out of the 4,736 left, and about 20 sounds.
 
 ## To settle
 
@@ -187,6 +187,12 @@ These three chapters were made from pictures, sounds and recordings already owne
 - Six more loose moments: a little more of the ribbon comes down from the top of the screen; somebody stands below the screen; whoever is listening folds a little; it has kept count of your losses; those you turned away are still on the step; it knows the hour. From Chapter VIII the director would sooner use these than the older ones.
 - MENU and SKIP answer at once in the middle of any of these.
 - **Bought afterwards, on the user's word.** Two things: "Charlotte? It is only Maria.", in the same voice as the one that is only Mama (one take, 28 ElevenLabs credits; `nb_maria`), and Miss Bingley at four stages of folding, put together from her own portrait by `tools/fold_src.py` and repainted (one PixelLab request, `assets/art25_manifest.json`). Between the four she settles a little at every minute, and at the thirteenth there is only the strip with her eyes in it.
+
+## Names it can say
+
+- A few names can be spoken, if they are the name the player has given (`game/js/nacht/names.js`). It is never said where one would look for it: there it is only written, and the voice stops short, as before. Eighteen to forty-five seconds after the name has gone from the screen, or else every three to seven minutes, somebody says it in the background: close by; called, from another room; or in talk between two people who have not noticed you ("Is that ...? No, no. Not yet."). Nothing upon the screen takes any notice.
+- It is never said within a quarter of a minute of being written. Any other name is only written, as it always was.
+- The names are not in the repository or the page in clear, only a number made from each. The list and the recordings as they came are in `assets/raw/names` (kept out of the repository); `tools/nacht_names.py` puts them in.
 
 ## Notes kept for when Nacht is taken up again
 

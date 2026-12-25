@@ -140,6 +140,6 @@ p = re.sub(r'<script src="js/(games/(manners|pane|plan|sea|fishing|pails|below|q
 p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: the first ten chapters of a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
 tag = lambda n: f'<script src="js/nacht/{n}.js"></script>\n'
 def after(s, mark, add): assert s.count(mark) == 1, mark; return s.replace(mark, mark + "\n" + add.rstrip("\n"))
-p = after(p, '<script src="js/core.js"></script>', tag("before")); p = after(p, '<script src="js/flow.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "front"))))
+p = after(p, '<script src="js/core.js"></script>', tag("before")); p = after(p, '<script src="js/flow.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "names", "front"))))
 open(os.path.join(R, "game/nacht.html"), "w").write(p)
 print(sum(os.path.getsize(os.path.join(O, f)) for f in os.listdir(O)) // 1024, "KB in", len(os.listdir(O)), "files")
