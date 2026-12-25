@@ -11,11 +11,12 @@ const LOC = {
   char_room: 'Charlotte’s room, the night before', gracechurch: 'Gracechurch Street, London', grosvenor: 'Grosvenor Street, London', hunsford: 'The little back room, Hunsford', phaeton: 'The lane at Hunsford',
 };
 const NAMES = Object.assign({}, ...Object.entries(DATA.script.voices).map(([k, v]) => ({ [k]: v.name })), { JANE: 'Jane', LYDIA: 'Lydia', LONG: 'Mrs. Long', VOICE: '' });
+const SAYS = typeof Says !== 'undefined'; // choices.js: the main game only
 let AUTO = STORE.getItem('tnso_auto') !== '0';
 
 function cutAudioUrls(id) {
   const u = [];
-  for (const p of DATA.script.cuts[id]) for (const l of p.lines) u.push(AU.voUrl(l[0]));
+  for (const p of DATA.script.cuts[id]) for (const l of p.lines) { u.push(AU.voUrl(l[0])); if (SAYS) for (const s of Says.urls(l[0])) if (DATA.vo[s.split('/').pop().slice(0, -4)]) u.push(s); }
   return u;
 }
 
@@ -46,7 +47,7 @@ function Cut(id, onDone, at = {}) {
   let shown = {}; // side -> who
   let touch = null, asked = null, props = []; // the small thing to be touched on this line: { d, t: -1 while it waits, w: how long, miss }; the line it was last done for; what stays in the room
   const cam = { at: [W / 2, 140], z: 1, u: 0, d: null }; let still = null;
-  const S = { t: 0 };
+  const S = { t: 0 }; let ownId = null, ask3 = null, asked3 = null, said = null, quick = false; // what Elizabeth is to say: the panel while it is up; the line it has been settled for; nobody to be asked (tests)
   AU.preload(cutAudioUrls(id)).then(() => { ready = true; });
   setTimeout(() => { ready = true; }, 5000);
 
@@ -63,7 +64,8 @@ function Cut(id, onDone, at = {}) {
     const p = panels[pi]; if (line && STILL[line[0]] && !still) { holdStill(); return; }
     li++; touch = null;
     if (li >= p.lines.length) { if (pi + 1 < panels.length) startPanel(pi + 1); else finish(); return; }
-    line = p.lines[li]; window.CUT_LINE = line[0]; if (at.onLine) at.onLine(line[0]); lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
+    if (SAYS && CHOICES[p.lines[li][0]] && said !== p.lines[li][0] && !quick) { const q = p.lines[li]; AU.stopVoice(); if (at.onLine) at.onLine(q[0]); const l = li ? Says.line(p.lines[li - 1]) : null; ask3 = choicePanel(q[0], l && l[1] !== 'N' ? [NAMES[l[1]] || l[1], l[2]] : null, q[2]); asked3 = q[0]; if (l && l[1] !== 'N') shown[sideOf(l[1])] = l[1]; shown[sideOf(q[1])] = q[1]; setBg(room); glimpse = null; sounds = []; li--; inp.grace = Math.max(inp.grace, .3); return; }
+    const L0 = p.lines[li]; line = SAYS && !quick ? Says.line(L0) : L0; window.CUT_LINE = ownId = L0[0]; if (at.onLine) at.onLine(L0[0]); lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
     const ex = line[4] || {};
     pic = ex.pic || null; bare = !!ex.bare; if (ex.bg) room = ex.bg; setBg(pic || room);
     if (ex.mus) AU.music(ex.mus);
@@ -87,7 +89,7 @@ function Cut(id, onDone, at = {}) {
     }
     pi = -1; return false;
   }
-  function openMenu() { const h = AU.hold(); AU.sfx('page', .5); over(storyMenu({ step: at.step === undefined ? FLOW.findIndex(s => s.cut === id) : at.step, line: line && line[0], resume: () => AU.release(h) })); }
+  function openMenu() { const h = AU.hold(); AU.sfx('page', .5); over(storyMenu({ step: at.step === undefined ? FLOW.findIndex(s => s.cut === id) : at.step, line: line && ownId, resume: () => AU.release(h) })); }
   // when a word is spoken (seconds into the line); without timings, a second in
   function wordAt(id, word) {
     const v = DATA.vo[id], key = (word || '').toLowerCase();
@@ -140,11 +142,12 @@ function Cut(id, onDone, at = {}) {
   // for the test harness: jump straight to the nth line of the scene, fully shown
   S.dbgJump = (n, page) => {
     for (let i = 0; i < panels.length; i++) {
-      if (n < panels[i].lines.length) { startPanel(i); while (li < n) nextLine(); got = page === undefined ? 1e9 : (pages[page] || pages[pages.length - 1]).to; bgFade = 1; return; }
+      if (n < panels[i].lines.length) { startPanel(i); quick = true; ask3 = null; while (li < n) nextLine(); quick = false; got = page === undefined ? 1e9 : (pages[page] || pages[pages.length - 1]).to; bgFade = 1; return; }
       n -= panels[i].lines.length;
     }
   };
   S.dbgTouch = go => { if (go === undefined) return touch && { id: line[0], t: touch.t, spot: touchSpot() }; if (go) { if (!touch) askTouch(); doTouch(); } else askTouch(); };
+  S.dbgAsk = () => ask3 && ask3.dbg();
   S.dbgStill = () => still && still.t;
   S.dbgGlimpse = () => { if (glimpse) glimpse.t = .6; };
   S.update = dt => {
@@ -156,6 +159,7 @@ function Cut(id, onDone, at = {}) {
     if ((pi || li) && (SCN[room] || {}).low && S.t < 11.3) S.t += dt * 4; // tapped on before the lawn was down: it makes haste
     if (still) { still.t += dt; if (still.t > still.dur || still.t > 2.5 && tapped()) finish(); return; }
     cam.u = lerp(cam.u, cam.d ? 1 : 0, 1 - Math.exp(-dt * (cam.d ? 3.4 : 2.2))); for (const p of props) if (p.t >= 0) p.t += dt;
+    if (ask3) { ask3.update(dt); if (ask3.done) { said = asked3; ask3 = null; nextLine(); } return; }
     if (touch) { dark = lerp(dark, touch.t >= 0 && touch.d.dark || (line[4] || {}).dark || 0, Math.min(1, dt * 1.6)); updateTouch(dt); return; }
     // top buttons handled in draw (need layout), but taps here:
     if (glimpse) {
@@ -198,6 +202,7 @@ function Cut(id, onDone, at = {}) {
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, 44); // a little shade, so it can be read over snow, sky and aprons
       ls.forEach((l, i) => txt(l, 8, 18 + i * 13, st));
     }
+    if (ask3) { for (const side of ['L', 'R']) { const ch = shown[side]; if (ch) portrait(ch, side === 'L' ? -6 : W - 90, ask3.top - 92, { s: .75, flip: side === 'L', vis: 'rest', dim: ch !== 'ELIZ', a: ch === 'ELIZ' ? 1 : .9 }); } ask3.draw(); topButtons(); return; }
     if (!ready || pi < 0 || !line) { txt('...', W / 2, H - 40, { align: 'center', size: 10, a: .6 }); return; }
     const who = line[1], narr = who === 'N' || who === 'VOICE';
     const BY = 280;

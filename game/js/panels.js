@@ -44,7 +44,7 @@ function linesSoFar(step, upTo) {
   for (let i = from; i <= step; i++) {
     const s = FLOW[i]; if (s.card !== undefined) out.push({ head: 'Chapter ' + ROMAN[s.card] });
     if (!s.cut || i === step && !upTo) continue;
-    for (const p of DATA.script.cuts[s.cut]) for (const l of p.lines) { out.push({ id: l[0], who: l[1], text: l[2] }); if (i === step && l[0] === upTo) return out; }
+    for (const p of DATA.script.cuts[s.cut]) for (const l0 of p.lines) { const l = typeof Says !== 'undefined' ? Says.line(l0) : l0; out.push({ id: l[0], who: l[1], text: l[2] }); if (i === step && l0[0] === upTo) return out; }
   }
   return out;
 }

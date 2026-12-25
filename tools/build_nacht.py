@@ -135,7 +135,7 @@ for (x0, y0, x1, y1) in LIT_WINDOWS:
             if sum(T[x, y]) < 75: f = 1 - .3 * (y - y0) / (y1 - y0); Q[x, y] = (int(232 * f), int(190 * f), int(112 * f), 255)
 save(lw, "n_lit")
 # the page
-p = open(os.path.join(R, "game/index.html")).read().replace('<script src="js/opinions.js"></script>\n', "").replace('<script src="js/after.js"></script>\n', "").replace('<script src="js/drawer.js"></script>\n', "").replace('<script src="js/dev.js"></script>\n', "")  # these two belong to the present game only
+p = open(os.path.join(R, "game/index.html")).read().replace('<script src="js/opinions.js"></script>\n', "").replace('<script src="js/after.js"></script>\n', "").replace('<script src="js/drawer.js"></script>\n', "").replace('<script src="js/choices.js"></script>\n', "").replace('<script src="js/dev.js"></script>\n', "")  # these two belong to the present game only
 p = re.sub(r'<script src="js/(games/(manners|pane|plan|sea|fishing|pails|below|quarter|shoot|shadow|inattentive|room)|data2|chapters2|data3|chapters3)\.js"></script>\n', "", p)  # it has only the first chapters
 p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: the first ten chapters of a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
 tag = lambda n: f'<script src="js/nacht/{n}.js"></script>\n'
