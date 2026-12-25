@@ -172,12 +172,12 @@ Nothing was bought for these four chapters: every picture is made by `tools/buil
 
 ## As built (Chapters VIII to X)
 
-Nothing was bought for these three chapters. Everything is made from pictures, sounds and recordings already owned. All of it is in `game/js/nacht/last.js`.
+These three chapters were made from pictures, sounds and recordings already owned; two things were bought afterwards (see the end of this section). All of it is in `game/js/nacht/last.js`.
 
 - **VIII. He is refused three times.** Where the story waits for "Decline Mr. Collins once more", the words under your finger become "Decline him, if you can" and then "Do not decline Mr. Collins". He smiles a little more each time, and the third is "put down as a yes". Nothing is lost by it and the story goes on.
 - **VIII. The ribbon.** "Untie the ribbon" takes three touches; each brings more of it out of her cuff ("There is more of it", "There is always a little more"). Afterwards: "She wound what there was upon a card. She was quite in the habit of it."
-- **VIII. Sitting Up.** The voice at the door tries Mama, then (the fourth time) Maria, put together out of the first recording and the narrator's "Maria"; the last time it says "There is no hurry," and then your name is written where "my dear" was and the recording stops short of it. When the last of them has gone, a strip of light and two feet come up at the bottom edge of the screen.
-- **IX. The acquaintance who folds.** At "Look at the clock" Miss Bingley is there, and folds, from the feet upward, once for each of the thirteen minutes, with the count shown. "She took up very little room. Mrs. Gardiner remarked upon it afterwards."
+- **VIII. Sitting Up.** The voice at the door tries Mama, then (the fourth time) Maria; the last time it says "There is no hurry," and then your name is written where "my dear" was and the recording stops short of it. When the last of them has gone, a strip of light and two feet come up at the bottom edge of the screen.
+- **IX. The acquaintance who folds.** At "Look at the clock" Miss Bingley is there, and folds, from below and then from above, once for each of the thirteen minutes, with the count shown. "She took up very little room. Mrs. Gardiner remarked upon it afterwards."
 - **IX. The postscript.** Before Elizabeth lays the letter down there is a postscript in Jane's hand that says how many times you were lost in the Lower Meadows (or how many times you fell, or that you did not fall once, and that somebody watched the whole way). The number is the true one.
 - **IX. The Person in the Corner.** It is night there. Her sixth remark is your name and not Jane's, the recording gives way to a breath, and the result says she had been at the trouble of learning it (or, if you gave none, that she can manage without).
 - **X. The lane.** As the night goes on a face comes to three of the lit windows, the same face, larger each time; in the lowest there is room only for the eye, and it minds your lamp. After half a minute a tall man stands in the lane who does not go when the light is on him ("He does not mind the light." "He is not looking at her window."); he moves only while he is not lit, and never climbs, so nothing can be lost by him.
@@ -186,7 +186,7 @@ Nothing was bought for these three chapters. Everything is made from pictures, s
 - **Afterwards.** Each later day the page is opened, once the end has been seen, one more window of the house on the title page is lit (ten at most).
 - Six more loose moments: a little more of the ribbon comes down from the top of the screen; somebody stands below the screen; whoever is listening folds a little; it has kept count of your losses; those you turned away are still on the step; it knows the hour. From Chapter VIII the director would sooner use these than the older ones.
 - MENU and SKIP answer at once in the middle of any of these.
-- What would be better bought than made: a recorded line for the voice at the door saying "Maria" in its own voice (it is now two recordings joined), and a drawn picture of Miss Bingley folded.
+- **Bought afterwards, on the user's word.** Two things: "Charlotte? It is only Maria.", in the same voice as the one that is only Mama (one take, 28 ElevenLabs credits; `nb_maria`), and Miss Bingley at four stages of folding, put together from her own portrait by `tools/fold_src.py` and repainted (one PixelLab request, `assets/art25_manifest.json`). Between the four she settles a little at every minute, and at the thirteenth there is only the strip with her eyes in it.
 
 ## Notes kept for when Nacht is taken up again
 

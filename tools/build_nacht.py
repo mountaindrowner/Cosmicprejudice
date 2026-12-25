@@ -106,6 +106,12 @@ for n in ("netherfield_drawing", "longbourn_dining", "meryton", "phillips_party"
 for n in json.load(open(os.path.join(R, "assets/nacht_sounds.json"))):
     src, dst = os.path.join(R, "assets/raw/nsfx", n + ".wav"), os.path.join(O, n + ".mp3")
     if os.path.exists(src) and not os.path.exists(dst): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", "silenceremove=start_periods=1:start_threshold=-50dB,loudnorm=I=-20:TP=-2:LRA=11" + (",volume=9.5dB,alimiter=limit=0.85" if n == "nb_shock" else ""), "-ar", "44100", "-ac", "1", "-b:a", "80k", dst], check=True)
+# IX. Miss Bingley, folded: four stages (tools/fold_src.py), with the pleats painted (bought; assets/art25_manifest.json)
+for k in range(4):
+    if os.path.exists(os.path.join(A, f"n_fold_{k}.png")): save(Image.open(os.path.join(A, f"n_fold_{k}.png")).convert("RGBA"), f"n_fold{k + 1}")
+# VIII. The voice at the door, for the fourth time of asking (bought), and as loud there as "It is only Mama"
+src, dst = os.path.join(R, "assets/raw/nsfx/nb_maria_raw.mp3"), os.path.join(O, "nb_maria.mp3")
+if os.path.exists(src) and not os.path.exists(dst): subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "0.16", "-i", src, "-af", "volume=8.6dB,alimiter=limit=0.9:level=false,afade=t=in:d=0.02", "-ar", "44100", "-ac", "1", "-b:a", "80k", dst], check=True)
 # X. The one face, in the windows of the lane: a little larger in each. The glass only; the bars and the boughs stay as they are
 lane = Image.open(os.path.join(R, "game/assets/img/lm_lane.png")).convert("RGB"); head = op_n("n_peep")
 def lit(box, face_w, cx, eye_y, glass=None, bright=1.0):

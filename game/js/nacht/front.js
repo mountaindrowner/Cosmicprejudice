@@ -18,11 +18,11 @@
 // ---------- its pictures and sounds ----------
 HA.ready = false;
 HA.load = (async () => {
-  const P = ['title', 'title1', 'title2', 'ext1', 'drawing', 'drawing1', 'breakfast', 'assembly', 'carpet', 'party', 'lucas', 'rooms1', 'rooms2', 'under', 'face', 'face2', 'hole', 'grip_l', 'grip_r', 'spoon', 'edge', 'peep', 'maid', 'sugarbowl', 'creamjug', 'teapot', 'coffeepot', 'ports', 'nobody', 'mud', 'mudhand_l', 'mudhand_r', 'print_l', 'print_r', 'eye', 'pupil', 'longarm', 'neck', 'netherfield_drawing', 'longbourn_dining', 'meryton', 'phillips_party', 'nf_ball', 'win1', 'win2', 'win3', 'lit'].map(n => 'n_' + n);
+  const P = ['title', 'title1', 'title2', 'ext1', 'drawing', 'drawing1', 'breakfast', 'assembly', 'carpet', 'party', 'lucas', 'rooms1', 'rooms2', 'under', 'face', 'face2', 'hole', 'grip_l', 'grip_r', 'spoon', 'edge', 'peep', 'maid', 'sugarbowl', 'creamjug', 'teapot', 'coffeepot', 'ports', 'nobody', 'mud', 'mudhand_l', 'mudhand_r', 'print_l', 'print_r', 'eye', 'pupil', 'longarm', 'neck', 'netherfield_drawing', 'longbourn_dining', 'meryton', 'phillips_party', 'nf_ball', 'win1', 'win2', 'win3', 'lit', 'fold1', 'fold2', 'fold3', 'fold4'].map(n => 'n_' + n);
   await Promise.all(P.map(n => loadImage(`assets/nacht/${n}.png`).then(im => { if (im) IMG[n] = im; })));
   if (IMG.n_ports) ['stare', 'blank'].forEach((k, r) => ['MRSB', 'JANE', 'KITTY', 'MRB', 'ELIZ', 'CHAR', 'DARCY', r ? 'LONG' : 'SIRW'].forEach((ch, i) => { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(IMG.n_ports, -i * 128, -r * 128); IMG[`port/${ch}_${k}`] = c; }));
   IMG['port/NOBODY_rest'] = IMG.n_nobody; HA.base.title = HA.base.title_now = 'n_title'; HA.ready = true;
-  await Promise.all(['breath', 'scratch', 'hum', 'shock', 'drag', 'wet', 'dead', 'heart', 'tooth', 'door', 'snuff', 'strike', 'presently'].map(n => AU.load(HA.url('nb_' + n))).concat(Object.values(SAYINGS).flat().map(s => AU.load(AU.voUrl(s[0])))));
+  await Promise.all(['breath', 'scratch', 'hum', 'shock', 'drag', 'wet', 'dead', 'heart', 'tooth', 'door', 'snuff', 'strike', 'presently', 'maria'].map(n => AU.load(HA.url('nb_' + n))).concat(Object.values(SAYINGS).flat().map(s => AU.load(AU.voUrl(s[0])))));
 })();
 // ---------- how long it was left alone ----------
 const GONE = (() => {

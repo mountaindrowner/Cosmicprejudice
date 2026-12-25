@@ -105,8 +105,8 @@ fixed('ribbon', 'VIII. There is always a little more ribbon', { cut: 'c8a', line
   also('sitting', () => { let after = -1, was = false, came = false, c = 0, prev = '', vt = 0, said = 0; return {
     guard(dt, G) {
       const d = G.dbg ? G.dbg() : null; if (!d) return false; if (d.v === 'there' && prev !== 'there') { c++; vt = 0; } if (d.v === 'there') vt += dt; else if (said && d.v !== 'there') said = -1; prev = d.v;
-      // the third time it was Mama. The fourth, it has thought of somebody else. It has no voice of its own: the first four words are as before, and the name is the narrator's
-      if (c === 4 && d.v === 'there' && !d.last && vt > .7 && !said) { said = HA.t; const w = (DATA.vo.c8b_02 || { w: [] }).w, i = w.findIndex(q => /Maria/.test(q[0])); HA.stitch([['g_st_mama', 0, 3]].concat(i >= 0 ? [['c8b_02', i]] : []), { vol: .9, gap: .04 }); }
+      // the third time it was Mama. The fourth, it has thought of somebody else. The same voice, and as loud
+      if (c === 4 && d.v === 'there' && !d.last && vt > .7 && !said) { said = HA.t; HA.sfx('nb_maria', { vol: 1 }); }
       if (d.last && d.v === 'there') was = true; if (was && d.v !== 'there' && d.v !== 'near') { after = after < 0 ? 0 : after + dt; if (after > 1.2 && !came) { came = true; HA.sfx('bootstep', { vol: .45, rate: .8 }); HA.sfx('bootstep', { vol: .3, rate: .74, at: .55 }); } } return false;
     },
     over(dt, G) {
@@ -120,6 +120,13 @@ fixed('door8', 'VIII. The voice at the door tries three names', { game: 'sitting
 // ================= IX =================
 // Thirteen minutes, by the clock. Jane's acquaintance folds, very neatly, to take up less room: once for every minute
 let fold = null;
+// four painted stages of her, reached at the third, sixth, ninth and thirteenth minute; between them she settles a little at every one. H: how much of her is left, out of 128
+const PLEAT = { n: [0, 3, 6, 9, 13], h: [127, 112, 97, 83, 61] };
+function pleated(n, x, y, s) {
+  const m = Math.floor(n), q = m < 1 ? 0 : Math.min(13, m - 1 + easeOut(clamp((n - m) / .45, 0, 1))); let k = 0; while (k < 4 && q >= PLEAT.n[k + 1] - .001) k++;
+  const im = k ? IMG['n_fold' + k] : IMG['port/MISSB_rest']; if (!im) return folded(IMG['port/MISSB_rest'], x, y, 128 * s, 128 * s, n, true);
+  const h = k > 3 ? PLEAT.h[4] : lerp(PLEAT.h[k], PLEAT.h[k + 1], (q - PLEAT.n[k]) / (PLEAT.n[k + 1] - PLEAT.n[k])), sy = h / PLEAT.h[k], w = 128 * s; ctx.save(); ctx.translate(x + w, y + w * (1 - sy)); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, 128, 128, 0, 0, w, w * sy); ctx.restore();
+}
 REWORD.push({ from: 'Look at the clock', to: 'Do not look at Miss Bingley', when: () => fold && fold.go > 0 && HA.line === 'c9a_05' });
 stepWhen('c9a_05', () => asking() && !!IMG['port/MISSB_rest'], {
   start(S) { S.go = 0; S.n = 0; fold = S; }, leave() { fold = null; },
@@ -127,10 +134,10 @@ stepWhen('c9a_05', () => asking() && !!IMG['port/MISSB_rest'], {
     if (!S.go) { if (S.t > .9 && tap || S.t > 9) S.go = .001; return; }
     S.go += dt; const n = Math.min(13, Math.floor(S.go / .6)); if (n > S.n) { S.n = n; AU.sfx('ui_tap', .55, .5); HA.sfx('rustle', { vol: .22, rate: 1.7, to: .25 }); }
     if (S.go > 13 * .6 + .9 && !S.said) { S.said = true; HA.remark('She took up very little room. Mrs. Gardiner remarked upon it afterwards.', 3.2, 150); }
-    if (S.go > 13 * .6 + 4.2) { fold = null; HA.act({ dur: .5, quiet: true, draw(a) { ctx.globalAlpha = 1 - a.t / .5; folded(IMG['port/MISSB_rest'], -6, BY - 92, 96, 96, 13, true); } }); doTouch(); return 'done'; }
+    if (S.go > 13 * .6 + 4.2) { fold = null; HA.act({ dur: .5, quiet: true, draw(a) { ctx.globalAlpha = 1 - a.t / .5; pleated(14, -6, BY - 92, .75); } }); doTouch(); return 'done'; }
   },
   over(S) {
-    const im = IMG['port/MISSB_rest'], n = S.go ? clamp(S.go / .6, 0, 13) : 0; ctx.save(); ctx.globalAlpha = clamp(S.t / .7, 0, 1); folded(im, -6, BY - 92, 96, 96, n, true); ctx.restore();
+    const n = S.go / .6; ctx.save(); ctx.globalAlpha = clamp(S.t / .7, 0, 1); pleated(n, -6, BY - 92, .75); ctx.restore();
     if (S.go && S.n > 0) txt(S.n === 1 ? 'one minute' : `${inWords(S.n)} minutes`, 150, 262, { align: 'center', size: 13, italic: true, color: '#d8ccb0', halo: true, a: .9 });
   },
 });
