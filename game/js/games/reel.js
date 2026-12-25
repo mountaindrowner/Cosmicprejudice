@@ -11,6 +11,14 @@ GAMES.reel = onWin => {
     { say: ['A narrow black interval', 'When he takes your hand, HOLD, and do not let go.'], s: 'L-R-L-H-----------R-L-', lie: true, dark: true },
     { say: ['Hands all round', 'Everything you have learnt, to the end!'], s: 'LRL-RLR-T---LRLR-RLRL-LR-T---LRLRLR-T---', last: true },
   ];
+  // What they say to one another, going down the dance: civil at first. [figure, beats after its notice is gone, for how many beats, who, what]
+  const TALK = [
+    [0, 1, 9, 'ELIZ', 'You dance it very well, for a man who dislikes dancing.'], [0, 12, 8, 'DARCY', 'I dislike it less than I did an hour ago.'],
+    [1, 2, 8, 'ELIZ', 'Are the floors always so at Netherfield?'], [1, 12, 7, 'DARCY', 'Bingley took the house furnished.'], [1, 21, 7, 'ELIZ', 'That would account for it.'],
+    [2, 1, 5, 'DARCY', 'You are smiling.'], [2, 7, 8, 'ELIZ', 'I am counting. At a ball it is the same thing.'], [2, 16, 7, 'ELIZ', 'The lady in the glass is a step before me.'], [2, 23, 5, 'DARCY', 'Pray do not oblige her.'],
+    [4, 2, 7, 'ELIZ', 'How many couple stood up with us?'], [4, 11, 4, 'DARCY', 'Twelve.'], [4, 16, 5, 'ELIZ', 'I make it four.'], [4, 23, 8, 'DARCY', 'Then we had better not sit down.'],
+  ];
+  let said = -1; // the last of them begun
   const notes = [], HOLD = 10; let end = 0, grip = null; // grip: while he has her hand. off: how long it has been let go
   const gripping = () => inp.down || inp.pts.some(q => !q.up) || inp.keys.ArrowLeft || inp.keys.ArrowRight;
   { let b = 8; FIG.forEach((f, i) => { f.b0 = b - 6; for (let k = 0; k < f.s.length; k++) { const c = f.s[k]; if (c === 'o') continue; if (c !== '-') notes.push({ b, c, o: f.s[k + 1] === 'o', f: i, done: 0 }); b++; } f.b1 = b; b += 5; }); end = b; }
@@ -34,7 +42,7 @@ GAMES.reel = onWin => {
     init(G) { AU.preload(['c7a_15', 'c7a_17'].map(AU.voUrl)); G.dbg = () => ({ notes: notes.map(n => ({ ...n, at: at(n) })), s, fig, grip }); },
     update(G, dt) {
       s += dt; const m = AU.musicAt('cards'); if (m !== null) { let e = ((m - OFF - .02) % B + B) % B - (s % B); if (e > B / 2) e -= B; if (e < -B / 2) e += B; s += e * Math.min(1, dt * (s < 2 ? 8 : 2)); }
-      const b = beat(); FIG.forEach((f, i) => { if (b >= f.b0) fig = i; }); const F = FIG[fig], inDark = F.dark && b > F.b0 + 3 && b < F.b1 + 1; glare = lerp(glare, inDark ? 1 : F.lie ? .45 : 0, Math.min(1, dt * 3));
+      const b = beat(); FIG.forEach((f, i) => { if (b >= f.b0) fig = i; }); { const i = TALK.findIndex((q, i) => i > said && b >= FIG[q[0]].b0 + 8 + q[1]); if (i >= 0) { said = i; if (b < FIG[TALK[i][0]].b0 + 8 + TALK[i][1] + 2) sayLine(TALK[i][4]); } } const F = FIG[fig], inDark = F.dark && b > F.b0 + 3 && b < F.b1 + 1; glare = lerp(glare, inDark ? 1 : F.lie ? .45 : 0, Math.min(1, dt * 3));
       const v = inDark ? .12 : 1; if (v !== vol) { vol = v; AU.musicVol(v, .12); if (v < 1) { AU.sfx('deep', .8); G.after(.6, () => AU.say('c7a_17')); } else AU.sfx('grand', .5); }
       flashL = Math.max(0, flashL - dt * 4); flashR = Math.max(0, flashR - dt * 4); el.hop = Math.max(0, el.hop - dt * 4.5); el.spin = Math.max(0, el.spin - dt * 1.7); stumble = Math.max(0, stumble - dt * 2); el.x = lerp(el.x, 108 + el.tx * 13, Math.min(1, dt * 14));
       if (Math.floor(b) !== Math.floor((s - dt) / B) && inDark && Math.floor(b) % 2 === 0) AU.sfx('stamp', .3, 1.3); // the feet of the other gentlemen
@@ -79,6 +87,7 @@ GAMES.reel = onWin => {
       // what the glass has to say
       if (F.lie) { const n = notes.find(n => !n.done && at(n) < FALL * .75 && at(n) > -.05 && n.c !== 'T' && n.c !== 'H'); if (n) { const bad = n.c === 'L' ? 'R' : 'L', x = bad === 'L' ? 66 : 150, q = .55 + .45 * Math.sin(t * 14); ctx.save(); ctx.filter = 'hue-rotate(150deg) saturate(2)'; img('rl_shoe', x - 14, 107, { w: 28, h: 28, a: .5 + .4 * q }); ctx.restore(); txt(glare > .7 ? 'Here, dear.' : 'Here!', x, 104, { align: 'center', size: 12.5, italic: true, color: '#a8ffe8', a: .55 + .4 * q }); } }
       const bb = b - F.b0; if (bb > 0 && bb < 8) { notice(F.say[0], F.say[1], 24, clamp(Math.min(bb * 2, (8 - bb) * 1.5), 0, 1)); }
+      else if (said >= 0) { const q = TALK[said], u = b - (FIG[q[0]].b0 + 8 + q[1]), a = clamp(Math.min(u * 2, (q[2] - u) * 1.5), 0, 1); if (a > 0 && q[0] === fig) bubble(q[3], q[4], q[3] === 'ELIZ' ? 6 : W - 6 - 190, 24, { w: 154, size: 11, a }); } // where the notice was, and after it
       else if (streak > 3) tag(`${streak} in step`, W / 2, 214, { size: 13, color: GOLD });
       { const n = notes.find(n => !n.done && n.c === 'T'); if (n && !hitTurn && at(n) < FALL * .8) tag('GOLD: tap either side', W / 2, 376, { size: 12, color: '#ffd27a' }); }
       if (G.teach) { const n = notes.find(n => !n.done); if (n && at(n) < .8 && n.c !== 'H' && !inp.down) glove(n.c === 'L' ? X.L[1] : X.R[1], HIT + 2 + clamp(at(n) * 30, 0, 14), .95, Math.abs(at(n)) < .16 ? .9 : 0); }

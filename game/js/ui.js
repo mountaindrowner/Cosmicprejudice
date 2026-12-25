@@ -220,9 +220,15 @@ function coach(kind, x, y, x2 = 0, y2 = 0) {
 // the glove, pressing and lifting: for the pictures on an instructions card
 function tapping(x, y, t) { const p = (t % 1.3) / 1.3; glove(x, y + (p < .45 ? 4 : 0), 1, p >= .45 ? 1 - (p - .45) / .55 : 0); }
 
+DATA.scenes.push('cnd_on', 'cnd_off');
 // ---------- candles: a mark of merit, and Lady Lucas's lives ----------
 function drawCandle(x, y, lit, t, a = 1) {
   ctx.save(); ctx.globalAlpha *= a;
+  if (IMG.cnd_on && IMG.cnd_off) { // the painted one: its wax stands where the plain one stood
+    const S = .86, f = .85 + .15 * Math.sin(t * 13 + x) * Math.sin(t * 7.1 + x * 2);
+    if (lit) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y - 3, 0, x, y - 3, 22); g.addColorStop(0, `rgba(255,200,120,${.42 * f})`); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ctx.fillRect(x - 24, y - 26, 48, 48); ctx.restore(); }
+    img(lit ? 'cnd_on' : 'cnd_off', x - 12.5 * S, y - 7 * S, { s: S }); ctx.restore(); return;
+  }
   rect(x - 3, y, 6, 22, '#e8dcc0'); rect(x + 1, y, 2, 22, '#c8b894'); rect(x - 6, y + 22, 12, 3, '#a8884a');
   if (lit) {
     const f = 1 + Math.sin(t * 13 + x) * .15;
@@ -234,9 +240,11 @@ function drawCandle(x, y, lit, t, a = 1) {
 }
 // a row of tiny ones, for lists
 function candleRow(x, y, n, of) {
+  const on = IMG.cnd_on, off = IMG.cnd_off;
   for (let i = 0; i < of; i++) {
-    const on = i < n, cx = x + i * 7;
-    rect(cx, y + 3, 2.5, 6, on ? '#e8dcc0' : 'rgba(232,220,192,.22)');
-    if (on) { rect(cx + .5, y, 1.5, 2.5, '#ffd080'); rect(cx - 1, y - 1.5, 4.5, 5, '#ffc060', .22); }
+    const lit = i < n, cx = x + i * 7;
+    if (on && off) { if (lit) { const g = ctx.createRadialGradient(cx + 1.2, y - .8, 0, cx + 1.2, y - .8, 5); g.addColorStop(0, 'rgba(255,196,110,.38)'); g.addColorStop(1, 'rgba(255,170,80,0)'); ctx.fillStyle = g; ctx.fillRect(cx - 4, y - 6, 10.5, 10.5); } img(lit ? on : off, cx - 1.7, y - 1.6, { s: .235, a: lit ? 1 : .5 }); continue; } // a painted one, very small
+    rect(cx, y + 3, 2.5, 6, lit ? '#e8dcc0' : 'rgba(232,220,192,.22)');
+    if (lit) { rect(cx + .5, y, 1.5, 2.5, '#ffd080'); rect(cx - 1, y - 1.5, 4.5, 5, '#ffc060', .22); }
   }
 }

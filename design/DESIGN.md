@@ -172,3 +172,12 @@ Rules that follow for the games and pictures:
 - **A Little Soup**: the skin comes off before the backbone. The second fish is a sole, and is skinned from the tail.
 - **The Master of Ceremonies**: a knock, a shutter, a face, a card put through. Those let in come from the left and go in to the dancing.
 - A second, spookier version is kept for later: see `NACHT.md`.
+
+## Play notes of the 24th of December, and what was done
+
+- **The Northern Reel**: Elizabeth and Mr. Darcy talk as they go down the dance (thirteen short lines in `TALK`, shewn where the figure's notice was): civil in the first figure, then the floor, then the lady in the glass, and at the last how many couple are left. They are captions only until recorded; `sayLine` will speak each as soon as there is a recording of the same words in `game_lines`.
+- **The Needle**: the gratings are in a different place for every bout (`LAY`), and Mr. Wickham is carried along on the one he stands on. Something pale goes along under the stones from grating to grating. At the end the compass is put by in the corner, pointing at the middle, so that the middle grating and the gentleman on it can be seen.
+- **Sitting Up**: the pen holds a line of ink. The inkstand in the picture is touched to dip it; at the door, the thing hears glass.
+- **A Lamp for Miss de Bourgh**: nobody climbs a wall. Gentlemen come in at the gate and go up the stairs, and are seen passing the two windows under hers. Her three candles, and every candle of the lists and results, are the painted one (`tools/make_candles.py`).
+- **Manners at Rosings**: nine orders, not twelve. The clock waits while an order is read, longer the first time a kind is met; and an order not understood the first time is given once more and not counted.
+- **The four games offered at the ends of chapters** are listed under their chapters (II, III, V, VI), and each is offered as what else happened that evening, with its place and time.

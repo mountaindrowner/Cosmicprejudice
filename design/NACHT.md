@@ -152,3 +152,7 @@ Search summaries, and general knowledge of these games. The longer articles coul
 - The hidden list: on the title, hold the word "Nacht" for two seconds.
 - The likelihood of the quiet, the plain and the shocking changes with each chapter (60/34/6, 45/43/12, 32/50/18). An evening has as a rule 6 to 11 loose moments, 13 seconds to ten minutes apart, and a second telling uses what the first did not.
 - Tests: `tools/qa/nacht_own.js`, `nacht_story.js`, `nacht_loose.js`, `nacht_evenings.js`; and any other test may be run upon it with `NODE_OPTIONS="--require ./tools/qa/on_nacht.js"`.
+
+## Notes kept for when Nacht is taken up again (not built)
+
+- **Lady Lucas Deals** (the old lady at the card-table; the phrases she says were liked as they are in the main game). In Nacht this one "can definitely be more difficult and more scary. More menacing too." To be done when the user says NACHT; nothing of it is built.

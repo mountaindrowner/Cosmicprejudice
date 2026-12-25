@@ -1,7 +1,9 @@
-// Chapter XI: Manners at Rosings. Lady Catherine gives an order. One has about four seconds, and there is a great deal of table.
+// Chapter XI: Manners at Rosings. Lady Catherine gives an order, and there is a great deal of table. Nine orders. The clock waits while each is read,
+// waits longer the first time a kind of order is met, and an order not understood the first time is given once more and not counted.
 'use strict';
 GAMES.manners = onWin => {
-  const LEAD = .95; // she speaks, and then the clock begins
+  const LEAD = 1.25, FIRST = 2.5; // she speaks, and then the clock begins: later when the order is of a kind not met before
+  const met = {}; let redo = false;
   let q = [], n = -1, k = 'go', t = 0, T = 4, slips = 0, at = 0, to = 0, feet = 200, o = {}, z = {}, line = '', verdict = 0, held = false, tick = 0, sw = null, quick = 0, spoke = null, lastSec = 9;
   const C = Chat(), R = { };
   const inR = (r, x = inp.x, y = inp.y) => x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3];
@@ -46,34 +48,34 @@ GAMES.manners = onWin => {
   };
   for (const id in O) O[id].id = id;
   function order(G) { // the plain ones first, one of each; then again, quicker; the salt comes back at the very end
-    const a = shuffled(['lake', 'salt', 'up', 'age', 'wait']), b = shuffled(['win', 'chair', 'look', 'slip', 'fish']); if (a[0] === 'wait') a.reverse(); q = [...a, ...b, pick(['up', 'lake']), 'arm']; }
+    const a = shuffled(['lake', 'salt', 'up', 'age', 'wait']), b = shuffled(['win', 'chair', 'look', 'slip', 'fish']); if (a[0] === 'wait') a.reverse(); q = [...a, ...b.slice(0, 3), 'arm']; }
   const cfg = {
     id: 'manners', title: 'Manners at Rosings', music: 'collins', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Lady Catherine will tell you what to do. Do it at once.', rows: [
-      [(x, y) => { rect(x - 25, y - 22, 50, 44, '#2a1c16'); headIcon('LADYC', x - 17, y - 17, 34, 'rest'); }, 'She gives an ORDER. The words in the band tell you how.'],
-      [(x, y, q_) => { rect(x - 25, y - 22, 50, 44, '#2a1c16'); const u = 1 - (q_ % 3) / 3; rect(x - 20, y - 4, 40, 8, '#120c0a'); rect(x - 19, y - 3, 38 * u, 6, u < .35 ? '#c0503c' : GOLD); }, 'Be quick: DRAG, SWIPE, TAP, or do NOTHING at all.'],
+    how: { goal: 'You dine at Rosings. Lady Catherine gives the orders.', rows: [
+      [(x, y) => { rect(x - 25, y - 22, 50, 44, '#2a1c16'); headIcon('LADYC', x - 17, y - 17, 34, 'rest'); }, 'She gives an ORDER. The BAND under it says how to obey.'],
+      [(x, y, q_) => { rect(x - 25, y - 22, 50, 44, '#2a1c16'); const u = 1 - (q_ % 3) / 3; rect(x - 20, y - 4, 40, 8, '#120c0a'); rect(x - 19, y - 3, 38 * u, 6, u < .35 ? '#c0503c' : GOLD); }, 'Read it, then do it before the bar runs out.'],
       [(x, y) => { rect(x - 25, y - 22, 50, 44, '#2a1c16'); for (let i = 0; i < 3; i++) slipMark(x - 13 + i * 13, y, i < 1); }, 'Four slips, and she writes to your MOTHER.'],
     ] },
-    hint: 'Read the band first. When it says to do nothing, do nothing.',
+    hint: 'Read the BAND first: the clock waits for you. When it says to do nothing, do nothing.',
     winText: 'It was agreed that Miss Bennet had been tolerably brought up. She walked back along the table, and was in time for supper.',
-    score: { hi: false, marks: [2, 0], how: 'make no slips at all.', get: () => ({ v: slips, text: slips ? `Twelve orders, and ${slips === 1 ? 'one slip' : slips + ' slips'}` : 'Twelve orders, and not one slip' }) },
-    near: () => n >= 11 ? 'That was the very last order.' : `There ${12 - n - 1 === 1 ? 'was one order' : 'were ' + (12 - n - 1) + ' orders'} left.`,
+    score: { hi: false, marks: [2, 0], how: 'make no slips at all.', get: () => ({ v: slips, text: slips ? `Nine orders, and ${slips === 1 ? 'one slip' : slips + ' slips'}` : 'Nine orders, and not one slip' }) },
+    near: () => n >= q.length - 1 ? 'That was the very last order.' : `There ${q.length - n - 1 === 1 ? 'was one order' : 'were ' + (q.length - n - 1) + ' orders'} left.`,
     init(G) { order(G); sw = Swipe(); G.dbg = () => ({ n, k, t, id: o.id, ot: o.t, T, slips, z: { ...z }, act: o.act }); next(G, 1); },
-    start(G) { n = -1; to = 0; next(G); },
+    start(G) { n = -1; to = 0; for (const id in met) delete met[id]; next(G); },
     update(G, dt) {
-      C.update(dt); t += dt; R.G = G; verdict = Math.max(0, verdict - dt); at += (to - at) * Math.min(1, dt * 5); quick = clamp((n - 4) / 8, 0, 1);
-      if (k === 'say' && (t > LEAD || t > .35 && !o.still && !['fish', 'arm'].includes(o.id) && (inp.tap || inp.down && Math.hypot(inp.x - inp.sx, inp.y - inp.sy) > 10))) { k = 'do'; t = 0; o.t = 0; } // nobody quick is kept waiting
-      if (k === 'do') { o.t += dt; const busy = z.done || z.got || z.end || z.p; if (!busy) z.left = clamp(1 - o.t / T, 0, 1); o.up(dt); if (k === 'do' && !busy) { const s = Math.ceil((T - o.t) * 2); if (T - o.t < 1.6 && s !== lastSec) { lastSec = s; AU.sfx('clock', .5, 1.5); } if (o.t > T) (o.end || (() => bad('Too slow.')))(); } }
-      else if (k === 'after') { if (t > (z.fail ? 1.7 : 1.05)) { if (slips >= 4) return G.fail('Lady Catherine wrote to Mrs. Bennet that evening. The letter was brought in by the same hand which had taken the salt.'); if (n >= 11) return G.win(); next(G); } }
+      C.update(dt); t += dt; R.G = G; verdict = Math.max(0, verdict - dt); at += (to - at) * Math.min(1, dt * 5); quick = clamp((n - 4) / 5, 0, 1);
+      if (k === 'say' && (t > (o.first ? FIRST : LEAD) || t > .35 && !o.still && !['fish', 'arm'].includes(o.id) && (inp.tap || inp.down && Math.hypot(inp.x - inp.sx, inp.y - inp.sy) > 10))) { k = 'do'; t = 0; o.t = 0; } // nobody quick is kept waiting
+      if (k === 'do') { o.t += dt; const busy = z.done || z.got || z.end || z.p; if (!busy) z.left = clamp(1 - o.t / T, 0, 1); o.up(dt); if (k === 'do' && !busy) { const s = Math.ceil((T - o.t) * 2); if (T - o.t < 1.6 && s !== lastSec) { lastSec = s; AU.sfx('clock', .5, 1.5); } if (o.t > T) (o.end || (() => o.first && !o.again ? again() : bad('Too slow.')))(); } }
+      else if (k === 'after') { if (t > (z.fail ? 1.7 : 1.05)) { if (redo) { redo = false; o.again = 1; n--; return next(G, 0, 1); } if (slips >= 4) return G.fail('Lady Catherine wrote to Mrs. Bennet that evening. The letter was brought in by the same hand which had taken the salt.'); if (n >= q.length - 1) return G.win(); next(G); } }
     },
     draw(G) {
       const g = G.t + (G.state === 'intro' ? G.st : 0); if (o.draw) { ctx.save(); if (k === 'say') { const u = easeOut(clamp(t * 4, 0, 1)); ctx.translate((1 - u) * W, 0); } o.draw(g); ctx.restore(); } if (k === 'say' && t < .25 && n) rect(0, 0, W, H, '#120a08', 1 - t * 4);
       if (G.state !== 'play') return;
-      rect(0, 0, W, 24, '#140c08', .75); count(`${n + 1} of 12`, 8); for (let i = 0; i < 4; i++) slipMark(76 + i * 14, 12, i < slips); txt(`${feet} feet`, W - 36, 16.5, { align: 'right', size: 11.5, italic: true, color: '#e8d8b0' });
+      rect(0, 0, W, 24, '#140c08', .75); count(`Order ${n + 1} of ${q.length}`, 8); txt('Slips', 118, 16, { align: 'right', size: 10.5, color: '#e0d2b4' }); for (let i = 0; i < 4; i++) slipMark(128 + i * 14, 12, i < slips);
       bubble('LADYC', o.say, 8, 28, { w: W - 16 - 36, size: Math.min(14, 14 * 160 / measure(o.say, { size: 14, italic: true })) });
-      if (k === 'say' || k === 'do') { alarm(o.act, 62, { fill: o.still || o.id === 'age' ? '#6a160c' : '#33291a', color: '#ffe6b0' }); const u = k === 'say' ? 1 : z.left === undefined ? 1 : z.left; rect(0, 90, W, 5, '#0c0806'); rect(0, 90, W * u, 5, u < .35 ? '#e0563c' : GOLD); }
-      const busy = z.done || z.got || z.end || z.p; if (!busy && (G.teach || G.kind > 1 || n < 3) && (k === 'say' && t > .35 || k === 'do' && o.t < T)) { const p = o.at && o.at(); if (o.hand && !inp.down) coach(...o.hand); else if (p && !inp.down) (o.id === 'look' ? glove(p[0], p[1], 1, .5 + .5 * Math.sin(TIME * 6)) : tapping(p[0], p[1], TIME)); }
-      if (k === 'after') { const u = easeOut(clamp(t * 5, 0, 1)); rect(0, 170, W, 54, z.fail ? '#4a1008' : '#22301a', .88 * u); txt(z.fail ? verdictText : pick2[n % pick2.length], W / 2, 202, { align: 'center', size: Math.min(20, 20 * 196 / measure(z.fail ? verdictText : pick2[n % pick2.length], { size: 20, italic: true })), italic: true, color: z.fail ? '#ffd0c0' : '#e8f0c0', a: u }); }
+      if (k === 'say' || k === 'do') { alarm(o.act, 62, { fill: o.still || o.id === 'age' ? '#6a160c' : '#33291a', color: '#ffe6b0' }); const u = k === 'say' ? 1 : z.left === undefined ? 1 : z.left; rect(0, 90, W, 7, '#0c0806'); rect(0, 90, W * u, 7, u < .35 ? '#e0563c' : GOLD, k === 'say' ? .45 + .25 * Math.sin(TIME * 5) : 1); } // while it is read the bar is full, and waits
+      const busy = z.done || z.got || z.end || z.p; if (!busy && (G.teach || G.kind > 1 || o.first || n < 3) && (k === 'say' && t > .35 || k === 'do' && o.t < T)) { const p = o.at && o.at(); if (o.hand && !inp.down) coach(...o.hand); else if (p && !inp.down) (o.id === 'look' ? glove(p[0], p[1], 1, .5 + .5 * Math.sin(TIME * 6)) : tapping(p[0], p[1], TIME)); }
+      if (k === 'after') { const u = easeOut(clamp(t * 5, 0, 1)); rect(0, 170, W, 54, redo ? '#33291a' : z.fail ? '#4a1008' : '#22301a', .88 * u); txt(z.fail ? verdictText : pick2[n % pick2.length], W / 2, 202, { align: 'center', size: Math.min(20, 20 * 196 / measure(z.fail ? verdictText : pick2[n % pick2.length], { size: 20, italic: true })), italic: true, color: z.fail ? '#ffd0c0' : '#e8f0c0', a: u }); }
       if (C.now) C.draw(8, H - 42, W - 16);
     },
   };
@@ -81,7 +83,8 @@ GAMES.manners = onWin => {
   function eye(x, y, r, open, g) { ctx.save(); ctx.fillStyle = '#3a4438'; ctx.beginPath(); ctx.ellipse(x, y, r + 1.2, r + 1.2, 0, 0, 7); ctx.fill(); if (open) { ctx.fillStyle = '#f0e8d0'; ctx.beginPath(); ctx.ellipse(x, y, r, r, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#0c0a0a'; ctx.beginPath(); ctx.ellipse(x + r * .35 + Math.sin(g * 5) * .4, y + Math.cos(g * 3) * .5, r * .55, r * .6, 0, 0, 7); ctx.fill(); rect(x + r * .1, y - r * .5, 1.4, 1.4, '#fff'); } else rect(x - r * .8, y + .5, r * 1.6, 1, '#1a2018'); ctx.restore(); } // whose is not enquired into
   let verdictText = ''; const pick2 = ['Tolerable.', 'That will do.', 'Again. No. That will do.', 'Tolerably brought up.', 'Your mother was not so quick.', 'Anne would have done it better.'];
   function slipMark(x, y, on) { ctx.save(); ctx.strokeStyle = on ? '#ff8a6a' : 'rgba(232,216,176,.4)'; ctx.lineWidth = on ? 2 : 1; if (on) { ctx.beginPath(); ctx.moveTo(x - 3.5, y - 3.5); ctx.lineTo(x + 3.5, y + 3.5); ctx.moveTo(x + 3.5, y - 3.5); ctx.lineTo(x - 3.5, y + 3.5); ctx.stroke(); } else ctx.strokeRect(x - 3.5, y - 3.5, 7, 7); ctx.restore(); }
-  function next(G, quiet) { n++; sw.fresh(); o = O[q[n]]; o.t = 0; k = 'say'; t = 0; z = {}; o.init(); lastSec = 99; T = o.T * lerp(1.15, .78, clamp((n - 2) / 9, 0, 1)) * (G.kind > 1 ? 1.25 : 1); if (o.id === 'look' || o.id === 'wait') T = Math.min(T, o.T); to += 34 * 6; feet = 200 + n * 20 + (n > 6 ? (n - 6) * 30 : 0); if (!quiet) { sayLine(o.say); AU.sfx('knock1', .6, 1.2); } inp.tap = false; }
+  function next(G, quiet, same) { n++; sw.fresh(); o = O[q[n]]; if (!same) { o.first = !met[o.id]; o.again = 0; } met[o.id] = 1; o.t = 0; k = 'say'; t = 0; z = {}; o.init(); lastSec = 99; T = o.T * lerp(1.6, 1.12, clamp((n - 2) / 6, 0, 1)) * (same ? 1.3 : 1) * (G.kind > 1 ? 1.25 : 1); if (o.id === 'look' || o.id === 'wait') T = Math.min(T, o.T); if (!same) to += 34 * 6; feet = 200 + n * 20 + (n > 6 ? (n - 6) * 30 : 0); if (!quiet) { if (!same) sayLine(o.say); AU.sfx('knock1', .6, 1.2); } inp.tap = false; }
+  function again() { if (k !== 'do') return; k = 'after'; t = 0; z.fail = 1; redo = true; verdictText = 'Once more, Miss Bennet.'; AU.sfx('knock1', .5, .8); } // not understood, the first time of meeting it: it is not counted
   function good() { if (k !== 'do') return; k = 'after'; t = 0; z.fail = 0; AU.sfx('good', .8, 1 + n * .04); burst(108, 196, 14, '#ffe6a8'); if (n > 1) R.G.learned(); }
   function bad(why) { if (k !== 'do') return; slips++; k = 'after'; t = 0; z.fail = 1; verdictText = why; AU.sfx('ui_bad', .9); shake(2, .3); }
   return MiniGame(cfg, onWin);

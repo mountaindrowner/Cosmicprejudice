@@ -14,7 +14,7 @@ const KEEPS = {
   reel: ['A Shoe-Rose', 'For the Netherfield ball; got by proxy, on account of the rain.', 'It was only silk. By morning it had opened.'],
   sitting: ['A Candle-End', 'What was left of it at daylight.', 'It was put away unlit. The drawer is sometimes warm.'],
   corner: ['A Visiting-Card', 'Left for Jane. The name is on the back.', 'It is on the back whichever way it is turned.'],
-  lamp: ['The Snuffers', 'Lady Catherine advises this pair in particular.', 'She advised it before the parcel was opened.'],
+  lamp: ['The Snuffers', 'For trimming a candle. Lady Catherine advises this pair in particular.', 'She advised it before the parcel was opened.'],
   everybody: ['A Quizzing-Glass', 'Found in the gallery, after everybody had gone.', 'There is always one more in it than in the room.'],
   lucas: ['A Card', 'It was in her glove when she came home from Lady Lucas\u2019s.', 'Lady Lucas has counted the pack. There is none missing.'],
   soup: ['A Small Bone', 'Her ladyship expected to count none.', 'It was not from the fish.'],
@@ -89,19 +89,19 @@ function drawDrawer(shut) {
 }
 function candleGlow(x, y) { rect(x, y, 2.5, 6, '#f4ead0'); rect(x + .5, y - 3, 1.5, 2.5, '#ffd080'); rect(x - 1, y - 4.5, 4.5, 5, '#ffb040', .3); } // all three were lit
 
-// ---------- a game that is not in the story, offered between two chapters. It may be declined, and is always to be found in the list ----------
+// ---------- four games more, each belonging to the chapter just read: what else happened that evening. One may go on without, and it is always to be found in the list ----------
 const INVITES = {
-  everybody: { pic: ['assembly', 0, 214, 216], say: 'Mrs. Long counted twenty-nine people into the assembly room, and now makes it thirty. She would be obliged to anybody with good eyes.' },
-  lucas: { pic: ['cardroom', 0, 14, 216], say: 'Lady Lucas is making up a table in the card-room, and wants one more. She has begun to deal already.' },
-  soup: { pic: ['kitchen_top', 0, 30, 216], say: 'Mr. Collins has explained exactly how her ladyship\u2019s dinner is got ready. It only remains for somebody to cook it.' },
-  ceremonies: { pic: ['mc_desk', 0, 92, 216], say: 'There is to be another assembly at Meryton, the floor having been seen to. Somebody must keep the door, and be particular.' },
+  everybody: { when: 'The Meryton assembly, the same night', pic: ['assembly', 0, 214, 216], say: 'Mrs. Long counted twenty-nine people into the assembly room, and now makes it thirty. She would be obliged to anybody with good eyes.' },
+  lucas: { when: 'Lucas Lodge, before the door was shut', pic: ['cardroom', 0, 14, 216], say: 'There were four rooms, and Lady Lucas was dealing in every one of them. At the nearest table somebody was wanted to make up the game.' },
+  soup: { when: 'Longbourn, Mr. Collins still speaking', pic: ['kitchen_top', 0, 30, 216], say: 'Mr. Collins has explained exactly how her ladyship\u2019s dinner is got ready at Rosings. It only remains for somebody to cook it.' },
+  ceremonies: { when: 'Meryton, the week of the Netherfield ball', pic: ['mc_desk', 0, 92, 216], say: 'Not everybody Mr. Wickham met in the street that morning was on the list. There is another assembly, and somebody must keep the door, and be particular.' },
 };
 function Invite(id, yes, no) {
   const v = INVITES[id]; let t = 0, out = false;
   AU.music('none', 1.2); AU.ambience('none'); AU.sfx('page', .7);
   return { update(dt) { t += dt; }, draw() {
     rect(0, 0, W, H, '#0b0907'); const a = clamp(t * 1.4, 0, 1), [pic, sx, sy, sw] = v.pic, F = { x: 12, y: 34, w: W - 24, h: 142 }, im = IMG[pic];
-    txt('A game between chapters, if you like', W / 2, 23, { align: 'center', size: 12, italic: true, color: '#d0c2a4', a });
+    txt(v.when, W / 2, 23, { align: 'center', size: Math.min(12, 12 * 196 / measure(v.when, { size: 12, italic: true })), italic: true, color: '#d0c2a4', a });
     ctx.save(); ctx.globalAlpha = a; if (im) ctx.drawImage(im, sx, sy, sw, sw * F.h / F.w, F.x, F.y, F.w, F.h); ctx.strokeStyle = GOLD; ctx.lineWidth = .75; ctx.strokeRect(F.x + .5, F.y + .5, F.w - 1, F.h - 1); ctx.restore();
     const name = gameName(id), NS = { size: 19, italic: true }; txt(name, W / 2, 202, { align: 'center', ...NS, size: Math.min(19, 19 * 192 / measure(name, NS)), color: GOLD, a });
     const TS = { size: 13 }; even(v.say, 190, TS).forEach((l, i) => txt(l, W / 2, 222 + i * 16, { align: 'center', ...TS, color: INK, a: clamp(t * 1.4 - .4, 0, 1) }));

@@ -163,8 +163,11 @@ FLOW.splice(FLOW.length - 1, 0,
 {
   const NEW = [['pails', 'XVI', 'The Number of Horses'], ['below', 'XVII', 'Immediately Below'], ['quarter', 'XVIII', 'Above a Quarter of an Hour'], ['shoot', 'XIX', 'Mr. Bingley Shoots'], ['shadow', 'XX', 'The Wrong Side of the Sun'], ['inattentive', 'XXI', 'Wholly Inattentive'], ['room', 'XXII', 'Room for Two']];
   GAME_LIST.splice(GAME_LIST.indexOf(null), 0, ...NEW); GAME_IDS.length = 0; GAME_IDS.push(...GAME_LIST.filter(Boolean).map(g => g[0]));
-  const at = r => GAME_LIST.findIndex(g => g && g[1] === r), bonus = GAME_LIST.slice(GAME_LIST.indexOf(null));
-  GAMES_PER.splice(0, 9, GAME_LIST.slice(0, at('VI')), GAME_LIST.slice(at('VI'), at('XI')), [...GAME_LIST.slice(at('XI'), at('XVI')), ...bonus], NEW);
+  // the four games offered at the ends of chapters belong to those chapters, and are listed with them
+  for (const [id, r, after] of [['everybody', 'II', 'tableau'], ['lucas', 'III', 'parlour'], ['soup', 'V', 'devotions'], ['ceremonies', 'VI', 'needle']]) { const g = GAME_LIST.splice(GAME_LIST.findIndex(q => q && q[0] === id), 1)[0]; g[1] = r; GAME_LIST.splice(GAME_LIST.findIndex(q => q && q[0] === after) + 1, 0, g); }
+  GAME_LIST.splice(GAME_LIST.indexOf(null), 1); GAME_IDS.length = 0; GAME_IDS.push(...GAME_LIST.map(g => g[0]));
+  const at = r => GAME_LIST.findIndex(g => g[1] === r);
+  GAMES_PER.splice(0, 9, GAME_LIST.slice(0, at('V')), GAME_LIST.slice(at('V'), at('XI')), GAME_LIST.slice(at('XI'), at('XVI')), NEW);
   // Mr. Darcy came back from London with grey at his temples: from Chapter XIX his face is the other drawing of it
   DATA.ports.push('DARCY2', 'HOST', 'MISSH', 'LYDIA2'); const VS = ['', ...DATA.vis.map(v => '_' + v)];
   const other = who => { const young = {}; let is = false; return on => { if (on === is || !IMG['port/' + who + '2']) return; for (const v of VS) { young[v] = young[v] || IMG['port/' + who + v]; IMG['port/' + who + v] = on ? IMG['port/' + who + '2' + v] : young[v]; } is = on; }; };
