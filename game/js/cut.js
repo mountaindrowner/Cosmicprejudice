@@ -11,12 +11,12 @@ const LOC = {
   char_room: 'Charlotte’s room, the night before', gracechurch: 'Gracechurch Street, London', grosvenor: 'Grosvenor Street, London', hunsford: 'The little back room, Hunsford', phaeton: 'The lane at Hunsford',
 };
 const NAMES = Object.assign({}, ...Object.entries(DATA.script.voices).map(([k, v]) => ({ [k]: v.name })), { JANE: 'Jane', LYDIA: 'Lydia', LONG: 'Mrs. Long', VOICE: '' });
-const SAYS = typeof Says !== 'undefined'; // choices.js: the main game only
+const CHOOSE = typeof Says !== 'undefined'; // choices.js: the main game only
 let AUTO = STORE.getItem('tnso_auto') !== '0';
 
 function cutAudioUrls(id) {
   const u = [];
-  for (const p of DATA.script.cuts[id]) for (const l of p.lines) { u.push(AU.voUrl(l[0])); if (SAYS) for (const s of Says.urls(l[0])) if (DATA.vo[s.split('/').pop().slice(0, -4)]) u.push(s); }
+  for (const p of DATA.script.cuts[id]) for (const l of p.lines) { u.push(AU.voUrl(l[0])); if (CHOOSE) for (const s of Says.urls(l[0])) if (DATA.vo[s.split('/').pop().slice(0, -4)]) u.push(s); }
   return u;
 }
 
@@ -64,8 +64,8 @@ function Cut(id, onDone, at = {}) {
     const p = panels[pi]; if (line && STILL[line[0]] && !still) { holdStill(); return; }
     li++; touch = null;
     if (li >= p.lines.length) { if (pi + 1 < panels.length) startPanel(pi + 1); else finish(); return; }
-    if (SAYS && CHOICES[p.lines[li][0]] && said !== p.lines[li][0] && !quick) { const q = p.lines[li]; AU.stopVoice(); if (at.onLine) at.onLine(q[0]); const l = li ? Says.line(p.lines[li - 1]) : null; ask3 = choicePanel(q[0], l && l[1] !== 'N' ? [NAMES[l[1]] || l[1], l[2]] : null, q[2]); asked3 = q[0]; if (l && l[1] !== 'N') shown[sideOf(l[1])] = l[1]; shown[sideOf(q[1])] = q[1]; setBg(room); glimpse = null; sounds = []; li--; inp.grace = Math.max(inp.grace, .3); return; }
-    const L0 = p.lines[li]; line = SAYS && !quick ? Says.line(L0) : L0; window.CUT_LINE = ownId = L0[0]; if (at.onLine) at.onLine(L0[0]); lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
+    if (CHOOSE && CHOICES[p.lines[li][0]] && said !== p.lines[li][0] && !quick) { const q = p.lines[li]; AU.stopVoice(); if (at.onLine) at.onLine(q[0]); const l = li ? Says.line(p.lines[li - 1]) : null; ask3 = choicePanel(q[0], l && l[1] !== 'N' ? [NAMES[l[1]] || l[1], l[2]] : null, q[2]); asked3 = q[0]; if (l && l[1] !== 'N') shown[sideOf(l[1])] = l[1]; shown[sideOf(q[1])] = q[1]; setBg(room); glimpse = null; sounds = []; li--; inp.grace = Math.max(inp.grace, .3); return; }
+    const L0 = p.lines[li]; line = CHOOSE && !quick ? Says.line(L0) : L0; window.CUT_LINE = ownId = L0[0]; if (at.onLine) at.onLine(L0[0]); lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
     const ex = line[4] || {};
     pic = ex.pic || null; bare = !!ex.bare; if (ex.bg) room = ex.bg; setBg(pic || room);
     if (ex.mus) AU.music(ex.mus);

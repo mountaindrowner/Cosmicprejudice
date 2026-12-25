@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const sleep = ms => new Promise(r =>
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await (await b.newContext({ viewport: { width: 360, height: 640 } })).newPage(), bad = [];
   const ok = (t, what) => { if (!t) bad.push(what); console.log(t ? 'ok ' : 'BAD', what); };
   p.on('pageerror', e => bad.push(e.message)); await p.goto('http://localhost:8765/'); await p.waitForFunction(() => typeof MODE !== 'undefined' && MODE && window.AU !== null && typeof FLOW !== 'undefined'); await sleep(2500); await p.mouse.click(180, 320); await sleep(1500);
-  await p.evaluate(() => { window.heard = 'none'; window.vols = []; const a = AU.ambience, v = AU.ambVol; AU.ambience = (n, x) => { heard = n || 'none'; a(n, x); }; AU.ambVol = x => { vols.push(x); v(x); }; window.spoke = []; const s = AU.say; AU.say = i => { spoke.push([i, performance.now()]); return s(i); }; });
+  await p.evaluate(() => { window.heard = 'none'; window.rainAt = []; const a = AU.ambience, v = AU.ambVol; AU.ambience = (n, x) => { heard = n || 'none'; a(n, x); }; AU.ambVol = x => { rainAt.push(x); v(x); }; window.spoke = []; const s = AU.say; AU.say = i => { spoke.push([i, performance.now()]); return s(i); }; });
   const PART = process.argv[2];
   // scenes
   if (!PART || PART === 'scenes') {
@@ -24,15 +24,16 @@ const { chromium } = require('playwright'); const sleep = ms => new Promise(r =>
     ok(r.out.every(([a, c]) => a === c), `${r.cut} (after ${r.was}): ${r.out.map(x => x[0]).join(' ')}`);
   }
   }
+  const start = async () => { await sleep(500); await p.evaluate(() => { __G.teach = false; [inp.x, inp.y] = __G.beginAt; inp.grace = 0; inp.tap = true; }); await sleep(300); };  // as a player begins it
   // the rain
   if (!PART || PART === 'rain') {
-  await p.evaluate(() => { vols.length = 0; setMode(GAMES.meadow(() => { })); }); await sleep(600);
-  await p.evaluate(() => { __G.state = 'play'; __G.st = 0; });
-  const lv = []; for (let i = 0; i < 26; i++) { await sleep(1000); await p.evaluate(() => { __G.setDry(0); const d = __G.dbg(); if (d.lesson) MODE.dbgPass && MODE.dbgPass(); }); lv.push(await p.evaluate(() => vols[vols.length - 1])); }
+  await p.evaluate(() => { rainAt.length = 0; setMode(GAMES.meadow(() => { })); }); await sleep(600);
+  await start();
+  const lv = []; for (let i = 0; i < 26; i++) { await sleep(1000); await p.evaluate(() => { __G.setDry(0); const d = __G.dbg(); if (d.lesson) MODE.dbgPass && MODE.dbgPass(); }); lv.push(await p.evaluate(() => rainAt[rainAt.length - 1])); }
   console.log('rain, second by second:', lv.map(x => (x || 0).toFixed(2)).join(' '));
   ok(Math.min(...lv.slice(2)) > .3, 'the rain is never silent'); ok(Math.max(...lv) - Math.min(...lv.slice(2)) > .35, 'the rain comes and goes');
   for (const [how, f] of [['won', () => __G.warp(.9999)], ['lost', () => __G.setDry(1.2)]]) {
-    await p.evaluate(() => { setMode(GAMES.meadow(() => { })); }); await sleep(400); await p.evaluate(() => { __G.state = 'play'; __G.st = 0; }); await sleep(1500);
+    await p.evaluate(() => { setMode(GAMES.meadow(() => { })); }); await sleep(400); await start(); await sleep(1500);
     ok(await p.evaluate(() => heard) === 'rain', 'rain while she runs'); const t0 = Date.now(); while (Date.now() - t0 < 12000 && await p.evaluate(() => __G.state) === 'play') { await p.evaluate(f); await sleep(300); }
     ok(await p.evaluate(() => heard) === 'none', how + ' (' + await p.evaluate(() => __G.state) + '): the rain has stopped');
   }

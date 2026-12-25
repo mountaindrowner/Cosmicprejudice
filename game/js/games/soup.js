@@ -126,8 +126,7 @@ GAMES.soup = onWin => {
           if (herT <= 0 && small.every(b => b.got)) next(G);
         }
       } else {
-        if (covered > 0) { const k = easeOut(Math.min(1, covered * 2.6)), z = lerp(1.5, 1, k) + (covered > .4 && covered < 2.4 && Math.sin(covered * 26) > .55 ? .02 : 0), im = IMG.so_cloche; // let down upon it from above; and somebody knocks
-          if (im) { const w = im.width * z; ctx.save(); ctx.globalAlpha = Math.min(1, covered * 6); ctx.save(); ctx.globalAlpha *= .42; ctx.filter = 'brightness(0)'; ctx.drawImage(im, DISH.x - w / 2 + 3 + (z - 1) * 60, DISH.y - w / 2 + 4 + (z - 1) * 70, w, w); ctx.restore(); ctx.drawImage(im, DISH.x - w / 2, DISH.y - w / 2, w, w); ctx.restore(); } }
+        if (covered > 0) { covered += dt; if (covered > 1 && covered - dt <= 1) lady('g_lc_end'); if (covered > 3.4 && herT <= 0 && G.state === 'play') G.win(); return; }
         if (tapped()) { const d = b => Math.hypot(inp.x - b.x, inp.y - b.y) + (b.on ? 8 : 0); held = bits.filter(b => Math.hypot(inp.x - b.x, inp.y - b.y) < 20).sort((a, b) => d(a) - d(b))[0] || null; if (held) { held.on = false; AU.sfx('squelch', .3, 1.3); } }
         if (held && inp.down) { held.x = clamp(inp.x, 14, W - 14); held.y = clamp(inp.y, 96, H - 92); }
         if (held && !inp.down) { held.on = Math.hypot(held.x - DISH.x, held.y - DISH.y) < DISH.r + 2; if (held.on) cheer('', held.x, held.y, bits.filter(b => b.on).length - 1); held = null; }
@@ -205,11 +204,12 @@ GAMES.soup = onWin => {
         shade(DISH.x, DISH.y, 48, 48); img('so_dish', DISH.x - 49, DISH.y - 48);
         const one = b => { const q = 1 + Math.sin(t * (b.on ? 7 : 3) + b.ph) * .06; ctx.save(); ctx.globalAlpha = .4; ctx.fillStyle = '#1a0a08'; ctx.beginPath(); ctx.ellipse(b.x + 1, b.y + 7, 11, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); ctx.save(); ctx.translate(b.x, b.y - (b === held ? 5 : 0)); ctx.rotate(Math.sin(t * 1.4 + b.ph) * .25); ctx.scale(q, 2 - q); const im = IMG['so_raw' + b.k]; if (im) ctx.drawImage(im, -im.width / 2, -im.height / 2); ctx.restore(); };
         for (const b of bits) if (b !== held) one(b); if (held) one(held);
-        if (covered > 0) { const k = easeOut(Math.min(1, covered * 2.6)); img('so_cloche', DISH.x - 56, lerp(10, DISH.y - 66, k)); if (covered > .4 && covered < 2.4 && Math.sin(covered * 26) > .55) img('so_cloche', DISH.x - 56, DISH.y - 67.5); }
+        if (covered > 0) { const k = easeOut(Math.min(1, covered * 2.6)), z = lerp(1.5, 1, k) + (covered > .4 && covered < 2.4 && Math.sin(covered * 26) > .55 ? .02 : 0), im = IMG.so_cloche; // let down upon it from above; and somebody knocks
+          if (im) { const w = im.width * z; ctx.save(); ctx.globalAlpha = Math.min(1, covered * 6); ctx.save(); ctx.globalAlpha *= .42; ctx.filter = 'brightness(0)'; ctx.drawImage(im, DISH.x - w / 2 + 3 + (z - 1) * 60, DISH.y - w / 2 + 4 + (z - 1) * 70, w, w); ctx.restore(); ctx.drawImage(im, DISH.x - w / 2, DISH.y - w / 2, w, w); ctx.restore(); } }
         const on = bits.filter(b => b.on).length;
         if (play && covered === 0) {
           tag(on < bits.length ? `DRAG it on to the plate: ${on} of ${bits.length}` : 'Quickly!', W / 2, 116, { size: 13, color: '#ffe0a0' }); if (!on && !held) coach('drag', bits[0].x, bits[0].y, DISH.x, DISH.y);
-          if (on === bits.length && button(COVER, 'COVER IT', { pulse: true, size: 15 })) { covered = .01; AU.sfx('clink', .9, .7); grand('Dinner is served.'); }
+          if (on === bits.length && button(COVER, 'COVER IT', { pulse: true, size: 15 })) { covered = .01; AU.sfx('clink', .9, .7); grand('Dinner is served.', '', 292); }
         }
       }
       if (G.state === 'intro') return;

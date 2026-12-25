@@ -9,7 +9,7 @@ const SECS = +(process.argv[2] || 45), IDS = process.argv.slice(3).filter(a => i
     const p = await b.newPage({ viewport: [{ width: 216, height: 384 }, { width: 250, height: 400 }, { width: 400, height: 280 }, { width: 197, height: 426 }][n % 4] }), errs = new Map();
     const err = m => { errs.set(m, (errs.get(m) || 0) + 1); bad++; };
     p.on('pageerror', e => err(e.stack.split('\n').slice(0, 3).join(' '))); p.on('console', m => m.type() === 'error' && err(m.text())); p.on('response', r => r.status() >= 400 && err(r.status() + ' ' + r.url()));
-    await p.goto('http://localhost:8765/?' + (IDS[n] ? 'game=' + IDS[n] : 'autostart')); if (IDS[n]) await p.waitForFunction(() => window.__G, null, { timeout: 90000 }); else await p.waitForFunction(() => typeof MODE === 'object' && MODE && !('done' in MODE) && Object.keys(IMG).length > 100 && window.AU && FX.fadeCb === null && AU.musicName === 'title', null, { timeout: 90000 });
+    await p.goto('http://localhost:8765/?' + (IDS[n] ? 'game=' + IDS[n] : 'autostart')); if (IDS[n]) await p.waitForFunction(() => window.__G, null, { timeout: 90000 }); else await p.waitForFunction(() => typeof MODE === 'object' && MODE && !('done' in MODE) && Object.keys(IMG).length > 100 && window.AU && FX.fadeCb === null && (AU.musicName === 'title' || AU.musicName === 'longbourn'), null, { timeout: 90000 });
     const r = await p.evaluate(async ([SECS, n]) => {
       window.requestAnimationFrame = () => 0; await new Promise(r => setTimeout(r, 80));
       const R = (a, b) => a + Math.random() * (b - a), out = { errs: {}, seen: {}, buttons: {} }, note = m => { out.errs[m] = (out.errs[m] || 0) + 1; };

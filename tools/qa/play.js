@@ -118,6 +118,7 @@ const BOTS = {
     await sleep(Math.max(0, n.at * 1000 - 45 + (SLOW ? (Math.random() - .5) * 300 : (Math.random() - .5) * 90))); const c = slipUp(.06) ? 'L' : n.c === 'R' ? 'R' : 'L'; await p.tap(c === 'L' ? 40 : 176, 330);
   },
   async sitting(p, d) {
+    if (d.ink < .06 && d.dip <= 0 && d.v !== 'there' && !(d.v === 'near' && d.vt > .5)) { if (p.held) await p.up(); p.held = false; if (SLOW) await think(); await p.tap(...d.INK.at); return sleep(80); } // the pen is dry
     const stop = d.v === 'there' || d.v === 'near' && d.vt > (SLOW ? .9 : .7); if (stop && p.held) { if (SLOW) await sleep(Math.random() * 450); await p.up(); p.held = false; } else if (!stop && !p.held) { await think(); if ((await p.dbg()).v !== 'there') { await p.down(108, 280); p.held = true; } } return sleep(30);
   },
   async corner(p, d) { if (d.phase !== 'answer') return sleep(80); await sleep(SLOW ? 600 : 260); const k = slipUp(.09) ? (d.seq[d.got] + 1) % 4 : d.seq[d.got], o = d.THINGS[k]; await p.tap(o.x, o.y - 8); },
@@ -151,7 +152,7 @@ const BOTS = {
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_00.png` }); await p.tap(108, by); await sleep(100); if (await p.evaluate(() => __G.state === 'intro')) { await sleep(900); await p.tap(108, by); await sleep(100); } if (FROM !== null) await p.evaluate(n => __G.dbg(+n), FROM); let k = 0, st, shot = 0, shots = 0; const t0 = Date.now();
     while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < 240000) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; if (ROUGH && Date.now() - t0 < 20000 && Math.random() < .5) await rough(p); const d = await p.dbg(), at = d.room ?? d.step ?? d.idx; if (FROM !== null && at !== undefined && at !== +FROM) break; await BOTS[id](p, d); }
     await sleep(3000); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_end.png` });
-    const r = await p.evaluate(() => ({ s: __G.state, t: __G.t, r: __G.result, m: __G.msg })); if (r.s === 'intro') err('never began');
+    const r = await p.evaluate(() => ({ s: __G.state, t: __G.t, r: __G.result, m: __G.msg })); if (r.s === 'intro') err('never began'); if (r.s === 'play' && FROM === null) err('never came to an end');
     console.log(`${id.padEnd(12)} ${r.s.padEnd(5)} ${r.t.toFixed(0).padStart(4)}s  ${r.r ? r.r.n + ' candles: ' + r.r.text : r.m}${errs.length ? '  ERRORS ' + errs.length + ': ' + [...new Set(errs)].join(' | ') : ''}`); await p.close();
   };
   const jobs = []; for (const id of args.length ? args : Object.keys(BOTS)) for (let n = 0; n < RUNS; n++) jobs.push([id, n]);
