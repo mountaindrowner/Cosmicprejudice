@@ -86,6 +86,11 @@ const Live = (() => {
       return (out, t) => { const s1 = Math.floor(t * (o.sp || 3)), s2 = Math.floor(t * (o.sp || 3) * -.6);
         for (let q = 0; q < n; q++) { const x = d[q * 4], y = d[q * 4 + 1], v = ((noise((x - s1) * sx | 0, y * sy | 0) + noise((x - s2) * sx * .7 + 90 | 0, y * sy * .8 + 60 | 0)) / 2 - gate) * 4.5 * d[q * 4 + 3], b = d[q * 4 + 2]; if (v > b) mix(P, out, px[q], col, v - .6 > b ? a * 1.7 : a); } };
     },
+    // the clouds going slowly round, about something that is not quite there. k(): how strongly; lid(): how far open the middle of it is
+    swirl: (P, o) => { const [cx, cy, R] = o.at, sq = o.sq || .62, d = []; for (const i of inside(P, o.poly)) { if (!o.on(P.src[i], lumOf(P.src[i]))) continue; const x = i % P.w, y = Math.floor(i / P.w), r = Math.hypot(x - cx, (y - cy) / sq); if (r < R) d.push(i, r, Math.atan2((y - cy) / sq, x - cx), bay(x, y)); }
+      const q = Float32Array.from(d); return (out, t) => { const k = o.k(), lid = o.lid(); if (k < .02) return;
+        for (let n = 0; n < q.length; n += 4) { const r = q[n + 1], s = Math.sin(q[n + 2] * 2 + 6.4 * Math.log(r + 3) - t * .5), f = k * Math.pow(1 - r / R, .55), y = r * Math.sin(q[n + 2]), core = Math.abs(y) < 6.5 * lid && r < 7.5, lev = Math.floor((core ? .95 * k : Math.max(0, s + .25) * .62 * f) * 7 + q[n + 3]) / 7;
+          if (lev > 0) mix(P, out, q[n], core ? 0x2c3230 : 0x5a6660, Math.min(.92, lev)); else if (s < -.55 && f * (-s - .4) > q[n + 3]) mix(P, out, q[n], 0xe8f0ea, .5); } }; },
     // from a chimney. at: [x, y, start]
     smoke: (P, o) => { const col = bgr(o.col), N = o.n || 11; return (out, t) => { for (const [x, y, ph = 0] of o.at) for (let i = 0; i < N; i++) {
       const a = (t / (o.life || 9) + i / N + ph) % 1, cx = x + o.wind * Math.pow(a, 1.4) + Math.sin(a * 6 - t * .5) * 3 * a, cy = y - (o.h || 40) * a, r = 1.7 + Math.sqrt(a) * (o.r || 5), al = Math.min(1, .5 + a * 6) * Math.pow(1 - a, 1.4) * 1.1;
@@ -271,6 +276,7 @@ const LIVE = {
   // ---------- chapters V to X ----------
   meryton: [
     { fx: 'fog', poly: [[60, 0], [200, 0], [196, 30], [168, 56], [150, 74], [80, 72], [60, 20]], col: [226, 230, 222], sp: 3, a: .34, sx: .5, sy: 2, gate: .47, even: true, hard: true, on: (v, l) => l > 135 },
+    { fx: 'swirl', at: [112, 45, 64], poly: [[60, 0], [200, 0], [196, 30], [168, 56], [150, 76], [80, 76], [60, 20]], on: (v, l) => l > 128, k: () => typeof AFTER === 'undefined' ? 0 : AFTER.sky, lid: () => typeof AFTER === 'undefined' ? 1 : AFTER.lid }, // after.js: when it has been seen
     { fx: 'birds', y: [22, 48], every: 19, takes: 12, n: 5, col: [70, 76, 74], on: (v, l) => l > 150, ph: .8 },
     { fx: 'smoke', at: [[107, 94]], wind: 16, h: 34, col: [120, 124, 120], a: .5, r: 5, n: 14, life: 10, on: (v, l) => l > 60 },
     { fx: 'sway', poly: [[78, 192], [98, 190], [123, 208], [122, 218], [80, 212]], amp: 1.3, sp: 1.5, kx: .06, ky: .03, loose: 0, fix: 'top', feather: 1 }, // the awnings
@@ -290,7 +296,7 @@ const LIVE = {
     { fx: 'flame', at: [[150, 69, 150, 72], [145, 72, 146, 75], [171, 69, 172, 72], [179, 72, 180, 74], [183, 75, 184, 78], [189, 80, 190, 83], [135, 81, 136, 83], [141, 76, 142, 78]] },
     { fx: 'glow', at: [[163, 86, 60], [103, 112, 36], [66, 124, 28], [42, 134, 22]], a: .15 },
     { fx: 'bob', at: [[100, 243, 119, 330, 0], [120, 236, 138, 326, .5], [155, 260, 176, 350, .5], [178, 248, 199, 340, 0], [55, 213, 72, 270, 0], [74, 222, 88, 296, .5], [89, 230, 101, 294, .5], [112, 203, 126, 248, .25], [139, 210, 150, 278, .75], [151, 218, 166, 274, .25]], sp: 1.17 },
-    { fx: 'bob', at: [[36, 170, 50, 194, .1], [52, 172, 66, 194, .6], [72, 170, 86, 194, .3], [88, 170, 102, 194, .8]], sp: 1.17 }, // the same, in the glass
+    { fx: 'bob', at: [[36, 170, 50, 194, .1], [52, 172, 66, 194, .6], [72, 170, 86, 194, .3], [88, 170, 102, 194, .8]], sp: 1.17 }, // the same, in the glass (and see after.js)
     { fx: 'bob', at: [[24, 303, 58, 372, .2], [164, 312, 192, 372, .7], [4, 190, 15, 214, .4], [19, 205, 36, 224, .1], [198, 204, 214, 226, .55], [141, 188, 150, 212, .8], [165, 186, 175, 212, .35], [205, 190, 214, 206, .15]], sp: .25, share: .42 },
     { fx: 'dust', poly: [[60, 40], [200, 40], [210, 230], [40, 230]], n: 34, col: [255, 220, 156] }],
   library: [...PANES, CURTAIN, { ...CURTAIN_LOW, poly: [[54, 134], [68, 134], [68, 176], [54, 176]] }, SUN, { fx: 'pendulum', at: [194, 127] }, { fx: 'flame', fire: true, at: [[199, 182, 210, 197]] }, { fx: 'glow', at: [[205, 193, 44]], a: .24 }, { fx: 'sparks', box: [201, 209, 184, 16], n: 4 }],

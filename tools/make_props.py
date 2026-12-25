@@ -13,7 +13,7 @@ def cut(src, dst, h=None, w=None, rot=0):
     im.save(G + dst + '.png', optimize=True); print(dst, im.size, 'TOUCHES ' + ' '.join(edge) if edge else '')
 cut('sp_ladle', 'so_ladle', h=112)
 for k, v in {'white': 'sp_white_0', 'pea': 'sp_pea_3', 'turtle': 'sp_turtle_2'}.items(): Image.open(A + v + '.png').convert('RGBA').save(G + 'so_' + k + '.png', optimize=True)
-cut('sp_spine_2', 'so_spine1'); cut('sp_spine_0', 'so_spine2'); cut('sp_dish_1', 'so_dish'); cut('sp_cloche_1', 'so_cloche')
+cut('sp_spine_2', 'so_spine1'); cut('sp_spine_0', 'so_spine2'); cut('sp_dish_1', 'so_dish')  # the cover: tools/make_soup_cover.py
 for i, n in enumerate((4, 10, 5, 12, 15, 9, 13, 7)): cut(f'sp_bone_{n}', f'so_bone{i}')
 for i, n in enumerate((0, 3, 5, 9, 12, 17, 2)): cut(f'sp_raw_{n}', f'so_raw{i}')
 for k, v in {'salt': 'sp_salt_4', 'lemon': 'sp_lemon_3', 'parsley': 'sp_parsley_8', 'onion': 'sp_onion_4', 'carrot': 'sp_carrot_0', 'pepper': 'sp_tooth_22'}.items(): cut(v, 'so_' + k, w=30)
