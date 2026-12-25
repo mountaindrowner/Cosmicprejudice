@@ -67,47 +67,26 @@ function drawMist(t) {
   ctx.restore();
 }
 
-// ---------- Netherfield window: sky, a rising lawn behind the glass, the sash in front ----------
+// ---------- Netherfield window, in layers from the back: the sky, the lawn, the lower sash, and the room with its curtains (tools/moon_frame.py) ----------
 const CROWN = 64; // how much of the elm stands above the lawn picture's old top edge
-const WIN = { x: 80, y: 55, w: 92, h: 220, rail: 158, mx: [116, 153], my: [109, 215] };
+const WIN = { x: 74, y: 46, w: 122, h: 240, s: .62 }; // where there is glass, and the size of the lawn behind it
 const CLOUD = { tick: null, runs: [] };
 function drawMoonWindow(t, o, low) {
   const at = o.at === undefined ? t : o.at;
-  // rise: 0 = lawn at rest, 1 = lawn at the top of the window
-  let rise = o.rise !== undefined ? o.rise : (low ? clamp(.55 - t * .12, 0, .55) : clamp(.15 + t * .018, 0, .6));
-  const sash = o.sash || 0; // 0 closed, 1 fully raised
+  // sash: 0 shut, 1 as high as it goes. rise: how far up the glass the lawn has come. With the window open it goes down again to where a lawn should be
+  const sash = o.sash !== undefined ? o.sash : low ? ease(clamp((t - .5) / 1.7, 0, 1)) : 0;
+  const rise = o.rise !== undefined ? o.rise : low ? lerp(.86, .34, ease(clamp((t - 1.6) / 6.5, 0, 1))) : clamp(.4 + t * .024, 0, .86);
   const z = 1.02, w = W * z, h = H * z, dx = Math.sin(t * .1) * 1.5;
   ctx.save(); ctx.translate(-(w - W) / 2 + dx, -(h - H) / 2); ctx.scale(z, z);
-  img(Live.get('moon_lawn', at), 0, 0);
-  // behind the glass
   ctx.save(); ctx.beginPath(); ctx.rect(WIN.x, WIN.y, WIN.w, WIN.h); ctx.clip();
-  const g = ctx.createLinearGradient(0, WIN.y, 0, WIN.y + WIN.h); g.addColorStop(0, '#141c2a'); g.addColorStop(1, '#3b4a57');
-  ctx.fillStyle = g; ctx.fillRect(WIN.x, WIN.y, WIN.w, WIN.h);
-  const mg = ctx.createRadialGradient(140, 78, 2, 140, 78, 30); mg.addColorStop(0, 'rgba(230,235,220,.9)'); mg.addColorStop(.2, 'rgba(200,210,210,.25)'); mg.addColorStop(1, 'rgba(200,210,210,0)');
-  ctx.fillStyle = mg; ctx.fillRect(WIN.x, WIN.y, WIN.w, 80);
-  rect(135, 73, 10, 10, '#e8ead8'); rect(134, 75, 12, 6, '#e8ead8'); rect(137, 72, 6, 12, '#e8ead8');
-  // cloud going over, in the flat shapes the rest of it is painted in
-  const tick = Math.floor(at * 6); if (CLOUD.tick !== tick) { CLOUD.tick = tick; CLOUD.runs = []; for (let y = 58; y < 106; y++) for (let x = 0, from = -1; x <= WIN.w; x++) { const on = x < WIN.w && (Live.noise(Math.floor((x - Math.floor(at * 3)) * .9), y * 3) + Live.noise(Math.floor((x - Math.floor(at * 1.7)) * .5) + 120, y * 2)) / 2 > .53; if (on && from < 0) from = x; if (!on && from >= 0) { CLOUD.runs.push([WIN.x + from, y, x - from]); from = -1; } } }
-  for (const [x, y, w] of CLOUD.runs) rect(x, y, w, 1, '#46566a', .55);
-  const ly = lerp(205, 70, rise) + Math.sin(t * .8) * .4 * rise;
-  img(Live.get('lawn_piece', at), WIN.x - 12, ly - CROWN * .54, { s: .54 });
-  rect(WIN.x, ly + 125, WIN.w, 200, '#1d2a22');
+  img(Live.get('sash_sky', at), 69, 14); // its moon where the painter had the moon
+  const ly = Math.round(lerp(196, 66, rise) + Math.sin(t * .8) * .8 * rise);
+  const lp = Live.get('lawn_piece', at), foot = ly + 256 * WIN.s; // the painter stopped at the foot of the hill: below it, the grass again, the other way up
+  if (lp) { ctx.save(); ctx.translate(WIN.x - 4, 2 * foot - 1); ctx.scale(1, -1); ctx.beginPath(); ctx.rect(0, 0, W, foot); ctx.clip(); ctx.drawImage(lp, 0, 230, 216, 90, 0, foot - 90 * WIN.s, 216 * WIN.s, 90 * WIN.s); ctx.restore(); }
+  img(lp, WIN.x - 4, ly - CROWN * WIN.s, { s: WIN.s });
   ctx.restore();
-  // glass sheen
-  rect(WIN.x, WIN.y, WIN.w, WIN.h, '#9ab', .05);
-  // upper sash (fixed)
-  sashFrame(WIN.y, WIN.rail, WIN.my[0]);
-  // lower sash (moves up)
-  const off = -sash * (WIN.rail - WIN.y - 4);
-  sashFrame(WIN.rail + 4 + off, WIN.y + WIN.h + off, WIN.my[1] + off, true);
-  rect(WIN.x - 3, WIN.y + WIN.h, WIN.w + 6, 4, '#33322d');
+  // the sash slides in its frame, and the frame is seen from one side: every column of it goes from its own place to its own place
+  const im = IMG.moon_sash; if (im) { if (!sash) img(im, 0, 0); else for (let x = 75; x < 196; x++) { const y1 = Math.round(273.5 + (x - 81) * .115) + 1, a = lerp(160, 63 - (x - 83) * .125, sash), b = lerp(y1, 171 + (x - 81) * .02, sash); ctx.drawImage(im, x, 160, 1, y1 - 160, x, Math.round(a), 1, Math.round(b) - Math.round(a)); } }
+  img(Live.get('moon_room', at), 0, 0);
   ctx.restore();
-  if (!Live.has('moon_lawn')) drawMotes(t, 'rgba(190,210,255,');
-}
-function sashFrame(y0, y1, my, lower) {
-  const L = '#676d66', D = '#33322d';
-  rect(WIN.x, y0, WIN.w, 2, L); rect(WIN.x, y1 - 3, WIN.w, 3, lower ? L : D);
-  rect(WIN.x, y0, 2, y1 - y0, D); rect(WIN.x + WIN.w - 2, y0, 2, y1 - y0, D);
-  for (const mx of WIN.mx) { rect(mx - 1, y0, 2, y1 - y0, D); rect(mx - 1, y0, 1, y1 - y0, L); }
-  rect(WIN.x, my - 1, WIN.w, 2, D); rect(WIN.x, my - 1, WIN.w, 1, L);
 }

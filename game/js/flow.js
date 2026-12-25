@@ -207,6 +207,7 @@ function Title(open) {
     if (button({ x: 13, y: 344, w: 62, h: 27 }, 'BACK', { size: 12, color: '#d0c2a4' })) sub = null;
     vs.forEach((v, i) => { const w = (W - 95 - 4 * (vs.length - 1)) / vs.length; if (tabButton({ x: 82 + i * (w + 4), y: 344, w, h: 27 }, (vs.length > 2 ? 'Vol. ' : 'Volume ') + ROMAN[i], i === volume)) volume = i; });
   }
+  M.sub = () => sub;
   return M;
 }
 

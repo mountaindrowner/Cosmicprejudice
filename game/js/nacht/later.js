@@ -171,16 +171,16 @@ FIXED.line.c5a_13 = () => { HA.held(60); const t = wordTime('c5a_13', 'long') + 
 fixed('neck', 'V. A very long answer', { cut: 'c5a', line: 'c5a_12' }, { tip: 'Wait for the word' });
 
 FIXED.game.devotions = cfg => {
-  let st = 0, t = 0, was = '', R2 = null;
+  let st = 0, t = 0, was = '', note = null, R2 = null;
   return {
     guard(dt, G) {
       HA.gT = HA.t;
       if (G.state !== 'play') { HA.neckG = 0; return false; } const d = G.dbg(); HA.neckG = 3 + d.room * 5 + d.caught * 4; // a little more of it in every room; and more when he has had somebody to read to
       if (G.paused) return false;
-      if (st === 0 && d.room === 2 && !d.out) { st = 1; R2 = d.r; was = R2.was; R2.was = KNOWN.name ? `${KNOWN.name} is reading this by a light that is not her own.` : 'You are reading this by a light that is not your own.'; }
+      if (st === 0 && d.room === 2 && !d.out) { st = 1; R2 = d.r; was = R2.was; note = R2.note; R2.note = null; R2.was = KNOWN.name ? `${KNOWN.name} is reading this by a light that is not her own.` : 'You are reading this by a light that is not your own.'; }
       if (st === 1 && d.room === 2 && d.phase === 'read') { st = 2; t = 0; HA.held(60); HA.silence(3); }
-      if (st === 2) { t += dt; if (t > 2.3) { st = 3; R2.was = was; HA.sfx('quill', { vol: .8, rate: .8 }); HA.hush = 0; } else if (d.phase === 'read') { inp.tap = false; } }
-      if (st < 3 && R2 && d.room !== 2) { R2.was = was; st = 3; }
+      if (st === 2) { t += dt; if (t > 2.3) { st = 3; R2.was = was; R2.note = note; HA.sfx('quill', { vol: .8, rate: .8 }); HA.hush = 0; } else if (d.phase === 'read') { inp.tap = false; } }
+      if (st < 3 && R2 && d.room !== 2) { R2.was = was; R2.note = note; st = 3; }
       return false;
     },
     over(dt, G) { if (st === 2 && G.state === 'play') { const g = ctx.createRadialGradient(W / 2, H + 20, 4, W / 2, H + 20, 150); g.addColorStop(0, `rgba(190,230,200,${.3 * clamp(t * 2, 0, 1)})`); g.addColorStop(1, 'rgba(190,230,200,0)'); ctx.fillStyle = g; ctx.fillRect(0, H - 150, W, 150); } },

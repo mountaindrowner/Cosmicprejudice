@@ -15,11 +15,12 @@ GAMES.soup = onWin => {
   const DISH = { x: W / 2, y: 192, r: 34 }, COURSES = SOUPS.length + FISH.length + 1;
   const words = id => ((DATA.script.game_lines || {})[id] || ['', ''])[1];
   let step = 0, T = 0, said = null, scolds = 0, run = 0, over = 0;
-  let stir = 0, ang = null, swirl = 0, dir = 1, done = 0, want = [], wantAll = [], ask = 0, hush = 0, fidget = 0, wrongWay = 0, eyeT = -1, floats = [], drops = [], her = '', herT = 0, lad = [C.x + 14, C.y - 6], nag = 0;
+  let stir = 0, ang = null, swirl = 0, dir = 1, done = 0, want = [], wantAll = [], ask = 0, hush = 0, fidget = 0, wrongWay = 0, eyeT = -1, floats = [], drops = [], her = '', herT = 0, lad = [C.x + 14, C.y - 6], nag = 0, later = null;
   let peel = 0, bare = false, off = 0, pull = 0, pulling = false, drawn = false, away = 0, small = [], bits = [], held = null, covered = 0;
   const soup = () => SOUPS[step], fish = () => FISH[step - SOUPS.length];
-  function collins(id) { said = words(id); AU.say(id); }
-  function lady(id) { her = words(id); herT = (DATA.vo[id] || { d: 3 }).d + .5; AU.say(id); return herT; }
+  // nobody speaks while her ladyship is speaking: what he has to say is written up at once, and said when she has done
+  function collins(id) { said = words(id); if (herT > 0) later = id; else { later = null; AU.say(id); } }
+  function lady(id) { her = words(id); herT = Math.max((DATA.vo[id] || { d: 3 }).d + .7, 2.6); later = null; AU.say(id); return herT; }
   function begin() {
     T = 0; stir = 0; ang = null; swirl = 0; dir = 1; done = 0; want = []; hush = 0; floats = []; eyeT = -1; peel = 0; bare = false; off = 0; pull = 0; pulling = drawn = false; away = 0; small = [];
     if (step < SOUPS.length) collins(soup().line);
@@ -29,9 +30,9 @@ GAMES.soup = onWin => {
   function next(G) {
     if (over) return; over = 1; const last = step === SOUPS.length + FISH.length - 1; run = 0;
     grand(['Perfectly stirred.', 'Her ladyship approves.', 'Nobody asked what it was.', 'Not a bone in it.', 'Not one bone.'][step], `Course ${step + 1} of ${COURSES} is ready`);
-    G.after(.55, () => { if (step === 1 || step === 3) lady('g_lc_good'); }); G.after(step === 1 || step === 3 ? 2.6 : 1.7, () => { step++; over = 0; begin(); if (last) her = ''; });
+    G.after(.55, () => { if (step === 1 || step === 3) lady('g_lc_good'); }); G.after(step === 1 || step === 3 ? .7 + Math.max((DATA.vo.g_lc_good || { d: 2 }).d + .7, 2.6) : 1.7, () => { step++; over = 0; begin(); if (last) her = ''; });
   }
-  const scold = (text, id) => { scolds++; run = 0; oops(text, W / 2, 124); if (id) collins(id); };
+  const scold = (text, id) => { scolds++; run = 0; oops(text, W / 2, 124); if (id && herT <= 0) collins(id); };
   // the soup goes round, the middle faster than the edge, in rings: what is in it goes round with it
   function drawSoup(s, t) {
     const im = IMG['so_' + s.pic]; if (!im) return; const cx = 72, cy = s.pic === 'white' ? 73 : 72; ctx.drawImage(im, C.x - cx, C.y - cy);
@@ -64,7 +65,7 @@ GAMES.soup = onWin => {
     init(G) { G.dbg = s => { if (s !== undefined) { step = s; over = 0; begin(); } return { step, soups: SOUPS.length, C, stir, dir, hush, want, over, scolds, jars: JARS.map((n, i) => ({ n, x: jar(i).x + 16, y: jar(i).y + 18 })), fish: fish() || null, peel, bare, pull, drawn, small, bits: bits.map(b => ({ x: b.x, y: b.y, on: b.on })), DISH, covered, COVER: [COVER.x + COVER.w / 2, COVER.y + COVER.h / 2] }; }; },
     start() { begin(); },
     update(G, dt) {
-      T += dt; herT = Math.max(0, herT - dt); nag = Math.max(0, nag - dt); drops.forEach(d => { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 240 * dt; }); drops = drops.filter(d => d.t < .5);
+      T += dt; herT = Math.max(0, herT - dt); if (later && herT <= 0) { AU.say(later); later = null; } nag = Math.max(0, nag - dt); drops.forEach(d => { d.t += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 240 * dt; }); drops = drops.filter(d => d.t < .5);
       floats.forEach(f => { f.t += dt; if (f.t >= .4 && !f.in) { f.in = true; AU.sfx('plop', .8); for (let i = 0; i < 12; i++) drops.push({ x: f.tx, y: f.ty, vx: rnd(-55, 55), vy: rnd(-95, -35), t: 0 }); } });
       if (over) return;
       if (step < SOUPS.length) {
@@ -84,20 +85,20 @@ GAMES.soup = onWin => {
           if (ang !== null && d > 6 && d < 105) {
             let da = a - ang; if (da > Math.PI) da -= Math.PI * 2; if (da < -Math.PI) da += Math.PI * 2; da = clamp(da, -.6, .6);
             if (hush > 0) { if (herT > .4 && T > .7) fidget += Math.abs(da); if (fidget > .8) { fidget = 0; T = 0; hush = Math.max(hush, 1.4); stir = Math.max(.02, stir - .05); scold('STOP. She is speaking.'); } }
-            else if (da * dir > 0) { swirl += da; wrongWay = 0; if (floats.every(f => f.in)) stir = Math.min(1, stir + Math.abs(da) / (Math.PI * 2 * s.turns)); if (stir > .08) G.learned(); if (Math.random() < dt * 5) AU.sfx('pour', .16, rnd(1.2, 1.6)); }
+            else if (da * dir > 0) { swirl += da; wrongWay = 0; if (floats.every(f => f.in)) stir = Math.max(stir, Math.min(herT > 0 ? s.at[done] ? s.at[done][0] : .97 : 1, stir + Math.abs(da) / (Math.PI * 2 * s.turns))); if (stir > .08) G.learned(); if (Math.random() < dt * 5) AU.sfx('pour', .16, rnd(1.2, 1.6)); }
             else if (Math.abs(da) > .015) { wrongWay += Math.abs(da); swirl += da * .3; if (wrongWay > 2.6 && nag <= 0) { wrongWay = 0; nag = 1.6; if (dir > 0) scold('The other way!', 'g_soup_widder'); else scold('The OTHER way!'); } }
           }
           ang = a; const k = Math.min(1, 24 / Math.max(1, d)), tx = C.x + dx * k, ty = C.y + dy * k * .85; if (hush <= 0) { lad[0] = lerp(lad[0], tx, Math.min(1, dt * 18)); lad[1] = lerp(lad[1], ty, Math.min(1, dt * 18)); }
         } else ang = null;
         const e = s.at[done];
-        if (e && stir >= e[0]) {
+        if (e && stir >= e[0] && herT <= 0) {                             // and nothing new is called for until she has done
           done++; fidget = 0; T = 0;
           if (e[1] === 'add') { want = e[2].slice(); wantAll = e[2]; ask = 0; collins(e[3]); }
           else if (e[1] === 'hush') { hush = lady(e[2]) - .2; AU.sfx('hush', .4); }
           else if (e[1] === 'turn') { dir = -dir; wrongWay = -3; lady(e[2]); said = 'Her ladyship now prefers it the other way. It has always been the other way.'; AU.sfx('page', .6); }
-          else if (e[1] === 'eye') { eyeT = 0; AU.sfx('squelch', .6); G.after(.5, () => lady(e[2])); G.after(3.4, () => { said = 'Only a crouton.'; }); }
+          else if (e[1] === 'eye') { eyeT = 0; her = ''; herT = .6; AU.sfx('squelch', .6); G.after(.5, () => lady(e[2])); G.after(3.4, () => { said = 'Only a crouton.'; }); }
         }
-        if (stir >= 1 && done >= s.at.length && hush <= 0) next(G);
+        if (stir >= 1 && done >= s.at.length && hush <= 0 && herT <= 0) next(G);
       } else if (fish()) {
         const f = fish(), from = f.from > 0 ? f.head : f.tail, len = f.tail - f.head;
         if (bare) off += dt;
@@ -120,11 +121,12 @@ GAMES.soup = onWin => {
           small.forEach(b => { if (b.got) b.t += dt; });
           if (tapped() && away > .3) {
             const b = small.filter(b => !b.got && !b.dip).sort((p, q) => Math.hypot(inp.x - p.x, inp.y - p.y) - Math.hypot(inp.x - q.x, inp.y - q.y))[0];
-            if (b && Math.hypot(inp.x - b.x, inp.y - b.y) < 15) { b.got = true; b.t = 0; b.x0 = b.x; b.y0 = b.y; AU.sfx('clink', .5, 1.2); cheer('', b.x, b.y, small.filter(b => b.got).length - 1); if (small.every(b => b.got)) next(G); }
+            if (b && Math.hypot(inp.x - b.x, inp.y - b.y) < 15) { b.got = true; b.t = 0; b.x0 = b.x; b.y0 = b.y; AU.sfx('clink', .5, 1.2); cheer('', b.x, b.y, small.filter(b => b.got).length - 1); }
           }
+          if (herT <= 0 && small.every(b => b.got)) next(G);
         }
       } else {
-        if (covered > 0) { covered += dt; if (covered > 1 && covered - dt <= 1) lady('g_lc_end'); if (covered > 3.4 && G.state === 'play') G.win(); return; }
+        if (covered > 0) { covered += dt; if (covered > 1 && covered - dt <= 1) lady('g_lc_end'); if (covered > 3.4 && herT <= 0 && G.state === 'play') G.win(); return; }
         if (tapped()) { const d = b => Math.hypot(inp.x - b.x, inp.y - b.y) + (b.on ? 8 : 0); held = bits.filter(b => Math.hypot(inp.x - b.x, inp.y - b.y) < 20).sort((a, b) => d(a) - d(b))[0] || null; if (held) { held.on = false; AU.sfx('squelch', .3, 1.3); } }
         if (held && inp.down) { held.x = clamp(inp.x, 14, W - 14); held.y = clamp(inp.y, 96, H - 92); }
         if (held && !inp.down) { held.on = Math.hypot(held.x - DISH.x, held.y - DISH.y) < DISH.r + 2; if (held.on) cheer('', held.x, held.y, bits.filter(b => b.on).length - 1); held = null; }
@@ -140,7 +142,12 @@ GAMES.soup = onWin => {
       if (IMG.kitchen_close) ctx.drawImage(Live.get('kitchen_close', t), 0, 0, W, H); else rect(0, 0, W, H, '#8a6a48');
       const shade = (x, y, rx, ry) => { ctx.save(); ctx.globalAlpha = .4; ctx.fillStyle = '#120a06'; ctx.beginPath(); ctx.ellipse(x + 3, y + 5, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
       if (step < SOUPS.length) {
-        const s = soup(); shade(C.x, C.y, 54, 54); drawSoup(s, t);
+        const s = soup(); shade(C.x, C.y, 66, 66);
+        // the gilt stand under the tureen: the gold goes round it as the soup is stirred
+        const a0 = -Math.PI / 2, a1 = a0 + dir * Math.PI * 2 * stir; img('so_ring0', C.x - 72, C.y - 72);
+        if (stir > 0 && IMG.so_ring1) { ctx.save(); ctx.beginPath(); ctx.moveTo(C.x, C.y); ctx.arc(C.x, C.y, 74, a0, stir >= 1 ? a0 + 7 : a1, stir < 1 && dir < 0); ctx.closePath(); ctx.clip(); img(hush > 0 ? 'so_ring2' : 'so_ring1', C.x - 72, C.y - 72); ctx.restore();
+          if (play && hush <= 0) { const gx = C.x + Math.cos(a1) * 62, gy = C.y + Math.sin(a1) * 62, q = .55 + .45 * Math.sin(t * 6), g = ctx.createRadialGradient(gx, gy, 0, gx, gy, 11); g.addColorStop(0, `rgba(255,244,200,${.8 * q})`); g.addColorStop(1, 'rgba(255,220,130,0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(gx - 11, gy - 11, 22, 22); ctx.restore(); } }
+        drawSoup(s, t);
         // whatever has been put in goes round with the rest
         for (const f of floats) { const k = clamp(f.t / .4, 0, 1); if (!f.in) img('so_' + f.n, lerp(f.x, f.tx, k) - 15, lerp(f.y, f.ty, k) - 15 - Math.sin(k * Math.PI) * 46, {}); else { const a = f.a + swirl * .5, bob = Math.sin(t * 3 + f.a) * .6; ctx.save(); ctx.beginPath(); ctx.arc(C.x, C.y, R - 1, 0, Math.PI * 2); ctx.clip(); ctx.translate(C.x + Math.cos(a) * f.r, C.y + Math.sin(a) * f.r + bob); ctx.rotate(a); img('so_' + f.n, -9, -9, { s: .6 }); ctx.restore(); } }
         if (eyeT >= 0 && eyeT < 4.2) {      // it comes up, looks at whoever is stirring, and thinks better of it
@@ -152,15 +159,14 @@ GAMES.soup = onWin => {
         for (let i = 0; i < 5; i++) { const k = (t * .28 + i * .2) % 1; ctx.save(); ctx.globalAlpha = .13 * Math.sin(k * Math.PI); ctx.fillStyle = '#fff6e6'; ctx.beginPath(); ctx.ellipse(C.x - 22 + i * 11 + Math.sin(t + i * 2) * 5, C.y - 18 - k * 46, 6 + k * 7, 4 + k * 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
         drops.forEach(d => rect(d.x, d.y, 1.8, 1.8, s.pic === 'white' ? '#f4ead4' : s.pic === 'pea' ? '#8aa83c' : '#7a4424'));
         if (play) {
-          // round the edge, how far it is stirred, and which way
-          const a0 = -Math.PI / 2; ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(12,8,5,.55)'; ctx.beginPath(); ctx.arc(C.x, C.y, 60, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = hush > 0 ? '#c04a38' : '#ffd070'; ctx.beginPath(); ctx.arc(C.x, C.y, 60, a0, a0 + dir * Math.PI * 2 * stir, dir < 0); ctx.stroke(); ctx.restore();
-          if (hush <= 0 && !want.length && !over) for (let i = 0; i < 3; i++) { const a = t * 2 * dir + i * Math.PI * 2 / 3; ctx.save(); ctx.translate(C.x + Math.cos(a) * 68, C.y + Math.sin(a) * 68); ctx.rotate(a + dir * Math.PI / 2); ctx.fillStyle = '#ffe6a8'; ctx.strokeStyle = '#2a1a0c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-4, -5.5); ctx.lineTo(-1, 0); ctx.lineTo(-4, 5.5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
+          // which way to go round
+          if (hush <= 0 && !want.length && !over) for (let i = 0; i < 3; i++) { const a = t * 2 * dir + i * Math.PI * 2 / 3; ctx.save(); ctx.translate(C.x + Math.cos(a) * 78, C.y + Math.sin(a) * 78); ctx.rotate(a + dir * Math.PI / 2); ctx.fillStyle = '#ffe6a8'; ctx.strokeStyle = '#2a1a0c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-4, -5.5); ctx.lineTo(-1, 0); ctx.lineTo(-4, 5.5); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
           // the jars
           rect(0, 258, W, 54, '#120c08', .62);
           JARS.forEach((n, i) => { const r = jar(i), on = want[0] === n && (want.length === 1 && wantAll.length === 1 || ask < 4 || ask > 9), glow = .5 + .5 * Math.sin(t * 7); if (on) { rect(r.x, r.y - 2, r.w, r.h + 3, '#ffd070', .18 + .25 * glow); ctx.save(); ctx.strokeStyle = '#ffe0a0'; ctx.lineWidth = 1.25; ctx.strokeRect(r.x + .5, r.y - 1.5, r.w - 1, r.h + 2); ctx.restore(); } img('so_' + n, r.x + 1.5, r.y + 2 + (on ? -glow * 2 : 0), { a: want.length ? 1 : .7 }); txt(n, r.x + r.w / 2, r.y + 43, { align: 'center', size: 11.5, italic: true, color: on ? '#ffe8b0' : '#e0d2b4' }); });
-          if (want.length) { const gone = wantAll.length - want.length; tag('Put in: ' + wantAll.map((n, i) => i < gone ? '\u2713' : ask < 6 || i === gone && ask > 9 || wantAll.length === 1 ? n : '?').join(',  '), W / 2, 116, { size: 14, color: '#ffe0a0' }); if (G.teach) { const i = JARS.indexOf(want[0]); coach('tap', jar(i).x + 16, jar(i).y + 20); } }
+          if (want.length) { const gone = wantAll.length - want.length; tag('Put in: ' + wantAll.map((n, i) => i < gone ? '\u2713' : ask < 6 || i === gone && ask > 9 || wantAll.length === 1 ? n : '?').join(',  '), W / 2, 112, { size: 14, color: '#ffe0a0' }); if (G.teach) { const i = JARS.indexOf(want[0]); coach('tap', jar(i).x + 16, jar(i).y + 20); } }
           else if (hush > 0) { alarm('STOP! She is speaking.', 99); }
-          else if (!over) { tag(dir > 0 ? 'STIR, round and round' : 'STIR the OTHER way', W / 2, 116, { size: 14, color: '#ffe0a0' }); if (G.teach) coach('circle', C.x, C.y, 34); }
+          else if (!over) { tag(dir > 0 ? 'STIR, round and round' : 'STIR the OTHER way', W / 2, 112, { size: 14, color: '#ffe0a0' }); if (G.teach) coach('circle', C.x, C.y, 34); }
         }
       } else if (fish()) {
         const f = fish(), im = IMG[f.pic], len = f.tail - f.head; shade(f.x + im.width / 2, f.y + im.height / 2, im.width / 2, im.height / 2 - 2); img(f.pic, f.x, f.y);

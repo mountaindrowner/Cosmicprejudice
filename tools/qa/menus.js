@@ -12,7 +12,7 @@ const { chromium, devices } = require('playwright'); const sleep = ms => new Pro
     p.at = (x, y) => p.waitForFunction(() => inp.grace <= 0).then(() => p.evaluate(([x, y]) => [(x * K + OX) / DPR, (y * K + OY) / DPR], [x, y])).then(q => p.touchscreen.tap(...q));
     p.labels = () => p.evaluate(() => BT.map(q => q[0]));
     p.press = async (l, dy = 0) => { await p.waitForFunction(l => BT.some(q => q[0].startsWith(l)), l, { timeout: 9000 }); const r = await p.evaluate(l => BT.find(q => q[0].startsWith(l))[1], l); await p.at(r.x + r.w / 2, r.y + r.h / 2 + dy); await sleep(150); };
-    p.title = async () => { for (let k = 0; k < 20; k++) { await p.at(108, 300); await sleep(300); if (await p.evaluate(() => AU.musicName === 'title' && !FX.fadeCb)) break; } await p.waitForFunction(() => BT.some(q => q[0].startsWith('BEGIN')), null, { timeout: 9000 }); };
+    p.title = async () => { for (let k = 0; k < 20; k++) { await p.at(108, 300); await sleep(300); if (await p.evaluate(() => (MODE.sub || AU.musicName === 'title') && !FX.fadeCb)) break; } await p.waitForFunction(() => BT.some(q => q[0].startsWith('BEGIN')), null, { timeout: 9000 }); };
     p.store = () => p.evaluate(() => Object.fromEntries(Object.entries(localStorage))); return p;
   };
   const jobs = [
@@ -47,7 +47,7 @@ const { chromium, devices } = require('playwright'); const sleep = ms => new Pro
     },
     async () => { // damaged saves
       for (const [s, m, best] of [['99', 'banana', '{bad'], ['abc c1a_01', '-3', '[]'], ['2', '77', '{"meadow":5,"sash":{"n":9}}'], ['', '', 'null']]) {
-        const p = await phone(`localStorage.setItem('tnso_save','${s}');localStorage.setItem('tnso_max','${m}');localStorage.setItem('tnso_best','${best}')`); await p.open(); await p.title(); const l = await p.labels(); await p.press('GAMES'); await sleep(200); let n = (await p.labels()).length; await p.press('MORE'); await sleep(200); n += (await p.labels()).length; await p.press('BACK');
+        const p = await phone(`localStorage.setItem('tnso_save','${s}');localStorage.setItem('tnso_max','${m}');localStorage.setItem('tnso_best','${best}')`); await p.open(); await p.title(); const l = await p.labels(); await p.press('GAMES'); await sleep(200); let n = (await p.labels()).length; await p.at(188, 358); await sleep(200); n += (await p.labels()).length; await p.press('BACK');
         ok(!p.errs.length && !l.includes('CONTINUE') && n >= 21, `damaged save ${JSON.stringify([s, m, best])}: the title and the list still work ` + p.errs); await p.context().close(); }
     },
     async () => { // storage refused altogether; and the end of the story

@@ -33,8 +33,9 @@ const TOUCH = {
   },
   c3a_16: { say: 'Look into the room', at: [126, 104], r: 40, dur: 1.5, push: 3, fx: [['creakstep', 0, .8], ['sash', .15, .35, .6]] },
   c4b_08r: { // the bell on the tea-table
-    say: 'Ring for tea', at: [135, 240], tip: [7, 7], r: 34, dur: 1.7, stays: true, fx: [0, .16, .32, .48, .64].map((t, i) => ['clink', t, .55, 1.7 + (i % 2) * .12]),
-    draw(t) { const s = IMG.s_teabell; if (!s) return; const a = t < 0 || t > .85 ? 0 : Math.sin(t * 40) * .3, up = t < 0 || t > .95 ? 0 : 6 * Math.sin(Math.PI * clamp(t / .95, 0, 1)); ctx.save(); ctx.translate(135, 248 - up); ctx.rotate(a); img(s, -s.width / 2, -s.height); ctx.restore(); },
+    say: 'Ring for tea', at: [126, 233], tip: [8, 9], r: 34, dur: 2.2, stays: true, fx: [['teabell', 0, .8]],
+    draw(t) { const s = IMG.s_teabell; if (!s) return; const a = t < 0 || t > .9 ? 0 : Math.sin(t * 38) * .3, up = t < 0 || t > 1.05 ? 0 : 6 * Math.sin(Math.PI * clamp(t / 1.05, 0, 1)); // taken up by the handle, shaken, and put back
+      ctx.save(); ctx.translate(126, 241); if (up < 1) rect(-4, -1, 8, 1.5, '#3a2a22', .35); ctx.translate(0, -up); ctx.rotate(a); img(s, -s.width / 2, -s.height); ctx.restore(); },
   },
   c4b_16: { say: 'Go to the window', at: [110, 120], r: 54, dur: 1.6, push: 2.1, fx: [['creakstep', 0, .6], ['creakstep', .6, .5, 1.1]] },
   c5a_06: { // where there is no chair, and nobody

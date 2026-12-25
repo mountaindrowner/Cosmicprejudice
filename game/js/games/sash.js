@@ -144,7 +144,7 @@ GAMES.sash = onWin => {
     img('sash_frame', 0, 0);
     for (const k of [0, 1]) img('sash_handle', HX[k] - 25 + jx, 329 - at(HX[k]));
     ctx.save(); ctx.beginPath(); ctx.rect(37, 34, 144, SILL - 33); ctx.clip();
-    for (const r of roots) if (r.up > 0) { const p = rootAt(r), u = ease(clamp(r.up, 0, 1)), y = p.y - 34 + (1 - u) * 96 + (r.hit > 0 ? 5 : 0), x = p.x - 48 + (r.hit > 0 ? (Math.floor(t * 40) & 1) * 3 - 1 : Math.round(Math.sin(t * 2.2 + r.side * 2))); img('sash_root', x, Math.round(y), { flip: r.side === 0 }); }
+    for (const r of roots) if (r.up > 0) { const p = rootAt(r), u = ease(clamp(r.up, 0, 1)), y = p.y - 34 + (1 - u) * 96 + (r.hit > 0 ? 5 : 0), x = p.x - 48 + (r.hit > 0 ? (Math.floor(t * 40) & 1) * 3 - 1 : Math.round(Math.sin(t * 2.2 + r.side * 2))); img('sash_rootarm', x - 16, Math.round(y), { flip: r.side === 0 }); }
     ctx.restore();
     const breath = phase === 'open' ? -Math.round(2 * Math.sin(clamp(fin / 2, 0, 1) * Math.PI)) : 0;
     img('sash_darcy', D + 52, breath, { sx: fr * 164, sy: 0, sw: 164, sh: 384, w: 164, h: 384 });
