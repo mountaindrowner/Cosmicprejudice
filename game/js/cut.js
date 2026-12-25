@@ -81,7 +81,7 @@ function Cut(id, onDone, at = {}) {
     for (let i = 0; i < panels.length; i++) {
       const p = panels[i]; shown = {}; props = []; pi = i; room = p.bg; if (p.mus) mus = p.mus; amb = p.amb || 'none';
       for (let j = 0; j < p.lines.length; j++) {
-        if (p.lines[j][0] === id) { if (mus) AU.music(mus); AU.ambience(amb); pt = 0; li = j - 1; nextLine(); return true; }
+        if (p.lines[j][0] === id) { if ((i || j) && (SCN[room] || {}).low) S.t = 20; /* the lawn has gone down already */ if (mus) AU.music(mus); AU.ambience(amb); pt = 0; li = j - 1; nextLine(); return true; }
         const [past, who, , , ex = {}] = p.lines[j]; if (TOUCH[past] && TOUCH[past].stays) props.push({ d: TOUCH[past], t: 99 }); if (ex.bg) room = ex.bg; if (ex.mus) mus = ex.mus; if (who !== 'N' && who !== 'VOICE') shown[sideOf(who)] = who;
       }
     }
@@ -153,6 +153,7 @@ function Cut(id, onDone, at = {}) {
     if (!ready) return;
     if (pi < 0) { if (!at.from || !resumeAt(at.from)) startPanel(0); return; }
     if (exiting) return;
+    if ((pi || li) && (SCN[room] || {}).low && S.t < 11.3) S.t += dt * 4; // tapped on before the lawn was down: it makes haste
     if (still) { still.t += dt; if (still.t > still.dur || still.t > 2.5 && tapped()) finish(); return; }
     cam.u = lerp(cam.u, cam.d ? 1 : 0, 1 - Math.exp(-dt * (cam.d ? 3.4 : 2.2))); for (const p of props) if (p.t >= 0) p.t += dt;
     if (touch) { dark = lerp(dark, touch.t >= 0 && touch.d.dark || (line[4] || {}).dark || 0, Math.min(1, dt * 1.6)); updateTouch(dt); return; }

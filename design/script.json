@@ -389,6 +389,11 @@
       "[coolly] She is tolerable, but not handsome enough to tempt me."
      ],
      [
+      "c2b_07b",
+      "N",
+      "She did not observe that Mr. Darcy, who had said it, was the only person in the room still looking at the carpet. He was wondering why it should have let go when she laughed."
+     ],
+     [
       "c2b_08",
       "N",
       "Elizabeth had heard quite enough. She related the adventure afterwards with great spirit, and was so fortunate in her account of Sir William, that nobody thought of asking what had become of Mr. Harrington."
@@ -887,7 +892,7 @@
      [
       "c4c_01",
       "N",
-      "She raised the sash. He drew a long breath, and the lawn sank."
+      "She raised the sash. As soon as the night air was let in, the lawn began to go down again, and in a minute or two it was lying where it ought to lie, with the garden-seat upon it. Only then did Mr. Darcy take his hands from the glass."
      ],
      [
       "c4c_02",
@@ -898,18 +903,33 @@
      [
       "c4c_03",
       "ELIZ",
-      "Was it necessary to let in the air?"
+      "Could not you have opened it yourself?"
      ],
      [
       "c4c_04",
       "DARCY",
-      "It was necessary, that I should be able to take my hands away.",
-      "[after a pause, quietly] It was necessary... that I should be able to take my hands away."
+      "Not without taking my hands away. It would have been in the house before I had found the catch.",
+      "[after a pause, quietly] Not without taking my hands away. It would have been in the house before I had found the catch."
      ],
      [
       "c4c_05",
       "N",
       "She waited for him to explain himself. He seemed equally disposed to wait for her to go."
+     ]
+    ]
+   },
+   {
+    "bg": "moon_window_low",
+    "mus": "none",
+    "amb": "none",
+    "cast": [
+     "DARCY"
+    ],
+    "lines": [
+     [
+      "c4c_05b",
+      "N",
+      "When she was gone he laid one hand against the glass again, and then the other. Nothing pushed back. He stood there listening for some time, to what was, as nearly as he could recollect, the first silence he had heard since he was eight years old."
      ],
      [
       "c4c_06",
@@ -1852,6 +1872,33 @@
       "N",
       "She could get nothing more out of him.",
       "She could get nothing more out of him."
+     ]
+    ]
+   },
+   {
+    "bg": "nf_ball",
+    "mus": "netherfield",
+    "amb": "murmur",
+    "cast": [
+     "BINGLEY",
+     "DARCY"
+    ],
+    "lines": [
+     [
+      "c7b_06b",
+      "N",
+      "Bingley asked him afterwards what Miss Bennet had found to talk of."
+     ],
+     [
+      "c7b_06c",
+      "DARCY",
+      "Nothing. She laughed, and it stopped.",
+      "[absently, quietly] Nothing. She laughed, and it stopped."
+     ],
+     [
+      "c7b_06d",
+      "N",
+      "Bingley supposed him to mean the music."
      ]
     ]
    },

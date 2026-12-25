@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const sleep = ms => new Promise(r =>
     await p.waitForFunction(() => typeof MODE !== 'undefined' && MODE && Object.keys(IMG).length > 200); await sleep(700);
     p.tap = async (x, y) => { await p.waitForFunction(() => inp.grace <= 0); await p.mouse.click(x * k, y * k); await sleep(160); }; p.shot = n => D && p.screenshot({ path: `${D}/${n}.png` });
     p.win = async n => { await p.waitForFunction(() => __G.state === 'intro'); await p.evaluate(n => { const s = __G.cfg.score; s.get = () => ({ v: s.hi ? [-1e9, s.marks[0], 1e9][n - 1] : [1e9, s.marks[0], -1e9][n - 1], text: 'as tested' }); __G.state = 'play'; __G.st = 0; }, n); await sleep(100); await p.evaluate(() => __G.win()); await sleep(3000); };
-    p.over = () => p.evaluate(() => OVER && OVER.dbg ? OVER.dbg() : null); p.title = async () => { await p.tap(108, 192); await p.waitForFunction(() => AU.musicName === 'title' && !FX.fadeCb); await sleep(2300); }; return p; };
+    p.over = () => p.evaluate(() => OVER && OVER.dbg ? OVER.dbg() : null); p.title = async () => { await p.tap(108, 192); await p.waitForFunction(() => MODE.sub && !FX.fadeCb); await sleep(2300); }; return p; };
   const J = o => JSON.stringify(o), all = n => p => p.evaluate(n => { const o = {}; KEEP_GAMES.forEach(k => o[k] = { n, v: 1, text: 'x' }); localStorage.setItem('tnso_best', JSON.stringify(o)); }, n);
   await Promise.all([
     async () => { // a first win brings the thing; a better one brings the rest of it; the same again brings nothing

@@ -185,7 +185,58 @@
       "N",
       "His visits to the parsonage became frequent. His encounters with her in her favourite walk were so much more frequent still that, in compassion for him, she told him expressly which it was. He came again the next morning.",
       "His visits to the parsonage became frequent. His encounters with her in her favourite walk were so much more frequent still that, in compassion for him, she told him expressly which it was. He came again the next morning."
+     ]
+    ]
+   },
+   {
+    "bg": "hs_grove",
+    "mus": "moon",
+    "amb": "none",
+    "cast": [
+     "ELIZ",
+     "DARCY"
+    ],
+    "lines": [
+     [
+      "c11b_09b",
+      "DARCY",
+      "You do not walk any faster, Miss Bennet, when the wood goes quiet.",
+      "[puzzled] You do not walk any faster, Miss Bennet, when the wood goes quiet."
      ],
+     [
+      "c11b_09c",
+      "ELIZ",
+      "Ought I?",
+      "[lightly] Ought I?"
+     ],
+     [
+      "c11b_09d",
+      "DARCY",
+      "Most people do.",
+      "[quietly] Most people do."
+     ],
+     [
+      "c11b_09e",
+      "ELIZ",
+      "Then it must be used to better exercise than I can give it.",
+      "[amused] Then it must be used to better exercise than I can give it."
+     ],
+     [
+      "c11b_09f",
+      "N",
+      "He walked beside her as far as the gate, and was so much occupied in being angry with himself that he forgot to be uneasy.",
+      "He walked beside her as far as the gate, and was so much occupied in being angry with himself that he forgot to be uneasy."
+     ]
+    ]
+   },
+   {
+    "bg": "hs_grove",
+    "mus": "moon",
+    "amb": "birds",
+    "cast": [
+     "ELIZ"
+    ],
+    "lines": [
      [
       "c11b_10",
       "N",

@@ -75,7 +75,7 @@ function drawMoonWindow(t, o, low) {
   const at = o.at === undefined ? t : o.at;
   // sash: 0 shut, 1 as high as it goes. rise: how far up the glass the lawn has come. With the window open it goes down again to where a lawn should be
   const sash = o.sash !== undefined ? o.sash : low ? ease(clamp((t - .5) / 1.7, 0, 1)) : 0;
-  const rise = o.rise !== undefined ? o.rise : low ? lerp(.86, .34, ease(clamp((t - 1.6) / 6.5, 0, 1))) : clamp(.4 + t * .024, 0, .86);
+  const rise = o.rise !== undefined ? o.rise : low ? lerp(.86, .34, ease(clamp((t - 4.6) / 6.6, 0, 1))) : clamp(.4 + t * .024, 0, .86);
   const z = 1.02, w = W * z, h = H * z, dx = Math.sin(t * .1) * 1.5;
   ctx.save(); ctx.translate(-(w - W) / 2 + dx, -(h - H) / 2); ctx.scale(z, z);
   ctx.save(); ctx.beginPath(); ctx.rect(WIN.x, WIN.y, WIN.w, WIN.h); ctx.clip();
