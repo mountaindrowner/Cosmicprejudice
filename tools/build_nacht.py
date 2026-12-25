@@ -7,6 +7,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = os.path.joi
 op = lambda n: Image.open(os.path.join(A, n + ".png") if os.path.exists(os.path.join(A, n + ".png")) else os.path.join(A, n + "_0.png")).convert("RGBA")
 op_n = lambda n: Image.open(os.path.join(O, n + ".png")).convert("RGBA")  # one of its own, made already
 def save(im, n): im.save(os.path.join(O, n + ".png"), optimize=True)
+LIT_WINDOWS = [(112, 150, 117, 168), (166, 181, 175, 200), (98, 151, 104, 168), (127, 181, 135, 200), (192, 152, 199, 167), (98, 182, 104, 200), (127, 149, 135, 168), (112, 182, 117, 200), (166, 147, 175, 166), (146, 148, 155, 167)]  # the glass of the house on the title page, in the order it is lit
 for n in ("title", "title1", "title2", "ext1", "drawing", "drawing1", "breakfast", "assembly", "carpet", "party", "lucas", "rooms1", "rooms2"): save(op(f"n_{n}_0").convert("RGB"), "n_" + n)
 for n in ("under", "face", "face2", "hole"): save(op("n_" + n).convert("RGB"), "n_" + n)
 def crop(im): return im.crop(im.getbbox())
@@ -105,12 +106,34 @@ for n in ("netherfield_drawing", "longbourn_dining", "meryton", "phillips_party"
 for n in json.load(open(os.path.join(R, "assets/nacht_sounds.json"))):
     src, dst = os.path.join(R, "assets/raw/nsfx", n + ".wav"), os.path.join(O, n + ".mp3")
     if os.path.exists(src) and not os.path.exists(dst): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af", "silenceremove=start_periods=1:start_threshold=-50dB,loudnorm=I=-20:TP=-2:LRA=11" + (",volume=9.5dB,alimiter=limit=0.85" if n == "nb_shock" else ""), "-ar", "44100", "-ac", "1", "-b:a", "80k", dst], check=True)
+# X. The one face, in the windows of the lane: a little larger in each. The glass only; the bars and the boughs stay as they are
+lane = Image.open(os.path.join(R, "game/assets/img/lm_lane.png")).convert("RGB"); head = op_n("n_peep")
+def lit(box, face_w, cx, eye_y, glass=None, bright=1.0):
+    x0, y0, x1, y1 = box; k = face_w / 44.0; h = head.resize((max(1, round(128 * k)),) * 2, Image.LANCZOS)
+    out = Image.new("RGBA", (216, 384)); L, Q = lane.load(), out.load()
+    room = Image.new("RGBA", (216, 384)); room.alpha_composite(Image.new("RGBA", (x1 - x0, y1 - y0), (46, 56, 50, 255)), (x0, y0))
+    fx, fy = round(cx - 64 * k), round(eye_y - 63 * k); layer = Image.new("RGBA", (216, 384)); layer.alpha_composite(h, (max(0, fx), max(0, fy)), (max(0, -fx), max(0, -fy))); room.alpha_composite(layer); P = room.load()
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            r, g, b = L[x, y]
+            if glass and not glass(r + g + b, r, b): continue
+            c = P[x, y]; Q[x, y] = (min(255, int(c[0] * .78 * bright)), min(255, int(c[1] * .9 * bright)), min(255, int(c[2] * .84 * bright)), 255)
+    return out
+pane = lambda s, r, b: 40 <= s <= 104 and b > r  # darker than the bars, lighter than the boughs, and not the curtain
+save(lit((170, 49, 180, 108), 9, 175, 74, pane, 1.15), "n_win1"); save(lit((170, 144, 187, 190), 17, 178, 163, pane, 1.15), "n_win2"); save(lit((102, 148, 124, 196), 34, 113, 170, None, 1.1), "n_win3")
+# Afterwards. The windows of the house, lit: the glass of each, to be shown one more at a time
+t2 = op_n("n_title2").convert("RGB"); T = t2.load(); lw = Image.new("RGBA", (216, 384)); Q = lw.load()
+for (x0, y0, x1, y1) in LIT_WINDOWS:
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            if sum(T[x, y]) < 75: f = 1 - .3 * (y - y0) / (y1 - y0); Q[x, y] = (int(232 * f), int(190 * f), int(112 * f), 255)
+save(lw, "n_lit")
 # the page
 p = open(os.path.join(R, "game/index.html")).read()
 p = re.sub(r'<script src="js/(games/(manners|pane|plan|sea|fishing|pails|below|quarter|shoot|shadow|inattentive|room)|data2|chapters2|data3|chapters3)\.js"></script>\n', "", p)  # it has only the first chapters
-p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: the first seven chapters of a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
+p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: the first ten chapters of a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
 tag = lambda n: f'<script src="js/nacht/{n}.js"></script>\n'
 def after(s, mark, add): assert s.count(mark) == 1, mark; return s.replace(mark, mark + "\n" + add.rstrip("\n"))
-p = after(p, '<script src="js/core.js"></script>', tag("before")); p = after(p, '<script src="js/flow.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "front"))))
+p = after(p, '<script src="js/core.js"></script>', tag("before")); p = after(p, '<script src="js/flow.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "front"))))
 open(os.path.join(R, "game/nacht.html"), "w").write(p)
 print(sum(os.path.getsize(os.path.join(O, f)) for f in os.listdir(O)) // 1024, "KB in", len(os.listdir(O)), "files")

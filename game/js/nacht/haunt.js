@@ -114,8 +114,9 @@ const HA = (() => {
   HA.can = m => { const c = HA.where(), ch = Math.max(1, HA.chapter()); return m.where.includes(c) && (HA.trial || ch >= (m.from || 1) && !(m.level === 3 && D.shocks[ch])) && !(m.level === 3 && HA.soft()) && (!m.when || m.when()); };
   HA.choose = () => {
     const all = LOOSE.filter(m => !m.event && !KNOWN.used.includes(m.id) && (!D.last || D.last.kind !== m.kind) && HA.can(m)); if (!all.length) return null;
-    const r = HA.rand(), ch = Math.max(1, HA.chapter()), [a, b] = [[.6, .94], [.45, .88], [.32, .82], [.3, .8], [.3, .8], [.26, .76], [.26, .76]][Math.min(ch, 7) - 1], lv = r < a ? 1 : r < b ? 2 : 3, at = all.filter(m => m.level === lv), some = at.length ? at : all.filter(m => m.level < 3); if (!some.length) return null;
+    const r = HA.rand(), ch = Math.max(1, HA.chapter()), [a, b] = [[.6, .94], [.45, .88], [.32, .82], [.3, .8], [.3, .8], [.26, .76], [.26, .76], [.24, .74], [.24, .72], [.22, .7]][Math.min(ch, 10) - 1], lv = r < a ? 1 : r < b ? 2 : 3, at = all.filter(m => m.level === lv), some = at.length ? at : all.filter(m => m.level < 3); if (!some.length) return null;
     const button = all.filter(m => m.kind === 'button'); if (button.length && ch > 1 && HA.rand() < .3) return HA.pick(button); // there are few places for these, and they are the best of them
+    const own = ch >= 8 ? all.filter(m => (m.from || 1) >= 8 && m.level < 3) : []; if (own.length && HA.rand() < .6) return HA.pick(own); // by now it knows you, and would sooner say so than knock
     const fresh = some.filter(m => !KNOWN.ever.includes(m.id)); return HA.pick(fresh.length ? fresh : some); // on a second telling, what was not met with in the first
   };
   HA.fire = m => { D.last = m; D.log.push({ id: m.id, t: HA.t, where: HA.where(), ch: HA.chapter() }); KNOWN.used.push(m.id); if (!KNOWN.ever.includes(m.id)) KNOWN.ever.push(m.id); if (m.level === 3) D.shocks[Math.max(1, HA.chapter())] = true; KNOWN.save(); m.run(); D.wait = HA.gap(m.level); };
