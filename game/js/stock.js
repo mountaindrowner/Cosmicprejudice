@@ -1,6 +1,6 @@
 // stock.js: what is fetched, and when. The title and Chapter I come first, and the player may begin at once; everything else follows while they play.
 // Whoever gets ahead of it (another chapter, the parlour games) is shown a short wait, never a room without its picture.
-// Only the main page has this file. Without it, main.js fetches everything before the first touch, as Nacht does.
+// Without this file, main.js fetches everything before the first touch.
 'use strict';
 const Stock = (() => {
   // the pictures with a file of their own that the title and Chapter I use (the small ones are in imgpack.js already). tools/qa/first.js checks this list by playing without the rest
