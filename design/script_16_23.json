@@ -129,6 +129,33 @@
       "From the yard below came a sound of violent boiling. The landlady, in the midst of giving directions for the carriage, put a pail over a little puddle by the pump, and went on with the number of horses."
      ]
     ]
+   },
+   {
+    "bg": "i_yard",
+    "cast": [
+     "HOST",
+     "ELIZ"
+    ],
+    "lines": [
+     [
+      "c16a_19",
+      "HOST",
+      "They won't cross it while it's boiling, miss.",
+      "[a busy country landlady, brisk, not at all surprised] They won't cross it while it's boiling, miss."
+     ],
+     [
+      "c16a_20",
+      "ELIZ",
+      "Does it often boil?",
+      "[anxious, but civil, trying to be calm] Does it often boil?"
+     ],
+     [
+      "c16a_21",
+      "HOST",
+      "Not till the gentleman came.",
+      "[dry, matter-of-fact, lowering her voice a little] Not till the gentleman came."
+     ]
+    ]
    }
   ],
   "c16b": [
@@ -195,6 +222,18 @@
       "N",
       "She could get no credit with either for the assertion that Lydia was immediately below her.",
       "She could get no credit with either for the assertion that Lydia was immediately below her."
+     ],
+     [
+      "c17a_02B",
+      "ELIZ",
+      "There is nothing under this floor but the parlour, mamma.",
+      "[patient, tired, reasoning with her mother] There is nothing under this floor but the parlour, mamma."
+     ],
+     [
+      "c17a_02C",
+      "MRSB",
+      "Then she is under the parlour.",
+      "[triumphant, fretful, from her bed] Then she is under the parlour."
      ],
      [
       "c17a_03",
@@ -2474,6 +2513,11 @@
    "KITTY",
    "Oh! Very well.",
    "[meekly, going away] Oh! Very well."
+  ],
+  "g_bl_lower2": [
+   "MRSB",
+   "Lower, Lizzy!",
+   "[calling down through the house, impatient] Lower, Lizzy!"
   ]
  },
  "voices": {

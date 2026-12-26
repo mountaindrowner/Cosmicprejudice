@@ -13,14 +13,6 @@ def edge(im, c=(34, 22, 14, 255)):  # a dark line round it, as the other things 
 def on(size, im, low=True):  # in the middle of a picture of the old size, standing on its lower edge
     o = Image.new('RGBA', size, (0, 0, 0, 0)); o.paste(im, ((size[0] - im.width) // 2, size[1] - im.height if low else (size[1] - im.height) // 2), im); return o
 src = lambda n: Image.open(A + n + '.png').convert('RGBA')
-# XVI: the pail, and the horse-trough; and the trough turned over, which is the same trough with boards where the water was
-on((25, 25), edge(small(src('b_pail_0'), h=23))).save(G + 'pa_pail.png')
-tr = small(src('b_trough_0'), w=62, sharp=1.2); a = np.asarray(tr).astype(float); r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
-water = (al > 0) & (b > r + 6); ys, xs = np.nonzero(water); up = a.copy()
-for y, x in zip(ys, xs):  # each piece of water takes the board straight below it on the front of the trough, a little lighter for being uppermost
-    col = np.nonzero((al[:, x] > 0) & ~water[:, x] & (np.arange(a.shape[0]) > ys[xs == x].max() + 2))[0]
-    if len(col): up[y, x, :3] = np.clip(a[col[min(len(col) - 1, (y - ys.min()) % max(1, len(col) - 3))], x, :3] * 1.12 + 6, 0, 255)
-on((64, 34), edge(tr)).save(G + 'pa_trough.png'); on((64, 34), edge(Image.fromarray(up.astype(np.uint8)))).save(G + 'pa_trough_up.png')
 # XVIII: her bonnet
 bon = src('b_bonnet_1'); on((42, 28), edge(small(bon, h=26)), False).save(G + 'qu_i_bonnet.png'); on((24, 16), edge(small(bon, h=14, sharp=1.5)), False).save(G + 'qu_bonnet.png')
 # XIX: the partridge. They were painted flying to the left, and the game has them flying to the right
@@ -39,7 +31,7 @@ Image.fromarray((lt[45:195, 62:278] * 255).astype(np.uint8)).save(G + 'tt_flash.
 row = [A + 'face_MISSH.png'] + [A + f'v_MISSH_{v}.png' for v in ('rest', 'open', 'round', 'teeth', 'smile')]; st = Image.new('RGBA', (128 * 6, 128))
 for i, f in enumerate(row): st.paste(Image.open(f).convert('RGBA').resize((128, 128), Image.NEAREST), (128 * i, 0))
 st.save(P + 'MISSH.png', optimize=True)
-print({n: Image.open(G + n + '.png').size for n in ('pa_pail', 'pa_trough', 'pa_trough_up', 'qu_bonnet', 'qu_i_bonnet', 'sh_bird0', 'sh_bird1', 'sh_sit', 'pem_lady', 'pem_boy', 'i_listen', 'i_stairs', 'tt_flash')})
+print({n: Image.open(G + n + '.png').size for n in ('qu_bonnet', 'qu_i_bonnet', 'sh_bird0', 'sh_bird1', 'sh_sit', 'pem_lady', 'pem_boy', 'i_listen', 'i_stairs', 'tt_flash')})
 # Lydia after the yellow house: the same face, and one lock of her hair gone white. Nobody speaks of it
 d = np.asarray(Image.open(P + 'LYDIA.png').convert('RGBA')).astype(int).copy()
 for f in range(d.shape[1] // 128):

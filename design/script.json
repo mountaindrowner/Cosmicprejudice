@@ -293,6 +293,35 @@
     ]
    },
    {
+    "bg": "assembly",
+    "mus": "none",
+    "amb": "murmur",
+    "cast": [
+     "BINGLEY",
+     "SIRW"
+    ],
+    "lines": [
+     [
+      "c2a_06B",
+      "BINGLEY",
+      "I must say, Sir William, you have a good deal under the floor. We have nothing of the kind in the north.",
+      "[cheerful, frank, interested] I must say, Sir William, you have a good deal under the floor. We have nothing of the kind in the north."
+     ],
+     [
+      "c2a_06C",
+      "SIRW",
+      "Nothing, sir! And how do you manage?",
+      "[astonished, full of courteous pity] Nothing, sir! And how do you manage?"
+     ],
+     [
+      "c2a_06D",
+      "N",
+      "It was so in that part of the kingdom, and in no other. Nobody could recollect its having been otherwise, and it had never been thought civil to ask.",
+      "[dry, composed narration] It was so in that part of the kingdom, and in no other. Nobody could recollect its having been otherwise, and it had never been thought civil to ask."
+     ]
+    ]
+   },
+   {
     "bg": "assembly_carpet",
     "mus": "dread",
     "amb": "murmur",
@@ -2210,6 +2239,38 @@
         }
        ]
       }
+     ],
+     [
+      "c8a_22B",
+      "ELIZ",
+      "What are you writing, at this hour?",
+      "[softly, late at night, curious] What are you writing, at this hour?"
+     ],
+     [
+      "c8a_22C",
+      "CHAR",
+      "The plum cake. I have always made it, and after to-morrow there will be nobody at Lucas Lodge who knows how. It is for Maria.",
+      "[quiet, practical, a little sad] The plum cake. I have always made it, and after to-morrow there will be nobody at Lucas Lodge who knows how. It is for Maria.",
+      {
+       "fx": [
+        {
+         "s": "rustle",
+         "v": 0.4
+        }
+       ]
+      }
+     ],
+     [
+      "c8a_22D",
+      "ELIZ",
+      "You might send it to her from Kent.",
+      "[gently teasing, low voice] You might send it to her from Kent."
+     ],
+     [
+      "c8a_22E",
+      "CHAR",
+      "I might. But I had rather not be found asleep to-night.",
+      "[calm, but not joking] I might. But I had rather not be found asleep to-night."
      ]
     ]
    }
@@ -3641,6 +3702,31 @@
    "DARCY",
    "Then we had better not sit down.",
    "[low, calm, decided] Then we had better not sit down."
+  ],
+  "g_st_o1": [
+   "CHAR",
+   "If I stop writing, Eliza, I shall fall asleep.",
+   "[tired, quiet, steady] If I stop writing, Eliza, I shall fall asleep."
+  ],
+  "g_st_o2": [
+   "ELIZ",
+   "Then pray do not stop.",
+   "[whispering, earnest] Then pray do not stop."
+  ],
+  "g_lm_o1": [
+   "CHAR",
+   "They are from below, and have come for Anne. They do not like to be looked at.",
+   "[low, composed, explaining a household matter] They are from below, and have come for Anne. They do not like to be looked at."
+  ],
+  "g_lm_o2": [
+   "ELIZ",
+   "I do not wonder at it. He has no face.",
+   "[low, startled, dry] I do not wonder at it. He has no face."
+  ],
+  "g_lm_o3": [
+   "CHAR",
+   "They never have, in this part of the kingdom. One leaves off remarking it.",
+   "[low, perfectly matter-of-fact] They never have, in this part of the kingdom. One leaves off remarking it."
   ]
  },
  "extra_voices": {

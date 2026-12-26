@@ -22,11 +22,11 @@ Object.assign(NAMES, { ANNE: 'Miss de Bourgh', REYN: 'Mrs. Reynolds', GEORG: 'Ge
 Object.assign(LOC, {
   rosings_room: 'The drawing-room at Rosings', rosings_table: 'The dining-room at Rosings', hs_grove: 'The grove, near the parsonage', hunsford_b: 'The parsonage, Hunsford', hunsford_e: 'The little back room, Hunsford',
   pemberley: 'Pemberley, Derbyshire', pem_hall: 'Pemberley: the great stairs', pem_door: 'Pemberley: the breakfast-room', i_gallery: 'Pemberley: the gallery', pem_water: 'By the water at Pemberley', pem_music: 'The music-room at Pemberley',
-  i_sea: 'Brighton, by Lydia\u2019s account', i_rise: 'Brighton, by Lydia\u2019s account', i_coach: 'Brighton, by Lydia\u2019s account', i_yellow2: '', i_yellow: 'Brighton, by Lydia\u2019s account', i_fishes: 'Brighton, by Lydia\u2019s account',
+  i_sea: 'Brighton, by Lydia\u2019s account', i_rise: 'Brighton, by Lydia\u2019s account', i_yard: 'The yard of the inn', i_coach: 'Brighton, by Lydia\u2019s account', i_yellow2: '', i_yellow: 'Brighton, by Lydia\u2019s account', i_fishes: 'Brighton, by Lydia\u2019s account',
 });
 Object.assign(SCN, {
   rosings_room: { motes: true, push: true }, rosings_table: { candle: true, push: true }, hs_grove: { mist: true }, hunsford_b: { motes: true }, pemberley: { mist: true }, pem_hall: { motes: true },
-  pem_door: { candle: true }, pem_breakfast: { candle: true }, i_gallery: { candle: true }, pem_music: { candle: true }, i_music: { candle: true }, i_music_r: { candle: true }, i_sea: {}, i_rise: {}, i_coach: { push: true }, i_yellow: {}, i_yellow2: { push: true }, i_fishes: {},
+  pem_door: { candle: true }, pem_breakfast: { candle: true }, i_gallery: { candle: true }, pem_music: { candle: true }, i_music: { candle: true }, i_music_r: { candle: true }, i_sea: {}, i_rise: {}, i_yard: {}, i_coach: { push: true }, i_yellow: {}, i_yellow2: { push: true }, i_fishes: {},
   i_slip: {}, i_dletter: { mist: true }, i_plan: { mist: true }, i_back: { mist: true }, pem_water: {}, i_fly: {}, i_lake: {},
 });
 { // what moves in them: the rooms these were made from move so, and two of them are the other way about
@@ -54,7 +54,7 @@ Object.assign(SCN, {
 let SHORE = -1, LAKE = -1; // seconds since he took off his hat; since she curtseyed
 {
   const scene = drawScene;
-  drawScene = (name, t, o = {}) => { if (name === 'pem_water') byTheWater(o.at === undefined ? t : o.at); else if (name === 'i_rise') rise(o.lt === undefined ? 0 : o.lt, o.at === undefined ? t : o.at, scene, t, o); else { scene(name, t, o); if (name === 'i_fly') fly(o.lt === undefined ? 0 : o.lt); } };
+  drawScene = (name, t, o = {}) => { if (name === 'pem_water') byTheWater(o.at === undefined ? t : o.at); else if (name === 'i_yard') Yard.story(o.at === undefined ? t : o.at, o.lt === undefined ? 9 : o.lt); else if (name === 'i_rise') rise(o.lt === undefined ? 0 : o.lt, o.at === undefined ? t : o.at, scene, t, o); else { scene(name, t, o); if (name === 'i_fly') fly(o.lt === undefined ? 0 : o.lt); } };
   // An ordinary morning; and then it gets up. The water at the shore draws off, the whole of the rest goes up on end with the ship upon the top of it, and there are the houses
   const word = (id, w) => { const v = DATA.vo[id], q = v && v.w.find(x => x[0].toLowerCase().startsWith(w)); return q ? q[1] : 0; };
   function rise(lt, at, scene, t, o) {

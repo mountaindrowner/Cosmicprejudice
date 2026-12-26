@@ -150,9 +150,10 @@ const BOTS = {
     if (d.k === 'wait') { if (slipUp(.004)) await p.tap(108, 220); return sleep(50); } if (d.k === 'bite') { await sleep(SLOW ? 750 : 260); return p.tap(100, 220); } if (d.k === 'land') { if (d.t > 1.5) await p.tap(108, 220); return sleep(150); } if (d.k !== 'play') return sleep(60);
     if (SLOW) await sleep(110); const up = d.i === 4 ? !d.let_ : d.net + d.size / 2 + d.nv * .28 < d.pos; if (up !== !!p.held) { p.held = up; if (up) await p.down(108, 280); else await p.up(); } return sleep(20);
   },
-  async pails(p, d) {
-    const on = d.wet.some(q => Math.hypot((d.hx - q[0]) / 24, (d.hy - q[1]) / 15) < 1), before = d.wet.some(q => Math.abs(d.hx - q[0]) < 24 && q[1] > d.hy && q[1] - d.hy < 22), go = d.k === 'out' && (on || (SLOW ? d.mood === 'walk' && !d.wet.some(q => q[2]) : !(before && (d.mood !== 'walk' || d.wet.some(q => q[2]))))); if (SLOW && !!p.held !== go) await sleep(250 + Math.random() * 300);
-    if (go) { if (!p.held) await p.down(d.hx, Math.min(382, d.hy + 60)); else await p.move(d.hx, Math.min(382, d.hy + 60)); p.held = true; } else if (p.held) { p.held = false; await p.up(); } return sleep(30);
+  async pails(p, d) { // rides on out of the water, and goes into it only when he has just begun to walk
+    if (d.wild) { if (p.held) { p.held = false; await p.up(); } if (d.k === 'wild' && !(d.jt > 0) && d.next < (SLOW ? 40 + Math.random() * 30 : 54) && !slipUp(.05)) await p.tap(108, 280); return sleep(15); }
+    const go = d.k === 'ride' && (d.wet >= 0 || d.edge > 14 || d.mood === 'walk' && d.mt < (SLOW ? 1.4 : .9)); if (SLOW && !!p.held !== go) await sleep(200 + Math.random() * 250);
+    if (go !== !!p.held) { p.held = go; if (go) await p.down(150, 300); else await p.up(); } return sleep(25);
   },
 };
 (async () => {

@@ -150,6 +150,162 @@
     "shading": true
    },
    "desc": "flat side view, like the background of a side-scrolling game, at the exact place where the beach ends and an impossible sea begins. LEFT two thirds of the picture: the beach at Brighton on a bright summer morning, blue sky with white clouds, far behind a row of small elegant white seafront houses and a white chalk cliff, two small striped bathing machines on shingle. RIGHT third of the picture: the sea stands straight up on end as a huge perfectly VERTICAL WALL of clear green sea water, rising from the sand to near the top of the picture, seen from its edge, with bright white spray and foam running all the way up its left edge, a few fishes inside, solid green water to the right border. The whole bottom quarter of the picture is flat empty pale dry sand, straight across from left to right."
+  },
+  {
+   "id": "hy_yard",
+   "w": 600,
+   "h": 384,
+   "seed": 171,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "flat side view, like the background of a side-scrolling game: the cobbled back yard of an old English coaching inn on a grey wet afternoon, seen straight on. Two storeys of old warm brick and timber across the whole width. The UPPER storey is one long gallery room with an unbroken row of tall lit casement windows from left to right, warm golden lamplight inside, plain empty interior wall behind the glass, nobody in it. The LOWER storey, from left to right: a wide open stable door with straw and a lantern on the far LEFT, a stack of barrels, a black iron water pump with a stone trough, a kitchen door, coils of rope and harness on pegs, and on the far RIGHT a large open archway to the road with one elegant dark green travelling carriage waiting in it, its lamps lit, no horses. The whole bottom third of the picture is flat, empty, level wet cobblestones, straight across from left edge to right edge, nothing standing on it. No people, no horses, no puddles."
+  },
+  {
+   "id": "bw_house",
+   "w": 256,
+   "h": 640,
+   "seed": 181,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "a tall cut-away cross-section of an English country house at night, like a doll's house with its front taken off, seen perfectly flat and straight-on from the side, no perspective from above. THREE rooms stacked one directly on top of another, each the full width of the picture and each the same height, divided by thick floors in which the cut ends of wooden joists, plaster and dust can be seen. TOP room: a lady's bedchamber with faded rose wallpaper, a curtained four-poster bed against the LEFT wall, one candle on a bedside table, a window with moonlight on the right. MIDDLE room: a dark empty parlour with green wallpaper, a cold fireplace on the left, a sofa under a dust sheet, a tall clock, a few framed portraits. BOTTOM room: a whitewashed stone-flagged back passage with one very large, plain, closed two-door wooden LINEN PRESS cupboard standing against the wall on the right, a lantern on a hook, a broom. The front of every floor is clear and empty, straight and level from left edge to right edge, for somebody to walk along. Below the bottom floor only dark earth and roots. Nobody in any of the rooms."
+  },
+  {
+   "id": "bw_press",
+   "w": 216,
+   "h": 384,
+   "seed": 181,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, straight-on, very close: a big old wooden linen press cupboard with both its doors standing open at the left and right edges of the picture, by candlelight. Inside are FOUR deep shelves, evenly spaced, each one completely filled from side to side with neat clean stacks of folded white linen sheets, crisp smooth folded edges facing the viewer, tied here and there with a narrow blue ribbon and a sprig of lavender. The spaces between the stacks are black. Nobody. Beautiful clean smooth cloth, orderly, quiet."
+  },
+  {
+   "id": "pm_stairs",
+   "w": 216,
+   "h": 384,
+   "seed": 182,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. The entrance hall of a very great and handsome English country house, bright spring daylight: a wide pale stone staircase with a crimson carpet and a graceful wrought-iron balustrade rising and dividing in two before a tall arched window, white marble columns, a painted ceiling, a chandelier, busts in niches, a black and white marble floor. In the middle distance, on the floor at the foot of the stairs, an elderly respectable HOUSEKEEPER in a plain black dress, white apron and white lace cap, a bunch of keys at her waist, stands with her hands folded, waiting, facing the viewer, small and in right proportion to the hall. Stately, light, elegant, not gloomy."
+  },
+  {
+   "id": "pm_room",
+   "w": 216,
+   "h": 384,
+   "seed": 182,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level, looking straight through one wide OPEN white panelled doorway from a dim blue passage into a sunny yellow breakfast-room beyond. In the room a graceful lady of thirty in an old-fashioned rose silk gown of the 1780s with powdered hair sits behind a round table with a white cloth, POURING TEA from a silver teapot into a cup, perfectly at home; beside her chair stands a small boy of eight in a brown coat. Both are looking up at the viewer, mildly surprised, as at a visitor who has opened the wrong door. A plate of bread and butter on the table, morning sun through a window, a portrait on the wall. The two figures are lit by a slightly different, greener, paler light than the room, as if through water. The open door leaf is seen folded back at the right."
+  },
+  {
+   "id": "pm_bread",
+   "w": 216,
+   "h": 384,
+   "seed": 182,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, close-up at the height of a table, sunny breakfast-room. A small boy of eight with brown hair in a brown coat, seen from the chest up on the right side of the picture behind the table, stretches out his arm and takes one slice of BREAD AND BUTTER between his finger and thumb from a blue and white china plate stacked with neat triangles of bread and butter in the middle of the picture. White tablecloth, a silver teapot and a teacup at the left with the lace cuff of a lady's hand resting beside it. His face is solemn, with dark eyes. A drop of water runs from his sleeve on to the cloth. Whole, natural arm and hand, one continuous light."
+  },
+  {
+   "id": "pm_gallery",
+   "w": 216,
+   "h": 384,
+   "seed": 182,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, a long panelled picture gallery in a great house, soft daylight from the side. Hanging in the middle at eye level is ONE large full-length OIL PAINTING in a heavy carved gold frame, clearly a painting: visible brush strokes, brown varnish, fine cracks, darker and softer than the room, shine of light across the canvas. It shows a tall handsome young gentleman with dark hair in a dark blue coat and white cravat, one hand on a stick, standing in a park with a lake behind him, looking down out of the picture at the viewer with a slight warm private smile. Part of other gold frames at both sides, a polished floor, a red rope on brass posts in front of it. Nobody in the gallery."
+  },
+  {
+   "id": "pn_eliz",
+   "w": 216,
+   "h": 384,
+   "seed": 183,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. An opulent over-furnished crimson and gold drawing-room in the evening, many candles. At a grand square pianoforte on the RIGHT, seen from the side, sits a lively young woman with dark brown curls pinned up, in a simple cream muslin gown, playing, her fingers on the keys, her head turned to look back over her shoulder at someone with a teasing smile. Beside the pianoforte at the LEFT stands a tall gentleman with dark hair in a dark blue coat and white cravat, very upright, watching her. In the far background an elderly lady in a high feathered turban sits enthroned in a gilt armchair. Correct anatomy, whole hands, proportional people."
+  },
+  {
+   "id": "pn_georg",
+   "w": 216,
+   "h": 384,
+   "seed": 183,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. A light airy music-room in pale blue and white in soft afternoon daylight, long windows looking on a green park. At a slender golden-brown grand pianoforte on the LEFT, seen from the front quarter, sit two young ladies side by side on one long seat: a shy tall girl of sixteen with fair light-brown hair and a white gown plays, looking down at the keys; close beside her a lively young woman with dark brown curls in a pale yellow gown reaches up to TURN THE PAGE of the open music book on the stand. A harp and a bowl of roses. Tender, friendly, correct anatomy, whole hands, proportional people."
+  },
+  {
+   "id": "sm_rosings",
+   "w": 216,
+   "h": 384,
+   "seed": 184,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level, in a crimson drawing-room by candlelight at night. A tall handsome gentleman of twenty-eight with dark hair, dark blue coat with brass buttons and a high white cravat stands behind the corner of an open pianoforte with one hand resting on the lid, seen from the knees up, whole figure within the picture, and SMILES at the viewer: a real, surprised, charming smile that is just a little too wide and has just a few too many small even teeth in it. The candles near him lean towards him. Everything else perfectly proper."
+  },
+  {
+   "id": "br_two",
+   "w": 216,
+   "h": 384,
+   "seed": 184,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view from the bank of a stream on a late golden autumn afternoon. A little old wooden footbridge with a plain handrail crosses a quiet brown stream in the middle distance, seen from the side. In the very middle of the bridge stand a lady with dark brown curls in a white gown and a dark green spencer and straw bonnet, and a tall gentleman with dark hair in a dark blue coat, top hat in his hand, close together, turned to one another, in right proportion to the bridge. Willows, yellow leaves on the water, long grass and rushes in the foreground, hills beyond. Their reflections lie in the stream under the bridge: only HER reflection is clear, and where his should be the water is dark and deep and much too large. Romantic, calm."
+  },
+  {
+   "id": "sd_garden",
+   "w": 216,
+   "h": 384,
+   "seed": 186,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "top-down high view looking steeply down on a formal garden lawn beside a country house on a bright sunny afternoon, like the ground of a top-down game: smooth mown green grass with faint alternating mowing stripes running from the top of the picture to the bottom, fallen leaves, daisies, two or three small clumps of flowers, at the left and right edges a neat low clipped box hedge with a flower border of roses running straight from top to bottom. The whole middle is empty open lawn. No house, no people, no shadows of buildings, no path across. Continuous from top edge to bottom edge."
   }
  ],
  "edits": [
@@ -164,6 +320,36 @@
    "src": "assets/raw/art/sv_yellow.png",
    "seed": 144,
    "desc": "Keep everything exactly the same: the yellow house, street, puddle, wall of water. Change only the front door: the black front door now stands wide OPEN inwards, showing a warm bright golden light from the hall inside, and in the doorway stands the plain dark silhouette of one very tall thin person stooping under the lintel. All the windows of the yellow house are lit with warm yellow light."
+  },
+  {
+   "id": "bw_deep",
+   "src": "assets/raw/art/bw_press.png",
+   "seed": 185,
+   "desc": "Keep exactly the same wooden cupboard, doors, shelves, candlelight and viewpoint. The front stacks of linen have been taken out: now each shelf goes back very, very deep like a long dark corridor, and far inside each shelf stand more and more neat stacks of folded white linen, smaller and dimmer and bluer, row behind row, receding into blackness without end."
+  },
+  {
+   "id": "pm_shut",
+   "src": "assets/raw/art/pm_room.png",
+   "seed": 185,
+   "desc": "Exactly the same dim blue passage, the same white door-frame and the same viewpoint, but the white panelled DOOR is now completely SHUT, filling the doorway, with a brass handle. Nothing of the room beyond can be seen except a thin line of warm light under the door."
+  },
+  {
+   "id": "pm_empty",
+   "src": "assets/raw/art/pm_gallery.png",
+   "seed": 185,
+   "desc": "Exactly the same gallery, the same gold frame, rope and floor. Only the painting inside the frame changes: the gentleman is gone. In the oil painting is now a sunny breakfast-room with a small boy of eight in a brown coat standing alone in the middle of it, facing out of the picture, holding out a slice of bread and butter towards the viewer."
+  },
+  {
+   "id": "qu_yellow",
+   "src": "qu_room",
+   "seed": 185,
+   "desc": "Exactly the same room, the same viewpoint, and every piece of furniture, the door, the window, the fireplace, the table and the chairs in exactly the same places. Redecorate it as the front parlour of a smart, bright, too cheerful lodging-house by the sea: clean lemon YELLOW striped wallpaper, white woodwork, a new patterned carpet, a clean white tablecloth on the table and nothing on it, bright polished furniture, white muslin curtains. A faint tide mark of damp runs along the wallpaper at the height of the chairs, and a little sand lies in the corners."
+  },
+  {
+   "id": "sm_laugh",
+   "src": "assets/raw/art/sm_rosings.png",
+   "seed": 187,
+   "desc": "The same gentleman in the same clothes standing in the same place and pose, but now it is a bright afternoon in a light airy PALE BLUE and white music-room with long sunny windows on a green park. He is LAUGHING freely and happily, eyes creased, an ordinary warm human laugh, looking to the left. No candles burning. The pianoforte is slender and golden-brown."
   }
  ]
 }

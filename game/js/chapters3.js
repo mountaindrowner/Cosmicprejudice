@@ -72,7 +72,8 @@ Object.assign(SCN, {
   // XVI
   run('c16a', 1, 4, { pic: 'i_gletter' }); stage('c16a_01', { fx: [at('page', 'letters', .6)] }); stage('c16a_02', { fx: [at('page', 'second', .5, 1.1)] }); stage('c16a_05', { fx: [at('creakstep', 'passage', .5)] });
   stage('c16a_07', { fx: [at('chairscrape', 'chair', .4)] }); stage('c16a_09', { fx: [at('clink', 'bottle', .6, .8)] }); stage('c16a_14', { fx: [at('creakstep', 'walked', .5), at('creakstep', 'window', .5, .9)] });
-  stage('c16a_11', { pic: 'i_yellow', dark: .08 }); stage('c16a_12', { pic: 'i_yellow2', dark: .2, fx: [at('deep', 'go', .4)] }); stage('c16a_17', { dark: .12 }); stage('c16a_18', { fx: [at('boil', 'boiling', .55), at('clink', 'pail', .6, .6)] }); stage('c16b_02', { fx: [at('doorshut', 'gone', .5)] });
+  stage('c16a_11', { pic: 'i_yellow', dark: .08 }); stage('c16a_12', { pic: 'i_yellow2', dark: .2, fx: [at('deep', 'go', .4)] }); stage('c16a_17', { dark: .12 }); stage('c16a_18', { pic: 'i_yard', bare: true, fx: [at('boil', 'boiling', .55), at('clink', 'pail', .6, .6)] });
+  stage('c16a_19', { pic: 'i_yard', bare: true, fx: [{ ...at('stamp', 'cross', .6, 1.2) }, at('boil', 'boiling', .4, 1.1)] }); stage('c16a_20', { pic: 'i_yard' }); stage('c16a_21', { pic: 'i_yard', linger: .7, fx: [at('creakstep', 'gentleman', .5, .8)] }); stage('c16b_02', { fx: [at('doorshut', 'gone', .5)] });
   // XVII
   stage('c17a_05', { fx: [at('clink', 'key', .5, 1.6)] }); stage('c17b_01', { fx: [at('rustle', 'linen', .5), at('laugh', 'laughing', .3, 1.2)], dark: .15 }); stage('c17b_03', { fx: [at('whisper', 'gentleman', .3, .6)] }); stage('c17b_04', { fx: [at('laugh', 'voice', .22, 1.1)] }); stage('c17b_10', { fx: [at('laugh', 'warn', .13, .9)] });
   stage('c17b_05', { fx: [at('page', 'books', .5)] }); stage('c17b_09', { pic: 'i_book', fx: [at('page', 'book', .6)] }); stage('c17b_10', { pic: 'i_book' }); run('c17b', 14, 16, { pic: 'i_book' }); stage('c17b_14', { fx: [at('page', 'spread', .6)] });

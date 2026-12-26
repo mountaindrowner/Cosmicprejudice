@@ -24,6 +24,11 @@ ELIZ[anxious]|Can he have any motive for taking her there? She has no money. She
 N|Darcy turned round so quickly that she wished she had not told him her sister's age.
 N|From the yard below came a sound of violent boiling. The landlady, in the midst of giving directions for the carriage, put a pail over a little puddle by the pump, and went on with the number of horses.
 
+@ bg=i_yard cast=HOST,ELIZ
+HOST[a busy country landlady, brisk, not at all surprised]|They won't cross it while it's boiling, miss.
+ELIZ[anxious, but civil, trying to be calm]|Does it often boil?
+HOST[dry, matter-of-fact, lowering her voice a little]|Not till the gentleman came.
+
 == c16b
 @ bg=lambton mus=moon amb=none cast=ELIZ,DARCY
 DARCY[quiet, constrained]|I shall be in your way. I ought to have gone before.
@@ -35,6 +40,8 @@ N|Never had she so honestly felt that she could have loved him, as now, when all
 @ bg=mrsb_room mus=longbourn amb=none cast=MRSB,JANE,KITTY,ELIZ
 N|Mrs. Bennet was in bed, where she received every half hour a fresh assurance from Hill that nobody had called, and from her daughters that nobody was expected.
 N|She could get no credit with either for the assertion that Lydia was immediately below her.
+ELIZ[patient, tired, reasoning with her mother]{c17a_02B}|There is nothing under this floor but the parlour, mamma.
+MRSB[triumphant, fretful, from her bed]{c17a_02C}|Then she is under the parlour.
 JANE[gently, soothing]|She is a great way off at present, mamma. My uncle has sent to every inn along that part of the coast.
 MRSB[fretful, quite certain]|Then I wish your uncle would send to the linen-press. She has been there since four o'clock.
 N|Kitty burst out crying. Elizabeth took the key.

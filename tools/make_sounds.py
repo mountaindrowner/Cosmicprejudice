@@ -72,3 +72,6 @@ def window(name, d, k):
     P += [(.34, noise(.1, 700, 6000, 40) * .9)] + pieces(int(44 * k), .34, .1, .7, .35) + pieces(int(26 * k), .62, .28, .34, .15) + pieces(int(9 * k), 1.15, .3, .2)   # and is on the floor
     o = mix(d, P); save(name, np.tanh(o / np.abs(o).max() * 1.8), .8)
 window('shatter', 2.3, 1)
+# a horse's shoe on wet cobbles: a click with some wood in it, and the stone under it
+ring = lambda fr, d, k: np.sin(2 * np.pi * fr * np.arange(int(SR * d)) / SR) * np.exp(-np.arange(int(SR * d)) / SR * k)
+save('hoof', mix(.3, [(0, noise(.03, 1400, 6000, 160) * .8), (.002, ring(940, .09, 60) * .55), (.002, ring(1510, .06, 90) * .3), (.004, noise(.12, 110, 520, 50) * .8)]), .75)

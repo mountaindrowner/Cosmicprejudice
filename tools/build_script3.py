@@ -8,8 +8,9 @@ for raw in open(os.path.join(R, "design/script_16_23.txt")):
     if s.startswith("== "): cur = cuts[s[3:].strip()] = []; n = 0; name = s[3:].strip(); continue
     if s.startswith("@ "):
         page = dict(kv.split("=") for kv in s[2:].split()); page["cast"] = page.get("cast", "").split(","); page["lines"] = []; cur.append(page); continue
-    m = re.match(r"^([A-Z]+)(?:\[([^\]]*)\])?\|(.*)$", s); assert m, s
-    who, how, text = m.groups(); n += 1; page["lines"].append([f"{name}_{n:02d}", who, text, (f"[{how}] " if how else "") + text])
+    m = re.match(r"^([A-Z]+)(?:\[([^\]]*)\])?(?:\{(\w+)\})?\|(.*)$", s); assert m, s
+    who, how, own, text = m.groups(); n += not own  # a line put in afterwards carries its own name in braces, so that the others keep theirs
+    page["lines"].append([own or f"{name}_{n:02d}", who, text, (f"[{how}] " if how else "") + text])
 extra = os.path.join(R, "design/game_lines_16_23.json"); g = json.load(open(extra)) if os.path.exists(extra) else {"game_lines": {}, "voices": {}}
 json.dump({"cuts": cuts, **g}, open(os.path.join(R, "design/script_16_23.json"), "w"), ensure_ascii=False, indent=1)
 js = {k: [{**{q: v for q, v in p.items() if q != "lines"}, "lines": [[l[0], l[1], l[2], l[2], {}] for l in p["lines"]]} for p in ps] for k, ps in cuts.items()}
