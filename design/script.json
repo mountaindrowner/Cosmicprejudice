@@ -2727,6 +2727,11 @@
    "I am exceedingly sorry, but I am in a hurry!",
    "[politely, briskly, not stopping] I am exceedingly sorry, but I am in a hurry!"
   ],
+  "g_dr_nothing": [
+   "ELIZ",
+   "There is nothing in it.",
+   "[lightly, unconcerned] There is nothing in it."
+  ],
   "g_missbennet": [
    "VOICE",
    "Miss Bennet...",
