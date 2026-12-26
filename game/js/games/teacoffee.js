@@ -20,7 +20,7 @@ GAMES.teacoffee = onWin => {
   }
   const KNOCKS = [8, 20, 32], LEN = 42;
   const UNDER = { x: 36, y: 282, w: 80, h: 34 }; // stops short of the tray, so a careless reach for the teapot is not a look
-  const slots = [{ y: 32 }, { y: 70 }];
+  const slots = [{ y: 32 }, { y: 70 }], SAID = 212; // what is said of it: clear of the next request, and of the knocking and its question
   let asks = [], nextAsk = 1.5, knock = null, ki = 0, served = 0, streak = 0, tilt = 0, dark = 0, last = null, warned = false;
   // where each thing stands on the tray; after the second knock, somebody rearranges it
   let place = [0, 1, 2, 3], px = [0, 1, 2, 3];
@@ -77,7 +77,7 @@ GAMES.teacoffee = onWin => {
         nextAsk = rate;
       }
       for (const a of asks) a.t += dt;
-      for (const a of asks.filter(a => a.t > a.max)) { G.composure -= .12 / G.kind; streak = 0; pop(a.who === 'MRSB' ? 'Mrs. Bennet sighs.' : 'Nobody is served.', W / 2, slots[a.slot].y + 20, '#d08a70'); }
+      for (const a of asks.filter(a => a.t > a.max)) { G.composure -= .12 / G.kind; streak = 0; pop(a.who === 'MRSB' ? 'Mrs. Bennet sighs.' : 'Nobody is served.', W / 2, SAID, '#ffb09a'); }
       asks = asks.filter(a => a.t <= a.max);
       // tray taps
       // one tap, one thing: the nearest, even while they are changing places
@@ -88,7 +88,7 @@ GAMES.teacoffee = onWin => {
           if (a) { asks.splice(asks.indexOf(a), 1); served++; streak++; G.learned();
             AU.sfx(it.k === 'tea' || it.k === 'coffee' ? 'pour' : 'clink', .8, .94 + Math.min(streak, 8) * .03);
             const r = trayRect(i); burst(r.x + r.w / 2, r.y + 12, 7);
-            cheer('', inp.x, inp.y, Math.min(streak - 1, 9)); pop(streak === 5 ? 'How well you manage, Lizzy.' : streak === 9 ? 'Even Mrs. Bennet had nothing to add.' : 'Thank you.', W / 2, slots[a.slot].y + 20, GOLD); }
+            cheer('', inp.x, inp.y, Math.min(streak - 1, 9)); pop(streak === 5 ? 'How well you manage, Lizzy.' : streak === 9 ? 'Even Mrs. Bennet had nothing to add.' : 'Thank you.', W / 2, SAID, GOLD); }
           else { G.composure -= .08 / G.kind; streak = 0; AU.sfx('wrong', .5); pop('Not that, Lizzy!', W / 2, 160, '#d08a70'); }
         }
       });
@@ -118,12 +118,13 @@ GAMES.teacoffee = onWin => {
       });
       if (knock && !knock.answered) {
         const a = clamp(knock.t * 3, 0, 1);
-        alarm(knock.t > 3 ? 'It is still knocking.' : 'Something is knocking.', 108); if (G.teach || knock.t > 2.4) coach('tap', W / 2 + 50, PROMPT.y + 20);
+        alarm(knock.t > 3 ? 'It is still knocking.' : 'Something is knocking.', 108);
         button(PROMPT, 'Will you take tea or coffee?', { pulse: true, size: 13, a, sc: false });
+        if (G.teach || knock.t > 2.4) coach('tap', W / 2 + 74, PROMPT.y + 26); // upon the button, and the only hand there is
       }
       if (G.state === 'play') {
         meter(W - 78, 12, 70, 1 - G.t / LEN, 'Breakfast', { color: GOLD, labelColor: '#e0d2b4', back: true });
-        if (G.teach && asks.length) { const r = trayRect(ITEMS.findIndex(it => it.k === asks[0].item)); coach('tap', r.x + r.w / 2, r.y + 14); }
+        if (G.teach && asks.length && !(knock && !knock.answered)) { const r = trayRect(ITEMS.findIndex(it => it.k === asks[0].item)); coach('tap', r.x + r.w / 2, r.y + 14); }
       }
     }
   };

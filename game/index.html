@@ -6,19 +6,23 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0907">
 <title>Things Not Spoken Of</title>
-<meta name="claude:search" content="A voiced pixel-art gothic adventure after Jane Austen, played in portrait on a phone or desktop. Narrated cutscenes with lip-synced character portraits alternate with short mini-games: answering a knock at breakfast, keeping your seat at the assembly, spotting the odd room in an endless parlour, crossing wet meadows, raising a sash, restoring altered print by candlelight, listening at a window, following a plan of a great house. Fifteen voiced chapters, a quiet Regency horror visual novel.">
+<meta name="claude:search" content="A voiced pixel-art gothic adventure after Jane Austen, played in portrait on a phone or desktop. Narrated cutscenes with lip-synced character portraits alternate with short mini-games: answering a knock at breakfast, keeping your seat at the assembly, spotting the odd room in an endless parlour, crossing wet meadows, raising a sash, restoring altered print by candlelight, listening at a window, following a plan of a great house. Twenty-three voiced chapters, a quiet Regency horror visual novel.">
 <style>
 @font-face{font-family:Fell;src:url(assets/fonts/fell.woff2) format("woff2");font-display:block}
 @font-face{font-family:Fell;font-style:italic;src:url(assets/fonts/fell-italic.woff2) format("woff2");font-display:block}
 @font-face{font-family:FellSC;src:url(assets/fonts/fell-sc.woff2) format("woff2");font-display:block}
 html,body{margin:0;height:100%;background:#0b0907;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
+#first{position:fixed;inset:0;font:italic min(9.26vw,5.2vh)/1 Fell,Georgia,serif;color:#e8dcc0;text-align:center}#first span,#first i{position:absolute;left:0;right:0;top:calc(50% - min(16.4vw,9.2vh))}#first i{font-size:min(5.55vw,3.12vh);top:calc(50% + min(6.6vw,3.7vh));color:#9a8c70}
+#first.day{background:#f4eee2;color:#7d1f3f}#first.day i{color:#8d6670}
 #fontwarm{position:absolute;left:-999px;font-family:Fell}
 #fontwarm i{font-family:Fell;font-style:italic}#fontwarm b{font-family:FellSC;font-weight:normal}
 </style>
 </head>
 <body>
 <div id="fontwarm">a<i>a</i><b>a</b></div>
+<div id="first"><span>Things Not Spoken Of</span><i>A candle is being lit...</i></div>
+<script>try { if (!(+localStorage.getItem('tnso_max') > 17) && !localStorage.getItem('tnso_done')) { const f = document.getElementById('first'); f.className = 'day'; f.lastChild.textContent = 'The curtains are being drawn back...'; } } catch (e) { }</script>
 <canvas id="c"></canvas>
 <script src="js/data.js"></script>
 <script src="js/imgpack.js"></script>
@@ -75,6 +79,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
 <script src="js/drawer.js"></script>
 <script src="js/opinions.js"></script>
 <script src="js/dev.js"></script>
+<script src="js/stock.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

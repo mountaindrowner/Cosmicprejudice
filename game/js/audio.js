@@ -23,14 +23,23 @@ const AU = (() => {
   const packs = {}; // small sounds lie together in one file: DATA.pack says where
   function bytes(url) {
     const p = DATA.pack[url]; if (!p) return fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
-    if (!packs[p[0]]) { packs[p[0]] = fetch(`assets/pack/${p[0]}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); packs[p[0]].catch(() => delete packs[p[0]]); }
-    return packs[p[0]].then(b => b.slice(p[1], p[1] + p[2]));
+    return pack(p[0]).then(b => b.slice(p[1], p[1] + p[2]));
   }
+  // Unpacked, a minute of speech is eleven megabytes and a tune is thirty; the whole story would be more than a phone allows. What was wanted longest ago is let go,
+  // and is unpacked again if it is wanted again. The sounds (assets/sfx) are short, and stay.
+  const got = {}, len = {}, turned = {}; // url -> buffer when ready; -> its seconds, in the order last wanted; -> turned round
+  const kind = url => url.startsWith('assets/vo/') ? 480 : url.startsWith('assets/music/') ? 270 : 0; // seconds kept
+  function touch(url) { if (!kind(url)) return; const d = len[url] || 0; delete len[url]; len[url] = d; }
+  function trim(now) {
+    const k = kind(now), us = Object.keys(len).filter(u => kind(u) === k); let s = us.reduce((a, u) => a + len[u], 0);
+    for (const u of us) { if (s <= k) break; if (u === now || !len[u] || (voice && u === voUrl(voice.id))) continue; s -= len[u]; delete len[u]; delete cache[u]; delete got[u]; delete turned[u]; }
+  }
+  const pack = n => { if (!packs[n]) { packs[n] = fetch(`assets/pack/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); packs[n].catch(() => delete packs[n]); } return packs[n]; };
   function load(url) {
-    if (!cache[url]) cache[url] = bytes(url).then(b => new Promise((res) => AC.decodeAudioData(b, res, () => res(null)))).catch(() => null).then(b => { if (!b) delete cache[url]; return b; }); // a download that failed may be tried again
+    touch(url);
+    if (!cache[url]) cache[url] = bytes(url).then(b => new Promise((res) => AC.decodeAudioData(b, res, () => res(null)))).catch(() => null).then(b => { if (!b) delete cache[url]; else if (len[url] === 0) { len[url] = b.duration; trim(url); } return b; }); // a download that failed may be tried again
     return cache[url];
   }
-  const got = {}; // url -> buffer when ready
   function preload(urls) { return Promise.all(urls.map(u => load(u).then(b => { got[u] = b; return b; }))); }
   const sfxUrl = n => `assets/sfx/${n}.mp3`, musUrl = n => `assets/music/${n}.mp3`, voUrl = n => `assets/vo/${n}.mp3`;
 
@@ -82,24 +91,29 @@ const AU = (() => {
   }
   function release(h) {
     if (!h || !h.held) return; stopVoice(); h.held = false; voice = h; const b = got[voUrl(h.id)];
-    if (h.src && b) play(h, b, Math.max(0, h.at - .15)); else h.t0 = AC.currentTime - h.at;
+    if (b && !h.silent) play(h, b, Math.max(0, h.at - .15)); else { h.silent = true; h.t0 = AC.currentTime - h.at; }
   }
   // voice: returns a handle with time() in seconds since start
   // back: the same words from the end to the beginning, in a voice let down a little
-  const turned = {}; function backwards(u, b) { if (turned[u]) return turned[u]; const c = AC.createBuffer(b.numberOfChannels, b.length, b.sampleRate); for (let i = 0; i < b.numberOfChannels; i++) c.copyToChannel(b.getChannelData(i).slice().reverse(), i); return turned[u] = c; }
+  function backwards(u, b) { if (turned[u]) return turned[u]; const c = AC.createBuffer(b.numberOfChannels, b.length, b.sampleRate); for (let i = 0; i < b.numberOfChannels; i++) c.copyToChannel(b.getChannelData(i).slice().reverse(), i); return turned[u] = c; }
   function say(id, o = {}) {
     stopVoice();
     const u = voUrl(id), b0 = got[u], b = b0 && o.back ? backwards(u, b0) : b0;
     const h = { id, t0: AC.currentTime, dur: (DATA.vo[id] || {}).d || 2, ended: false, src: null };
-    h.rate = o.rate; if (b) { h.dur = b.duration / (o.rate || 1); play(h, b, 0); } else { if (DATA.vo[id]) load(u).then(x => got[u] = x); h.silent = true; h.t0 = AC.currentTime; }
-    h.time = () => h.held ? h.at : AC.currentTime - h.t0;
-    h.done = () => h.held ? false : h.ended || (h.silent && h.time() > h.dur) || (!h.src && !h.silent);
+    h.rate = o.rate; if (b) { h.dur = b.duration / (o.rate || 1); play(h, b, 0); } else if (!DATA.vo[id]) h.silent = true;
+    else { // not unpacked yet: it is said as soon as it is, or passes in silence if that takes too long
+      h.wait = true; const on = x => { if (!h.wait) return; h.wait = false; if (h.held || h.ended) return; if (x) { const y = o.back ? backwards(u, x) : x; h.dur = y.duration / (o.rate || 1); play(h, y, 0); } else { h.silent = true; h.t0 = AC.currentTime; } };
+      load(u).then(x => { if (x) got[u] = x; on(x); }); setTimeout(on, 2500);
+    }
+    if (b) touch(u);
+    h.time = () => h.held ? h.at : h.wait ? 0 : AC.currentTime - h.t0;
+    h.done = () => h.held ? false : h.ended || (h.silent && h.time() > h.dur) || (!h.src && !h.silent && !h.wait);
     voice = h; return h;
   }
   function stopVoice() { if (voice && voice.src) { try { voice.src.onended = null; voice.src.stop(); } catch (e) { } } if (voice) { voice.ended = true; setDuck(false); } voice = null; }
   function setMuted(m) { muted = m; STORE.setItem('tnso_mute', m ? '1' : '0'); master.gain.setValueAtTime(m ? 0 : 1, AC.currentTime); }
   // how far into the tune we are (for keeping step with it), and how loud it is
   const musicAt = n => cur && cur.n === n ? (AC.currentTime - cur.t0) % cur.s.buffer.duration : null, musicVol = (v, T = .2) => { if (cur) { cur.low = v < 1; const t = AC.currentTime; cur.g.gain.cancelScheduledValues(t); cur.g.gain.setTargetAtTime(v, t, T); } };
-  return { AC, musicAt, musicVol, load, preload, unlock, sfx, music, ambience, ambVol, say, stopVoice, hold, release, setMuted, setLevel, level: k => levels[k], get voice() { return voice && !voice.done() ? voice : null; }, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
+  return { AC, musicAt, musicVol, load, preload, pack, get kept() { return { ...len }; }, unlock, sfx, music, ambience, ambVol, say, stopVoice, hold, release, setMuted, setLevel, level: k => levels[k], get voice() { return voice && !voice.done() ? voice : null; }, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
 })();
 window.AU = AU;

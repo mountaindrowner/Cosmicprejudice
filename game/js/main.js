@@ -33,7 +33,7 @@
     fxUpdate(dt); inputEndFrame(dt);
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); const page = document.getElementById('first'); if (page) page.remove(); // the words that stood there while this was on its way
   // a game waits if the player looks away
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (MODE.pause) MODE.pause(); AU.AC.suspend(); } else if (AU.used) AU.unlock(); });
 
@@ -43,15 +43,21 @@
   const cut = (ch, im) => [''].concat(DATA.vis.map(v => '_' + v)).forEach((v, i) => { // a strip: the portrait, then the five mouths
     const c = document.createElement('canvas'), h = c.width = c.height = im.height; c.getContext('2d').drawImage(im, -i * h, 0); IMG['port/' + ch + v] = c;
   });
-  const gameVo = Object.keys(DATA.script.game_lines || {}).filter(k => DATA.vo[k]).map(k => AU.voUrl(k));
+  const gamePacks = [...new Set(Object.keys(DATA.script.game_lines || {}).map(k => (DATA.pack[AU.voUrl(k)] || [])[0]).filter(Boolean))]; // what is said in the games: fetched, and unpacked when it is wanted
   const sfx = DATA.sfx.map(AU.sfxUrl);
-  total = imgs.length + DATA.ports.length + sfx.length + gameVo.length + 1;
-  await Promise.all([
-    ...imgs.map(([k, u]) => (LIVE[k] ? loadPainting(u) : loadImage(u)).then(im => { if (im) IMG[k] = im; prog++; })),
-    ...DATA.ports.map(ch => loadImage(`assets/port/${ch}.png`).then(im => { if (im) cut(ch, im); prog++; })),
-    ...sfx.concat(gameVo).map(u => AU.preload([u]).then(() => prog++)),
-    AU.load(AU.musUrl(tq.s < 14 ? 'longbourn' : 'title')).then(() => prog++),
-  ]);
+  const thrice = async f => { for (let i = 0; i < 3; i++) { const im = await f(); if (im) return im; await new Promise(r => setTimeout(r, 400 + i * 1200)); } return null; }; // a phone may lose a picture on the way
+  const pic = ([k, u]) => thrice(() => LIVE[k] ? loadPainting(u) : loadImage(u)).then(im => { if (im) IMG[k] = im; prog++; });
+  const port = ch => thrice(() => loadImage(`assets/port/${ch}.png`)).then(im => { if (im) cut(ch, im); prog++; });
+  const tune = AU.musUrl(tq.s < 14 ? 'longbourn' : 'title'), q = new URLSearchParams(location.search);
+  if (typeof Stock !== 'undefined') { // the title and Chapter I, and the rest behind the player's back: stock.js
+    const now = imgs.filter(([k]) => Stock.first(k)), ports = DATA.ports.filter(Stock.firstPort); total = now.length + ports.length;
+    await Promise.all([...now.map(pic), ...ports.map(port)]);
+    const rest = Stock.rest(imgs.filter(([k]) => !Stock.first(k)).map(x => () => pic(x)), DATA.ports.filter(c => !Stock.firstPort(c)).map(c => () => port(c)), [() => AU.preload(sfx), () => AU.load(tune)]);
+    if (['step', 'game', 'autostart'].some(k => q.has(k)) && q.get('autostart') !== 'soon') await rest; // (the tests want everything)
+  } else {
+    total = imgs.length + DATA.ports.length + sfx.length + gamePacks.length + 1;
+    await Promise.all([...imgs.map(pic), ...DATA.ports.map(port), ...sfx.map(u => AU.preload([u]).then(() => prog++)), ...gamePacks.map(n => AU.pack(n).catch(() => 0).then(() => prog++)), AU.load(tune).then(() => prog++)]);
+  }
   TitlePic.set(); loaded = true; loadedAt = TIME;
   // a first tap unlocks audio on phones
   loader.update = () => {
@@ -60,7 +66,6 @@
     }
   };
   // debugging: ?step=N jumps into the story
-  const q = new URLSearchParams(location.search);
   if (q.has('step')) { started = true; setMode(stepMode(+q.get('step'))); }
   if (q.has('game')) { started = true; FREE = true; setMode(GAMES[q.get('game')](() => go(() => Title('games')))); }
 })();

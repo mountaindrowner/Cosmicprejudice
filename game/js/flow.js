@@ -2,11 +2,12 @@
 'use strict';
 let MODE = null;
 function setMode(m) { MODE = m; OVER = null; inp.grace = .3; clearPops(); }
-// fade out, switch, fade in
-function go(make) {
+// fade out, switch, fade in. need: the step it goes to, so that no more is waited for than that step wants (stock.js); true: wait for nothing
+function go(make, need) {
   if (FX.fadeCb) return;
+  if (FX.fade >= 1) FX.fade = .99; // it is black already: there must still be something left to darken, or what comes after would never be reached
   FX.fadeTo = 1; FX.fadeSpd = 2.2;
-  FX.fadeCb = () => { AU.stopVoice(); setMode(make()); FX.fadeTo = 0; FX.fadeSpd = 1.6; };
+  FX.fadeCb = () => { AU.stopVoice(); setMode((typeof Stock !== 'undefined' && need !== true && make !== Title && Stock.wait(make, need)) || make()); FX.fadeTo = 0; FX.fadeSpd = 1.6; };
 }
 
 const CHAPTERS = [
@@ -50,7 +51,7 @@ const SAVE = {
 };
 
 function stepMode(i, from) {
-  const s = FLOW[i]; const next = () => go(() => stepMode(i + 1));
+  const s = FLOW[i]; const next = () => go(() => stepMode(i + 1), i + 1);
   if (!s.end) SAVE.put(i, s.cut && from);
   if (s.card !== undefined) { SAVE.max = s.card; return Card(s.card, next); }
   if (s.cut) return Cut(s.cut, next, { step: i, from, onLine: id => SAVE.put(i, id) });
@@ -60,7 +61,7 @@ function stepMode(i, from) {
   STORE.removeItem('tnso_save'); STORE.setItem('tnso_done', '1'); // the picture behind the title is as it was meant to be
   return End();
 }
-function startAt(i) { go(() => stepMode(i)); }
+function startAt(i) { go(() => stepMode(i), i); }
 const chapterOf = i => { while (FLOW[i].card === undefined) i--; return FLOW[i].card; };
 // going anywhere else gives up the saved place: ask first
 function startAsk(i) {

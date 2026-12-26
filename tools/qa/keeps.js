@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const sleep = ms => new Promise(r =>
   const open = async (store = {}, q = '') => {
     const p = await (await b.newContext({ viewport: { width: 360, height: 640 } })).newPage(); p.on('pageerror', e => ok(false, e.message)); p.on('console', m => m.type() === 'error' && ok(false, m.text()));
     await p.addInitScript(s => { if (!sessionStorage.x) { sessionStorage.x = 1; for (const k in s) localStorage.setItem(k, s[k]); } }, store); await p.goto('http://localhost:8765/' + q);
-    await p.waitForFunction(() => typeof MODE !== 'undefined' && MODE && Object.keys(IMG).length > 200); await sleep(700);
+    await p.waitForFunction(() => typeof MODE !== 'undefined' && MODE && Object.keys(IMG).length > 200 && (typeof Stock === 'undefined' || Stock.all)); if (/game=/.test(q)) await p.waitForFunction(() => window.__G, null, { timeout: 30000 }); await sleep(700);
     p.tap = async (x, y) => { await p.waitForFunction(() => inp.grace <= 0); await p.mouse.click(x * k, y * k); await sleep(160); }; p.shot = n => D && p.screenshot({ path: `${D}/${n}.png` });
     p.win = async n => { await p.waitForFunction(() => __G.state === 'intro'); await p.evaluate(n => { const s = __G.cfg.score; s.get = () => ({ v: s.hi ? [-1e9, s.marks[0], 1e9][n - 1] : [1e9, s.marks[0], -1e9][n - 1], text: 'as tested' }); __G.state = 'play'; __G.st = 0; }, n); await sleep(100); await p.evaluate(() => __G.win()); await sleep(3000); };
     p.over = () => p.evaluate(() => OVER && OVER.dbg ? OVER.dbg() : null); p.title = async () => { await p.tap(108, 192); await p.waitForFunction(() => MODE.sub && !FX.fadeCb); await sleep(2300); }; return p; };
