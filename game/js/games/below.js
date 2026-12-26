@@ -12,8 +12,8 @@ GAMES.below = onWin => {
   const aim = () => { if (st < 2) tgt = pick(SPOT[st]); else { const c = rint(0, 1); want = piles.find(p => p.r === rows[round] && p.c === c); tgt = centre(want); } };
   const cfg = {
     id: 'below', title: 'Immediately Below', music: 'none', amb: 'clock', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Mamma says that Lydia is immediately below. Elizabeth has taken a glass, to oblige her.', rows: [
-      [(x, y, q) => { img('char_room', x - 25 - 150, y - 22 - 190); const a = Math.sin(q * 1.6) * 14; glass(x + a, y - 14, 1.1); glove(x + a + 2, y + 6); }, 'HOLD the glass to the wall, and MOVE it about.'],
+    how: { goal: 'Lydia has run away. Yet Mamma can hear her, laughing, underneath the floor. Nobody believes it. Elizabeth puts a glass to the wall, to listen, and hears her too.', rows: [
+      [(x, y, q) => { img('char_room', x - 25 - 150, y - 22 - 190); const a = Math.sin(q * 1.6) * 14; glass(x + a, y - 14, 1.1); glove(x + a + 2, y + 6); }, 'HOLD the glass, and MOVE it about to listen.'],
       [(x, y, q) => { img('char_room', x - 25 - 150, y - 22 - 190); const p = (q % 2.4) / 2.4; for (let i = 0; i < 3; i++) { const r = ((q * 1.2 + i / 3) % 1); ctx.save(); ctx.globalAlpha = (1 - r) * (.3 + p * .7); ctx.strokeStyle = p > .7 ? '#ffd27a' : '#efe4cc'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x - 4, y - 8, 4 + r * (6 + p * 10), 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } glass(x - 4, y - 8, 1.1); txt(p > .7 ? 'Ha!' : 'ha', x + 9, y - 8, { size: 8 + p * 6, italic: true, color: p > .7 ? '#ffd27a' : INK }); }, 'The nearer she is, the LOUDER she laughs.'],
       [(x, y, q) => { img('char_room', x - 25 - 150, y - 22 - 190); glass(x - 2, y - 10, 1.1); const p = (q % 1.6) / 1.6; glove(x, y + 8 + (p > .5 ? 7 : 0), 1, 0); if (p > .5) { ctx.save(); ctx.globalAlpha = 1 - (p - .5) * 2; ctx.strokeStyle = '#ffe6a8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x - 2, y - 10, 5 + (p - .5) * 26, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } }, 'LET GO where it is LOUDEST.'],
     ] },
