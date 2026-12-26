@@ -137,3 +137,5 @@ Nothing is bought without saying the number first and being told yes.
 - **Any game:** a pause holds whoever is speaking, and RESUME goes on from the same word.
 - **Every iPhone:** Safari has no `ctx.filter`. `core.js` does the same by hand there. To try it elsewhere, delete `CanvasRenderingContext2D.prototype.filter` before the page loads.
 - **Story:** Mr. Darcy and Lady Catherine do not smile for the sake of a vowel. The ball, the card-party and Lucas Lodge are seen when they are remembered.
+
+**Mr. Gardiner with the rod (bought afterwards, on the user's word; 14 PixelLab generations).** He was a standing figure with a rod drawn over him. He is now drawn holding it: five poses edited from his own picture, and the movement between them, 38 pictures in `game/assets/img/fi_rod.png` (`tools/make_gard.py`). The line begins at the end of the drawn rod in every one. While the net is on the fish he has his heel in the bank; while it is not, he is dragged after it. Mr. Darcy stands on the left, where the rod goes over his head.
