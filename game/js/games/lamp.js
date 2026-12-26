@@ -1,4 +1,5 @@
 // Chapter X: A Lamp for Miss de Bourgh. Across the lane she sits up by herself. Gentlemen come for her in the dark: in at the gate and up the stairs, past the two windows under hers.
+// She is seven-and-twenty and unmarried, and wears no ribbon (Chapter X), so she may be called for (Chapter I). Elizabeth has Charlotte's lamp.
 // Anybody who finds himself in a good light recollects an engagement.
 DATA.scenes.push('cnd_on', 'cnd_off');
 'use strict';
@@ -12,8 +13,10 @@ GAMES.lamp = onWin => {
   const PLAN = { 7: 'hat', 11: 'pair', 15: 'hat', 19: 'pair', 24: 'hat', 27: 'pair' };
   const SORRY = ['\u201cI beg your pardon.\u201d', '\u201cSome other evening.\u201d', '\u201cI mistook the house.\u201d', '\u201cI was only passing.\u201d', '\u201cMy compliments to her mother.\u201d', '\u201cPray do not get up.\u201d'], COL = [21, 41, 58];
   let them = [], next = 1.2, lx = 108, ly = 270, on = 0, hers = 3, sent = 0, run = 0, runT = 0, col = null, ci = 0, talked = 0, flick = 0, dk = null, gone = 0, came = 0, firstAt = 61.6, spokeAt = -9, lastWord = -9;
-  let note = null, lastSaid = '', motes = [], inroom = null, told = 0;
+  let note = null, lastSaid = '', motes = [], inroom = null, told = 0, faced = 0; const C = Chat();
   const stride = (c, v, dt) => { c.w += v * dt / (tallAt(c.y) * .52); }; // so many steps to the yard, and the feet do not slide
+  // there is no face on any of them. The sheets are made by tools/make_faceless.py; 'nobody' never had one
+  const BLANK = ['gent1b', 'gent2b', 'gent3b', 'harrington', 'gent1', 'gent3', 'partner'], man = (id, x, y, o) => Guests.draw(id, x, y, BLANK.includes(id) ? { ...o, sheet: 'lm_men_', row: BLANK.indexOf(id) } : o);
   const VOICED = ['\u201cI beg your pardon.\u201d', '\u201cI mistook the house.\u201d'], bare = s => s.replace(/[\u201c\u201d]/g, '');
   const tallAt = y => lerp(44, 66, clamp((y - 286) / 60, 0, 1));
   function come(G) {
@@ -22,9 +25,9 @@ GAMES.lamp = onWin => {
   }
   const cfg = {
     id: 'lamp', title: 'A Lamp for Miss de Bourgh', music: 'moon', amb: 'wind', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Miss de Bourgh has callers. Nobody let them in. Shine the lamp on them, and they go home.', rows: [
+    how: { goal: 'Miss de Bourgh is twenty-seven and not married, so gentlemen from below may come and take her. Elizabeth sits up with Charlotte\u2019s lamp. They hate to be seen: shine it on them, and they go home.', rows: [
       [(x, y, t) => { const a = Math.sin(t * 1.8) * 15; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x + a, y - 12, 1, x + a, y - 12, 17); g.addColorStop(0, 'rgba(255,200,110,.7)'); g.addColorStop(1, 'rgba(255,170,80,0)'); ctx.fillStyle = g; ctx.fillRect(x - 40, y - 40, 80, 80); ctx.restore(); img('lm_lamp', x - 7, y - 6, { w: 14, h: 38 }); glove(x + a, y - 12, 1, .5); }, 'HOLD and DRAG to shine the lamp.'],
-      [(x, y, t) => { const k = (t % 2) / 1.6; Guests.draw(IDS[0], x, y + 20, { tall: 34, dir: 'S', shadow: false, filter: `saturate(.4) brightness(${.6 + Math.min(1, k) * .7})` }); ctx.save(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#ffd070'; ctx.beginPath(); ctx.arc(x + 15, y - 11, 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, k)); ctx.stroke(); ctx.restore(); }, 'Keep it ON one, at the GATE or on the STAIRS, till the ring fills.'],
+      [(x, y, t) => { const k = (t % 2) / 1.6; man(IDS[0], x, y + 20, { tall: 34, dir: 'S', shadow: false, filter: `saturate(.4) brightness(${.6 + Math.min(1, k) * .7})` }); ctx.save(); ctx.lineWidth = 2.4; ctx.strokeStyle = '#ffd070'; ctx.beginPath(); ctx.arc(x + 15, y - 11, 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, k)); ctx.stroke(); ctx.restore(); }, 'Keep it ON one, at the GATE or on the STAIRS, till the ring fills.'],
       [(x, y) => headIcon('COLLINS', x - 19, y - 19, 38), 'If MR. COLLINS comes upstairs, LET GO, or he will talk.'],
     ] },
     hint: 'Whoever is highest on the STAIRS first. Keep the light ON him until the ring fills.',
@@ -32,8 +35,9 @@ GAMES.lamp = onWin => {
     score: { hi: true, marks: [2, 3], how: 'let nobody get up to her.', get: () => ({ v: hers, text: `${sent} callers sent home, ${3 - hers === 0 ? 'none' : 3 - hers} let up to her` }) },
     near: G => `It would have been morning in ${Math.max(1, Math.ceil(LEN - G.t))} second${Math.ceil(LEN - G.t) > 1 ? 's' : ''}.`,
     init(G) { G.dbg = () => ({ them: them.map(c => ({ ...c, seen: seen(c), mid: mid(c) })), col, hers, lx, ly, on }); },
+    start(G) { if (G.kind > 1) return; next = 4.6; C.say('CHAR', 'They are from below, and have come for Anne. They do not like to be looked at.'); },
     update(G, dt) {
-      const hush = talked > 0, held = inp.down && inp.grace <= 0 && !hush; on = lerp(on, held ? 1 : 0, Math.min(1, dt * 12)); if (held) { // the light goes where the finger is, and leans to whoever is standing nearest it
+      C.update(dt); const hush = talked > 0, held = inp.down && inp.grace <= 0 && !hush; on = lerp(on, held ? 1 : 0, Math.min(1, dt * 12)); if (held) { // the light goes where the finger is, and leans to whoever is standing nearest it
         let ax = inp.x, ay = inp.y - 6; const q = them.filter(seen).map(c => [Math.hypot(mid(c)[0] - ax, mid(c)[1] - ay), c]).sort((a, b) => a[0] - b[0])[0]; if (q && q[0] < 44) { ax = lerp(ax, mid(q[1])[0], .75); ay = lerp(ay, mid(q[1])[1], .75); }
         lx = lerp(lx, clamp(ax, 14, W - 14), Math.min(1, dt * 16)); ly = lerp(ly, clamp(ay, 70, 340), Math.min(1, dt * 16)); }
       talked = Math.max(0, talked - dt); flick = Math.max(0, flick - dt); runT -= dt; if (runT < 0) run = 0; if (inroom && (inroom.t += dt) > 2.4) inroom = null; for (const m of motes) { m.t += dt; m.x += m.vx * dt + Math.sin(m.t * 3 + m.p) * 5 * dt; m.y += m.vy * dt; } motes = motes.filter(m => m.t < m.life);
@@ -45,7 +49,7 @@ GAMES.lamp = onWin => {
       if (!col && ci < COL.length && G.t > COL[ci] && G.t < LEN) { ci++; col = { t: 0, k: 'stairs' }; AU.sfx('stairs', .8); }
       if (col) { col.t += dt; if (col.k === 'stairs' && col.t > 1.7) { col.k = 'in'; col.t = 0; AU.sfx('creakstep', .6); } else if (col.k === 'in') { if (held && col.t > .15) { talked = Math.max(4.6, (sayLine('I was observing to Mrs. Collins only this morning, that a lamp, properly considered\u2026') || { dur: 0 }).dur); col = null; oops('Mr. Collins has a remark to make.', W / 2, 150); } else if (col.t > 1.7) { col = null; cheer('He has gone to bed.', W / 2, 150, 2); } } }
       for (const c of them) {
-        c.t += dt; const m = mid(c), inLight = seen(c) && on > .6 && Math.hypot(m[0] - lx, (m[1] - ly) * .85) < 27; c.now = inLight; c.face = lerp(c.face || 0, inLight ? 1 : 0, Math.min(1, dt * 10)); if (inLight && !c.was) { c.start = .3; if (c.lit < .1) AU.sfx('rustle', .3, 1.5); } c.was = inLight; c.start = Math.max(0, (c.start || 0) - dt);
+        c.t += dt; const m = mid(c), inLight = seen(c) && on > .6 && Math.hypot(m[0] - lx, (m[1] - ly) * .85) < 27; c.now = inLight; c.face = lerp(c.face || 0, inLight ? 1 : 0, Math.min(1, dt * 10)); if (inLight && !c.was) { c.start = .3; if (c.lit < .1) AU.sfx('rustle', .3, 1.5); if (!faced && G.kind <= 1 && G.t > 2) { faced = 1; C.say('ELIZ', 'I do not wonder at it. He has no face.'); C.say('CHAR', 'They never have, in this part of the kingdom. One leaves off remarking it.'); } } c.was = inLight; c.start = Math.max(0, (c.start || 0) - dt);
         if (c.k === 'lane' || c.k === 'rise') {
           if (inLight) { c.lit += dt; if (Math.random() < dt * 9) burst(m[0] + rnd(-8, 8), m[1] + rnd(-18, 18), 1, '#ffe6a8');
             if (c.lit >= c.need) { c.k = 'bow'; c.t = 0; sent++; run++; runT = 4; G.learned(); cheer(run % 5 ? '' : `${run} running!`, clamp(c.x, 50, W - 50), top(c) - 22, run - 1); const s = c.kind === 'first' ? '\u201cAnother time, then.\u201d' : pick(SORRY.filter(q => q !== lastSaid)); lastSaid = s; if (VOICED.includes(s) && G.t - spokeAt > 7 && !(AU.voice && !AU.voice.done())) { spokeAt = G.t; sayLine(bare(s)); } if (c.kind === 'first' || G.t - lastWord > 1.1) { lastWord = G.t; pop(s, clamp(c.x, 60, W - 60), top(c) - 8, INK); } } }
@@ -75,7 +79,7 @@ GAMES.lamp = onWin => {
         const dir = c.k === 'bow' || (c.k === 'lane' || c.k === 'rise') && (c.face || 0) > .5 || c.inside ? 'S' : c.k === 'rise' ? P.d > 0 ? 'E' : 'W' : c.k === 'home' ? (c.side || 1) < 0 ? 'W' : 'E' : Guests.quarter(c.tx - c.x, c.ty - c.y);
         ctx.save(); if (inside) { ctx.beginPath(); ctx.rect(P.x, P.y, P.w, P.h); ctx.clip(); } // he is behind the glass
         ctx.translate(c.x, c.y); if (bow) { ctx.transform(1, 0, bow * .1, 1 - bow * .2, 0, 0); } ctx.translate(0, -hop - (c.now ? 0 : step)); ctx.translate(-c.x, -c.y);
-        Guests.draw(c.id, c.x, c.y, { tall, dir, walk: (c.k === 'lane' || c.k === 'rise') && !c.now || c.k === 'home' && !c.inside ? c.w : undefined, a, shadow: !inside, halo: lit ? undefined : 'rgba(150,190,255,.85)', filter: `saturate(${.2 + lit * .3}) brightness(${1.15 + lit * .05}) contrast(1.1) sepia(.15) hue-rotate(${lit ? 0 : 110}deg)` }); ctx.restore();
+        man(c.id, c.x, c.y, { tall, dir, walk: (c.k === 'lane' || c.k === 'rise') && !c.now || c.k === 'home' && !c.inside ? c.w : undefined, a, shadow: !inside, halo: lit ? undefined : 'rgba(150,190,255,.85)', filter: `saturate(${.2 + lit * .3}) brightness(${1.15 + lit * .05}) contrast(1.1) sepia(.15) hue-rotate(${lit ? 0 : 110}deg)` }); ctx.restore();
       }
       img(glazing(), 0, 0); // the bars of the two windows, in front of whoever is on the stairs
       for (const c of them) if (c.lit > .03 && seen(c)) { const k = c.lit / c.need, yy = top(c) - 9; ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(c.x, yy, 7, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#ffd070'; ctx.beginPath(); ctx.arc(c.x, yy, 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke(); ctx.restore(); }
@@ -98,6 +102,7 @@ GAMES.lamp = onWin => {
       if (IMG.lm_lamp) { const im = IMG.lm_lamp, h = 62, w = im.width * h / im.height; ctx.save(); if (on < .9) ctx.filter = `brightness(${.5 + .5 * on})`; img('lm_lamp', LAMP.x - w / 2, H - h + 3, { w, h }); ctx.restore(); }
       if (col || talked > 0) { const k = talked > 0 ? 1 : col.k === 'in' ? 1 : clamp(col.t / 1.7, 0, 1); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(W, 0, W - 90, 0); g.addColorStop(0, `rgba(255,170,80,${.34 * k})`); g.addColorStop(1, 'rgba(255,170,80,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
       if (G.state !== 'play') return;
+      if (C.now) C.draw(8, 340, W - 16);
       if (G.t < 9 && !col) { tag('Miss de Bourgh', WIN.x, 42, { size: 12, color: '#ffe0a8' }); const c = them[0]; if (c && !sent && (c.now || c.k === 'lane')) tag(c.now ? 'Hold it there...' : 'Somebody is at her gate.', W / 2, 210, { size: 12.5, color: '#ffe8c0' }); }
       if (talked > 0) bubble('COLLINS', 'I was observing to Mrs. Collins only this morning, that a lamp, properly considered\u2026', 6, 24, { w: 166, size: 10.5 });
       else if (col) alarm(inp.down ? 'Mr. Collins! LET GO!' : 'Good. Keep it dark.', 28, inp.down ? {} : { fill: '#3a2a16', color: '#ffe0a0' });
@@ -117,7 +122,7 @@ GAMES.lamp = onWin => {
   function anne(t, dawn) {
     ctx.save(); ctx.beginPath(); ctx.moveTo(102, 57); ctx.lineTo(123, 54); ctx.lineTo(123, 107); ctx.lineTo(102, 108); ctx.clip();
     Guests.draw('lady3', 112 + Math.sin(t * .4) * 1.2, 148 + Math.sin(t * .9) * .5, { tall: 80, dir: on > .5 || dawn > .2 ? 'S' : 'SW', shadow: false, filter: 'brightness(.2) saturate(.5)' });
-    if (inroom) { const q = inroom.t, a = clamp(Math.min(q * 2, (2.4 - q) * 2), 0, 1); Guests.draw(inroom.id, 101 + ease(clamp(q / 1.2, 0, 1)) * 5, 146, { tall: 86, dir: q < 1.3 ? 'E' : 'S', shadow: false, a, filter: 'brightness(.12) saturate(.3)' }); } // somebody is standing by her
+    if (inroom) { const q = inroom.t, a = clamp(Math.min(q * 2, (2.4 - q) * 2), 0, 1); man(inroom.id, 101 + ease(clamp(q / 1.2, 0, 1)) * 5, 146, { tall: 86, dir: q < 1.3 ? 'E' : 'S', shadow: false, a, filter: 'brightness(.12) saturate(.3)' }); } // somebody is standing by her
     ctx.globalAlpha = .55; for (const x of [108.5, 115.5]) rect(x, 54, 1.2, 54, '#2a2a34'); for (const y of [68, 81, 95]) rect(102, y, 21, 1.2, '#2a2a34'); ctx.restore();
   }
   return MiniGame(cfg, onWin);

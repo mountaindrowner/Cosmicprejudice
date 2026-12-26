@@ -42,6 +42,7 @@ function Cut(id, onDone, at = {}) {
   const panels = DATA.script.cuts[id];
   let pi = -1, li = -1, pt = 0, lt = 0, line = null, voice = null, bg = null, prevBg = null, bgFade = 1, ready = false;
   let got = 0, pages = [], doneT = 0, locT = 0, locText = '', exiting = false;
+  let solo = null; // a sound which has the room to itself, and goes with its line
   let sounds = [], pic = null, dark = 0, bare = false; // on this line: sounds waiting for their words; a close-up in place of the room; how far the daylight has failed; nobody's portrait
   let glimpse = null; // a short eldritch picture, shown on one word of a line: { img, word, dur, y, t }
   let shown = {}; // side -> who
@@ -62,14 +63,14 @@ function Cut(id, onDone, at = {}) {
   }
   function nextLine() {
     const p = panels[pi]; if (line && STILL[line[0]] && !still) { holdStill(); return; }
-    li++; touch = null;
+    li++; touch = null; if (solo) { try { solo.stop(); } catch (e) { } solo = null; } // what was played for one line is not played over the next
     if (li >= p.lines.length) { if (pi + 1 < panels.length) startPanel(pi + 1); else finish(); return; }
     if (CHOOSE && CHOICES[p.lines[li][0]] && said !== p.lines[li][0] && !quick) { const q = p.lines[li]; AU.stopVoice(); if (at.onLine) at.onLine(q[0]); const l = li ? Says.line(p.lines[li - 1]) : null; ask3 = choicePanel(q[0], l && l[1] !== 'N' ? [NAMES[l[1]] || l[1], l[2]] : null, q[2]); asked3 = q[0]; if (l && l[1] !== 'N') shown[sideOf(l[1])] = l[1]; shown[sideOf(q[1])] = q[1]; setBg(room); glimpse = null; sounds = []; li--; inp.grace = Math.max(inp.grace, .3); return; }
     const L0 = p.lines[li]; line = CHOOSE && !quick ? Says.line(L0) : L0; window.CUT_LINE = ownId = L0[0]; if (at.onLine) at.onLine(L0[0]); lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
     const ex = line[4] || {};
     pic = ex.pic || null; bare = !!ex.bare; if (ex.bg) room = ex.bg; setBg(pic || room);
     if (ex.mus) AU.music(ex.mus);
-    sounds = Array.isArray(ex.fx) ? ex.fx.map(f => ({ ...f, t: f.at ? wordAt(line[0], f.at) : 0 })) : [];
+    sounds = Array.isArray(ex.fx) ? ex.fx.map(f => ({ ...f, t: (f.at ? wordAt(line[0], f.at) : 0) + (f.wait || 0) })) : [];
     if (ex.fx && !Array.isArray(ex.fx)) { if (ex.fx === 'knock3') { AU.sfx('knock3', 1); setTimeout(() => shake(1, .3), 900); } else { AU.sfx(ex.fx, 1); if (ex.fx === 'crack') shake(2.5, .4); } }
     voice = AU.say(line[0]);
     const d = TOUCH[line[0]]; if (d && d.stays) props.push({ d, t: -1 }); if (cam.d && !(cam.d.hold || []).includes(line[0])) cam.d = null;
@@ -166,7 +167,7 @@ function Cut(id, onDone, at = {}) {
       if (glimpse.t < 0 && (voice ? voice.time() : lt) >= glimpse.at) { glimpse.t = 0; AU.sfx('sting', .55); shake(1.2, .25); }
       else if (glimpse.t >= 0) glimpse.t += dt;
     }
-    for (const f of sounds) if (!f.done && (voice ? voice.time() : lt) >= f.t) { f.done = true; AU.sfx(f.s, f.v || .8, f.r); }
+    for (const f of sounds) if (!f.done && (voice ? voice.time() : lt) >= f.t) { f.done = true; const s = AU.sfx(f.s, f.v || .8, f.r); if (f.own) solo = s; }
     dark = lerp(dark, (line[4] || {}).dark || 0, Math.min(1, dt * 1.6));
     const words = line[2].split(' ');
     const fully = revealedWords(words) >= words.length;
@@ -177,7 +178,7 @@ function Cut(id, onDone, at = {}) {
       // a touch finishes the page, or turns it; at the end, the next line
       const n = revealedWords(words), pg = pageAt(n); if (n < pg.to) got = pg.to; else if (!fully) got = pageAt(n + 1).to;
       else if (ask) askTouch(); else { AU.stopVoice(); nextLine(); }
-    } else if (AUTO && fully && vdone && doneT > .9) nextLine();
+    } else if (AUTO && fully && vdone && doneT > .9 + ((line[4] || {}).linger || 0)) nextLine();
   };
 
   // what is touched, and what stays in the room, drawn on the picture

@@ -40,3 +40,35 @@ def tick(fr, v): return bell(fr, .25, v) * np.exp(-np.arange(int(SR * .25)) / SR
 save('counter', mix(.5, [(0, tick(2900, .8)), (.045, tick(3700, .7)), (.1, tick(3300, .5)), (.16, tick(4100, .3))]), .5)
 save('plop', mix(.5, [(0, np.sin(2 * np.pi * np.cumsum(np.linspace(260, 900, int(SR * .09))) / SR) * np.hanning(int(SR * .09))), (.05, noise(.3, 500, 2500, 22) * .5)]), .7)
 save('stamp', mix(.4, [(0, noise(.3, 60, 300, 24)), (0, noise(.08, 800, 3500, 70) * .8)]), .85)
+# Elizabeth at the instrument at Rosings, 'and played several bars very ill': an old square piano, begun in good order and got wrong
+def key(fr, v=.7, d=1.6, off=0):
+    """a string struck by a leather hammer. v: how hard; off: how far out of tune, in hundredths of a semitone"""
+    fr *= 2 ** (off / 1200); t = np.arange(int(SR * d)) / SR; o = np.zeros(len(t))
+    for n in range(1, 19):
+        q = fr * n * (1 + .00035 * n * n) ** .5
+        if q > 9000: break
+        a = abs(np.sin(np.pi * n * .13)) / n ** (1.35 - .55 * v); k = 1.1 + .42 * n + fr / 330
+        for c in (-1.6, 1.1): o += a * np.sin(2 * np.pi * q * 2 ** (c / 1200) * t + n) * (.75 * np.exp(-t * k * 1.9) + .25 * np.exp(-t * k * .5))
+    h = noise(.05, 300, 2600, 90) * .5 * v; o[:len(h)] += h; e = np.minimum(1, t / .003) * np.clip((d - t) / .09, 0, 1); return o * e * v
+def bars(name, d, notes):  # (when, what, how hard, how long)
+    o = mix(d, [(at + rng.uniform(0, .012), key(f(n), v, l, rng.uniform(-9, 9))) for at, ns, v, l in notes for n in ns.split()]); o = np.tanh(o / np.abs(o).max() * 2.1); save(name, o, .97)
+q = .27
+bars('piano_ill', 4.6, [(0, 'G4', .7, .5), (0, 'G2 D3', .6, 1), (q, 'B4', .7, .5), (2 * q, 'D5', .75, .6), (2 * q, 'B3', .5, .5), (3 * q, 'G5', .75, .5), (3 * q, 'D3', .5, .5),      # so far, very well
+    (4 * q, 'Fs5 F5', .95, .6), (4 * q, 'C3 Cs3', .85, .8), (5 * q, 'E5', .7, .4), (5 * q, 'As3', .7, .5), (6 * q, 'Ds5 D5', .95, .5), (6 * q, 'Gs2 A2 E3', .85, .8), (6.6 * q, 'D5', .6, .25), (7.2 * q, 'D5', .65, .25),   # she looks for it, and it is not there
+    (8 * q, 'Cs5 C5', .9, .5), (8 * q, 'Fs3 G3', .9, .6), (9 * q, 'Gs4 A4 As4', .95, .5), (10.2 * q, 'G4 Gs4 Cs5 D5', 1, 2), (10.2 * q, 'Cs2 D2 Gs2 A2 Ds3', 1, 2.1)])
+bars('piano_ill2', 3.1, [(0, 'G4', .7, .5), (0, 'G2 D3', .6, .9), (q, 'B4', .7, .5), (2 * q, 'D5', .75, .5), (3 * q, 'Gs5 G5', .95, .6), (3 * q, 'Cs3 D3 Gs3', .9, .8), (4.4 * q, 'Gs5 A5', .9, .5), (4.4 * q, 'C3 Fs3', .8, .7), (5.6 * q, 'Fs4 G4 C5 Cs5', 1, 1.5), (5.6 * q, 'Ds2 E2 As2 B2', 1, 1.5)])
+# a window falling in: the blow, the sheet giving way, the pieces coming down on a floor, and the last few finding their places
+rng = np.random.default_rng(23)
+def shard(v, big=0):
+    """one piece of glass: a few notes that have nothing to do with one another, very high and very soon over"""
+    d = rng.uniform(.05, .16) + big * .22; t = np.arange(int(SR * d)) / SR; lo = rng.uniform(1700, 3400) if big else rng.uniform(3000, 7500); o = np.zeros(len(t))
+    for r in (1, rng.uniform(1.35, 1.7), rng.uniform(2.1, 2.7), rng.uniform(3, 3.9)):
+        if lo * r < 15000: o += rng.uniform(.3, 1) * np.sin(2 * np.pi * lo * r * t + rng.uniform(0, 6)) * np.exp(-t * rng.uniform(24, 60) / (1 + big * 1.6))
+    h = noise(.012, 3500, 14000, 300); o[:len(h)] += h * .9; return o * v * np.clip((d - t) / .01, 0, 1)
+def pieces(n, at, spread, v, big=0): return [(at + abs(rng.normal(0, spread)), shard(v * rng.uniform(.25, 1), big and rng.random() < big)) for _ in range(n)]
+def window(name, d, k):
+    P = [(0, noise(.05, 1200, 9000, 70) * 2.6), (0, noise(.16, 180, 900, 40) * 1.3), (.008, noise(.42, 3000, 13000, 11) * 1.5)]                      # it goes
+    P += pieces(int(46 * k), .01, .07, .8, .3) + pieces(int(60 * k), .16, .16, .55, .25)                                                              # all of it
+    P += [(.34, noise(.1, 700, 6000, 40) * .9)] + pieces(int(44 * k), .34, .1, .7, .35) + pieces(int(26 * k), .62, .28, .34, .15) + pieces(int(9 * k), 1.15, .3, .2)   # and is on the floor
+    o = mix(d, P); save(name, np.tanh(o / np.abs(o).max() * 1.8), .8)
+window('shatter', 2.3, 1)

@@ -134,6 +134,18 @@ const BOTS = {
     if (d.k === 'run') { const soon = d.cr.some(c => c[2] > 1.3 && c[2] < 1.75 && Math.abs(c[1]) < .8 && !p.held), run = !d.stop && !soon; if (run !== !!p.held) { if (SLOW) await sleep(200 + Math.random() * 250); p.held = run; if (run) await p.down(150, 320); else await p.up(); } return sleep(30); }
     if (p.held) { p.held = false; await p.up(); } return sleep(80);
   },
+  async plan(p, d) { // draws the paper about until the pieces meet
+    if (d.k === 'found') { await think(); await sleep(300); await p.tap(112, 200); return sleep(400); } if (d.k !== 'look') return sleep(80); await think(); d = await p.dbg(); if (d.k !== 'look') return;
+    const sl = slipUp(.3) ? 18 : 0, x = clamp((d.at[0] - d.d[0]) / .8 + sl, -80, 80), y = clamp((d.at[1] - d.d[1]) / .8 - sl, -90, 90), N = SLOW ? 24 : 12; await p.down(108, 180); for (let q = 1; q <= N; q++) { await p.move(108 + x * q / N, 180 + y * q / N); await sleep(30); } await sleep(450); await p.up(); return sleep(150);
+  },
+  async pane(p, d) { // leads the crack by looking a little way ahead of it
+    if (d.k === 'away') { if (p.held) { p.held = false; await p.up(); } await think(); await p.down(108, 190); for (let q = 1; q < 8; q++) { await p.move(108, 190 + q * 9); await sleep(25); } await p.up(); return sleep(200); }
+    if (d.k !== 'run') { if (p.held) { p.held = false; await p.up(); } return sleep(80); }
+    const [x0, y0, x1, y1] = d.A, body = []; for (let q = d.pts.length - 1, L = 0; q > 0; q--) { L += 4.2; if (L > 22 && L < d.len + 8) body.push(d.pts[q]); }
+    let best = null, bs = -1e9; for (let a = -8; a < 8; a++) { const an = d.ang + a * Math.PI / 8; let s = -Math.abs(a) * .5; for (let r = 6; r < 60; r += 5) { const x = d.hx + Math.cos(an) * r, y = d.hy + Math.sin(an) * r; if (x < x0 + 8 || x > x1 - 8 || y < y0 + 8 || y > y1 - 8 || d.chips.some(c => Math.hypot(c[0] - x, c[1] - y) < 12) || body.some(b => Math.hypot(b[0] - x, b[1] - y) < 5)) { s -= (62 - r); break; } } if (d.glint) s -= Math.hypot(d.hx + Math.cos(an) * 20 - d.glint[0], d.hy + Math.sin(an) * 20 - d.glint[1]) * .15; if (s > bs) { bs = s; best = an; } }
+    if (SLOW) best += (Math.random() - .5) * .3;
+    const at = [clamp(d.hx + Math.cos(best) * 40, 4, 212), clamp(d.hy + Math.sin(best) * 40, 4, 380)]; if (!p.held) { p.held = true; await p.down(...at); } else await p.move(...at); return sleep(SLOW ? 140 : 40);
+  },
   async fishing(p, d) {
     if (d.k !== 'play' && p.held) { p.held = false; await p.up(); } if (d.k === 'aim') { if (d.t < .7) return sleep(60); await think(); return p.tap(d.lake[1][0], Math.min(250, d.lake[1][1])); }
     if (d.k === 'wait') { if (slipUp(.004)) await p.tap(108, 220); return sleep(50); } if (d.k === 'bite') { await sleep(SLOW ? 750 : 260); return p.tap(100, 220); } if (d.k === 'land') { if (d.t > 1.5) await p.tap(108, 220); return sleep(150); } if (d.k !== 'play') return sleep(60);

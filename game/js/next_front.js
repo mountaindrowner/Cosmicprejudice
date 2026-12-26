@@ -1,7 +1,7 @@
 // next_front.js: only for next.html, the page on which Chapters XI to XV are tried before they join the rest. The game itself does not load it.
 'use strict';
 { // only what these five chapters use is loaded
-  const want = ['title', 'k_drawer', 'cast_36', 'cast_44', 'cast_52', 'cast_62', 'cast_80', 'mn_table', 'mn_hand', 'mn_fan', 'mn_slip', 'mn_window', 'mn_arm', 'mn_lake', 'pn_window', 'pl_hand_l', 'pl_hand_r', 'se_street', 'se_wall', 'se_house',
+  const want = ['title', 'k_drawer', 'cast_36', 'cast_44', 'cast_52', 'cast_62', 'cast_80', 'mn_table', 'mn_hand', 'mn_fan', 'mn_slip', 'mn_window', 'mn_arm', 'mn_lake', 'pn_window', 'pl_hold', 'pl_thumb', 'se_street', 'se_wall', 'se_house',
     'fi_trout', 'fi_trout2', 'fi_hat', 'fi_odd', 'fi_house', 'fi_shore', 'fi_bank', 'fi_gard', 'run_reeds0', 'run_reeds1', 'run_eye', 'so_salt', 'so_fish1', 'g_place', 'chair_empty', 'eliz_seated', 'sash_sky', 'sash_elm', 'gr_bell', 'gr_cup', 'teapot', 'lu_spoon', 'lm_lamp', 'k_reel', 'k_meadow', 'k_ceremonies', 'k_yesmama', 'k_teacoffee', 'k_everybody', 'rl_shoe', 'kitchen_top', 'run_reedarm', 'i_letter',
     'rosings_room', 'rosings_table', 'i_lake', 'i_slip', 'i_music_r', 'hs_grove', 'nf_ball', 'phillips_party', 'lucas_party', 'hunsford_e', 'hunsford_b', 'i_pane', 'i_pane2', 'i_pane3', 'i_dletter', 'i_plan', 'i_back', 'longbourn_drawing', 'library', 'longbourn_breakfast', 'lb_hand', 'i_sea', 'i_yellow', 'i_fishes',
     'pemberley', 'pem_hall', 'pem_door', 'pem_breakfast', 'i_bread', 'i_gallery', 'pem_music', 'i_music', 'i_fly', 'pw_uncle', 'pw_aunt', 'pw_darcy', 'pw_hat', 'pw_shore', 'i_smile', 'i_smile2', 'k_manners', 'k_pane', 'k_plan', 'k_sea', 'k_fishing'];

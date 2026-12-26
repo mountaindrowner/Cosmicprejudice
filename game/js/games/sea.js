@@ -38,9 +38,9 @@ GAMES.sea = onWin => {
   function write(text) { if (note && note.t < note.text.length / 42 + 1.5) post.push(text); else note = { text, t: 0, n: 0 }; } // nothing is put away before there has been time to read it
   const cfg = {
     id: 'sea', title: 'The Sea Stood Up', music: 'moon', amb: 'wind', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'You are Lydia, at Brighton. The sea has stood up on end. Find something to write home about.', rows: [
+    how: { goal: 'You are Lydia. The sea has stood up like a wall and left its floor dry, with a whole town on it. Follow Mr. Wickham and look about you. The sea will not stay up for long.', rows: [
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#26403e'); spr('pa_pail', x - 8, y + 20, .8, 1); softly(x - 8, y - 6, 20, 20, '255,214,130', .5); spr('lm_lamp', x - 8, y + 3, .27, 0); tapping(x - 2, y - 2, q); }, 'Follow Mr. Wickham. TAP anything ODD. It goes into your letter.'],
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#26403e'); Guests.draw('lydia', x - 6, y + 14, { tall: 40, dir: 'N', walk: q * 1.8 }); rect(x - 25, y + 14 + Math.sin(q * 3) * 2, 50, 8 - Math.sin(q * 3) * 2, '#dcece4'); glove(x + 13, y - 4, 1, .6); }, 'When the sea comes down, HOLD to run.'],
+      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#26403e'); Guests.draw('lydia', x - 6, y + 14, { tall: 40, dir: 'N', walk: q * 1.8 }); rect(x - 25, y + 14 + Math.sin(q * 3) * 2, 50, 8 - Math.sin(q * 3) * 2, '#dcece4'); glove(x + 13, y - 4, 1, .6); }, 'Then the sea falls down again. HOLD to run back to the beach.'],
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#26403e'); spr('s_footmen', x - 30 + (q * 16) % 60, y + 4, .42, 1); Guests.draw('lydia', x - 6, y + 20, { tall: 30, dir: 'N' }); glove(x + 13, y + 5 + Math.abs(Math.sin(q * 2)) * 5); }, 'LET GO, to let people cross in front of you.'],
     ] },
     hint: 'TAP whatever ought not to be there: a lamp, a hat, a horse. Lydia will write it down.',
@@ -80,7 +80,7 @@ GAMES.sea = onWin => {
       const say = (s, bad) => alarm(s, y, bad ? {} : { fill: '#1f3634', color: '#d8f0e6' });
       if (k === 'walk') { const q = list.find(canTap); if (q && G.teach && !first) { const r = hot(q); if (!C.now) say('TAP the lamp.'); tapping(r.x + r.w / 2, r.y + r.h * .45, TIME); } else if (q && q.sky && !note) say('Something is looking. TAP it.'); }
       else if (k === 'house' && lit > 1.4 && !bell) { const b = bellAt(); if (!C.now && !note) say('TAP the bell.'); tapping(b[0] + 3, b[1] + 6, TIME); }
-      else if (k === 'run') { if (must()) alarm('LET GO!', y); else if (!held()) { const c = cr.find(c => c.z - run > MER - .1 && c.z - run < MER + .5 && Math.abs(c.x) < 1 && c.on); say(c ? 'Let them pass...' : 'HOLD to run!', !c); if (!c) glove(150, 318, 1, .5 + .5 * Math.sin(TIME * 6)); } else if (gap < .3) alarm('It is at your heels!', y); }
+      else if (k === 'run') { if (must()) alarm('LET GO!', y); else if (!held()) { const c = cr.find(c => c.z - run > MER - .1 && c.z - run < MER + .5 && Math.abs(c.x) < 1 && c.on); say(c ? 'Let them pass...' : run < .3 ? 'The sea is falling! HOLD, and run for the beach!' : 'HOLD to run!', !c); if (!c) glove(150, 318, 1, .5 + .5 * Math.sin(TIME * 6)); } else if (gap < .3) alarm('It is at your heels!', y); }
     },
   };
 

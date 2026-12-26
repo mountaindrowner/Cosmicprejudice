@@ -53,7 +53,7 @@ GAMES.pane = done => {
       if (k === 'run') run(G, dt, held); else warn = Math.max(0, warn - dt * 4); t += dt;
       if (k === 'fall') { if (t > 1.5) { if (lost >= PANES) { kept = saveAt; broken += lost; return G.fail('There was no more window. He begged her pardon, and she was obliged to stop.'); } k = 'slide'; t = 0; } }
       else if (k === 'slide') { slide = ease(clamp(t / .7, 0, 1)); if (t > .7) { slide = 0; gone.push(1); fresh(); AU.release(cut); cut = null; } }
-      else if (k === 'away') { if (inp.tap) held_ = 1; if (held_ && inp.down && Math.hypot(inp.x - inp.sx, inp.y - inp.sy) > 26 || t > 9 || inp.hit.ArrowDown) { k = 'done'; t = 0; shatter(); AU.sfx('crack', 1); AU.sfx('crack', .9, .7); G.after(.25, () => AU.sfx('crack', 1, 1.3)); G.after(.6, () => AU.sfx('clink', .9, 1.4)); shake(3, .8); } }
+      else if (k === 'away') { if (inp.tap) held_ = 1; if (held_ && inp.down && Math.hypot(inp.x - inp.sx, inp.y - inp.sy) > 26 || t > 9 || inp.hit.ArrowDown) { k = 'done'; t = 0; shatter(); AU.sfx('shatter', .45); G.after(.16, () => AU.sfx('shatter', .3, .86)); shake(3, .8); } }
       else if (k === 'done' && t > 2.4) return G.win();
     },
     draw(G) {
@@ -89,7 +89,7 @@ GAMES.pane = done => {
     if (!glint && (gt -= dt) <= 0) for (let n = 0; n < 40; n++) { const x = rnd(A[0] + 20, A[2] - 20), y = rnd(A[1] + 20, A[3] - 20); if (free(x, y, 16) && Math.hypot(x - hx, y - hy) > 40 && !body(x, y, 12)) { glint = { x, y, t: 0 }; break; } }
     if (glint) { glint.t += dt; if (Math.hypot(glint.x - hx, glint.y - hy) < 13) { eaten++; cheer(pick(['Calmer.', 'Better.', 'Quite calm.']), glint.x, glint.y - 14, eaten); burst(glint.x, glint.y, 12, '#ffd88a'); AU.sfx('good', .6, 1 + (eaten % 6) * .08); len = Math.max(60, len - 46); calm = 2; rush = 0; if (chips.length > 2) chips.shift(); glint = null; gt = 2.4; G.learned(); } }
     const why = hx < A[0] || hx > A[2] || hy < A[1] || hy > A[3] ? 'It has reached the frame.' : chips.some(c => Math.hypot(c.x - hx, c.y - hy) < c.r * .62) ? 'It has met a star.' : body(hx, hy, 1.7) ? 'It has met itself.' : null;
-    if (why) { cut = AU.hold(); lost++; k = 'fall'; t = 0; word = null; AU.sfx('crack', 1, .8); AU.sfx('clink', .9, 1.3); shake(3, .6); oops(why, W / 2, GY + 34); shatter(); pts = []; chips = []; glint = null; warn = 0; }
+    if (why) { cut = AU.hold(); lost++; k = 'fall'; t = 0; word = null; AU.sfx('shatter', .4, 1.06); shake(3, .6); oops(why, W / 2, GY + 34); shatter(); pts = []; chips = []; glint = null; warn = 0; }
   }
   function shatter() { const nx = 6, ny = 6, P = []; for (let b = 0; b <= ny; b++) for (let a = 0; a <= nx; a++) P.push([GX + GW * a / nx + (a && a < nx ? rnd(-10, 10) : 0), GY + GH * b / ny + (b && b < ny ? rnd(-10, 10) : 0)]); const Q = (a, b) => P[b * (nx + 1) + a];
     for (let b = 0; b < ny; b++) for (let a = 0; a < nx; a++) for (const T of [[Q(a, b), Q(a + 1, b), Q(a, b + 1)], [Q(a + 1, b), Q(a + 1, b + 1), Q(a, b + 1)]]) { const cx = (T[0][0] + T[1][0] + T[2][0]) / 3, cy = (T[0][1] + T[1][1] + T[2][1]) / 3; shards.push({ x: cx, y: cy, p: T.map(q => [q[0] - cx, q[1] - cy]), v: 0, u: rnd(-16, 16), r: 0, w: rnd(-3, 3), t: 0, d: Math.hypot(cx - hx, cy - hy) / 420 + rnd(0, .12), c: pick(['rgba(70,96,124,.55)', 'rgba(110,140,164,.5)', 'rgba(44,62,88,.6)', 'rgba(160,186,200,.45)']) }); } }

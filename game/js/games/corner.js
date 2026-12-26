@@ -27,7 +27,7 @@ GAMES.corner = onWin => {
   const TIP = 15;
   const cfg = {
     id: 'corner', title: 'The Person in the Corner', music: 'netherfield', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Nobody will speak to the old lady in the corner. Jane does.', rows: [
+    how: { goal: 'Jane is calling on Miss Bingley in London. Nobody speaks to the old lady in the corner, whom they call Aunt Hurst. She taps the tea things. Jane, to be civil, taps back.', rows: [
       [(x, y, t) => { const k = Math.sin(t * 2.6); img('gr_cup', x - 16, y - 3, { w: 30, h: 24 }); ctx.save(); ctx.globalAlpha = Math.max(0, k) * .9; ctx.strokeStyle = '#ffd890'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(x - 1, y + 16, 19, 4.5, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); ctx.drawImage(IMG.gr_arm, 0, 74, 30, 50, x - 7, y - 27 - Math.max(0, -k) * 5, 18, 30); }, 'WATCH the things she taps, and remember the order.'],
       [(x, y, t) => { img('gr_cup', x - 22, y - 10, { w: 36, h: 29 }); tapping(x + 4, y + 2, t); }, 'Then TAP the same things, in the same order.'],
       [(x, y, t) => { const n = Math.floor(t * 1.3) % 4; ['Good', 'morning,', 'dear.'].forEach((s, i) => txt(s, x, y - 7 + i * 12, { align: 'center', size: 10.5, italic: true, color: i < n ? '#c8ffe8' : '#5c6456' })); }, 'Each one you get right gives you a WORD of what she says.'],

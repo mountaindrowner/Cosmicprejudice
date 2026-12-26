@@ -77,11 +77,8 @@ IDS += [i for i in DYE if DYE[i][0] in IDS]
 IDS += [i for i in DRESS if i not in IDS]
 for i in DYE: M[i] = M[DYE[i][0]]
 for i in DRESS: M[i] = M[DRESS[i][0]]
+share = lambda i: (1 if M[i].get('m') else .93) * TALL.get(i, 1)
 all_, meta = {}, {'ids': IDS, 'sizes': SIZES, 'cells': [], 'tall': {}}
-for i in IDS:
-    fs = frames(i)
-    if i == 'nobody': fs[8:14] = [fs[0]] * 6; fs = [noface(f.copy(), n * 7 + 3) for n, f in enumerate(fs)]   # he does not walk towards anybody; his face goes on without him
-    all_[i] = fs
 def sheet_of(s):
     cw, ch = int(s * .84) // 2 * 2 + 4, int(s * 1.16) + 4; sheet = Image.new('RGBA', (cw * 26, ch * len(IDS)))
     for r, i in enumerate(IDS):
@@ -90,9 +87,13 @@ def sheet_of(s):
             b = f.getbbox(); grp = fs[:8] if n < 8 else fs[8 + (n - 8) // 6 * 6:14 + (n - 8) // 6 * 6]; g = box(grp)
             ax = (b[0] + b[2]) / 2 if n < 8 or i == 'nobody' and n < 14 else f.width / 2; sheet.paste(small(f, k, ax, g[3] - 1, cw, ch), (n * cw, r * ch))
     p = f'game/assets/img/cast_{s}.png'; sheet.quantize(255, method=2, dither=0).save(p, optimize=True); return s, sheet.size, os.path.getsize(p), [cw, ch]
-share = lambda i: (1 if M[i].get('m') else .93) * TALL.get(i, 1)
-from multiprocessing import get_context
-with get_context('fork').Pool(4) as P:
-    for r in P.map(sheet_of, SIZES, chunksize=1): print(*r); meta['cells'].append(r[3])
-meta['tall'] = {i: round(share(i), 3) for i in IDS}
-open('game/js/cast_data.js', 'w').write('// made by tools/make_cast.py\nconst CAST_DATA = ' + json.dumps(meta, separators=(',', ':')) + ';\n')
+if __name__ == '__main__':   # tools/make_faceless.py borrows the pieces above
+    for i in IDS:
+        fs = frames(i)
+        if i == 'nobody': fs[8:14] = [fs[0]] * 6; fs = [noface(f.copy(), n * 7 + 3) for n, f in enumerate(fs)]   # he does not walk towards anybody; his face goes on without him
+        all_[i] = fs
+    from multiprocessing import get_context
+    with get_context('fork').Pool(4) as P:
+        for r in P.map(sheet_of, SIZES, chunksize=1): print(*r); meta['cells'].append(r[3])
+    meta['tall'] = {i: round(share(i), 3) for i in IDS}
+    open('game/js/cast_data.js', 'w').write('// made by tools/make_cast.py\nconst CAST_DATA = ' + json.dumps(meta, separators=(',', ':')) + ';\n')

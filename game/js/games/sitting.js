@@ -1,4 +1,4 @@
-// Chapter VIII: Sitting Up. Charlotte is married to-morrow and will be gone: her sister Maria must be told how the cake is made, and writing keeps her awake. Hold to write it out; when the light under the door goes, let go and keep still.
+// Chapter VIII: Sitting Up. Charlotte is seven-and-twenty, and till she is married to-morrow she may be called for (Chapter I). She will be gone from home: her sister Maria must be told how the cake is made, and writing keeps her awake. Hold to write it out; when the light under the door goes, let go and keep still.
 // A pen holds about a line of ink. The inkstand is on the table: it is best gone to while the thing is still on the stairs, for at the door it hears glass.
 'use strict';
 GAMES.sitting = onWin => {
@@ -11,7 +11,7 @@ GAMES.sitting = onWin => {
   const ASKS = { 3: 'Charlotte? It is only Mama.', 5: 'Might I trouble you for a little sugar?', last: 'There is no hurry, my dear.' };
   const cfg = {
     id: 'sitting', title: 'Sitting Up', music: 'night', amb: 'clock', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Charlotte marries tomorrow. She is writing out her plum cake recipe for her sister Maria, and to keep herself awake. Something is trying the doors.', rows: [
+    how: { goal: 'Charlotte marries tomorrow. Tonight is the last night she can be called for, and something is trying the doors. She writes out a cake for her sister Maria, to keep awake.', rows: [
       [(x, y, t) => { rect(x - 20, y + 1, 40, 18, '#d9c9a4'); const n = Math.floor((t * 9) % 26); for (let i = 0; i < 2; i++) rect(x - 15, y + 7 + i * 6, clamp(n - i * 14, 0, 12) * 2.4, 1, '#4a3826'); const i = n < 14 ? 0 : 1; img('st_quill', x - 16 + (n - i * 14) * 2.2, y - 24 + i * 6 + Math.sin(t * 20), { s: .6 }); }, 'HOLD your finger down to write.'],
       [(x, y, t) => { const im = IMG.st_room, k = im.width / W; ctx.drawImage(im, 20 * k, 200 * k, 62 * k, 55 * k, x - 25, y - 22, 50, 44); tapping(x + 2, y + 2, t); }, 'When the pen is DRY, TAP the INKSTAND.'],
       [(x, y, t) => { const im = IMG.st_room, k = im.width / W; ctx.drawImage(im, 78 * k, 186 * k, 60 * k, 53 * k, x - 25, y - 22, 50, 44); rect(x - 25, y + 1, 50, 3.5, '#ffcf7a'); const s = Math.sin(t * 1.3) * 5; for (const o of [-10, 4]) rect(x + s + o, y, 7, 5, '#0a0706'); }, 'FEET under the door? LET GO. Keep still until they leave.'],

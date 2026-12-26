@@ -42,6 +42,8 @@ GAMES.plan = onWin => {
     if (n === 3) { const N = 5; for (const [z, q] of [[.55, 1], [-.5, 0]]) put(z, g => { for (let i = 0; i < N; i++) if (i % 2 === q) step(g, i, N, 1); }); put(1.1, g => { g.save(); g.beginPath(); g.rect(0, 0, W, 253); g.clip(); print(g, CX + 26, 252, 1.0, .16); g.restore(); }); put(-1.0, g => { g.save(); g.beginPath(); g.rect(0, 253, W, 100); g.clip(); print(g, CX + 26, 252, 1.0, .16); g.restore(); }); }
     layers = L; }
   const off = () => Math.hypot(d[0] - S().at[0], d[1] - S().at[1]);
+  // the sheet is held by its two lower corners: the arms come up from below, the fingers are behind it and the thumbs before
+  const hands = n => { img(n, -14, 270, { s: .8 }); img(n, W + 14 - (IMG[n] ? IMG[n].width : 96) * .8, 270, { s: .8, flip: true }); };
   const cfg = {
     id: 'plan', title: 'The Third Sheet', music: 'collins', amb: 'wind', pauseAt: [W - 16, 4], composureBar: false,
     how: { goal: 'Mr. Darcy has sent Elizabeth a plan of his house. There is a room drawn under it. Find the way down.', rows: [
@@ -72,15 +74,14 @@ GAMES.plan = onWin => {
       const T = G.t + (G.state === 'intro' ? G.st : 0), fnd = k !== 'look', w = k === 'down' && n < 3 ? ease(clamp(t / 1.2, 0, 1)) : 0;
       rect(0, 0, W, H, '#2a2f22'); const gr = GROVE(); if (gr) { ctx.save(); ctx.imageSmoothingEnabled = true; ctx.drawImage(gr, 0, 0, W, H); ctx.restore(); rect(0, 0, W, H, '#141a10', .42); } for (let q = 0; q < 9; q++) softly((q * 57 + 20) % W, (q * 91) % H + Math.sin(T * .6 + q) * 5, 34, 22, '210,220,140', .07); // leaves over her head, moving
       const px = d[0] * .10, py = d[1] * .10; ctx.save(); ctx.translate(px, py);
-      softly(CX + 6, 184, 130, 170, '0,0,0', .5); paper(3, 34, W - 6, 280); ctx.fillStyle = 'rgba(120,90,50,.16)'; ctx.fillRect(3, 126, W - 6, 1); ctx.fillRect(3, 220, W - 6, 1); ctx.fillRect(CX - .5, 34, 1, 280); if (n) { ctx.fillStyle = `rgba(60,80,96,${n * .055})`; ctx.fillRect(3, 34, W - 6, 280); }
+      softly(CX + 6, 184, 130, 170, '0,0,0', .5); hands('pl_hold'); paper(3, 34, W - 6, 280); ctx.fillStyle = 'rgba(120,90,50,.16)'; ctx.fillRect(3, 126, W - 6, 1); ctx.fillRect(3, 220, W - 6, 1); ctx.fillRect(CX - .5, 34, 1, 280); if (n) { ctx.fillStyle = `rgba(60,80,96,${n * .055})`; ctx.fillRect(3, 34, W - 6, 280); }
       ctx.save(); ctx.beginPath(); ctx.rect(3, 34, W - 6, 280); ctx.clip();
       if (w) { ctx.translate(CX, CY); ctx.scale(1 + w * w * 5, 1 + w * w * 5); ctx.translate(-CX - w * 6, -CY - w * 6); }
       const at = S().at, sh = .5 + .5 * Math.sin(TIME * 5); if (fnd) softly(CX, CY + 4, 78, 80, '255,200,110', .28 + .12 * sh);
       for (const L of layers) { const o = L.part ? [(d[0] - at[0]) * L.z, (d[1] - at[1]) * L.z] : [0, 0], a = L.part ? 1 : fnd ? .3 : .62; ctx.save(); ctx.globalAlpha = a; if (L.part && !fnd) { ctx.save(); ctx.globalAlpha = .13; ctx.drawImage(L.sh, -80 + o[0] + 1.5 + L.z * 2.5, -80 + o[1] + 3 + L.z * 1.5, W + 160, H + 160); ctx.restore(); } ctx.drawImage(L.c, -80 + o[0], -80 + o[1], W + 160, H + 160); ctx.restore(); }
       if (n === 3 && fnd) footmarks(T);
       if (S().note) txt(S().note, CX, 304, { align: 'center', size: 12, italic: true, color: n > 1 ? WET : INK, a: .85 });
-      ctx.restore(); if (w) rect(-10, -10, W + 20, H + 20, '#0b0b10', clamp(w * 1.7 - .7, 0, 1)); ctx.restore();
-      img('pl_hand_l', -36 + px * 2, 262 + py * 2, { s: .78 }); img('pl_hand_r', W - 50 + px * 2, 274 + py * 2, { s: .92 });
+      ctx.restore(); hands('pl_thumb'); if (w) rect(-10, -10, W + 20, H + 20, '#0b0b10', clamp(w * 1.7 - .7, 0, 1)); ctx.restore();
       if (k === 'look' && t < .5 && n) rect(0, 0, W, H, '#0b0b10', 1 - t * 2);
       if (G.state !== 'play') return; count(`Sheet ${n + 1} of 4`, 8);
       if (C.now) C.draw(8, H - 42, W - 16); const say = s => alarm(s, 32, { fill: '#33291a', color: '#ffe6b0' });

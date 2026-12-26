@@ -49,37 +49,58 @@ def rosings_room():  # the drawing-room in Grosvenor Street, turned about and hu
     pale = (l > 140) & (green < .5); a[..., 0] = np.where(pale, a[..., 0] * 1.06, a[..., 0]); a[..., 2] = np.where(pale, a[..., 2] * .80, a[..., 2]); save(img(a), "rosings_room")
 
 @makes
-def rosings_table():  # two hundred feet of it. Seen from Elizabeth's chair: one point of sight, and everything goes to it
-    F, VX, VY = 210, 108, 96; out = np.zeros((H, W, 4)); out[..., 3] = 255; yy, xx = np.mgrid[0:H, 0:W]; X = (xx - VX + .5) / F; Y = (yy - VY + .5) / F; FAR = 61.; WALL = 3.1; TOP = -2.7; FLOOR = 1.35; TAB = .62; HW = .56
-    zb = np.full((H, W), 1e9)
-    def shade(z): return np.clip(1.05 - z / 46, .30, 1) * (.86 + .14 * np.sin(z * 2.85))  # a candle, and then a candle
+def rosings_table():  # two hundred feet of it, under one white cloth. Seen from Elizabeth's own chair: one point of sight, and everything goes to it
+    F, VX, VY = 210, 108, 92; out = np.zeros((H, W, 4)); out[..., 3] = 255; yy, xx = np.mgrid[0:H, 0:W]; X = (xx - VX + .5) / F; Y = (yy - VY + .5) / F; FAR = 61.; WALL = 2.9; TOP = -2.5; TAB = .95; FLOOR = 1.7; HW = .5; END = .74
+    zb = np.full((H, W), 1e9); shade = lambda z: np.clip(1.06 - z / 40, .34, 1); N = np.nan_to_num
     def plane(z, hit, col, dim=1):
-        ok = hit & (z > 0) & (z < FAR) & (z < zb); zb[ok] = z[ok]; s = (shade(z) * dim)[..., None]; out[..., :3] = np.where(ok[..., None], col * s, out[..., :3])
+        ok = hit & (z > 0) & (z < FAR) & (z < zb); zb[ok] = z[ok]; out[..., :3] = np.where(ok[..., None], col * (shade(z) * dim)[..., None], out[..., :3])
     with np.errstate(all="ignore"):
-        z = FLOOR / Y; u = X * z; f = arr(op("mn_table") if False else gm("mn_table")); tu = np.clip(((u / WALL) * .5 + .5) * 215, 0, 215); tu = np.nan_to_num(tu).astype(int); tv = (185 + np.nan_to_num(z * 45) % 34).astype(int); rug = np.array([92, 44, 34.]) * (.8 + .2 * ((np.nan_to_num(u * 6).astype(int) + np.nan_to_num(z * 6).astype(int)) % 2))[..., None]; wood = np.array([70, 46, 32.]) * (.85 + .15 * (np.nan_to_num(u * 7).astype(int) % 2))[..., None]
-        plane(z, (Y > 0) & (abs(u) < WALL), np.where((abs(u) < 2.0)[..., None], rug, wood), .8)
-        z = TOP / Y; u = X * z; beam = (np.nan_to_num(z / 1.6) % 1 < .12); plane(z, (Y < 0) & (abs(u) < WALL), np.where(beam[..., None], [120, 92, 60.], [84, 66, 48.]), .8)
+        z = FLOOR / Y; u = X * z; boards = (N(u * 5) % 1 < .1); wood = np.where(boards[..., None], [48, 30, 22.], [84, 55, 37.]); rug = np.zeros((H, W, 3)) + np.array([112, 38, 34.]); au = abs(u); rug = np.where(((au > 1.72) & (au < 1.80) | (au > 1.5) & (au < 1.54))[..., None], [188, 142, 74.], rug); plane(z, (Y > 0) & (au < WALL), np.where((au < 1.86)[..., None], rug, wood), .72)
+        z = TOP / Y; u = X * z; beam = (N(z / 1.6) % 1 < .14); plane(z, (Y < 0) & (abs(u) < WALL), np.where(beam[..., None], [120, 92, 60.], [84, 66, 48.]), .8)
         win = arr(gm("mn_window")); win = win[8:298, 6:126]; hh, ww = win.shape[:2]
         for side in (-1, 1):
-            z = side * WALL / X; v = Y * z; m = np.nan_to_num(z + (0 if side < 0 else .4)) % 2.3; inw = (m > .5) & (m < 1.85) & (v > -2.25) & (v < .55); col = np.zeros((H, W, 3)) + np.array([104, 40, 34.]); stripe = np.nan_to_num(z * 9).astype(int) % 2 == 0; col = np.where(stripe[..., None], col * 1.12, col); col = np.where(((v > .62) & (v < .70))[..., None], [150, 116, 66.], col); col = np.where((v > .70)[..., None], [74, 48, 36.], col); col = np.where((v < -2.42)[..., None], [166, 134, 82.], col)
-            iu = np.clip(np.nan_to_num((m - .5) / 1.35 * ww), 0, ww - 1).astype(int); iv = np.clip(np.nan_to_num((v + 2.25) / 2.8 * hh), 0, hh - 1).astype(int); wc = win[iv, iu, :3]; glass = (wc.max(-1) < 60); sun = (z > 17) & (side > 0); pane = np.where(sun[..., None], np.array([255, 196, 96.]), np.array([44, 58, 92.])); wc = np.where(glass[..., None], pane, wc * 1.25)
-            lit = np.where((inw & glass & sun), 1.9, 1.0); plane(z, (np.sign(X) == side) & (z > 0) & (v > TOP) & (v < FLOOR), np.where(inw[..., None], wc, col), lit)
-        # the table: its cloth and places are the ones in the game
-        z = TAB / Y; u = X * z; tu = np.clip(np.nan_to_num((u / HW * .5 + .5) * 70 + 73), 73, 143).astype(int); tv = (185 + np.nan_to_num(z * 44) % 34).astype(int); plane(z, (Y > 0) & (abs(u) < HW), f[tv, tu, :3], 1.12); tabz = z
-        edge = (Y > 0) & (abs(X * (TAB + .07) / Y) < HW + .012) & ~(abs(u) < HW); z2 = (TAB + .07) / Y; plane(z2, edge, np.zeros((H, W, 3)) + np.array([48, 26, 18.]))
-    im = img(out); far = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(far)
+            z = side * WALL / X; v = Y * z; m = N(z + (0 if side < 0 else .4)) % 2.3; inw = (m > .5) & (m < 1.85) & (v > -2.05) & (v < .75); col = np.zeros((H, W, 3)) + np.array([122, 42, 36.]); stripe = N(z * 5).astype(int) % 2 == 0; col = np.where((stripe & (z < 9))[..., None], col * 1.1, col)
+            col = np.where(((v > .84) & (v < .93))[..., None], [160, 124, 70.], col); col = np.where((v > .93)[..., None], [78, 50, 37.], col); col = np.where((v < -2.24)[..., None], [166, 134, 82.], col)
+            iu = np.clip(N((m - .5) / 1.35 * ww), 0, ww - 1).astype(int); iv = np.clip(N((v + 2.05) / 2.8 * hh), 0, hh - 1).astype(int); wc = win[iv, iu, :3]; glass = (wc.max(-1) < 60); sun = (z > 17) & (side > 0); pane = np.where(sun[..., None], np.array([255, 196, 96.]), np.array([44, 58, 92.])); wc = np.where(glass[..., None], pane, wc * 1.25)
+            plane(z, (np.sign(X) == side) & (z > 0) & (v > TOP) & (v < FLOOR), np.where(inw[..., None], wc, col), np.where((inw & glass & sun), 1.9, 1.0))
+    im = img(out); d = ImageDraw.Draw(glow := Image.new("RGBA", (W, H)))
     for r, a in ((26, 26), (17, 50), (10, 90), (5, 170)): d.ellipse([VX + 3 - r, VY - 2 - r * .8, VX + 3 + r, VY - 2 + r * .8], fill=(255, 196, 104, a))
-    im.alpha_composite(far)
-    ch = crop(gm("chair_empty")); foot = figure("footman", "r_south", None) if os.path.exists(os.path.join(R, "assets/raw/cast/footman/r_south.png")) else None; cand = crop(gm("candle")); items = []
-    dark = lambda s, z: img(np.dstack([arr(s)[..., :3] * float(np.clip(1.0 - z / 40, .3, 1)), arr(s)[..., 3]]))
-    for n in range(26): z = 2.0 + n * .77; items += [(z, "c", -1), (z, "c", 1)]
-    for n in range(9): items.append((3.0 + n * 2.3, "l", 0))
-    for n in range(6): items += [(6.2 + n * 5, "f", -1), (7.5 + n * 6, "f", 1)]
-    for z, k, s in sorted(items, key=lambda q: -q[0]):
-        if k == "c": g = up(flip(ch) if s > 0 else ch, F * 1.0 / z / ch.height); put(im, dark(g, z), VX + s * F * .92 / z, VY + F * FLOOR / z)
-        if k == "f" and foot: g = up(foot, F * 1.75 / z / foot.height); put(im, dark(g, z), VX + s * F * 2.35 / z, VY + F * FLOOR / z)
-        if k == "l": g = up(cand, F * .34 / z / cand.height); put(im, g, VX, VY + F * TAB / z)
-    save(im, "rosings_table", 72)
+    im.alpha_composite(glow)
+    # the cloth, laid afterwards over whatever is drawn up to it: a chair stands at a table and not upon it
+    with np.errstate(all="ignore"):
+        z = np.where(Y > 0, TAB / Y, 1e9); u = X * z; on = (Y > 0) & (abs(u) < HW) & (z > END) & (z < FAR); front = (Y > 0) & (z <= END); pool = np.exp(-((N(z) - 1.7 + .8) % 1.6 - .8) ** 2 / .16 - (u / .42) ** 2) * (z < 24)
+        linen = np.zeros((H, W, 3)) + np.array([226, 212, 184.]); crease = (abs(abs(u) - .17) < .5 / F * z) & (z < 9); hem = abs(u) > HW - np.maximum(.012, 1 / F * z)
+        linen = np.where(crease[..., None], [210, 194, 163.], linen); linen = np.where(hem[..., None], [168, 146, 118.], linen); linen = linen * (shade(z) * (.86 + .22 * pool))[..., None] * np.array([1.04, 1, .93]); fold = np.sin(X * F / 11) * .6 + np.sin(X * F / 5.3 + 1) * .4
+        drop = np.array([206, 184, 148.]) * (.76 + .06 * np.round(fold * 1.5))[..., None]; cloth = np.dstack([np.where(front[..., None], drop, linen), (on | front) * 255.]); lip = front & (z > END - .012); cloth[lip, :3] = [150, 128, 102]; cloth = img(cloth)
+    def fit(s, h):  # drawn small by whole areas, and with a hard edge again; or large, by whole dots
+        k = h / s.height
+        if k >= 1: return up(s, k)
+        a = arr(s); a[..., :3] *= a[..., 3:] / 255; n = (max(1, round(s.width * k)), max(1, round(h))); q = np.array(img(a).resize(n, Image.BOX)).astype(float); al = q[..., 3:]; q[..., :3] = q[..., :3] * 255 / np.maximum(al, 1); q[..., 3] = (al[..., 0] > 110) * 255; return img(q)
+    dark = lambda s, z, k=1: img(np.dstack([arr(s)[..., :3] * float(shade(z)) * k, arr(s)[..., 3]]))
+    at = lambda u, v, z: (VX + F * u / z, VY + F * v / z)
+    ch = crop(gm("chair_empty")); foot = figure("footman", "r_south", None); men = [(figure(w, "r_east", None), figure(w, "r_west", None)) for w in ("gent2", "lady1", "gent1", "lady4", "gent3", "lady2", "harrington")]; far = []
+    for n in range(34):
+        z = 1.86 + n * .8
+        for s in (-1, 1): far.append((z, "c", s, n))
+    for n in range(6): far += [(5.2 + n * 5, "f", -1, n), (6.6 + n * 6, "f", 1, n)]
+    for z, k, s, n in sorted(far, key=lambda q: -q[0]):
+        if k == "f": x, y = at(s * 2.3, FLOOR, z); put(im, dark(fit(foot, F * 1.75 / z), z), x, y); continue
+        x, y = at(s * (HW + .2), FLOOR, z); g = dark(fit(ch if s > 0 else flip(ch), F * 1.02 / z), z, .92); put(im, g, x, y)
+        if n > 1 and (n * 7 + (s > 0) * 3) % 5:   # he is sitting down: so much of him as is above the seat
+            m = fit(men[(n * 3 + (s > 0) * 2) % 7][s > 0], F * 1.72 / z); m = m.crop((0, 0, m.width, round(m.height * .56))); x, y = at(s * (HW + .16), FLOOR - 1.27, z - .02); put(im, dark(m, z), x, y, foot=False)
+    im.alpha_composite(cloth); plate, glass, cand, salt = crop(gm("so_dish")), crop(gm("gr_glass")), crop(gm("candle")), crop(gm("gr_sugar")); top = [(.98, "p", 0)]
+    for n in range(30): top += [(1.3 + n * .8, "p", s) for s in (-1, 1)] + [(1.52 + n * .8, "g", s) for s in (-1, 1)]
+    for n in range(12): top.append((1.7 + n * 1.6, "l", 0))
+    top.append((1.32, "s", .3)); sh = ImageDraw.Draw(shd := Image.new("RGBA", (W, H)))
+    for z, k, s in top:
+        r = {"p": .135, "g": .05, "l": .06, "s": .05}[k]; u = {"p": s * .345, "g": s * .23, "l": 0, "s": s * .4}[k]; x, y0 = at(u, TAB, z + r); x, y1 = at(u, TAB, z - r); w = F * r / z; sh.ellipse([x - w + 1, y0 + 1, x + w + 1.5, y1 + 1.5], fill=(70, 44, 26, 105))
+    im.alpha_composite(shd)
+    for z, k, s in sorted(top, key=lambda q: -q[0]):
+        if k == "p":
+            r = .13; x, y0 = at(s * .345, TAB, z + r); x, y1 = at(s * .345, TAB, z - r); w, h = max(2, round(2 * F * r / z)), max(1, round(y1 - y0)); a = arr(plate); a[..., :3] *= a[..., 3:] / 255; q = np.array(img(a).resize((w, h), Image.BOX)).astype(float); al = q[..., 3:]; q[..., :3] = q[..., :3] * 255 / np.maximum(al, 1); q[..., 3] = (al[..., 0] > 110) * 255; g = dark(img(q), z); im.alpha_composite(g, (max(0, round(x - w / 2)), round(y0)), (max(0, -round(x - w / 2)), 0))
+        else:
+            o, h, u = {"g": (glass, .19, s * .23), "l": (cand, .25, 0), "s": (salt, .15, s * .4)}[k]; x, y = at(u, TAB, z - .04); put(im, dark(fit(o, F * h / z), z if k != "l" else 0), x, y)
+    save(im, "rosings_table", 200)
 
 
 def key_sky(im, lim=150):  # leaves without the sky behind them
@@ -102,23 +123,45 @@ def evening(im):  # the little back room with the light gone, and the lamp lit
     out = np.array(m) > 0; bar = (l > 150) & (a[..., 0] > a[..., 1] - 2) & (a[..., 0] > a[..., 2] + 8); g = np.clip(1.25 - np.hypot((xx - 50) / 150, (yy - 150) / 170), .42, 1.12); g = np.floor(g * 14 + ((xx + yy) % 2) * .5) / 14
     a[..., :3] = np.where(out[..., None], np.stack([l * .20 + 6, l * .27 + 12, l * .42 + 24], -1), a[..., :3] * g[..., None] * [1.04, .92, .74]); return img(a)
 GLASS = [(0, 41, 11, 72), (14, 42, 31, 73), (34, 46, 50, 75), (0, 75, 12, 101), (15, 74, 31, 101), (34, 76, 50, 101), (0, 108, 12, 135), (15, 108, 32, 135), (35, 108, 49, 134), (0, 139, 12, 164), (15, 138, 32, 164), (35, 137, 46, 150)]
+def broken(q, box, impact, keep=.5):  # what is left in a frame when the pane has gone out of it: the hole, all points and hollows, and everything outside it is still glass
+    x0, y0, x1, y1 = box; cx, cy = x0 + (x1 - x0) * impact[0], y0 + (y1 - y0) * impact[1]; n = int(q.integers(9, 13)); hole = []; t0 = q.random() * 6.28
+    for k in range(n):
+        for half, lo, hi in ((0, .93, 1.12), (.5, 1 - keep, .92)):   # out to the frame, and in again to the point of a piece
+            t = t0 + (k + half + q.uniform(-.22, .22)) * 6.283 / n; c, s_ = np.cos(t), np.sin(t); far = min(((x1 - cx) if c > 0 else (cx - x0)) / max(abs(c), 1e-6), ((y1 - cy) if s_ > 0 else (cy - y0)) / max(abs(s_), 1e-6)); r = far * (q.uniform(lo, hi) if q.random() > .3 or not half else 1.05); hole.append((cx + c * r, cy + s_ * r))
+    m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).polygon(hole, fill=255); inside = np.zeros((H, W), bool); inside[y0:y1 + 1, x0:x1 + 1] = True; return (np.array(m) > 0) & inside, inside
+def glaze(a, hole, inside, tint, k, edge, dim=.5):  # glass over what is seen through it, and light along the broken side of it
+    g = inside & ~hole; yy, xx = np.mgrid[0:H, 0:W]; sheen = (((xx + yy * .6) % 23) < 7) * .12; a[..., :3] = np.where(g[..., None], a[..., :3] * (1 - k) + np.array(tint) * (k + sheen[..., None]), a[..., :3])
+    n = np.pad(hole, 1); lit = g & (n[2:, 1:-1] | n[1:-1, 2:]); dull = g & (n[:-2, 1:-1] | n[1:-1, :-2]) & ~lit; a[lit, :3] = edge; a[dull, :3] = np.array(edge) * dim + a[dull, :3] * (1 - dim); return a
+
 @makes
 def hunsford_b():  # the same room, and no glass in it
-    im = evening(op("hunsford")); save(im, "hunsford_e"); d = ImageDraw.Draw(im); a = arr(im); r = np.random.default_rng(3)
-    for x0, y0, x1, y1 in [(0, 41, 11, 72), (14, 42, 31, 73), (34, 46, 50, 75), (0, 75, 12, 101), (15, 74, 31, 101), (34, 76, 50, 101), (0, 108, 12, 135), (15, 108, 32, 135), (35, 108, 49, 134), (0, 139, 12, 164), (15, 138, 32, 164), (35, 137, 47, 150)]:
-        d.rectangle([x0, y0, x1, y1], fill=None); reg = a[y0:y1 + 1, x0:x1 + 1, :3]; d.bitmap((0, 0), Image.new("1", (1, 1)))
-        im.paste(img(np.dstack([reg * [.7, .78, .9], np.full(reg.shape[:2], 255)])), (x0, y0))  # the evening, with nothing before it
-        for n in range(7):
-            side = r.integers(4); u = r.random(); L = r.integers(4, 9); w = r.integers(2, 5)
-            if side == 0: q = [(x0 + u * (x1 - x0) - w, y0), (x0 + u * (x1 - x0) + w, y0), (x0 + u * (x1 - x0) + r.integers(-2, 3), y0 + L)]
-            elif side == 1: q = [(x0 + u * (x1 - x0) - w, y1), (x0 + u * (x1 - x0) + w, y1), (x0 + u * (x1 - x0) + r.integers(-2, 3), y1 - L)]
-            elif side == 2: q = [(x0, y0 + u * (y1 - y0) - w), (x0, y0 + u * (y1 - y0) + w), (x0 + L * .7, y0 + u * (y1 - y0))]
-            else: q = [(x1, y0 + u * (y1 - y0) - w), (x1, y0 + u * (y1 - y0) + w), (x1 - L * .7, y0 + u * (y1 - y0))]
-            q = [(min(max(a_, x0), x1), min(max(b_, y0), y1)) for a_, b_ in q]; d.polygon(q, fill=(104, 124, 158, 255), outline=(186, 204, 220, 255))
-    for n in range(90):  # and all of it on the floor
-        x, y = r.integers(6, 104), r.integers(216, 300); w, h = r.integers(1, 6), r.integers(1, 4)
-        if im.getpixel((int(x), int(y)))[0] > 40: d.polygon([(x, y), (x + w, y + r.integers(0, 2)), (x + w * .4, y + h)], fill=(214, 230, 228, 255))
-    save(im, "hunsford_b")
+    im = evening(op("hunsford")); save(im, "hunsford_e"); a = arr(im); q = np.random.default_rng(11); lamp = np.array([232, 214, 168.])
+    for x0, y0, x1, y1 in GLASS:
+        hole, inside = broken(q, (x0, y0, x1, y1), (q.uniform(.35, .65), q.uniform(.35, .65)), .42); a[inside, :3] *= [.62, .66, .74]; a = glaze(a, hole, inside, (96, 116, 146), .34, (138, 156, 178), .3)
+    # it came in upon the sill, the table and the floor. What stands on the floor stands before it
+    Z = lambda *P: [(x / 7, 150 + y / 7) for x, y in P]; stand = Image.new("L", (W, H)); d = ImageDraw.Draw(stand)
+    for P in ([(75, 350), (230, 430), (232, 590), (300, 580), (385, 650), (375, 695), (215, 722), (112, 655)], [(95, 650), (145, 650), (122, 876), (95, 876)], [(192, 700), (230, 700), (218, 956), (192, 956)], [(345, 680), (380, 680), (410, 890), (384, 890)], [(260, 700), (302, 700), (297, 806), (258, 816)], [(220, 818), (380, 780), (380, 800), (220, 838)],
+              [(372, 592), (420, 640), (562, 698), (562, 842), (605, 838), (724, 930), (718, 965), (565, 1028), (418, 950), (384, 800)], [(414, 950), (450, 975), (414, 1180), (382, 1176)], [(522, 1005), (562, 1012), (550, 1300), (516, 1300)], [(676, 955), (714, 962), (754, 1200), (718, 1200)], [(566, 1018), (604, 1018), (604, 1108), (572, 1098)], [(430, 1045), (530, 1010), (530, 1030), (430, 1068)], [(550, 1140), (714, 1076), (714, 1096), (550, 1168)],
+              [(782, 192), (955, 238), (918, 474), (790, 495), (700, 440), (788, 418)], [(764, 488), (822, 488), (798, 718), (766, 718)], [(668, 498), (694, 498), (668, 654), (640, 654)], [(872, 478), (904, 478), (934, 670), (904, 670)], [(42, 296), (420, 238), (744, 328), (738, 360), (600, 444), (512, 474), (270, 446), (238, 474)], [(248, 440), (304, 440), (296, 590), (246, 590)], [(456, 452), (494, 452), (494, 576), (458, 576)], [(672, 348), (714, 348), (710, 704), (676, 704)], [(60, 340), (108, 370), (108, 664), (72, 664)], [(0, 480), (88, 560), (88, 704), (0, 744)]): d.polygon(Z(*P), fill=255)
+    stand = np.array(stand) > 0; f = Image.new("L", (W, H)); ImageDraw.Draw(f).polygon(Z((0, 780), (290, 560), (670, 450), (1050, 590), (1512, 760), (1512, 1638), (0, 1638)), fill=255); floor = (np.array(f) > 0) & ~stand; t = Image.new("L", (W, H)); ImageDraw.Draw(t).polygon(Z((70, 312), (415, 248), (720, 328), (262, 425)), fill=255); top = np.array(t) > 0; l0 = lum(a)
+    top &= ~((np.arange(W)[None, :] < 48) & (np.arange(H)[:, None] < 205) & (np.arange(W)[None, :] > 19)); sl = Image.new("L", (W, H)); ImageDraw.Draw(sl).polygon(Z((0, 185), (300, 140), (520, 152), (0, 232)), fill=255); sill = np.array(sl) > 0
+    def piece(cx, cy, r, where, flat, warm):  # one piece, lying flat: a shadow on the side away from the lamp, the floor seen through it, and light on the nearest edge
+        n = int(q.integers(3, 6)); t = np.sort(q.uniform(0, 6.283, n)); turn = q.uniform(0, 3.14); L = q.uniform(1, 1.9); P = []
+        for k in t: u, v = np.cos(k) * r * L, np.sin(k) * r * q.uniform(.5, .9); P.append((cx + u * np.cos(turn) - v * np.sin(turn), cy + (u * np.sin(turn) + v * np.cos(turn)) * flat))
+        m = Image.new("L", (W, H)); ImageDraw.Draw(m).polygon(P, fill=255); m = np.array(m) > 0
+        if m.sum() < 2: return
+        sh = np.roll(np.roll(m, 1, 0), 1, 1) & ~m & where; a[sh, :3] *= .5; g = m & where; up_ = np.pad(m, 1); rim = g & ~up_[:-2, 1:-1]; low = g & ~up_[2:, 1:-1] & ~rim; near = np.clip(1.25 - np.hypot((cx - 50) / 130, (cy - 175) / 150), .42, 1.1)
+        cool = np.array([126, 146, 150.]) * near; a[g, :3] = a[g, :3] * .62 + cool * .38; a[low, :3] = a[low, :3] * .5 + cool * .55; a[rim, :3] = (lamp if warm else np.array([176, 194, 194.])) * near * (.95 if warm else .85)
+    got = 0
+    while got < 62:      # thickest under the window, and less and less of it across the carpet
+        x, y = q.normal(58, 34), q.normal(272, 26); 
+        if not (1 < x < 150 and 226 < y < 345) or not floor[int(y), int(x)]: continue
+        d_ = np.hypot(x - 45, (y - 250) * 1.3); piece(x, y, max(1.1, q.uniform(1.6, 5.4) * (1.05 - d_ / 190) * (.75 + (y - 226) / 170)), floor, .5, q.random() < .3); got += 1
+    for x, y in zip(q.normal(62, 40, 150), q.normal(274, 32, 150)):      # and dust
+        if 0 < x < 170 and 224 < y < 350 and floor[int(y), int(x)]: k = np.clip(1.2 - np.hypot(x - 50, y - 200) / 170, .35, 1); a[int(y), int(x), :3] = np.array([168, 180, 172.]) * k
+    for x, y, r in ((22, 205, 2.6), (54, 200, 3), (62, 195, 2.4), (47, 207, 2.2), (72, 198, 2.6), (84, 197, 2), (36, 208, 2.4)): piece(x, y, r, top, .5, q.random() < .6)
+    for x, y, r in ((8, 179, 2.4), (18, 177, 2), (29, 175, 2.6), (39, 174, 2)): piece(x, y, r, sill, .42, True)
+    save(img(a), "hunsford_b")
 
 def panes(sky, elm):  # the window with eight panes, and something behind it. The boxes of the panes
     P = [(x, y, x + 55, y + h) for y, h in ((56, 62), (124, 61), (197, 61), (265, 61)) for x in (53, 109)]; w = op("pn_window"); out = w.copy(); m = Image.new("L", (W, H)); d = ImageDraw.Draw(m); a = arr(w)
@@ -141,13 +184,13 @@ def i_pane():  # as it is after his first word, after her second speech, and aft
     for k in range(3, len(pts) - 1, 2):
         px, py = pts[k]; t = q.random() * 6.28; L = q.integers(6, 18); crack(d, [(px, py), (px + np.cos(t) * L * .5, py + np.sin(t) * L * .5 + 1), (px + np.cos(t + .3) * L, py + np.sin(t + .3) * L)])
     a = arr(im2); o = arr(op("pn_window")); wood = ~gl; a[wood] = o[wood]; save(img(a), "i_pane2")
-    im3, gl, P = panes(img(arr(bg) * [1.25, 1.25, 1.2, 1]), None); d = ImageDraw.Draw(im3, "RGBA")
+    im3, gl, P = panes(img(arr(bg) * [1.25, 1.25, 1.2, 1]), None); a = arr(im3); q = np.random.default_rng(29)
     for x0, y0, x1, y1 in P:
-        for n in range(13):
-            s = q.integers(4); u = q.random(); L = q.integers(5, 17); w = q.integers(3, 9); c = tuple(int(v * b_) for v in (96, 122, 146)) + (225,) if (b_ := q.uniform(.72, 1.22)) else 0; X0, Y0, X1, Y1 = x0, y0, x1 - 2, y1 - 1; ax, ay = X0 + u * (X1 - X0), Y0 + u * (Y1 - Y0)
-            t = {0: [(ax - w, Y0), (ax + w, Y0), (ax + 2, Y0 + L)], 1: [(ax - w, Y1), (ax + w, Y1), (ax - 2, Y1 - L)], 2: [(X0, ay - w), (X0, ay + w), (X0 + L, ay)], 3: [(X1, ay - w), (X1, ay + w), (X1 - L, ay)]}[int(s)]
-            d.polygon([(min(max(p_, X0), X1), min(max(r_, Y0), Y1)) for p_, r_ in t], fill=c, outline=(224, 238, 244, 255))
-    a = arr(im3); a[wood] = o[wood]; save(img(a), "i_pane3")
+        hole, inside = broken(q, (x0, y0, x1 - 1, y1 - 1), (q.uniform(.3, .7), q.uniform(.3, .7)), .64); a[hole, :3] *= [.74, .76, .82]; a = glaze(a, hole, inside, (150, 172, 190), .36, (226, 238, 242), .5)
+    a[wood] = o[wood]; yy, xx = np.mgrid[0:H, 0:W]
+    for _ in range(26):   # and what fell inward, lying along the sill
+        x, y = q.uniform(28, 188), q.uniform(345, 352); r = q.uniform(1.2, 4.6); t = np.sort(q.uniform(0, 6.283, int(q.integers(3, 5)))); m = Image.new("L", (W, H)); ImageDraw.Draw(m).polygon([(x + np.cos(k) * r * 1.5, y + np.sin(k) * r * .45) for k in t], fill=255); m = np.array(m) > 0; u = np.pad(m, 1); rim = m & ~u[:-2, 1:-1]; sh = np.roll(np.roll(m, 1, 0), 1, 1) & ~m; a[sh, :3] *= .62; a[m, :3] = a[m, :3] * .55 + np.array([120, 146, 166]) * .45; a[rim, :3] = (222, 234, 238)
+    save(img(a), "i_pane3")
 
 def hands():  # hers, with the letter
     j = op("i_jletter"); L = [(51, 197), (41, 205), (36, 215), (30, 235), (29, 243), (34, 262), (41, 277), (30, 281), (27, 292), (32, 300), (32, 312), (23, 340), (13, 364), (5, 384), (66, 384), (70, 360), (75, 335), (79, 308), (85, 302), (82, 294), (80, 287), (74, 283), (77, 268), (76, 250), (73, 228), (73, 210), (71, 203), (66, 202), (61, 207), (61, 222), (59, 233), (57, 241), (52, 233), (47, 222), (46, 213), (52, 203)]
