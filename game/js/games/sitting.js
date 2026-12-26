@@ -1,28 +1,29 @@
-// Chapter VIII: Sitting Up. Hold to write out Maria's receipt; when the light under the door goes, let go and keep still.
+// Chapter VIII: Sitting Up. Charlotte is married to-morrow and will be gone: her sister Maria must be told how the cake is made, and writing keeps her awake. Hold to write it out; when the light under the door goes, let go and keep still.
 // A pen holds about a line of ink. The inkstand is on the table: it is best gone to while the thing is still on the stairs, for at the door it hears glass.
 'use strict';
 GAMES.sitting = onWin => {
-  const LINES = ['A Very Good Plum Cake.', 'Flour, two pounds, well dried.', 'Currants, one pound, washed.', 'Eight eggs, and beat them.', 'Butter. Do not be sparing.', 'Brandy, and some for the cook.', 'Sugar, three quarters of a pound.'];
+  const LINES = ['For Maria. The plum cake.', 'Flour, two pounds, well dried.', 'Currants, one pound, washed.', 'Eight eggs, and beat them.', 'Butter. Do not be sparing.', 'Brandy, and some for the cook.', 'Sugar, three quarters of a pound.'];
   const DOOR = { x: 69, w: 78, y: 215 }, KNOB = { x: 83, y: 142 }, LEN = 104, INK = { x: 12, y: 198, w: 80, h: 56, at: [57, 226] }, PEN = 27; // PEN: letters to a dip
   const inInk = (x, y) => x > INK.x && x < INK.x + INK.w && y > INK.y && y < INK.y + INK.h; let ink = 1, dip = 0, onInk = false, dryT = 0, dips = 0;
   const OTHER = [['Only Sir William, snoring.', 'snore', .5, 1], ['Only an owl.', 'owl', .5, 1], ['Only Maria, turning over.', 'rustle', .5, 1], ['Only somebody\u2019s dog.', 'dog', .4, 1]]; // each with a sound of its own, and none of them at all like a step
-  let line = 0, n = 0, speed = 0, v = null, next = 3.2, visits = 0, sus = 0, still = 0, other = null, otherIn = 6, turn = 0, idle = 0, last = false, done = 0, quillT = 0, heard = rint(0, 3), steps = 0, rel = 0, was = false, extra = 0; let ease = 0; const lim = () => LEN + extra + ease;
+  let line = 0, n = 0, speed = 0, v = null, next = 3.2, visits = 0, sus = 0, still = 0, other = null, otherIn = 6, turn = 0, idle = 0, last = false, done = 0, quillT = 0, heard = rint(0, 3), steps = 0, rel = 0, was = false, extra = 0; let ease = 0; const C = Chat(), lim = () => LEN + extra + ease;
   // it has been well brought up, and has found that asking sometimes answers
   const ASKS = { 3: 'Charlotte? It is only Mama.', 5: 'Might I trouble you for a little sugar?', last: 'There is no hurry, my dear.' };
   const cfg = {
     id: 'sitting', title: 'Sitting Up', music: 'night', amb: 'clock', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Charlotte must write out a recipe before the candle is gone. Something is trying the doors.', rows: [
+    how: { goal: 'Charlotte marries tomorrow. She is writing out her plum cake recipe for her sister Maria, and to keep herself awake. Something is trying the doors.', rows: [
       [(x, y, t) => { rect(x - 20, y + 1, 40, 18, '#d9c9a4'); const n = Math.floor((t * 9) % 26); for (let i = 0; i < 2; i++) rect(x - 15, y + 7 + i * 6, clamp(n - i * 14, 0, 12) * 2.4, 1, '#4a3826'); const i = n < 14 ? 0 : 1; img('st_quill', x - 16 + (n - i * 14) * 2.2, y - 24 + i * 6 + Math.sin(t * 20), { s: .6 }); }, 'HOLD your finger down to write.'],
       [(x, y, t) => { const im = IMG.st_room, k = im.width / W; ctx.drawImage(im, 20 * k, 200 * k, 62 * k, 55 * k, x - 25, y - 22, 50, 44); tapping(x + 2, y + 2, t); }, 'When the pen is DRY, TAP the INKSTAND.'],
       [(x, y, t) => { const im = IMG.st_room, k = im.width / W; ctx.drawImage(im, 78 * k, 186 * k, 60 * k, 53 * k, x - 25, y - 22, 50, 44); rect(x - 25, y + 1, 50, 3.5, '#ffcf7a'); const s = Math.sin(t * 1.3) * 5; for (const o of [-10, 4]) rect(x + s + o, y, 7, 5, '#0a0706'); }, 'FEET under the door? LET GO. Keep still until they leave.'],
     ] },
     hint: 'Dip the pen while the STEPS are still on the stairs. When FEET show, let go and wait.',
-    winText: 'Charlotte waited till it was quiet, and went on with the quantity of sugar. By daylight there was a very good plum cake, on paper.',
+    winText: 'Charlotte waited till it was quiet, and went on with the quantity of sugar. By daylight Maria had a very good plum cake, on paper, and nobody had been asleep.',
     score: { hi: true, marks: [30, 46], how: 'write until it is at the very door, then start again at once.', get: G => { const s = Math.max(0, Math.round(lim() - G.t)); return { v: s, text: `${s} seconds of candle to spare` }; } },
     near: () => `She had got as far as line ${line + 1} of ${LINES.length}.`,
     init(G) { ease = (G.kind - 1) * 60; G.dbg = () => ({ ink, dip, INK, v: v && v.k, vt: v && v.t, line, n, sus, last, left: lim() - G.t, near: v && v.k === 'near' ? v.t / v.dur : 0 }); },
+    start(G) { if (G.kind > 1) return; next = 7.5; C.say('CHAR', 'If I stop writing, Eliza, I shall fall asleep.'); C.say('ELIZ', 'Then pray do not stop.'); },
     update(G, dt) {
-      const press = inp.down && inp.grace <= 0, atInk = press && inInk(inp.sx, inp.sy), hold = press && !atInk, there = v && v.k === 'there';
+      C.update(dt); if (v && C.busy()) C.clear(); const press = inp.down && inp.grace <= 0, atInk = press && inInk(inp.sx, inp.sy), hold = press && !atInk, there = v && v.k === 'there';
       // the inkstand: a touch upon it, and the pen goes over and comes back full
       if (atInk && !onInk && dip <= 0 && !done) { dip = .55; dips++; AU.sfx('clink', .3, 1.7); if (there) { sus += .3; shake(.8, .15); pop('It heard the inkstand.', W / 2, 196, '#ffb09a', 1.05); } } onInk = atInk;
       if (dip > 0 && (dip -= dt) <= 0) { ink = 1; dryT = 0; } turn = lerp(turn, there && v.last ? 1 : 0, Math.min(1, dt * (there ? 1.1 : 5)));
@@ -79,6 +80,7 @@ GAMES.sitting = onWin => {
       // the line in hand, large
       if (line < LINES.length) { const f = { size: Math.min(14.5, 14.5 * 184 / measure(LINES[line], { size: 14.5, italic: true })), italic: true }, l = LINES[line], x = W / 2 - measure(l, f) / 2; box(6, 338, W - 12, 38); txt(l, x, 362, { ...f, color: '#a3927a' }); txt(l.slice(0, Math.floor(n)), x, 362, { ...f, color: '#ffe6b0' });
         txt('Ink', 13, 349.5, { size: 8.5, color: ink > .18 ? '#b8a888' : '#ffb09a' }); rect(29, 344.5, 42, 4, '#0c0806'); rect(29.5, 345, 41 * ink, 3, ink > .18 ? '#7a8ec8' : '#e0563c'); } // how much is in the pen
+      if (C.now) C.draw(8, 34, W - 16);
       meter(8, 12, 70, left, 'Candle', { back: true, labelColor: '#e0d2b4', size: 9 }); count(`Line ${Math.min(line + 1, LINES.length)} of ${LINES.length}`, 88);
       if (there && (still < 1.6 || inp.down)) alarm(inp.down ? 'LET GO!' : 'Good. Keep still.', 34, inp.down ? {} : { fill: '#3a2a16', color: '#ffe0a0' });
       else if (v && v.k === 'near') alarm(visits < 3 ? 'STEPS on the stairs! LET GO at the door.' : 'Steps on the stairs!', 34, { fill: '#5a3a10', color: '#ffe8c0' });
