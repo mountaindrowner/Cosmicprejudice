@@ -1,7 +1,7 @@
 // chapters2.js: Chapters XI to XV, added to the story after flow.js. The words are in data2.js; here is where they are said, what is seen, and what is to be touched.
 'use strict';
 Object.assign(DATA.script.cuts, DATA2);
-DATA.scenes.push('mn_table', 'mn_hand', 'mn_fan', 'mn_slip', 'mn_window', 'mn_arm', 'mn_lake', 'pn_window', 'pl_hold', 'pl_thumb', 'se_street', 'se_wall', 'se_house', 'fi_rod', 'fi_trout', 'fi_trout2', 'fi_hat', 'fi_odd', 'fi_house', 'fi_shore', 'fi_bank', 'fi_gard', 'rosings_room', 'rosings_table', 'i_lake', 'i_slip', 'i_music_r', 'hunsford_e', 'hunsford_b', 'i_pane', 'i_pane2', 'i_pane3', 'i_dletter', 'i_plan', 'i_back', 'lb_hand', 'i_sea', 'i_yellow', 'i_fishes', 'pemberley', 'pem_hall', 'pem_door', 'pem_breakfast', 'i_bread', 'i_gallery', 'pem_music', 'i_music', 'i_fly', 'pw_uncle', 'pw_aunt', 'pw_darcy', 'pw_hat', 'pw_shore', 'i_smile', 'i_smile2', 'k_manners', 'k_pane', 'k_plan', 'k_sea', 'k_fishing');
+DATA.scenes.push('mn_table', 'mn_hand', 'mn_fan', 'mn_slip', 'mn_window', 'mn_arm', 'mn_lake', 'pn_window', 'pl_hold', 'pl_thumb', 'se_town1', 'se_town2', 'se_road', 'se_shore', 'se_wave', 'se_lamp', 'se_tea', 'se_rider', 'se_hat', 'se_ship', 'i_sea0', 'i_coach', 'i_yellow2', 'fi_rod', 'fi_trout', 'fi_trout2', 'fi_hat', 'fi_odd', 'fi_house', 'fi_shore', 'fi_bank', 'fi_gard', 'rosings_room', 'rosings_table', 'i_lake', 'i_slip', 'i_music_r', 'hunsford_e', 'hunsford_b', 'i_pane', 'i_pane2', 'i_pane3', 'i_dletter', 'i_plan', 'i_back', 'lb_hand', 'i_sea', 'i_yellow', 'i_fishes', 'pemberley', 'pem_hall', 'pem_door', 'pem_breakfast', 'i_bread', 'i_gallery', 'pem_music', 'i_music', 'i_fly', 'pw_uncle', 'pw_aunt', 'pw_darcy', 'pw_hat', 'pw_shore', 'i_smile', 'i_smile2', 'k_manners', 'k_pane', 'k_plan', 'k_sea', 'k_fishing');
 DATA.ports.push('ANNE', 'REYN', 'GEORG', 'GARD');
 Object.assign(NAMES, { ANNE: 'Miss de Bourgh', REYN: 'Mrs. Reynolds', GEORG: 'Georgiana', GARD: 'Mr. Gardiner' });
 
@@ -22,11 +22,11 @@ Object.assign(NAMES, { ANNE: 'Miss de Bourgh', REYN: 'Mrs. Reynolds', GEORG: 'Ge
 Object.assign(LOC, {
   rosings_room: 'The drawing-room at Rosings', rosings_table: 'The dining-room at Rosings', hs_grove: 'The grove, near the parsonage', hunsford_b: 'The parsonage, Hunsford', hunsford_e: 'The little back room, Hunsford',
   pemberley: 'Pemberley, Derbyshire', pem_hall: 'Pemberley: the great stairs', pem_door: 'Pemberley: the breakfast-room', i_gallery: 'Pemberley: the gallery', pem_water: 'By the water at Pemberley', pem_music: 'The music-room at Pemberley',
-  i_sea: 'Brighton, by Lydia\u2019s account', i_yellow: 'Brighton, by Lydia\u2019s account', i_fishes: 'Brighton, by Lydia\u2019s account',
+  i_sea: 'Brighton, by Lydia\u2019s account', i_rise: 'Brighton, by Lydia\u2019s account', i_coach: 'Brighton, by Lydia\u2019s account', i_yellow2: '', i_yellow: 'Brighton, by Lydia\u2019s account', i_fishes: 'Brighton, by Lydia\u2019s account',
 });
 Object.assign(SCN, {
   rosings_room: { motes: true, push: true }, rosings_table: { candle: true, push: true }, hs_grove: { mist: true }, hunsford_b: { motes: true }, pemberley: { mist: true }, pem_hall: { motes: true },
-  pem_door: { candle: true }, pem_breakfast: { candle: true }, i_gallery: { candle: true }, pem_music: { candle: true }, i_music: { candle: true }, i_music_r: { candle: true }, i_sea: { up: 20 }, i_yellow: { up: 20 },
+  pem_door: { candle: true }, pem_breakfast: { candle: true }, i_gallery: { candle: true }, pem_music: { candle: true }, i_music: { candle: true }, i_music_r: { candle: true }, i_sea: {}, i_rise: {}, i_coach: { push: true }, i_yellow: {}, i_yellow2: { push: true }, i_fishes: {},
   i_slip: {}, i_dletter: { mist: true }, i_plan: { mist: true }, i_back: { mist: true }, pem_water: {}, i_fly: {}, i_lake: {},
 });
 { // what moves in them: the rooms these were made from move so, and two of them are the other way about
@@ -41,15 +41,34 @@ Object.assign(SCN, {
     { fx: 'glint', box: [20, 190, 200, 246], n: 9, lum: 110 }, { fx: 'shade', poly: [[0, 262], [216, 262], [216, 384], [0, 384]], a: .3, sp: 5, on: (v, l) => l > 90 }];
   LIVE.pem_hall = [{ fx: 'dust', poly: [[128, 62], [88, 62], [84, 250], [124, 350], [196, 350], [156, 230]], n: 36, col: [255, 246, 220], beam: .05 }];
   LIVE.i_gallery = LIVE.rl_glass; LIVE.i_music = LIVE.i_music_r = LIVE.i_mary.filter(f => !['bob', 'glint'].includes(f.fx)).map(f => f.fx === 'glow' ? { ...f, at: f.at.slice(0, 2) } : f); LIVE.hunsford_e = [{ fx: 'glow', at: [[50, 146, 60]], a: .3 }, { fx: 'moth', at: [50, 140, 11] }];
-  LIVE.i_fishes = [{ fx: 'shade', poly: [[0, 0], [216, 0], [216, 300], [0, 300]], a: .34, sp: 9, on: (v, l) => l > 60 }, { fx: 'bob', at: [[43, 262, 61, 322, 0], [78, 257, 97, 322, .5], [126, 259, 147, 322, 0], [165, 265, 182, 322, .5], [56, 208, 72, 246, .3], [85, 208, 98, 246, .8], [128, 211, 140, 246, .3]], sp: .6 }];
-  LIVE.i_sea = [{ fx: 'shade', poly: [[0, 0], [216, 0], [216, 150], [0, 150]], a: .4, sp: 9, on: (v, l) => l > 60 }]; LIVE.i_yellow = [{ fx: 'glow', at: [[107, 178, 26]], a: .34 }, { fx: 'shade', poly: [[0, 0], [216, 0], [216, 170], [0, 170]], a: .4, sp: 9, on: (v, l) => l > 60 }];
+  // the sea, on end: it is never quite still, and the light goes about in it. The fish at the assembly had not all been taken out by supper
+  const WATER = (v, l) => (v >> 8 & 255) > (v >> 16 & 255) + 12, tide = (poly, amp = 1.5) => [{ fx: 'sway', poly, amp, sp: .5, kx: .02, ky: .05, on: WATER }, { fx: 'shade', poly, a: .16, sp: 5, on: WATER }];
+  LIVE.i_sea = [...tide([[0, 46], [216, 46], [216, 214], [0, 214]]), { fx: 'birds', y: [10, 34], every: 11, takes: 9, n: 4, col: [250, 250, 250], on: (v, l) => l > 120, ph: .4 }, { fx: 'bob', at: [[20, 312, 50, 364, 0], [66, 308, 72, 344, .4], [184, 322, 208, 376, .5], [140, 326, 164, 378, .2]], sp: .35 }];
+  LIVE.i_coach = [...tide([[60, 36], [172, 36], [150, 150], [70, 150]]), { fx: 'bob', at: [[92, 214, 138, 272, 0], [97, 250, 113, 326, .25], [122, 250, 140, 326, .6]], sp: 3.2 }, { fx: 'glint', box: [36, 300, 190, 366], n: 8, lum: 150 }, { fx: 'drip', at: [[54, 74, 250, 0], [168, 96, 260, 1.7], [40, 200, 300, 3]], every: 4.4, col: [220, 238, 236] }];
+  LIVE.i_yellow = [...tide([[104, 20], [216, 20], [216, 110], [150, 150], [104, 120]]), { fx: 'glow', at: [[71, 150, 26]], a: .3 }, { fx: 'glint', box: [36, 330, 110, 366], n: 5, lum: 120 }, { fx: 'drip', at: [[118, 160, 270, 0], [196, 150, 270, 2.1], [18, 116, 280, 3.3]], every: 5, col: [210, 232, 226] }];
+  LIVE.i_yellow2 = [...tide([[104, 20], [216, 20], [216, 110], [150, 150], [104, 120]]), { fx: 'glow', at: [[71, 80, 30], [71, 150, 30], [50, 236, 26], [78, 262, 34]], a: .3 }, { fx: 'glint', box: [36, 330, 110, 366], n: 5, lum: 120 }];
+  LIVE.i_fishes = [{ fx: 'glow', at: [[69, 34, 60], [122, 60, 24]], a: .22 }, { fx: 'bob', at: [[60, 190, 104, 292, 0], [22, 184, 44, 304, .5], [116, 194, 146, 292, .5], [148, 184, 176, 300, 0]], sp: 1.1 }, { fx: 'sway', poly: [[84, 296], [116, 294], [120, 334], [80, 332]], amp: 1.6, sp: 3 }, { fx: 'sway', poly: [[116, 312], [146, 310], [148, 350], [112, 350]], amp: 1.6, sp: 3.4, ph: 1 }, { fx: 'glint', box: [10, 180, 206, 376], n: 14, lum: 150 }, { fx: 'drip', at: [[38, 72, 300, 0], [88, 70, 280, 1.4], [140, 24, 230, 2.6]], every: 4, col: [214, 232, 232] }];
 }
 
 // ---------- two scenes that are not one painting ----------
 let SHORE = -1, LAKE = -1; // seconds since he took off his hat; since she curtseyed
 {
   const scene = drawScene;
-  drawScene = (name, t, o = {}) => { if (name === 'pem_water') byTheWater(o.at === undefined ? t : o.at); else { scene(name, t, o); if (name === 'i_fly') fly(o.lt === undefined ? 0 : o.lt); } };
+  drawScene = (name, t, o = {}) => { if (name === 'pem_water') byTheWater(o.at === undefined ? t : o.at); else if (name === 'i_rise') rise(o.lt === undefined ? 0 : o.lt, o.at === undefined ? t : o.at, scene, t, o); else { scene(name, t, o); if (name === 'i_fly') fly(o.lt === undefined ? 0 : o.lt); } };
+  // An ordinary morning; and then it gets up. The water at the shore draws off, the whole of the rest goes up on end with the ship upon the top of it, and there are the houses
+  const word = (id, w) => { const v = DATA.vo[id], q = v && v.w.find(x => x[0].toLowerCase().startsWith(w)); return q ? q[1] : 0; };
+  function rise(lt, at, scene, t, o) {
+    const up = word('c14a_13', 'up') || 1.5, far = word('c14a_13', 'coach') || 8, k = ease(clamp((lt - up) / 2.6, 0, 1)), u = clamp((lt - far + .35) / .5, 0, 1);
+    if (u >= 1) return scene('i_coach', t, o); const a = IMG.i_sea0, b = Live.get('i_sea', at); if (!a || !b) return; CAM.x = CAM.y = 0; CAM.z = 1;
+    if (k >= 1) ctx.drawImage(b, 0, 0, W, H); else {
+      const top = lerp(192, 46, k), foot = lerp(284, 192, clamp(k * 2.2, 0, 1)), dry = clamp(k * 1.5 - .25, 0, 1); ctx.drawImage(a, 0, 0, W, H);
+      for (let r = 194; r < 284; r += 2) ctx.drawImage(a, 0, r, W, 2, Math.sin(r * .3 + at * 1.8) * (.6 + (r - 194) / 60) - 2, r, W + 4, 2.4);
+      if (k > 0) { ctx.save(); ctx.beginPath(); ctx.rect(0, 190, W, H); ctx.clip(); ctx.globalAlpha = dry; ctx.drawImage(b, 0, 0, W, H); ctx.restore(); // what it leaves
+        ctx.save(); ctx.beginPath(); ctx.rect(0, top - 40, W, 222 - top + 40); ctx.clip(); const h = 222 - top; ctx.drawImage(b, 0, 46, W, 176, 0, top, W, h); ctx.restore();
+        for (let x = 0; x < W; x += 3) { const n = Math.abs(Math.sin(x * 12.9898) * 43758.5) % 1, w = Math.sin(k * Math.PI); rect(x, top - 3 - n * 8 * w - Math.sin(at * 9 + x) * 1.4, 3.2, 5 + n * 10 * w, '#f6fdfb', .94); rect(x, top + 8 + ((at * (60 + n * 80) + n * 200) % Math.max(20, h)), 1.6, 8 + n * 26, '#eefaf6', .55 * w); if (k < .5) rect(x, foot - n * 5, 3.2, 3 + n * 5, '#f6fdfb', .8 * (1 - k * 2)); } const m = IMG.se_ship; if (m) turned(m, 107, top + 1, { ay: 1, rot: Math.sin(at * 5) * .12 * Math.sin(k * Math.PI) }); }
+    }
+    if (u > 0) { ctx.save(); ctx.globalAlpha = u; scene('i_coach', t, o); ctx.restore(); }
+  }
   // Uncle, aunt, and somebody between them; and in the water uncle, aunt, and the hills
   function byTheWater(t) {
     CAM.x = CAM.y = 0; CAM.z = 1; const s = SHORE, on = s >= 0, k = on ? ease(clamp((s - .5) / 1.5, 0, 1)) : 0, SH = 150, back = on && s < 5 ? Math.sin(s * 9) * Math.exp(-s * 1.1) * 1.5 : 0; SHORE = -1;
@@ -84,8 +103,9 @@ let SHORE = -1, LAKE = -1; // seconds since he took off his hat; since she curts
   stage('c13a_17', { pic: 'i_plan', fx: [at('deep', 'down', .8)], dark: .15 });
   run('c13b', 1, 3, { pic: 'i_plan' }); stage('c13b_01', { fx: [at('plop', 'wet', .6, .8)] }); run('c13b', 4, 6, { pic: 'i_dletter' }); stage('c13b_03', { fx: [at('rumble', 'asleep', .35)], dark: .2 }); stage('c13b_07', { pic: 'i_back', fx: [at('page', 'turned', .7)] }); stage('c13b_08', { mus: 'moon' });
   stage('c13a_07', { pic: 'nf_ball', dark: .22 }); stage('c13b_09', { pic: 'phillips_party', dark: .22 }); stage('c13b_10', { pic: 'lucas_party', dark: .22 }); // what she remembers
-  stage('c14a_11', { fx: [at('creakstep', 'away', .5)] }); stage('c14a_12', { pic: 'i_letter', fx: [at('page', 'letters', .6)] }); stage('c14a_13', { pic: 'i_sea', fx: [at('grand', 'up', .4, .7)], mus: 'moon' });
-  run('c14b', 1, 2, { pic: 'i_yellow' }); stage('c14b_01', { mus: 'moon' }); stage('c14b_03', { pic: 'i_fishes', mus: 'assembly', fx: [at('plop', 'fish', .5)] }); stage('c14b_04', { mus: 'longbourn' });
+  stage('c14a_11', { fx: [at('creakstep', 'away', .5)] }); stage('c14a_12', { pic: 'i_letter', fx: [at('page', 'letters', .6)] }); stage('c14a_13', { pic: 'i_rise', fx: [at('rumble', 'up', .8), at('splash2', 'up', .6, .6), { ...at('grand', 'up', .35, .7), wait: .5 }, at('stamp', 'coach', .4, 1.3), { ...at('stamp', 'coach', .4, 1.4), wait: .5 }], mus: 'moon' });
+  stage('c14a_13B', { pic: 'i_sea', mus: 'moon' }); stage('c14a_13D', { linger: .6 });
+  stage('c14b_01', { pic: 'i_yellow' }); stage('c14b_02', { pic: 'i_yellow2', fx: [at('creakstep', 'lived', .4, .7)] }); stage('c14b_01', { mus: 'moon' }); stage('c14b_03', { pic: 'i_fishes', mus: 'assembly', fx: [at('plop', 'fish', .5)] }); stage('c14b_04', { mus: 'longbourn' });
   stage('c15a_07', { fx: [at('dog', 'dogs', .4)] });
   stage('c15a_13', { pic: 'pem_breakfast', fx: [at('clink', 'tea-tray', .5), at('doorshut', 'shut', .8)] }); stage('c15a_17', { pic: 'i_bread', fx: [at('creakstep', 'passage', .4), at('clink', 'bread', .5, 1.3)] }); stage('c15a_18', { bg: 'i_gallery', mus: 'moon' });
   stage('c15a_23', { fx: [at('rumble', 'whole', .45), at('deep', 'moved', .4)] }); stage('c15b_02', { pic: 'i_music' }); run('c15b', 3, 6, { pic: 'i_music' }); stage('c15b_07', { pic: 'i_smile2', fx: [at('laugh', 'laughed', .3)] }); stage('c15b_08', { pic: 'i_fly', mus: 'none' });

@@ -1,0 +1,169 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "finely detailed pixel art, Regency England 1810s, dark thin outlines, rich shading, coherent single light source, painted as one whole scene,",
+ "items": [
+  {
+   "id": "sv_sea",
+   "desc": "tall portrait view. A bright summer morning on the beach at Brighton. The entire sea has risen up on end into ONE colossal perfectly VERTICAL WALL of clear green-blue sea water, like a glass cliff three hundred feet high, standing flat across the whole width of the picture from left edge to right edge, with fishes visible inside the water and a thin line of white foam along its level top edge. Above the top edge a strip of bright blue sky with white clouds, seagulls, and a small sailing boat balanced on the very top of the wall. At the foot of the wall the sea bed is completely BARE AND DRY: pale sand with the crooked old houses of a small drowned town standing on it, a cobbled street running between them. In the foreground a crowd of tiny Regency ladies with parasols and gentlemen in top hats stroll from the shingle beach down on to the dry sand, pointing up. Enormous scale, very clear and readable.",
+   "w": 216,
+   "h": 384,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "seed": 141
+  },
+  {
+   "id": "sv_coach",
+   "desc": "tall portrait view, eye level, standing in the middle of a street. A street of crooked old seaside houses on the dry floor of the sea on a bright sunny morning, houses close together on both sides, hung with dripping green seaweed, barnacles and starfish, puddles shining on wet cobbles, sand in the gutters. A black Regency travelling coach with four horses comes along the street at a brisk pace. At the far end of the street, towering high above all the rooftops, a colossal vertical WALL of green sea water stands across the whole picture like a glass cliff, fishes swimming inside it, foam along its top edge, blue sky and white clouds above it. Dry air, daylight, strong shadows on the ground.",
+   "w": 216,
+   "h": 384,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "seed": 141
+  },
+  {
+   "id": "sv_yellow",
+   "desc": "tall portrait view, eye level. A street corner on the dry floor of the sea. On the corner stands one tall narrow elegant house painted bright clean YELLOW, perfectly dry and neat, white window frames, a lamp lit in one window, a dark front door with three clean steps and a brass bell-pull. All the other houses beside it are grey, old, crooked, hung with dripping seaweed and barnacles. Wet cobbled street with puddles that reflect the yellow house. Directly behind the roofs towers a colossal vertical wall of dark green sea water with the shadow of a very large fish inside it, a strip of bright sky at the very top. Inviting and wrong.",
+   "w": 216,
+   "h": 384,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "seed": 141
+  },
+  {
+   "id": "sv_fish",
+   "desc": "tall portrait view, slightly from above. A crowded Regency assembly ball by candlelight, the evening after the sea has been in the room: the polished floor is covered by two inches of shining sea water with large silver live fish flapping about between the dancers' feet, a big cod sitting upright on a gilt chair, a footman carrying a salmon away on a silver tray, seaweed hanging from the chandelier, a tide mark along the wallpaper. Ladies in white muslin holding their hems up and officers in red coats go on dancing in two lines as if nothing were the matter. Comic, deadpan, detailed.",
+   "w": 216,
+   "h": 384,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "seed": 141
+  },
+  {
+   "id": "sv_terrace",
+   "desc": "a perfectly FLAT, straight-on front elevation of a continuous terrace of seven crooked old seaside town houses and shops joined side by side, no perspective at all, like an architect's elevation or a side-scrolling game background, every house front the same distance from the viewer. Half-timbered and plaster and brick fronts, doors, shop windows, one lit window with a drawn curtain, hanging signs, dripping green seaweed, barnacles and starfish, bright daylight from the upper left. The bottoms of all the houses stand on one straight level pavement line at the very bottom edge of the picture. Roofs and chimneys against a plain empty background at the top.",
+   "w": 448,
+   "h": 224,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "seed": 142
+  },
+  {
+   "id": "sv_shore",
+   "desc": "wide view from the sea bed looking back towards the land on a bright summer day: a shingle beach rising out of pale dry sand, a crowd of Regency ladies with parasols and gentlemen in top hats standing along the top of the beach and beckoning, two striped bathing machines, white chalk cliffs on one side and a row of elegant white seafront houses behind, blue sky with white clouds. The bottom quarter is empty pale sand. Painted, detailed, far-away scenery for the end of a street.",
+   "w": 216,
+   "h": 216,
+   "nobg": false,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "seed": 142
+  },
+  {
+   "id": "sv_props",
+   "desc": "four separate different objects, one in each picture, each isolated and whole with clear margin, seen from the front at eye level, bright daylight from upper left: 1) an old iron street lamp-post with its lamp burning yellow, hung with seaweed. 2) a small round tea-table with a white cloth, a steaming china teapot, two cups and a plate of cakes. 3) a stout gentleman in a blue coat and top hat riding a grey horse, facing the viewer. 4) a single black silk top hat standing upright, glossy, straight sides, neat curled brim.",
+   "w": 128,
+   "h": 128,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "seed": 142
+  },
+  {
+   "id": "sv_terrace2",
+   "desc": "a perfectly FLAT, straight-on front elevation of a continuous terrace of seven crooked old seaside town houses joined side by side, no perspective at all, like a side-scrolling game background. From left to right: a narrow tall black-timbered house, a chapel with a pointed window and a small stopped clock, a white inn with an arched carriage doorway and a hanging sign, a pink plastered house with a balcony, a bow-windowed tea shop, a low cottage with a thatched roof, a brick house with a green door. Dripping green seaweed, barnacles and starfish, bright daylight from the upper left. The bottoms of all the houses stand on one straight level pavement line at the very bottom edge of the picture. Roofs and chimneys against a plain empty background at the top.",
+   "w": 448,
+   "h": 224,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "seed": 151
+  },
+  {
+   "id": "sv_road",
+   "desc": "a strip of ground for a side-scrolling game, seen from the side and a little above, no perspective, no houses, no people: along the top edge a straight stone pavement with a kerb, below it wet grey cobblestones with shining blue puddles reflecting the sky, drifts of pale sand, shells, starfish, strands of green seaweed, an anchor chain. Even lighting, continuous from left edge to right edge, fills the entire picture.",
+   "w": 448,
+   "h": 112,
+   "nobg": false,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "seed": 151
+  },
+  {
+   "id": "sv_wave",
+   "desc": "side view of one gigantic breaking ocean wave rushing towards the LEFT along the ground, tall as a church, its crest curling over to the left with thick white foam, deep green translucent water with streaks of light and a few small fishes and a broken chair tumbling inside it, white spray and foam boiling along its foot at the left. The right side of the picture is solid deep green water to the edge. Isolated on a plain empty background.",
+   "w": 224,
+   "h": 320,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "seed": 151
+  },
+  {
+   "id": "sv_edge",
+   "w": 216,
+   "h": 384,
+   "seed": 161,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "flat side view, like the background of a side-scrolling game, at the exact place where the beach ends and an impossible sea begins. LEFT two thirds of the picture: the beach at Brighton on a bright summer morning, blue sky with white clouds, far behind a row of small elegant white seafront houses and a white chalk cliff, two small striped bathing machines on shingle. RIGHT third of the picture: the sea stands straight up on end as a huge perfectly VERTICAL WALL of clear green sea water, rising from the sand to near the top of the picture, seen from its edge, with bright white spray and foam running all the way up its left edge, a few fishes inside, solid green water to the right border. The whole bottom quarter of the picture is flat empty pale dry sand, straight across from left to right."
+  }
+ ],
+ "edits": [
+  {
+   "id": "sv_before",
+   "src": "assets/raw/art/sv_sea.png",
+   "seed": 143,
+   "desc": "The same beach at Brighton on an ordinary morning. Remove the wall of water, and remove the houses and the cobbled street entirely. Instead there is an ordinary calm blue-green sea lying flat, with small waves breaking gently on the sand where the houses were, stretching away to a level horizon a little above the middle of the picture, and a tall bright blue sky with white clouds and seagulls filling all the upper half. The same small sailing boat floats on the horizon. Keep the same shingle, the same pale sand and exactly the same people in the foreground in the same places, and the same pixel art style."
+  },
+  {
+   "id": "sv_open",
+   "src": "assets/raw/art/sv_yellow.png",
+   "seed": 144,
+   "desc": "Keep everything exactly the same: the yellow house, street, puddle, wall of water. Change only the front door: the black front door now stands wide OPEN inwards, showing a warm bright golden light from the hall inside, and in the doorway stands the plain dark silhouette of one very tall thin person stooping under the lintel. All the windows of the yellow house are lit with warm yellow light."
+  }
+ ]
+}

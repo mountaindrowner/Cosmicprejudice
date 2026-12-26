@@ -737,7 +737,8 @@
     "amb": "none",
     "cast": [
      "KITTY",
-     "LYDIA"
+     "LYDIA",
+     "JANE"
     ],
     "lines": [
      [
@@ -751,6 +752,24 @@
       "LYDIA",
       "On Tuesday the sea stood UP, Kitty, all of it at once, and you never saw such a number of things at the bottom, the streets quite plain, and a coach going along one of them as fast as we were.",
       "[breathless, delighted] On Tuesday the sea stood UP, Kitty, all of it at once, and you never saw such a number of things at the bottom, the streets quite plain, and a coach going along one of them as fast as we were."
+     ],
+     [
+      "c14a_13B",
+      "LYDIA",
+      "It goes up like a wall, Kitty, and leaves the bottom quite dry, and there is a whole town there, so of course everybody walks out to look at it.",
+      "[bubbling with gossip, very pleased] It goes up like a wall, Kitty, and leaves the bottom quite dry, and there is a whole town there, so of course everybody walks out to look at it."
+     ],
+     [
+      "c14a_13C",
+      "JANE",
+      "And when it comes down again?",
+      "[gently, a little uneasy] And when it comes down again?"
+     ],
+     [
+      "c14a_13D",
+      "KITTY",
+      "She says that one runs.",
+      "[sulky, envious, matter-of-fact] She says that one runs."
      ]
     ]
    }
@@ -1247,6 +1266,11 @@
    "DARCY",
    "Then I should let it go, sir.",
    "[calm, courteous, perfectly serious] Then I should let it go, sir."
+  ],
+  "g_se_l4": [
+   "LYDIA",
+   "Oh! It is coming down! Run!",
+   "[delighted, breathless, shouting] Oh! It is coming down! Run!"
   ]
  },
  "voices": {

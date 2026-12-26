@@ -213,24 +213,6 @@ def i_bread():  # a small hand in a brown sleeve
     pot = crop(op("props_tea_0")); sh(pot, 8, 22); im.alpha_composite(pot, (8, 22)); b = op("s_bread_3"); br = up(crop(b), 2); im2 = Image.new("RGBA", (W, H)); im2.alpha_composite(br, (W - br.width, 84)); sh(im2, 0, 0, .25); im.alpha_composite(im2); save(im, "i_bread")
 
 @makes
-def i_sea():  # what Lydia saw. And the yellow house at the corner of it
-    def street(top):
-        im = Image.new("RGBA", (W, H)); w = gm("se_wall").crop((60, 0, 276, 186)); im.paste(size(w, W, top + 6), (0, 0)); st = gm("se_street"); im.alpha_composite(st.crop((0, 60, W, 60 + H - top)), (0, top)); a = arr(im); k = np.clip((np.arange(H) - top) / 70, 0, 1); k = np.where(np.arange(H) < top, 1, .45 + .55 * k); a[..., :3] *= k[:, None, None]; return img(a)
-    f = gm("fi_trout"); dark = lambda s, k=.35: img(arr(s) * [k * .8, k * 1.2, k * 1.25, .8])
-    im = street(150); h = gm("se_house"); hh = up(h, .5); put(im, tone(hh, .2, (.8, 1, .9), .9), 112, 156)
-    for x, y, s, fl in [(20, 40, .25, 0), (120, 26, .18, 1), (150, 72, .35, 0), (44, 88, .3, 1), (90, 60, .14, 0), (10, 118, .16, 1)]: q = up(f, s); im.alpha_composite(dark(flip(q) if fl else q), (x, y))
-    c = cut(op("phaeton"), [(69, 178), (108, 177), (124, 186), (130, 198), (150, 194), (158, 190), (166, 192), (166, 204), (160, 212), (158, 232), (150, 240), (134, 240), (110, 234), (90, 232), (78, 232), (68, 214)]); c = tone(up(crop(c), .62), .5, (.7, 1.05, 1.02), 1.0); im.alpha_composite(img(arr(c) * [0, 0, 0, .4]), (76, 212)); im.alpha_composite(c, (74, 208)); save(im, "i_sea")
-    im = street(172); put(im, h, 112, 186); sh = arr(im); yy, xx = np.mgrid[0:H, 0:W]; g = np.clip(1 - np.hypot((xx - 107) / 12, (yy - 176) / 18), 0, 1)[..., None]; sh[..., :3] += g * [60, 44, 10]; save(img(sh), "i_yellow")
-@makes
-def i_fishes():  # the assembly rooms, afterwards
-    im = tone(op("assembly"), .62, (.55, 1.05, 1.08), .95); f = gm("fi_trout"); r = np.random.default_rng(11)
-    for n, (x, y, s) in enumerate([(-16, 60, .62), (120, 44, .5), (60, 96, .34), (150, 112, .72), (10, 132, .44), (90, 150, .26), (128, 176, .3), (20, 190, .56), (100, 212, .4), (170, 214, .3)]):
-        q = up(f, s); q = flip(q) if n % 3 else q; q = tone(q, .45, (.75, 1.1, 1.1), 1.0); X, Y = x, y; im.alpha_composite(q, (max(0, X), Y), (max(0, -X), 0))
-    a = arr(im); yy, xx = np.mgrid[0:H, 0:W]; ray = np.clip(np.sin(xx * .07 + yy * .03) * np.sin(xx * .031 - 1), 0, 1) * np.clip(1 - yy / 260, 0, 1); a[..., :3] += (np.floor(ray * 5 + ((xx + yy) % 2) * .5) * 7)[..., None] * [.7, 1, 1]; d = Image.fromarray(np.clip(a, 0, 255).astype("uint8")); g = ImageDraw.Draw(d)
-    for n in range(40): x, y = int(r.integers(0, W)), int(r.integers(0, 270)); g.ellipse([x, y, x + n % 3 + 1, y + n % 3 + 1], outline=(190, 226, 220, 255))
-    save(d, "i_fishes")
-
-@makes
 def pemberley():  # where the trees cease
     e = op("longbourn_ext"); im = Image.new("RGBA", (W, H)); s = shore("fi_shore"); im.paste(s.crop((0, 0, W, 66)).transpose(Image.FLIP_TOP_BOTTOM), (0, 0)); im.alpha_composite(s, (0, 66)); a = arr(im); src = a[66:186].copy()
     for y in range(186, 250): u = (y - 186) / 64; row = src[int(119 - u * 100)]; a[y] = np.roll(row, int(round(np.sin(y * .9) * (1 + u * 2))), 0) * [.74, .82, .82, 1]

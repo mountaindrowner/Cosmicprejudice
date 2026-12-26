@@ -1,182 +1,188 @@
-// Chapter XIV: The Sea Stood Up. The Tuesday of Lydia's letter. She walks out after Mr. Wickham along the street at the bottom; whatever is touched on the way
-// goes into the letter; he comes to a yellow house, which he seems to know; and then the sea sits down, and she must run.
+// Chapter XIV: The Sea Stood Up. The Tuesday of Lydia's letter. The sea has gone up on end, as it does there, and left its floor dry with a town on it, and all Brighton has
+// walked out to look. She goes along the street after Mr. Wickham; whatever is touched on the way goes into the letter; he comes to a yellow house, which he seems to know;
+// and then the sea comes down again, and she must run for the beach.
+// Everything goes by from the side: the wall of water far behind, the roofs before it, and the street before them.
 'use strict';
 GAMES.sea = onWin => {
-  // The street goes by. d is how far off a thing is: 1 at the lower edge of the picture, FAR where the street comes out of the murk. x: 0 the middle, 1 the kerb
-  const HZ = 150, VP = 40, E = H - VP, FAR = E / (HZ - VP), Y = d => VP + E / d, X = (x, d) => 108 + x * 92 / d, tallAt = d => 104 / d;
-  const ME = 1.2, HIM = 1.72, GAP = 1.22, PACE = .3, RUN = .56, MER = 1.36;
+  const GY = 288, FOOT = 336, TALL = 66, PATH = 305, TS = 1.05, TOWN = [[1, 150], [2, 720], [1, 1290], [2, 1860]], LONG = 448 * TS; // where the houses stand; where she walks; where other people do; the houses, and the gaps between them
+  const OUT = 44, RUN = 104, HER = 78, BACK = 128, FROM = 1700, HOME = 310, AIR = .86, UP = 54;
   const nod = (q, T, l = 1.4) => q.told ? Math.sin(Math.PI * clamp((T - q.at) / l, 0, 1)) : 0; // each of them takes some notice of being noticed: up, and down again
-  // what there is to be seen, in its order; w, h: its size at d = 1; say: what Lydia makes of it
+  const under = (x, y, w, a = .42) => softly(x, y, w, Math.max(3, w * .2), '12,20,22', a);
+  // what there is to be seen, in its order; x: where in the street; w, h: its size; say: what Lydia makes of it
   const THINGS = [
-    { id: 'lamp', snd: ['candle', 1.2], x: -.98, w: 50, h: 92, say: 'Somebody had left a lamp burning. Under the SEA, Kitty! Only think of the oil.', draw(x, y, s, l, T, q) { const g = 46 * s * (1 + nod(q, T)); spr('pa_pail', x, y, s * 1.5, l); softly(x, y - 62 * s, g, g, '255,214,130', .5 + .1 * Math.sin(T * 9)); spr('lm_lamp', x, y - 31 * s, s * .62, 0); } },
-    { id: 'hat', snd: ['rustle', 1.3], x: .35, w: 62, h: 50, own: .1, say: 'A hat went by us at a great pace. There was nobody in it.', draw(x, y, s, l, T, q) { const j = Math.abs(Math.sin(T * 5)) * 16 * s + nod(q, T) * 40 * s; softly(x, y, 24 * s, 6 * s, '2,10,10', .5); spr('fi_hat', x + Math.sin(T * 2.3) * 7 * s, y - j, s * .74, l, { rot: Math.sin(T * 5) * .3 }); } },
-    { id: 'tea', snd: ['clink', 1], x: 1.0, w: 84, h: 92, say: 'There was tea laid out, and it was HOT. I had two cups.', draw(x, y, s, l, T, q) { const n = nod(q, T, 1.8); spr('nd_stall', x, y, s * 2.1, l); spr('teapot', x - 9 * s + n * 4 * s, y - 44 * s - n * 9 * s, .3 * s, 0, { rot: n * .5 }); spr('gr_cup', x + 12 * s, y - 44 * s, .26 * s, 0); for (let i = 0; i < 3; i++) { const u = (T * .6 + i / 3) % 1; softly(x + (i ? 12 : -14) * s + Math.sin(u * 7 + i) * 3 * s, y - (56 + u * 26) * s, 7 * s, 8 * s, '236,244,238', .5 * (1 - u)); } } },
-    { id: 'horse', snd: ['stamp', 1.2], x: -.5, w: 52, h: 124, own: .12, say: 'A gentleman on a grey horse asked us the way to Brighton. We told him UP.', draw(x, y, s, l, T, q) { const n = nod(q, T, 1); softly(x, y, 24 * s, 7 * s, '2,10,10', .5); spr('pa_horse2', x, y - Math.abs(Math.sin(T * 7)) * 3 * s - n * 9 * s, s * 1.5, l, { rot: n * .09 }); } },
-    { id: 'carpet', snd: ['stumble', 1.1], x: 0, w: 120, h: 84, cross: 1, say: 'Two men were carrying a carpet home. It was kicking.', draw(x, y, s, l, T, q) { softly(x, y, 46 * s, 7 * s, '2,10,10', .5); spr('s_footmen', x, y - Math.abs(Math.sin(T * 8)) * 2.4 * s, s * 1.25, l, { flip: q.dir < 0, rot: Math.sin(T * 23) * Math.max(nod(q, T) * 3, Math.sin(T * 3), 0) * .05 }); } },
-    { id: 'window', snd: ['rustle', .8], x: 1.16, w: 76, h: 226, house: 1, say: 'A person looked out at a window, and drew the curtain. I suppose we were not expected.', draw(x, y, s, l, T, q) { spr('nd_narrow', x, y, s * 2, l); const wx = x, wy = y - 152 * s; rect(wx - 16 * s, wy - 13 * s, 32 * s, 27 * s, '#e8b860', .9); const o = q.told ? clamp((T - q.at) * .7, 0, 1) : 0; ctx.save(); ctx.beginPath(); ctx.rect(wx - 16 * s, wy - 13 * s, 32 * s, 27 * s); ctx.clip(); spr('pr_face', wx + Math.sin(T * 1.7) * 3 * s, wy + 15 * s + o * 26 * s, s * 1.05, 0); if (o > 0) rect(wx - 16 * s, wy - 13 * s, 32 * s * o, 27 * s, '#5a2a26'); ctx.restore(); softly(wx, wy, 34 * s, 30 * s, '255,206,120', .28 * (1 - o)); } },
-    { id: 'arm', snd: ['squelch', 1.2], x: -1.02, w: 96, h: 92, say: 'Something took hold of my gown, very civilly, and let go when I said I was engaged.', draw(x, y, s, l, T, q) { spr('run_reedarm', x + Math.sin(T * 2) * 4 * s, y, s * 1.45, Math.max(0, l - 1), { rot: Math.sin(T * 1.4) * .04 + nod(q, T, 2) * Math.sin(T * 11) * .1 }); } },
-    { id: 'sheep', snd: ['sheep', .8], x: .62, w: 54, h: 116, own: .03, say: 'A sheep stood up to let me pass. No gentleman in Hertfordshire ever did as much.', draw(x, y, s, l, T, q) { softly(x, y, 22 * s, 6 * s, '2,10,10', .5); spr('run_sheepup', x, y, s * 1.42, l, { rot: Math.sin(T * 3) * .035 - nod(q, T, 1.6) * .3 }); } },
-    { id: 'stone', snd: ['knock1', .7], x: -1.0, w: 84, h: 84, say: 'One of the stones had LYDIA upon it, quite new cut. It is a very common name.', draw(x, y, s, l, T, q) { spr('s_stone', x, y + 4 * s, s * 1.3, Math.max(0, l - 1)); if (s > .42) txt('LYDIA', x + 3 * s, y - 44 * s, { align: 'center', size: 12.5 * s, sc: true, color: '#1c201c', shadow: false, a: .9 }); } },
-    { id: 'tall', snd: ['creakstep', .6], x: .98, w: 74, h: 196, say: 'The tallest man I ever saw bent down to look at my bonnet. He did not say that he liked it.', draw(x, y, s, l, T, q) { softly(x, y, 28 * s, 8 * s, '2,10,10', .6); spr('pr_stoop', x, y, s * 1.95, Math.max(0, l - 2), { flip: true, rot: -.05 - (q.told ? .12 * ease(clamp((T - q.at) * 1.2, 0, 1)) : 0) + Math.sin(T * .9) * .02 }); } },
-    { id: 'eye', snd: ['deep', 1.2], sky: 1, say: 'And there was an EYE. I never saw so large a one. It is just the green I want for my sash.' },
+    { id: 'lamp', snd: ['candle', 1.2], x: 262, y: PATH + 7, w: 40, h: 116, say: 'Somebody had left a lamp burning. Under the SEA, Kitty! Only think of the oil.', draw(x, y, T, q) { under(x, y, 15); img('se_lamp', x - 18, y - 107, { s: .86 }); const g = 30 + 30 * nod(q, T); softly(x + .5, y - 81, g, g, '255,214,120', .5 + .08 * Math.sin(T * 9)); } },
+    { id: 'window', snd: ['rustle', .8], x: 150 + 234 * TS, y: GY, w: 44, h: 104, house: 1, say: 'A person looked out at a window, and drew the curtain. I suppose we were not expected.', draw(x, y, T, q) { const o = q.told ? ease(clamp((T - q.at) * .9, 0, 1)) : 0, wy = y - 88; softly(x, wy, 30, 26, '255,190,90', .34 * (1 - o)); if (o) { rect(x - 11 * o - .5, wy - 14, 11 * o, 30, '#7a4630'); rect(x + .5, wy - 14, 11 * o, 30, '#6c3c2a'); for (let i = 1; i < 4; i++) { rect(x - 11 * o * i / 4, wy - 14, .8, 30, '#4a261c', .8); rect(x + 11 * o * i / 4, wy - 14, .8, 30, '#4a261c', .8); } } } },
+    { id: 'hat', snd: ['rustle', 1.3], x: 610, y: 352, w: 46, h: 40, own: 26, say: 'A hat went by us at a great pace. There was nobody in it.', draw(x, y, T, q) { const j = Math.abs(Math.sin(T * 5)) * 9 + nod(q, T) * 26; under(x, y, 13, .4 - j * .006); turned('se_hat', x, y - 9 - j, { s: .26, rot: Math.sin(T * 5) * .4 }); } },
+    { id: 'stone', snd: ['knock1', .7], x: 668, y: PATH + 6, w: 52, h: 56, say: 'One of the stones had LYDIA upon it, quite new cut. It is a very common name.', draw(x, y, T) { under(x, y, 26); img('s_stone', x - 30, y - 58, { s: .94 }); txt('LYDIA', x + 3, y - 33, { align: 'center', size: 9.4, sc: true, color: '#22241e', shadow: false, a: .92 }); } },
+    { id: 'horse', snd: ['stamp', 1.2], x: 860, y: 322, w: 84, h: 90, own: 13, say: 'A gentleman on a grey horse asked us the way to Brighton. We told him UP.', draw(x, y, T, q) { const n = nod(q, T, 1), b = Math.abs(Math.sin(T * 4.2)); under(x, y, 38); turned('se_rider', x, y + 2 - b * 1.6 - n * 5, { s: .84, ay: 1, flip: true, rot: n * .08 + Math.sin(T * 4.2) * .012 }); } },
+    { id: 'tea', snd: ['clink', 1], x: 720 + 226 * TS, y: PATH + 8, w: 50, h: 52, say: 'There was tea laid out, and it was HOT. I had two cups.', draw(x, y, T, q) { under(x, y - 3, 22); img('se_tea', x - 20, y - 46 - nod(q, T, .5) * 3, { s: .44 }); for (let i = 0; i < 3; i++) { const u = (T * .5 + i / 3) % 1; softly(x + 2 + (i - 1) * 6 + Math.sin(u * 7 + i) * 2.4, y - 44 - u * 24, 5, 7, '244,248,244', .6 * (1 - u)); } } },
+    { id: 'carpet', snd: ['stumble', 1.1], x: 1190, y: 324, w: 112, h: 72, own: 15, say: 'Two men were carrying a carpet home. It was kicking.', draw(x, y, T, q) { under(x - 30, y, 16); under(x + 30, y, 16); turned('s_footmen', x, y + 5 - Math.abs(Math.sin(T * 7)) * 1.8, { s: 1.2, ay: 1, rot: Math.sin(T * 23) * Math.max(nod(q, T) * 3, Math.sin(T * 3), 0) * .04 }); } },
+    { id: 'arm', snd: ['squelch', 1.2], x: 1238, y: PATH + 8, w: 66, h: 66, say: 'Something took hold of my gown, very civilly, and let go when I said I was engaged.', draw(x, y, T, q) { under(x, y, 28); turned('run_reedarm', x, y + 1, { s: .98, ay: 1, flip: true, rot: Math.sin(T * 1.4) * .03 + nod(q, T, 2) * Math.sin(T * 11) * .1 }); } },
+    { id: 'sheep', snd: ['sheep', .8], x: 1420, y: PATH + 7, w: 42, h: 76, own: 5, say: 'A sheep stood up to let me pass. No gentleman in Hertfordshire ever did as much.', draw(x, y, T, q) { under(x, y, 15); turned('run_sheepup', x, y + 1, { s: .86, ay: 1, rot: Math.sin(T * 3) * .03 - nod(q, T, 1.6) * .3 }); } },
+    { id: 'tall', snd: ['creakstep', .6], x: 1596, y: PATH + 6, w: 54, h: 122, say: 'The tallest man I ever saw bent down to look at my bonnet. He did not say that he liked it.', draw(x, y, T, q) { under(x, y, 20, .5); turned('pr_stoop', x, y + 1, { s: 1.12, ay: 1, rot: -.03 - (q.told ? .16 * ease(clamp((T - q.at) * 1.2, 0, 1)) : 0) + Math.sin(T * .9) * .02, flip: true }); } },
+    { id: 'eye', snd: ['deep', 1.2], sky: 1, x: 1812, y: 214, w: 96, h: 72, say: 'And there was an EYE. I never saw so large a one. It is just the green I want for my sash.' },
   ];
-  const HOUSE = { id: 'bell' }, SAYS = { bell: 'I rang at his door, and it made no noise whatever, so I took the bell down for you.', no: 'Somebody came directly. Wickham said, NOT TO-DAY.' };
-  // who is in the way going back: [who, how wide (of the street)]
-  const CROSS = [['carpet', .44], ['pair', .3], ['fish', .4], ['sheep', .42], ['carpet', .44], ['fish', .4]];
-  let k = 'walk', t = 0, cam = 0, v = 0, list = [], told = 0, note = null, pace = 0, eye = 0, wick = HIM, wx = .22, wdir = 'N', lit = 0, bell = 0, door = 0, gap = .8, run = 0, cr = [], stun = 0, dry = 1, wet = 0, drips = [], shade = 0, beach = 0, step = 0, mid = 0, turn = 0, first = 0;
+  const SAYS = { bell: 'I rang at his door, and it made no noise whatever, so I took the bell down for you.', no: 'Somebody came directly. Wickham said, NOT TO-DAY.' };
+  const WAY = ['fish', 'tea', 'fish', 'sheep', 'hat', 'tea', 'fish'], BIG = { fish: [15, 13], tea: [16, 34], sheep: [18, 30], hat: [10, 16] }; // what lies in the way going home: half as wide, and how high
+  const BELL = [95, 232], LAMPS = [[55, 50, 34, 64], [55, 113, 34, 70], [36, 203, 22, 66]], DOOR = [64, 205, 28, 80];
+  let k = 'walk', t = 0, lx = 38, v = 0, list = [], told = 0, note = null, pace = 0, eye = 0, step = 0, mid = 0, first = 0, bell = 0, veil = 0, turn = 0, gap = .85, way = [], jt = 0, stun = 0, dry = 1, fallen = 0, folk = [], drops = [], look = 'E', slow = 0;
   const C = Chat(), KEPT = {}, post = [];
-  // a thing, a little drowned: l from 0 (as it is) to 3 (hardly to be seen). Painted once each and kept
-  function spr(name, x, y, s, l = 1, o = {}) {
-    const im = IMG[name]; if (!im) return; l = clamp(Math.round(l), 0, 3); const key = name + l; let c = KEPT[key];
-    if (!c) { c = im; if (l) { c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(34,78,80,${[0, .3, .52, .74][l]})`; g.fillRect(0, 0, c.width, c.height); } KEPT[key] = c; }
-    turned(c, x, y, { s, ay: 1, ...o });
-  }
-  const murk = d => clamp((d - 1.1) * 1.5, 0, 3), shown = d => clamp((FAR - .02 - d) * 5, 0, 1);
-  const place = q => ({ x: q.cross ? q.px : q.x, d: q.z - cam }), hot = q => { const { x, d } = place(q); return q.sky ? { x: 40, y: 82, w: 136, h: 66 } : { x: X(x, d) - Math.max(20, q.w / d / 2 + 5), y: Y(d) - q.h / d - 6, w: Math.max(40, q.w / d + 10), h: Math.max(40, q.h / d + 12) }; };
-  const canTap = q => { if (q.told) return false; if (q.sky) return eye > .3; const d = q.z - cam; return d < FAR - .35 && d > .98; };
-  const held = () => inp.down && inp.grace <= 0;
+  const homeward = () => k === 'run' || k === 'wet' || k === 'turn' && turn > .5, cam = () => lx - (homeward() ? BACK : HER), hop = () => jt > 0 ? UP * 4 * (jt / AIR) * (1 - jt / AIR) : 0;
+  const hot = q => ({ x: q.x - cam() - Math.max(22, q.w / 2 + 4), y: q.y - q.h - 6, w: Math.max(44, q.w + 8), h: q.h + 12 });
+  const canTap = q => { if (q.told || k !== 'walk') return false; const x = q.x - cam(); return q.sky ? eye > .3 : x > 14 && x < W - 12; };
   function write(text) { if (note && note.t < note.text.length / 42 + 1.5) post.push(text); else note = { text, t: 0, n: 0 }; } // nothing is put away before there has been time to read it
   const cfg = {
     id: 'sea', title: 'The Sea Stood Up', music: 'moon', amb: 'wind', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'You are Lydia. The sea has stood up like a wall and left its floor dry, with a whole town on it. Follow Mr. Wickham and look about you. The sea will not stay up for long.', rows: [
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#26403e'); spr('pa_pail', x - 8, y + 20, .8, 1); softly(x - 8, y - 6, 20, 20, '255,214,130', .5); spr('lm_lamp', x - 8, y + 3, .27, 0); tapping(x - 2, y - 2, q); }, 'Follow Mr. Wickham. TAP anything ODD. It goes into your letter.'],
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#26403e'); Guests.draw('lydia', x - 6, y + 14, { tall: 40, dir: 'N', walk: q * 1.8 }); rect(x - 25, y + 14 + Math.sin(q * 3) * 2, 50, 8 - Math.sin(q * 3) * 2, '#dcece4'); glove(x + 13, y - 4, 1, .6); }, 'Then the sea falls down again. HOLD to run back to the beach.'],
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#26403e'); spr('s_footmen', x - 30 + (q * 16) % 60, y + 4, .42, 1); Guests.draw('lydia', x - 6, y + 20, { tall: 30, dir: 'N' }); glove(x + 13, y + 5 + Math.abs(Math.sin(q * 2)) * 5); }, 'LET GO, to let people cross in front of you.'],
+    how: { goal: 'You are Lydia. This morning the sea stood up on end like a wall, and left the bottom of it dry, with a whole town there. All Brighton is walking out to look. Follow Mr. Wickham.', rows: [
+      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#3f7f78'); softly(x - 6, y - 7, 24, 24, '255,214,120', .6); img('se_lamp', x - 21, y - 20, { s: .7 }); tapping(x + 6, y - 4, q); }, 'TAP whatever is ODD. It goes into your letter home.'],
+      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#8fc4e6'); rect(x - 25, y + 16, 50, 6, '#8a8878'); img('se_wave', x - 8 + Math.sin(q * 3) * 2, y - 22, { s: .15 }); Guests.draw('lydia', x - 14, y + 19, { tall: 30, dir: 'W', walk: q * 2 }); }, 'Then the sea comes DOWN. Run for the beach!'],
+      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#8fc4e6'); rect(x - 25, y + 16, 50, 6, '#8a8878'); const u = (q % 1.6) / 1.6, h = u > .3 && u < .8 ? Math.sin((u - .3) / .5 * Math.PI) * 17 : 0; swim('fi_trout', x - 22 + u * 40, y + 15, { s: .11, t: q * 3 }); Guests.draw('lydia', x - 4, y + 19 - h, { tall: 30, dir: 'W', walk: q * 2, shadow: !h }); glove(x + 14, y + 2 + (u > .26 && u < .4 ? 3 : 0), 1, u > .26 && u < .4 ? .8 : 0); }, 'TAP to JUMP over what is in the way.'],
     ] },
     hint: 'TAP whatever ought not to be there: a lamp, a hat, a horse. Lydia will write it down.',
     winText: 'Lydia put it all upon one sheet, crossed it twice, and was afraid that there was very little news.',
     score: { hi: true, marks: [8, 13], how: 'miss nothing on the way out, and be home before the sea.', get: () => ({ v: told + dry, text: `${told} thing${told === 1 ? '' : 's'} in the letter, and the bonnet ${dry ? 'dry' : 'wet'}` }) },
     init(G) {
-      list = THINGS.map((q, i) => ({ ...q, z: 2.5 + i * GAP + (i > 7 ? .1 : 0), told: 0, at: 0, px: -1.7, dir: 1 }));
-      G.dbg = () => ({ k, told, dry, cam, note: !!note, things: list.filter(canTap).map(q => { const r = hot(q); return [q.id, r.x + r.w / 2, r.y + r.h / 2]; }), bell: k === 'house' && lit > 1.4 && !bell ? bellAt() : null, gap, run, stop: must(), stun, t, cr: cr.map(c => [c.who, +c.x.toFixed(2), +(c.z - run).toFixed(2)]) });
+      list = THINGS.map(q => ({ ...q, told: 0, at: 0 }));
+      folk = [['lady2', 96, 1, 15], ['gent1', 118, 1, 15], ['lady4', 210, -1, 12], ['jones', 330, 1, 9], ['gent3', 372, -1, 17], ['lady1', 392, -1, 17]].map(([id, x, d, s], i) => ({ id, x, d, s, y: PATH - 4 + i % 3 * 3, p: i * .3 }));
+      G.dbg = () => ({ k, told, dry, lx, note: !!note, things: list.filter(canTap).map(q => { const r = hot(q); return [q.id, r.x + r.w / 2, r.y + r.h / 2]; }), bell: k === 'house' && t > 2.4 && !bell ? BELL : null, gap, jt, stun, t, next: k === 'run' ? Math.min(999, ...way.filter(o => !o.done && o.x < lx).map(o => lx - o.x)) : null });
     },
     start() { C.say('LYDIA', 'Come along! It is only the sea.'); },
     update(G, dt) {
       t += dt; C.update(dt); if (note) { note.t += dt; const was = note.n; note.n = Math.min(note.text.length, note.t * 42); if (note.n < note.text.length && Math.floor(was / 9) !== Math.floor(note.n / 9)) AU.sfx('quill', .22, 1.2); if (note.t > note.text.length / 42 + (post.length ? 1.5 : 2.3)) note = post.length ? { text: post.shift(), t: 0, n: 0 } : null; }
-      for (const d of drips) { d.v += 190 * dt; d.y += d.v * dt; } drips = drips.filter(d => d.y < d.to);
-      if (k === 'walk') walk(G, dt); else if (k === 'house') house(G, dt); else if (k === 'turn') { turn += dt; if (turn > .9) { k = 'run'; t = 0; } } else if (k === 'run') flee(G, dt);
-      else if (k === 'home' || k === 'wet') { if (k === 'wet') wet = Math.min(1, wet + dt * 2.4); if (t > 1.2 && !C.busy() && !note || t > 8) finish(G); }
+      for (const d of drops) { d.v += 300 * dt; d.x += d.w * dt; d.y += d.v * dt; } drops = drops.filter(d => d.y < d.to);
+      if (k === 'walk' || k === 'run') for (const f of folk) { f.x += (k === 'run' ? -(f.s * 1.6 + 52) : f.d * f.s) * dt; const x = f.x - cam(); if (x < -50) f.x += W + 96; if (x > W + 50) f.x -= W + 96; }
+      if (k === 'walk') walk(G, dt); else if (k === 'house') house(G, dt); else if (k === 'turn') { turn += dt; if (turn > .5 && !way.length) setup(); if (turn > 1) { k = 'run'; t = 0; } } else if (k === 'run') flee(G, dt);
+      else if (k === 'wet') { gap -= dt * 1.5; if (t > 1.1) ashore(); } else if (k === 'beach' && (t > 3.2 && !C.busy() && !note || t > 10)) finish(G);
     },
     draw(G) {
-      const T = G.t + (G.state === 'intro' ? G.st : 0), back = k === 'run' || k === 'home' || k === 'wet' || k === 'turn' && turn > .45, at = back ? run + 40 : cam, D = back ? MER : ME;
-      if (back) shore(T); else { wall(T, 0, HZ + 3); if (eye > 0) { ctx.save(); turned('run_eye', 108, 112, { s: 1.5, ky: eye * (Math.sin(T * 1.3) > .97 ? .1 : 1 - .92 * nod(list[list.length - 1], T, .7)), a: .9 }); ctx.restore(); } }
-      road(at);
-      { const g = ctx.createLinearGradient(0, HZ + 3, 0, HZ + 78); const c = back ? '206,214,196' : '40,88,90'; g.addColorStop(0, `rgba(${c},.8)`); g.addColorStop(1, `rgba(${c},0)`); ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = back ? .7 : .5; ctx.fillStyle = g; ctx.fillRect(0, HZ + 3, W, 78); ctx.restore(); }
-      const all = []; terrace(at, all, back, T);
-      if (!back) {
-        for (const q of list) { if (q.sky) continue; const { x, d } = place(q); if (d > FAR || d < .5) continue; all.push({ d, f: () => { const s = 1 / d; ctx.save(); ctx.globalAlpha *= shown(d) * (k === 'walk' ? 1 : clamp(1 - t * 1.2, 0, 1)); q.draw(X(x, d), Y(d), s, murk(d), T, q); ctx.restore(); if (q.told) return; if (canTap(q) && G.state === 'play' && d < 2) glint(X(x, d), Y(d) - q.h / d * .6, T); } }); }
-        if (k !== 'walk') all.push({ d: hz() + .02, f: () => villa(T) });
-        all.push({ d: wick, f: () => Guests.draw('officer', X(wx, wick), Y(wick), { tall: tallAt(wick), dir: wdir, walk: wdir === 'N' && (v > .02 || k === 'house' && wick < hz() - .16) ? T * 1.5 : undefined }) });
-      } else for (const c of cr) { const d = c.z - run; if (d < FAR && d > .7 && Math.abs(c.x) < 2.4) all.push({ d, f: () => crosser(c, d, T) }); }
-      { const moving = back ? k === 'run' && held() && stun <= 0 : v > .04; if (!(k === 'wet' && wet > .5)) all.push({ d: D, f: () => Guests.draw('lydia', X(back ? 0 : -.2, D) + (stun > 0 ? Math.sin(stun * 40) * 2 : 0), Y(D), { tall: tallAt(D) * 1.08, dir: k === 'home' && t > .5 ? 'S' : 'N', walk: moving ? step * (back ? 2.6 : 1.5) : undefined }) }); }
-      all.sort((a, b) => b.d - a.d).forEach(o => o.f());
-      if (shade > .01 && !back) rect(0, 0, W, H, '#041216', .5 * shade);
-      for (const d of drips) rect(d.x, d.y, 1.4, 5, '#e4f4ee', .85);
-      if (back) chase(T);
-      if (k === 'turn') rect(0, 0, W, H, '#dcece4', turn < .45 ? clamp(turn / .4, 0, 1) : clamp(1 - (turn - .45) / .45, 0, 1));
+      const T = G.t + (G.state === 'intro' ? G.st : 0);
+      if (k === 'house' || k === 'turn' && turn <= .5) corner(T); else if (k === 'beach') beach(T); else street(G, T);
+      if (k === 'walk' && veil || k === 'house' && t < .5) rect(0, 0, W, H, '#08110f', k === 'walk' ? veil : 1 - t / .5);
+      if (k === 'turn') rect(0, 0, W, H, '#eef8f4', turn < .5 ? ease(clamp(turn / .4, 0, 1)) : clamp(1 - (turn - .5) / .5, 0, 1));
+      if (k === 'beach' && t < .8) rect(0, 0, W, H, '#eef8f4', 1 - t / .8);
       if (G.state !== 'play') return;
       count(`In the letter: ${told}`, 8);
       let y = 24; if (note) y = letter(note) + 5; if (C.now) { C.draw(8, y, W - 16); y += 36; }
       const say = (s, bad) => alarm(s, y, bad ? {} : { fill: '#1f3634', color: '#d8f0e6' });
-      if (k === 'walk') { const q = list.find(canTap); if (q && G.teach && !first) { const r = hot(q); if (!C.now) say('TAP the lamp.'); tapping(r.x + r.w / 2, r.y + r.h * .45, TIME); } else if (q && q.sky && !note) say('Something is looking. TAP it.'); }
-      else if (k === 'house' && lit > 1.4 && !bell) { const b = bellAt(); if (!C.now && !note) say('TAP the bell.'); tapping(b[0] + 3, b[1] + 6, TIME); }
-      else if (k === 'run') { if (must()) alarm('LET GO!', y); else if (!held()) { const c = cr.find(c => c.z - run > MER - .1 && c.z - run < MER + .5 && Math.abs(c.x) < 1 && c.on); say(c ? 'Let them pass...' : run < .3 ? 'The sea is falling! HOLD, and run for the beach!' : 'HOLD to run!', !c); if (!c) glove(150, 318, 1, .5 + .5 * Math.sin(TIME * 6)); } else if (gap < .3) alarm('It is at your heels!', y); }
+      if (k === 'walk') { const q = list.find(canTap); if (q && G.teach && !first) { const r = hot(q); if (!C.now) say('TAP the lamp.'); tapping(r.x + r.w / 2, r.y + r.h * .3, TIME); } else if (q && q.sky && !note) say('Something is looking. TAP it.'); }
+      else if (k === 'house' && t > 2.4 && !bell) { if (!C.now && !note) say('TAP the bell.'); tapping(BELL[0] + 3, BELL[1] + 6, TIME); }
+      else if (k === 'run') { if (slow > 0) { say('TAP, to jump!', 1); glove(150, 262, 1, .5 + .5 * Math.sin(TIME * 7)); } else if (gap < .32) alarm('It is at your heels!', y); else if (t < 1.6) say('Run for the beach!', 1); }
     },
   };
 
   // ---------- out ----------
   function walk(G, dt) {
-    const q0 = list.find(q => !q.told), wait = G.teach && !first && list[0].z - cam < 1.95 && t < 14; // the first time, she stops for the lamp until it has been noticed
-    pace = Math.max(0, pace - dt); const want = wait ? 0 : pace > 0 ? PACE * .22 : PACE; v = lerp(v, want, Math.min(1, dt * 5)); cam += v * dt; step += dt * v / PACE; wdir = pace > .5 || wait ? 'SW' : 'N';
-    if (v > .1 && Math.floor(step * 3) !== Math.floor((step - dt) * 3)) AU.sfx('splash1', .1, rnd(1.5, 1.9));
-    for (const q of list) { const d = q.z - cam; if (q.own && d < FAR && d > .5) q.z -= q.own * dt; if (!q.told && !q.sky && !q.gone && d < .96) { q.gone = 1; pop('Lydia did not see that.', 108, 300, '#b8ccc4', 1.1); } if (q.cross && d < 2.55) { q.px += q.dir * dt * .3 * (pace > 0 ? .4 : 1); } }
-    const e = list[list.length - 1], ed = e.z - cam; eye = lerp(eye, ed < 2.3 && ed > .9 ? 1 : 0, Math.min(1, dt * 2.5)); if (ed < 2.3 && !e.heard) { e.heard = 1; AU.sfx('deep', .6, .7); }
-    if (!mid && cam > 6.6 && !C.busy()) { mid = 1; C.say('LYDIA', 'Denny says it never does it twice.'); }
+    const lamp = list[0], wait = G.teach && !first && lamp.x - lx < 62 && t < 16; // the first time, she stops for the lamp until it has been noticed
+    pace = Math.max(0, pace - dt); const want = wait || pace > .5 ? 0 : OUT; v = lerp(v, want, Math.min(1, dt * 5)); lx += v * dt; step += v * dt / 40; if (v > 8) look = 'E';
+    if (v > 12 && Math.floor(step * 2) !== Math.floor((step - v * dt / 40) * 2)) AU.sfx('splash1', .07, rnd(1.6, 2));
+    for (const q of list) { const x = q.x - cam(); if (q.own && x < W + 60 && x > -80) q.x -= q.own * dt; if (!q.told && !q.sky && !q.gone && x < -20) { q.gone = 1; pop('Lydia did not see that.', 74, 262, '#e8f4ee', 1.1); } }
+    const e = list[list.length - 1], ex = e.x - cam(); eye = lerp(eye, ex < W - 20 && ex > -10 ? 1 : 0, Math.min(1, dt * 2.5)); if (ex < W - 20 && !e.heard) { e.heard = 1; AU.sfx('deep', .6, .7); }
+    if (!mid && lx > 1010 && !C.busy()) { mid = 1; C.say('LYDIA', 'Denny says it never does it twice.'); }
     if (tapped()) {
-      const q = list.filter(q => canTap(q) && inRect(inp.x, inp.y, hot(q))).sort((a, b) => a.z - b.z)[0];
-      if (q) { q.told = 1; q.at = G.t; told++; first = 1; pace = 2.6; G.learned(); write(q.say); AU.sfx(q.snd[0], .55, q.snd[1]); cheer('', inp.x, inp.y, told % 8); }
-      else if (inp.y > HZ && !(inp.x > W - 30 && inp.y < 30)) { const o = plain(inp.x, inp.y); if (o) pop(o, clamp(inp.x, 50, W - 50), inp.y - 14, '#d8f0e6'); }
+      const q = list.filter(q => canTap(q) && inRect(inp.x, inp.y, hot(q))).sort((a, b) => Math.abs(a.x - cam() - inp.x) - Math.abs(b.x - cam() - inp.x))[0];
+      if (q) { q.told = 1; q.at = G.t; told++; first = 1; pace = 1.7; look = q.y > FOOT ? 'S' : q.x - lx > 26 ? 'NE' : q.x - lx < -26 ? 'NW' : 'N'; G.learned(); write(q.say); AU.sfx(q.snd[0], .55, q.snd[1]); cheer('', inp.x, inp.y, told % 8); }
+      else if (inp.y > 90 && !(inp.x > W - 30 && inp.y < 30)) { const o = plain(inp.x, inp.y); if (o) pop(o, clamp(inp.x, 56, W - 56), inp.y - 14, '#e8f4ee'); }
     }
-    if (ed < 1.0 || (e.told && pace < .4)) { k = 'house'; t = 0; cam0 = cam; AU.music('dread'); }
+    if (ex < 60 || e.told && pace < .2) { if (!veil) AU.music('dread'); veil = Math.min(1, veil + dt * 1.8); if (veil >= 1) { k = 'house'; t = 0; v = 0; } }
   }
-  let cam0 = 0; const hz = () => Math.max(2.78, FAR - .04 - (cam - cam0));
-  // the yellow house. He is before her at the door
+  const plain = (x, y) => { if (Math.hypot(x - (HER + 76), (y - FOOT + 30) * .7) < 24) return 'He says it is not far.'; if (y > PATH - 56 && y < PATH + 6 && folk.some(f => Math.abs(f.x - cam() - x) < 12)) return 'They have only come to look.'; return y < GY && TOWN.some(([, a]) => x + cam() > a && x + cam() < a + LONG) ? 'That is only a house.' : ''; };
+  // the yellow house. He is before her at the steps
   function house(G, dt) {
-    eye = Math.max(0, eye - dt * 2); const near = hz() <= 2.79; v = near ? 0 : PACE * 1.3; cam += v * dt; step += dt * (v / PACE); if (!near) return;
-    if (wick < hz() - .1) { wick = Math.min(hz() - .1, wick + dt * .4); wx = lerp(wx, .26, dt * 1.4); wdir = 'N'; }
-    const was = lit; lit += dt; if (was < .3 && lit >= .3) { C.say('KITTY', 'And there was the yellow house.', { now: 1 }); } for (let i = 1; i < 6; i++) if (was < i * .3 && lit >= i * .3) AU.sfx('candle', .3, .7 + i * .06);
-    if (!bell && lit > 1.4 && tapped()) { const b = bellAt(); if (Math.hypot(inp.x - b[0], inp.y - b[1]) < 34) { bell = .001; told++; write(SAYS.bell); AU.sfx('hush', .6, .8); cheer('', b[0], b[1], 7); } }
-    if (!bell && lit > 12) bell = .001; // she does not ring; somebody comes notwithstanding
-    if (bell) { const w = bell; bell += dt; const st = q => w < q && bell >= q;
-      if (st(2.2)) { AU.sfx('creakstep', .7, .7); door = .01; } if (door) door = Math.min(1, door + dt * .8); if (st(3.6)) { wdir = 'S'; write(SAYS.no); }
-      if (st(6.2)) { C.say('KITTY', 'I should have come back directly.', { now: 1 }); AU.sfx('plop', .9, 1.3); } if (bell > 6.2) { shade = Math.min(1, shade + dt * .35); if (Math.random() < dt * 40) drips.push({ x: rnd(6, W - 6), y: rnd(16, 60), v: 0, to: rnd(170, 370) }); }
-      if (st(8.3)) { AU.sfx('rumble', .9); shake(2, .8); C.say('LYDIA', 'La! It is sitting down!', { now: 1 }); note = null; post.length = 0; } if (bell > 8.3 && Math.random() < dt * 8) shake(1.4, .2);
-      if (st(9.9)) { k = 'turn'; turn = 0; AU.sfx('splash2', 1, .6); AU.music('run'); setup(G); } }
+    if (t - dt < .7 && t >= .7) C.say('KITTY', 'And there was the yellow house.', { now: 1 });
+    if (!bell && t > 2.4 && tapped() && Math.hypot(inp.x - BELL[0], inp.y - BELL[1]) < 34) { bell = .001; told++; write(SAYS.bell); AU.sfx('hush', .6, .8); cheer('', BELL[0], BELL[1], 7); }
+    if (!bell && t > 13) bell = .001; // she does not ring; somebody comes notwithstanding
+    if (!bell) return; const w = bell; bell += dt; const st = q => w < q && bell >= q;
+    for (let i = 0; i < 3; i++) if (st(1 + i * .45)) AU.sfx('candle', .4, .7 + i * .1);
+    if (st(2.6)) AU.sfx('creakstep', .7, .7); if (st(3.9)) write(SAYS.no); if (st(6.2)) { C.say('KITTY', 'I should have come back directly.', { now: 1 }); AU.sfx('plop', .9, 1.3); }
+    if (bell > 6.2 && Math.random() < dt * 34) drops.push({ x: rnd(6, W - 6), y: rnd(-20, 30), v: 60, w: 0, to: rnd(290, 380) });
+    if (st(8.2)) { AU.sfx('rumble', .9); shake(2, .8); note = null; post.length = 0; C.say('LYDIA', 'Oh! It is coming down! Run!', { now: 1 }); } if (bell > 8.2 && Math.random() < dt * 8) shake(1.4, .2);
+    if (st(11.2)) { k = 'turn'; turn = 0; AU.sfx('splash2', 1, .6); AU.music('run'); }
   }
-  const bellAt = () => { const d = hz(); return [X(0, d) - 33, Y(d) - 22]; };
 
   // ---------- and back ----------
-  function setup(G) { run = 0; gap = .85; drips = []; cr = CROSS.map(([who, w], i) => ({ who, w, z: MER + 2.5 + i * 1.75, side: i % 2 ? 1 : -1, x: i % 2 ? 2.6 : -2.6, on: 0, done: 0 })); }
-  const END = MER + 2.5 + CROSS.length * 1.75 - .6, LEAD = 1.25, SPD = 1.75 / (LEAD / RUN); // whoever sets out does so that she would run into the very middle of them, if she did not let them pass
-  const ahead = () => cr.find(c => !c.done && c.z - run > MER - .02);
-  function must() { if (k !== 'run' || stun > 0) return false; const c = ahead(); if (!c || !c.on) return false; const d = c.z - run - MER; if (d > .62) return false; const s = c.x * c.side; const then = s - SPD * Math.max(0, d - .1) / RUN; return s > -c.w && then < c.w + .12 && then > -c.w - .1; }
+  function setup() { lx = FROM; gap = .9; drops = []; look = 'W'; way = WAY.map((who, i) => ({ who, x: FROM - 236 - i * 176, done: 0, hit: 0 })); folk.forEach((f, i) => f.x = FROM - 120 + i * 50); }
   function flee(G, dt) {
-    const go = held() && stun <= 0; stun = Math.max(0, stun - dt); v = lerp(v, go ? RUN : 0, Math.min(1, dt * (go ? 7 : 13))); 
-    for (const c of cr) { const d = c.z - run - MER; if (!c.on && d < LEAD) { c.on = 1; c.x = c.side * 1.75; if (c.who === 'sheep') AU.sfx('sheep', .5); if (c.who === 'fish') AU.sfx('splash1', .5); } if (c.on) c.x -= c.side * SPD * dt;
-      if (c.on && !c.done && d < .1 && d > -.12 && Math.abs(c.x) < c.w && v > .1) { c.done = 1; stun = .8; v = 0; gap -= .16; AU.sfx('stumble', .8); shake(1.6, .3); pop('I beg your pardon!', 108, 214, '#ffd8b0', 1.2); } if (d < -.12) c.done = 1; }
-    run += v * dt; step += v * dt / RUN; if (v > .2 && Math.floor(step * 5) !== Math.floor((step - v * dt / RUN) * 5)) AU.sfx('splash1', .22, rnd(1.3, 1.7));
-    if (t > 1.2) gap += dt * (v > .3 ? .02 : -.12 / G.kind); gap = Math.min(1, gap); if (Math.random() < dt * 1.5) AU.sfx('rumble', .25 + (1 - gap) * .4, 1.1);
-    if (gap <= 0) { k = 'wet'; t = 0; dry = 0; v = 0; AU.sfx('splash2', 1, .8); shake(3, .6); C.say('KITTY', 'I should not have minded the bonnet.', { now: 1 }); return; }
-    if (run >= END) { k = 'home'; t = 0; v = 0; grand('Home, and dry', '', 210); write('Wickham was there before me, and not at all out of breath.'); AU.music('assembly'); C.say('KITTY', 'I should have gone a great deal farther than Lydia.', { now: 1 }); }
+    const o = way.find(o => !o.done && o.x < lx), d = o ? lx - o.x : 999; slow = G.teach && o === way[0] && d < 46 && !jt && slow < 9 ? slow + dt : 0; // the first of them waits for her
+    stun = Math.max(0, stun - dt); v = lerp(v, stun > 0 ? RUN * .35 : slow ? 3 : RUN, Math.min(1, dt * (slow || stun ? 12 : 6))); lx -= v * dt; step += v * dt / 46;
+    if (tapped() && !jt && !(inp.x > W - 30 && inp.y < 30)) { jt = .001; AU.sfx('rustle', .5, 1.5); G.learned(); }
+    if (jt) { jt += dt; if (jt >= AIR) { jt = 0; AU.sfx('splash1', .4, 1.3); splash(BACK, FOOT, 6); } } else if (v > 40 && Math.floor(step * 3) !== Math.floor((step - v * dt / 46) * 3)) { AU.sfx('splash1', .16, rnd(1.4, 1.8)); splash(BACK + 6, FOOT, 2); }
+    if (o) { const [w, h] = BIG[o.who]; if (Math.abs(d) < w + 3 && hop() < h * .72) { o.done = o.hit = 1; o.at = G.t; stun = .55; gap -= .2 / G.kind; AU.sfx(o.who === 'tea' ? 'clink' : o.who === 'sheep' ? 'sheep' : 'stumble', .8); AU.sfx('stumble', .6); shake(1.6, .3); pop('I beg your pardon!', 108, 236, '#ffe2c0', 1.2); } else if (d < -w - 2 || lx < o.x - w) o.done = 1; }
+    if (way.some(o => o.x > lx && !o.over && !o.hit && o.x - lx > 16 && (o.over = 1))) cheer('', BACK, FOOT - 80, way.filter(o => o.over).length);
+    if (!slow) gap = Math.min(1, gap + dt * (stun ? 0 : .024)); fallen = clamp((FROM - lx) / (FROM - HOME), 0, 1); if (Math.random() < dt * 1.6) AU.sfx('rumble', .25 + (1 - gap) * .4, 1.1);
+    if (gap <= 0) { k = 'wet'; t = 0; dry = 0; AU.sfx('splash2', 1, .8); shake(3, .6); return; }
+    if (lx <= HOME) ashore();
   }
+  function ashore() { k = 'beach'; t = 0; drops = []; AU.music('assembly'); if (dry) { grand('Home, and dry', '', 118); write('Wickham was there before me, and not at all out of breath.'); C.say('KITTY', 'I should have gone a great deal farther than Lydia.', { now: 1 }); } else { write('My bonnet was wet through. Wickham was there before me, and quite dry.'); C.say('KITTY', 'I should not have minded the bonnet.', { now: 1 }); } }
+  function splash(x, y, n) { for (let i = 0; i < n; i++) drops.push({ x: x + rnd(-8, 8), y: y - 2, v: -rnd(40, 90), w: rnd(-30, 50), to: y + 4 }); }
   function finish(G) { if (told < 3) G.fail('Lydia had nothing whatever to say of it. Kitty paid eightpence for a sheet with her own name upon it.'); else G.win(); }
 
   // ---------- the pictures ----------
-  function road(at) { // the cobbles are one length of street, laid over and over, forwards and then backwards, so that no join is seen
-    const im = IMG.se_street; if (!im) return; rect(0, HZ, W, H - HZ, '#16302f');
-    for (let y = HZ; y < H; y += 1.5) { const d = E / (y - VP), u = d + at, f = ((u % 2) + 2) % 2, q = f > 1 ? 2 - f : f, r = 1 / (1 / 668 + q * (1 / 418 - 1 / 668)) - 305, half = 92 / d, k2 = half / (.133 * r + 63.4), sy = clamp(r, 108, 383);
-      ctx.drawImage(im, 0, sy, 216, 1, 108 - 108 * k2 * 2.1, y, 216 * k2 * 2.1, 1.9); ctx.fillStyle = 'rgba(14,34,34,.55)'; ctx.fillRect(0, y, 108 - half * 1.3, 1.9); ctx.fillRect(108 + half * 1.3, y, W, 1.9); ctx.drawImage(im, 0, sy, 216, 1, 108 - 108 * k2, y, 216 * k2, 1.9); }
+  function faded(name, key, side, n, y1 = 1e9) { // the same picture, going off to nothing on one side
+    if (KEPT[key]) return KEPT[key]; const im = IMG[name]; if (!im) return null; const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'destination-out';
+    const q = side < 0 ? g.createLinearGradient(0, 0, n, 0) : g.createLinearGradient(im.width, 0, im.width - n, 0); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(side < 0 ? 0 : im.width - n, 0, n, Math.min(y1, im.height)); return KEPT[key] = c;
+  }
+  function wall(T, c) { // the sea, upright: the painting itself, far off, so that it hardly moves as she goes along
+    const im = IMG.i_sea; if (!im) return; const s = 1.31, down = ease(fallen) * 110, x0 = -(c + 60) * .045 - 2, w = im.width * s; rect(0, 0, W, GY, '#79c1f6');
+    const strip = (sy, sh, y, h, dx) => { ctx.drawImage(im, 0, sy, 216, sh, x0 + dx, y, w, h); if (x0 + w + dx < W) { ctx.save(); ctx.translate(x0 + dx + w * 2 - .5, 0); ctx.scale(-1, 1); ctx.drawImage(im, 0, sy, 216, sh, 0, y, w, h); ctx.restore(); } };
+    strip(0, 44, down, 44 * s + .5, 0); for (let r = 44; r < 219; r += 3) { const y = down + r * s; if (y > GY) break; strip(r, 3, y, 3 * s + .6, Math.sin(r * .11 + T * 1.2) * 1.3 + Math.sin(r * .05 - T * .8) * 1.2); }
+    for (let i = 0; i < 9; i++) { const f = .1 + (i % 3) * .05, x = ((i * 67 + T * (5 + i % 4 * 3) - c * f) % 300 + 300) % 300 - 40; swim('fi_trout', x, 92 + down * .6 + ((i * 47) % 170) + Math.sin(T * .7 + i) * 4, { s: .1 + (i % 3) * .07, flip: true, a: .42, dark: .85, t: T * 1.2 + i }); }
+    if (fallen || k === 'run') { const p = .35 + fallen * .65; for (let x = -4; x < W; x += 5) { const n = nth(x, 3), y = down + 42 * s, u = (T * (.7 + n * .5) + n * 7) % 1; rect(x, y + u * (GY - y), 2 + n * 3, 26 + n * 50, '#eaf7f4', (.5 - Math.abs(u - .5)) * p); } for (let x = 0; x < W; x += 3) rect(x, down + 42 * s - 4 - nth(x, 4) * 7 * p - Math.sin(T * 7 + x) * 1.6, 3.2, 8 + nth(x, 5) * 14 * p, '#f6fdfb', .92); }
+    const g = ctx.createLinearGradient(0, 150, 0, GY); g.addColorStop(0, 'rgba(206,232,226,0)'); g.addColorStop(1, 'rgba(206,232,226,.3)'); ctx.fillStyle = g; ctx.fillRect(0, 150, W, GY - 150); // air between it and the roofs
   }
   const nth = (i, n) => { const a = Math.sin(i * 127.1 + n * 31.7) * 43758.5; return a - Math.floor(a); };
-  function terrace(at, all, back, T) { // the houses on both sides, and what stands before them
-    const S = .5; for (let i = Math.floor((at + .5) / S); i * S - at < FAR; i++) for (const side of [-1, 1]) { const z = i * S, d = z - at + (side > 0 ? .2 : 0); if (d > FAR || d < .62) continue; const r = nth(i, side), x = side * (1.62 + r * .25), s = 1 / d, l = Math.max(1, murk(d));
-      if (!back && k !== 'walk' && d > hz() - .3) continue;
-      all.push({ d: d + .1, f: () => { ctx.save(); ctx.globalAlpha *= shown(d); const px = X(x, d), py = Y(d); spr('nd_narrow', px, py, s * (1.75 + r * .5), l, { flip: r > .5 }); if (r > .72) softly(px, py - 96 * s * (1.75 + r * .5) / 2, 13 * s, 12 * s, '255,200,110', .4 + .1 * Math.sin(T * 3 + i)); ctx.restore(); } });
-      if (r < .22) all.push({ d: d - .02, f: () => { ctx.save(); ctx.globalAlpha *= shown(d); spr('pa_pail', X(side * 1.18, d), Y(d), s * 1.35, l); if (r < .1) spr('pa_pail', X(side * 1.38, d), Y(d) + 3 * s, s * 1.2, l); ctx.restore(); } }); }
+  function street(G, T) {
+    const c = cam(), back = homeward(), on = (x, w = 80) => x > -w && x < W + w; wall(T, c);
+    { const e = list[list.length - 1], x = e.x - c; if (eye > .02 && on(x)) turned('run_eye', x, e.y - 30, { s: 1.5, ky: eye * (Math.sin(T * 1.3) > .97 ? .1 : 1 - .92 * nod(e, T, .7)), a: .95 }); }
+    if (146 - c > 0) { const im = faded('se_shore', 'shore', 1, 24); if (im) { rect(0, GY, 168 - c, H - GY, '#ead4ab'); ctx.drawImage(im, -42 - c, GY - 310); for (let i = 0; i < 90; i++) { const x = nth(i, 1) * 176 - 46 - c, y = GY + 3 + nth(i, 2) ** 1.4 * 94, w = 1 + nth(i, 3) * 3; rect(x, y, w, 1, nth(i, 4) > .6 ? '#c9ab7c' : nth(i, 4) > .25 ? '#dcc394' : '#a98f6c', .9); } } } // where the beach leaves off, and the sea begins to stand up
+    for (const [n, x] of TOWN) if (on(x + LONG / 2 - c, LONG / 2)) { const im = IMG['se_town' + n]; if (im) ctx.drawImage(im, x - c, GY - (n === 1 ? 217 : 207) * TS, im.width * TS, im.height * TS); }
+    for (let i = Math.floor((c - 116) / 448); i * 448 + 116 - c < W; i++) { if (i < 0) continue; const im = i ? IMG.se_road : faded('se_road', 'road', -1, 46), x = i * 448 + 116 - c; if (!im) continue; ctx.save(); ctx.translate(x + (i % 2 ? 448 : 0), GY); if (i % 2) ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, 448.5, 112); ctx.restore(); }
+    for (const [n, x] of TOWN) if (on(x + LONG / 2 - c, LONG / 2)) { const im = IMG['se_town' + n], r = n === 1 ? 214 : 205; if (im) ctx.drawImage(im, 0, r, 448, im.height - r, x - c, GY + (r - (n === 1 ? 217 : 207)) * TS, 448 * TS, (im.height - r) * TS); const g = ctx.createLinearGradient(0, GY + 3, 0, GY + 15); g.addColorStop(0, 'rgba(14,20,24,.42)'); g.addColorStop(1, 'rgba(14,20,24,0)'); ctx.fillStyle = g; ctx.fillRect(x - c, GY + 3, LONG, 12); } // the houses throw some shade upon the pavement
+    if (back) { const p = clamp(.3 + fallen, 0, 1); rect(0, GY + 18, W, H, '#5fa39c', .34 * p); for (let i = 0; i < 16; i++) { const y = GY + 22 + nth(i, 9) * 74, x = (nth(i, 10) * 300 - (T * 60 * (1 + nth(i, 11))) - c * .2) % 300; rect((x + 300) % 300 - 40, y, 18 + nth(i, 12) * 34, 1.4, '#eefaf6', .55 * p); } } // the first of the water is there before the rest
+    for (let i = 0; i < 7; i++) { const u = Math.sin(T * 2.4 + i * 1.9), x = ((i * 83 - c) % 260 + 260) % 260 - 20; if (u > .4) rect(x, GY + 34 + (i * 29) % 40, 5, 1, '#ffffff', (u - .4) * .9); }
+    const all = [];
+    for (const f of folk) { const x = f.x - c; if (on(x, 30) && !(back && x > W)) all.push({ y: f.y, f: () => Guests.draw(f.id, x, f.y, { tall: 57, dir: back || f.d < 0 ? 'W' : 'E', walk: T * (back ? 2.6 : f.s / 15) + f.p }) }); }
+    if (!back) {
+      for (const q of list) { if (q.sky) continue; const x = q.x - c; if (!on(x)) continue; all.push({ y: q.house ? GY : q.y, f: () => { q.draw(x, q.y, T, q); if (canTap(q) && G.state === 'play') glint(x, q.y - q.h * .72, T); } }); }
+      const still = v < 6; all.push({ y: FOOT - 2, f: () => Guests.draw('officer', HER + 76, FOOT - 2, { tall: TALL, dir: still ? 'SW' : 'E', walk: still ? undefined : step }) });
+      all.push({ y: FOOT, f: () => Guests.draw('lydia', HER, FOOT, { tall: TALL, dir: still ? look : 'E', walk: still ? undefined : step + .2 }) });
+    } else {
+      for (const o of way) { const x = o.x - c; if (on(x)) all.push({ y: FOOT + 1, f: () => lying(o, x, T) }); }
+      const h = hop(); all.push({ y: FOOT + 2, f: () => { under(BACK, FOOT, 15 - h * .1, .45 - h * .005); ctx.save(); ctx.translate(BACK, FOOT - h); ctx.rotate(stun > .2 ? -.16 : h ? -.07 : -.05); Guests.draw('lydia', 0, 0, { tall: TALL, dir: 'W', walk: h ? .18 : step, shadow: false }); ctx.restore(); } });
+    }
+    all.sort((a, b) => a.y - b.y).forEach(o => o.f());
+    if (!back) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const x = ((i * 120 - c * .3) % 360 + 360) % 360 - 90, g = ctx.createLinearGradient(0, 20, 0, 350); g.addColorStop(0, 'rgba(255,246,214,0)'); g.addColorStop(.3, `rgba(255,246,214,${.1 + .03 * Math.sin(T * .6 + i)})`); g.addColorStop(1, 'rgba(255,246,214,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x + 34, 20); ctx.lineTo(x + 122, 350); ctx.lineTo(x + 62, 350); ctx.fill(); } ctx.restore(); }
+    for (const d of drops) rect(d.x, d.y, 1.6, 1.6, '#f2fbf8', .9);
+    if (back) wave(T); const g = ctx.createLinearGradient(0, 330, 0, H); g.addColorStop(0, 'rgba(8,16,18,0)'); g.addColorStop(1, 'rgba(8,16,18,.4)'); ctx.fillStyle = g; ctx.fillRect(0, 330, W, H - 330);
   }
-  const plain = (x, y) => { const d = E / (y + 8 - VP), X0 = (x - 108) / 92 * d; return Math.abs(X0) > 1.3 ? 'That is only a house.' : Math.hypot(x - X(wx, wick), y - Y(wick) + 26) < 26 ? 'He says it is not far.' : ''; };
-  function glint(x, y, T) { const u = (T * .8) % 1; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * .9; ctx.fillStyle = '#fff2c0'; const r = 3.4 * Math.sin(u * Math.PI); ctx.fillRect(x + 10 - r, y - 8 - .5, r * 2, 1); ctx.fillRect(x + 10 - .5, y - 8 - r, 1, r * 2); ctx.restore(); }
-  function wall(T, lean, bot) { // the sea, upright
-    const im = IMG.se_wall; if (!im) return; rect(0, 0, W, 16, '#b8c8c0'); const top = 10 + Math.sin(T * .7) * 1.5, h = bot - top;
-    for (let j = 0; j < h; j += 3) { const u = j / h, dx = Math.sin(j * .06 + T * 1.1) * 3 + Math.sin(j * .13 - T * 1.9) * 1.5; ctx.drawImage(im, 60 + ((T * 2.2) % 60), Math.min(184, u * 184), 200, 3, -8 + dx, top + j, W + 16, 3.6); }
-    for (let i = 0; i < 6; i++) { const x = ((i * 53 + T * (6 + i * 2)) % 280) - 32, y = 44 + ((i * 37) % 84); swim('fi_trout', x, y + Math.sin(T + i) * 3, { s: .13 + (i % 3) * .05, flip: true, a: .5, dark: .8, t: T * 1.4 + i }); }
+  function lying(o, x, T) { const y = FOOT + 1, j = o.hit ? clamp((T - o.at) * 2, 0, 1) : 0; under(x, y, BIG[o.who][0] + 3);
+    if (o.who === 'fish') for (let i = 0; i < 2; i++) { const u = (T * 1.7 + i * .5) % 1, h = Math.sin(u * Math.PI) * 5; swim(i ? 'fi_trout2' : 'fi_trout', x + (i ? 7 : -6), y - 5 - h - i * 3, { s: .2, flip: !!i, t: T * 4 + i, amp: 1.7, rot: Math.cos(u * Math.PI) * (i ? .3 : -.3) }); }
+    else if (o.who === 'tea') turned('se_tea', x, y + 2, { s: .42, ay: 1, rot: j * 1.2 }); else if (o.who === 'hat') turned('se_hat', x, y - 9, { s: .27, rot: Math.sin(T * 4) * .25 + j * 2 });
+    else turned('run_sheep0', x, y + 1 - Math.abs(Math.sin(j * 9)) * 4, { s: .8, ay: 1, flip: true });
   }
-  function shore(T) { // the way home: daylight, the cliff, and the company on the beach
-    const g = ctx.createLinearGradient(0, 0, 0, HZ + 4); g.addColorStop(0, '#8fa9a6'); g.addColorStop(.7, '#d6dccb'); g.addColorStop(1, '#e8e2c8'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, HZ + 4); if (IMG.run_sky) { ctx.save(); ctx.globalAlpha = .5; ctx.drawImage(IMG.run_sky, 60, 0, 230, 160, 0, 0, W, HZ + 4); ctx.restore(); }
-    const near = clamp((run - END + 3) / 3, 0, 1), s = .32 + near * .3; ['lady2', 'gent1', 'officer', 'lady4', 'jones'].forEach((n, i) => Guests.draw(n, 60 + i * 24, HZ + 4 + near * 12, { tall: 90 * s, dir: 'S' }));
+  function wave(T) { // what is behind her: one painting, always coming on
+    const im = IMG.se_wave; if (!im) return; const s = 1.26, x = lerp(BACK - 16, 170, clamp(gap, -3, 1)) + (k === 'run' ? 80 * (1 - ease(clamp(t / 1.6, 0, 1))) : k === 'turn' ? 80 : 0) + Math.sin(T * 2.1) * 4, y = H - 319 * s + 6 + Math.sin(T * 3.3) * 4; if (x > W + 30) return;
+    { const g = ctx.createLinearGradient(x - 60, 0, x + 30, 0); g.addColorStop(0, 'rgba(10,30,34,0)'); g.addColorStop(1, 'rgba(10,30,34,.45)'); ctx.fillStyle = g; ctx.fillRect(x - 60, 0, W, H); } // it stands between her and the sun
+    ctx.save(); ctx.translate(x, y + 319 * s); ctx.rotate(Math.sin(T * 1.7) * .02 - .02); ctx.drawImage(im, 0, -319 * s, 216 * s, 319 * s); ctx.restore(); rect(x + 214 * s - 4, 0, 400, H, '#1c3636');
+    for (let i = 0; i < 34; i++) { const u = (T * (1.2 + nth(i, 12)) + nth(i, 13)) % 1, a = nth(i, 3); const px = x + a * 46 - u * 34, py = (i % 3 ? H - 16 - a * 60 : 150 + a * 40) - Math.sin(u * Math.PI) * 34 * nth(i, 4) + (i % 3 ? 0 : u * 60); rect(px, py, 2, 2, '#f6fdfa', .9 * (1 - u)); }
+    for (let i = 0; i < 7; i++) softly(x + 8 + i * 9, H - 16 - (i % 3) * 14 + Math.sin(T * 6 + i) * 4, 24, 15, '246,253,250', .5);
   }
-  function chase(T) { // what is behind her
-    const im = IMG.se_wall, y0 = k === 'wet' ? lerp(Y(MER) - 6, 60, ease(wet)) : lerp(Y(MER) + 4, H + 16, clamp(gap, 0, 1)); if (y0 > H + 14 || !im) return;
-    const top = x => y0 + Math.sin(x * .045 + T * 2.6) * 5 + Math.sin(x * .13 - T * 4.4) * 2.4;
-    { const g = ctx.createLinearGradient(0, y0 - 30, 0, y0 + 4); g.addColorStop(0, 'rgba(4,20,22,0)'); g.addColorStop(1, 'rgba(4,20,22,.55)'); ctx.fillStyle = g; ctx.fillRect(0, y0 - 30, W, 36); } // the stones darken before it
-    for (let x = 0; x < W; x += 3) { const y = top(x); ctx.drawImage(im, 60 + (x * .9 + Math.sin(T * 1.7 + x * .02) * 14 + 14) % 300, 6, 3, 178, x, y, 3.4, 190); }
-    { const g = ctx.createLinearGradient(0, y0 - 6, 0, y0 + 96); g.addColorStop(0, 'rgba(206,236,226,.55)'); g.addColorStop(.25, 'rgba(70,140,136,.25)'); g.addColorStop(1, 'rgba(6,34,38,.62)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 6) ctx.lineTo(x, top(x)); ctx.lineTo(W, H); ctx.fill(); }
-    // the head of it: one thick white edge, ragged below, and always turning over
-    for (let x = 0; x < W; x += 2) { const y = top(x), r = (Math.sin(x * .21 + T * 3.1) + Math.sin(x * .47 - T * 5.3) + Math.sin(x * .09 + T * 1.7)) / 3, a = 7 + r * 5, b = a + 5 + 4 * Math.sin(x * .33 + T * 2.2); rect(x, y - 3 - r * 2, 2, a, '#f4fbf6'); rect(x, y - 3 - r * 2 + a, 2, Math.max(1, b - a), '#b9dad1', .85); if (nth(x, 5) > .55) rect(x, y + b + 3 * nth(x, 6), 2, 2 + 5 * nth(x, 7), '#e2f2ec', .55); if (nth(x, 8) > .8) rect(x, y + 1 + 2 * r, 2, 2, '#9fc8be', .9); }
-    for (let i = 0; i < 9; i++) { const y = y0 + 26 + nth(i, 9) * 80, x = (nth(i, 10) * 260 + T * (8 + i)) % 260 - 30; rect(x, y, 14 + nth(i, 11) * 20, 1.4, '#e2f2ec', .28); }
-    for (let i = 0; i < 26; i++) { const u = (T * (1.1 + nth(i, 12)) + nth(i, 13)) % 1, x = nth(i, 3) * W; rect(x + u * 6, top(x) - 4 - Math.sin(u * Math.PI) * 30 * nth(i, 4), 1.8, 1.8, '#f4fbf6', 1 - u); }
+  function corner(T) { // he knows the place
+    const a = IMG.i_yellow, b = IMG.i_yellow2; if (!a || !b) return; ctx.drawImage(a, 0, 0, W, H); const lit = (r, u) => { if (u <= 0) return; ctx.save(); ctx.globalAlpha = Math.min(1, u); ctx.drawImage(b, ...r, ...r); ctx.restore(); };
+    if (bell) { LAMPS.forEach((r, i) => { const u = clamp((bell - 1 - i * .45) * 4, 0, 1); lit(r, u); softly(r[0] + r[2] / 2, r[1] + r[3] / 2, 30, 38, '255,206,110', .22 * u); }); const u = clamp((bell - 2.6) * 1.4, 0, 1); lit(DOOR, u); if (u) { softly(82, 288, 46, 22, '255,200,100', .34 * u * (.9 + .1 * Math.sin(T * 6))); } }
+    else { softly(...BELL, 13 + Math.sin(T * 4) * 2, 13, '255,240,170', .5); }
+    for (let i = 0; i < 4; i++) { const r = ((T * .35 + i * .25) % 1) * 20, w = bell > 6.2 ? .6 : .16; ctx.strokeStyle = `rgba(230,244,236,${w * (1 - r / 20)})`; ctx.lineWidth = .8; ctx.beginPath(); ctx.ellipse(74 + i * 13, 346 - (i % 2) * 7, r, r * .3, 0, 0, Math.PI * 2); ctx.stroke(); }
+    if (bell > 6.2) { const p = clamp((bell - 6.2) / 3, 0, 1); for (let x = 84; x < W; x += 3) { const n = nth(x, 3), u = (T * (.6 + n * .5) + n * 5) % 1; rect(x, 19 + u * 74 * p, 1.6 + n * 2, 8 + n * 26 * p, '#f0faf7', .7 * p * (1 - u)); rect(x, 15 - nth(x, 4) * 6 * p - Math.sin(T * 7 + x) * 1.4, 3.2, 5 + nth(x, 5) * 9 * p, '#f6fdfb', .92 * p); } }
+    const near = ease(clamp(t / 2, 0, 1)), turned_ = bell > 3.9, x = lerp(232, 152, near); Guests.draw('officer', 118, 318, { tall: 63, dir: turned_ ? 'SE' : 'NW', filter: 'brightness(.86)' });
+    Guests.draw('lydia', x, 342, { tall: 70, dir: near < 1 ? 'W' : bell > 8.2 ? 'NE' : 'NW', walk: near < 1 ? t * 1.5 : undefined, filter: 'brightness(.9)' });
+    for (const d of drops) rect(d.x, d.y, 1.3, 6, '#e8f6f2', .85);
+    if (bell > 7) rect(0, 0, W, H, '#041416', .28 * clamp((bell - 7) / 3, 0, 1));
   }
-  function villa(T) { const d = hz(), im = IMG.se_house; if (!im) return; const s = 3.75 / d, x = X(0, d) + 8, y = Y(d); ctx.save(); ctx.globalAlpha *= clamp((FAR - d) * 5, 0, 1); softly(x, y, 66 * s, 9, '2,10,10', .7); ctx.drawImage(im, x - im.width * s / 2, y - im.height * s + 3, im.width * s, im.height * s);
-    WIN.forEach(([a, b], i) => { const u = clamp((lit - .3 - i * .12) * 3, 0, 1); if (u) softly(x + (a - 66.5) * s, y + 3 + (b - 118) * s, 7 * s, 8 * s, '255,232,150', .8 * u); });
-    if (door) { const o = ease(clamp(door, 0, 1)), dx = x + (DOOR[0] - 66.5) * s, dy = y + 3 + (DOOR[1] - 118) * s, dw = DOOR[2] * s, dh = DOOR[3] * s; rect(dx, dy, dw * o, dh, '#fff0b0'); softly(dx + dw / 2, dy + dh, 26 * s, 20 * s, '255,236,160', .5 * o); ctx.save(); ctx.beginPath(); ctx.rect(dx, dy, dw * o, dh); ctx.clip(); if (o > .6) turned(black('pr_stoop'), dx + dw / 2, dy + dh + 1, { s: dh * 1.02 / 101, ay: 1, a: (o - .6) * 2.5 }); ctx.restore(); }
-    ctx.restore(); if (lit > .8 && !(bell > .5)) { const [bx, by] = bellAt(); softly(bx, by, 20, 20, '255,230,150', .3 + .15 * Math.sin(T * 5)); turned('gr_bell', bx, by - 12, { s: .5, ay: 0, rot: bell ? Math.sin(bell * 30) * .5 : Math.sin(T * 2) * .06 }); } }
-  const WIN = [[15, 97], [85, 67], [30, 67], [67, 97], [48, 67], [85, 97], [15, 67], [67, 67], [30, 97]], DOOR = [44, 91, 11, 21];
-  function black(n) { const key = n + 'k'; if (!KEPT[key]) { const im = IMG[n], c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#0a0806'; g.fillRect(0, 0, c.width, c.height); KEPT[key] = c; } return KEPT[key]; }
-  function crosser(c, d, T) { const x = X(c.x, d), y = Y(d), s = 1 / d, l = Math.max(0, murk(d) - 1), r = c.side > 0; if (c.who === 'carpet') { softly(x, y, 46 * s, 7 * s, '2,10,10', .5); spr('s_footmen', x, y - Math.abs(Math.sin(T * 13)) * 3 * s, s * 1.2, l, { flip: r, rot: Math.sin(T * 23) * Math.max(0, Math.sin(T * 3)) * .05 }); }
-    else if (c.who === 'pair') { Guests.draw('gent3', x - 13 * s, y, { tall: tallAt(d), dir: r ? 'W' : 'E', walk: T * 2.2 }); Guests.draw('lady1', x + 15 * s, y + 2 * s, { tall: tallAt(d), dir: r ? 'W' : 'E', walk: T * 2.2 + .4 }); }
-    else if (c.who === 'sheep') for (let i = 0; i < 3; i++) { const p = Math.abs(Math.sin(T * 9 + i * 1.3)), q = x + (i - 1) * 32 * s; softly(q, y, 20 * s, 5 * s, '2,10,10', .5); spr('run_sheep' + i, q, y + (i % 2) * 3 * s - p * 5 * s, s * .95, l, { flip: r }); }
-    else for (let i = 0; i < 5; i++) { const u = (T * 1.5 + i * .37) % 1, j = Math.sin(u * Math.PI), q = x + (i - 2) * 19 * s; softly(q, y + (i % 2) * 5 * s, 13 * s, 4 * s, '2,10,10', .4 * (1 - j * .6)); swim(i % 2 ? 'fi_trout2' : 'fi_trout', q, y - (8 + j * 34) * s + (i % 2) * 5 * s, { s: .3 * s, flip: !r ? true : false, rot: (r ? 1 : -1) * Math.cos(u * Math.PI) * -.7, t: T * 4 + i, amp: 1.8 }); }
-    if (c.on && !c.done && d < MER + .75 && c.x * c.side > -.2) txt('!', x, y - 100 * s, { align: 'center', size: 20, sc: true, color: '#ffd070', halo: true }); }
+  function beach(T) { // and there it is, lying down, as if it had never done anything else
+    const im = IMG.i_sea0; if (!im) return; ctx.drawImage(im, 0, 0, W, H); for (let r = 194; r < 284; r += 2) { const u = (r - 194) / 90; ctx.drawImage(im, 0, r, 216, 2, Math.sin(r * .3 + T * 1.8) * (.5 + u * 1.6) - 2, r + Math.sin(T * 1.1) * u * 1.4, W + 4, 2.5); }
+    for (let i = 0; i < 12; i++) { const u = Math.sin(T * 2 + i * 1.7); if (u > 0) rect((i * 47) % W, 198 + (i * 23) % 70, 6, 1, '#ffffff', u * .7); }
+    Guests.draw('officer', 124, 373, { tall: 57, dir: 'SW' }); Guests.draw('lydia', 98, 376, { tall: 58, dir: 'S' }); if (!dry) for (let i = 0; i < 5; i++) { const u = (T * 1.4 + i * .2) % 1; rect(88 + i * 5, 326 + u * 46, 1.3, 3.4, '#7fb6d2', 1 - u); }
+  }
+  function glint(x, y, T) { const u = (T * .8) % 1, r = 4 * Math.sin(u * Math.PI); ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * .95; ctx.fillStyle = '#fff6cc'; ctx.fillRect(x + 12 - r, y - .5, r * 2, 1); ctx.fillRect(x + 11.5, y - r, 1, r * 2); ctx.restore(); }
   function letter(n) { // Lydia's own hand
     const o = { size: 12.2, italic: true }, ls = even(n.text, W - 42, o), h = ls.length * 14 + 11, a = clamp(n.t * 6, 0, 1), y = 24 - (1 - a) * 8; ctx.save(); ctx.globalAlpha *= a; rect(9, y + 2, W - 18, h, '#000', .4); rect(8, y, W - 16, h, '#efe3c6'); rect(8, y + h - 2, W - 16, 2, '#cdbb94'); let left = Math.floor(n.n), px = 0, py = 0;
     ls.forEach((l, i) => { const s = l.slice(0, Math.max(0, left)); left -= l.length + 1; if (s) { txt(s, 18, y + 15 + i * 14, { ...o, color: '#33241a', shadow: false }); px = 18 + measure(s, o); py = y + 15 + i * 14; } }); if (n.n < n.text.length && px) img('st_quill', px - 1, py - 25, { s: .5 }); ctx.restore(); return y + h; }

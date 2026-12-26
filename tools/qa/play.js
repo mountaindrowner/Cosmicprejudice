@@ -131,8 +131,7 @@ const BOTS = {
   async sea(p, d) {
     if (d.k === 'walk') { if (!d.things.length) return sleep(80); await think(); d = await p.dbg(); const q = d.things[0]; if (q && !slipUp(.2)) await p.tap(q[1], q[2]); return sleep(250); }
     if (d.k === 'house') { if (d.bell) { await think(); await p.tap(...d.bell); } return sleep(120); }
-    if (d.k === 'run') { const soon = d.cr.some(c => c[2] > 1.3 && c[2] < 1.75 && Math.abs(c[1]) < .8 && !p.held), run = !d.stop && !soon; if (run !== !!p.held) { if (SLOW) await sleep(200 + Math.random() * 250); p.held = run; if (run) await p.down(150, 320); else await p.up(); } return sleep(30); }
-    if (p.held) { p.held = false; await p.up(); } return sleep(80);
+    if (d.k === 'run') { if (d.next < 44 && d.next > 0 && !d.jt) { if (SLOW) await sleep(Math.random() * 260); await p.tap(108, 300); return sleep(250); } return sleep(16); } return sleep(80);
   },
   async plan(p, d) { // draws the paper about until the pieces meet
     if (d.k === 'found') { await think(); await sleep(300); await p.tap(112, 200); return sleep(400); } if (d.k !== 'look') return sleep(80); await think(); d = await p.dbg(); if (d.k !== 'look') return;
