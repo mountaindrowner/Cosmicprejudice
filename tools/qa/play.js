@@ -140,8 +140,8 @@ const BOTS = {
     if (SLOW) await sleep(110); const up = d.i === 4 ? !d.let_ : d.net + d.size / 2 + d.nv * .28 < d.pos; if (up !== !!p.held) { p.held = up; if (up) await p.down(108, 280); else await p.up(); } return sleep(20);
   },
   async pails(p, d) {
-    const on = d.wet.some(q => Math.hypot((d.hx - q[0]) / 24, (d.hy - q[1]) / 15) < 1), before = d.wet.some(q => Math.abs(d.hx - q[0]) < 24 && q[1] > d.hy && q[1] - d.hy < 22), go = d.k === 'out' && (on || !(before && (d.mood !== 'walk' || d.wet.some(q => q[2])))); if (SLOW && !!p.held !== go) await sleep(250 + Math.random() * 300);
-    if (go) { if (!p.held) await p.down(d.hx, Math.min(376, d.hy + 40)); else await p.move(d.hx, Math.min(376, d.hy + 40)); p.held = true; } else if (p.held) { p.held = false; await p.up(); } return sleep(30);
+    const on = d.wet.some(q => Math.hypot((d.hx - q[0]) / 24, (d.hy - q[1]) / 15) < 1), before = d.wet.some(q => Math.abs(d.hx - q[0]) < 24 && q[1] > d.hy && q[1] - d.hy < 22), go = d.k === 'out' && (on || (SLOW ? d.mood === 'walk' && !d.wet.some(q => q[2]) : !(before && (d.mood !== 'walk' || d.wet.some(q => q[2]))))); if (SLOW && !!p.held !== go) await sleep(250 + Math.random() * 300);
+    if (go) { if (!p.held) await p.down(d.hx, Math.min(382, d.hy + 60)); else await p.move(d.hx, Math.min(382, d.hy + 60)); p.held = true; } else if (p.held) { p.held = false; await p.up(); } return sleep(30);
   },
 };
 (async () => {

@@ -28,7 +28,7 @@ XVI `c16a`, game `pails`, `c16b` · XVII `c17a`, game `below`, `c17b` · XVIII `
 
 - The screen is in two. Above, the room where she has just told Mr. Darcy everything: he walks up and down, stops, and turns round. Below, the yard. Whenever he turns, every puddle in it boils. Nobody remarks on the connexion.
 - Hold, and the horse goes where the finger is. Cross the puddles while he walks; be on dry stones when he turns.
-- A horse that is scalded goes in again, and the landlady puts two pails over the place, so that there is a way through.
+- A horse that is scalded goes in again. The second time in the same place, the landlady puts two pails over it, so that there is a way through.
 - The grey does not quite stand. The fourth yard has the large puddle, which wants the trough.
 - **Three candles:** none sent in again.
 
