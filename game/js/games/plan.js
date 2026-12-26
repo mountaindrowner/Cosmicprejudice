@@ -44,7 +44,7 @@ GAMES.plan = onWin => {
   const off = () => Math.hypot(d[0] - S().at[0], d[1] - S().at[1]);
   const cfg = {
     id: 'plan', title: 'The Third Sheet', music: 'collins', amb: 'wind', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Mr. Darcy has sent a plan of the house. There is something under it.', rows: [
+    how: { goal: 'Mr. Darcy has sent Elizabeth a plan of his house. There is a room drawn under it. Find the way down.', rows: [
       [(x, y, q) => { iconPaper(x, y); const u = Math.sin(q * 1.6) * 6; ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 1; for (let j = 0; j < 4; j++) ctx.strokeRect(x - 13 + j * 4 + u * (j % 2 ? 1 : -1), y - 12 + j * 6, 16, 4); ctx.restore(); glove(x + 10 + u, y + 6, 1, .5); }, 'DRAG the paper about. Some of the lines are DEEPER than others.'],
       [(x, y) => { iconPaper(x, y); ctx.save(); ctx.translate(x - CX * .42, y - CY * .42); ctx.scale(.42, .42); for (let j = 0; j < 6; j++) step(ctx, j, 6); ctx.restore(); }, 'Find the place where the pieces make one thing.'],
       [(x, y, q) => { iconPaper(x, y); ctx.save(); ctx.fillStyle = '#241c18'; ctx.fillRect(x - 9, y - 14, 18, 26); ctx.strokeStyle = INK; ctx.strokeRect(x - 9, y - 14, 18, 26); ctx.restore(); tapping(x + 2, y + 2, q); }, 'Then TAP it, and go down.'],

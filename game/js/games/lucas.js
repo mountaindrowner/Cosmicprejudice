@@ -70,7 +70,7 @@ GAMES.lucas = onWin => {
 
   const cfg = {
     id: 'lucas', title: 'Lady Lucas Deals', music: 'cards', amb: 'clock', pauseAt: [W - 15, 3],
-    how: { goal: 'Four rooms, and Lady Lucas is dealing in all of them.', rows: [
+    how: { goal: 'Elizabeth is asked to make up the game. Beat Lady Lucas in four rooms, and she may go home.', rows: [
       [(x, y, t) => { const c = (v, s, X, Y, o) => { ctx.save(); ctx.translate(X, Y); ctx.scale(.56, .56); drawCard(card(v, s), -CW / 2, -CH / 2, o); ctx.restore(); }; c(6, 2, x - 11, y - 2, { dim: true }); c(9, 0, x + 11, y - 2, {}); tapping(x + 14, y + 8, t); }, 'She plays a card. TAP one of yours that BEATS it.'],
       [(x, y) => { for (let i = 0; i < 3; i++) { ctx.save(); ctx.fillStyle = i < 2 ? '#d8a840' : '#2a2018'; ctx.strokeStyle = 'rgba(240,226,190,.7)'; ctx.beginPath(); ctx.arc(x - 15 + i * 15, y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); if (i < 2) txt('\u2713', x - 15 + i * 15, y + 3.6, { align: 'center', size: 10, color: '#fff4dc', shadow: false }); } }, 'Win TWO out of three to pass. Each room has its own RULE.'],
       [(x, y, t) => { ctx.save(); ctx.translate(x - 25, y - 22); ctx.beginPath(); ctx.rect(0, 0, 50, 44); ctx.clip(); ctx.translate(4 - 5 * .85 + 3, -166 * .85 + 1); ctx.scale(.85, .85); drawSpoon(card(7, 1), t); ctx.restore(); }, 'The SPOON shows the card she will play next.'],

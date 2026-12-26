@@ -51,7 +51,7 @@ GAMES.manners = onWin => {
     const a = shuffled(['lake', 'salt', 'up', 'age', 'wait']), b = shuffled(['win', 'chair', 'look', 'slip', 'fish']); if (a[0] === 'wait') a.reverse(); q = [...a, ...b.slice(0, 3), 'arm']; }
   const cfg = {
     id: 'manners', title: 'Manners at Rosings', music: 'collins', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'You dine at Rosings. Lady Catherine gives the orders.', rows: [
+    how: { goal: 'Elizabeth dines at Rosings. Lady Catherine gives the orders.', rows: [
       [(x, y) => { rect(x - 25, y - 22, 50, 44, '#2a1c16'); headIcon('LADYC', x - 17, y - 17, 34, 'rest'); }, 'She gives an ORDER. The BAND under it says how to obey.'],
       [(x, y, q_) => { rect(x - 25, y - 22, 50, 44, '#2a1c16'); const u = 1 - (q_ % 3) / 3; rect(x - 20, y - 4, 40, 8, '#120c0a'); rect(x - 19, y - 3, 38 * u, 6, u < .35 ? '#c0503c' : GOLD); }, 'Read it, then do it before the bar runs out.'],
       [(x, y) => { rect(x - 25, y - 22, 50, 44, '#2a1c16'); for (let i = 0; i < 3; i++) slipMark(x - 13 + i * 13, y, i < 1); }, 'Four slips, and she writes to your MOTHER.'],

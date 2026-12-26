@@ -39,7 +39,7 @@ GAMES.room = done => {
   }
   const cfg = {
     id: 'room', title: 'Room for Two', music: 'tension', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Everybody is giving way to the window. Get them to stand up together instead.', rows: [
+    how: { goal: 'There is a lady at the window, and everybody is making room for her. Get them to dance instead.', rows: [
       [(x, y, t) => { const u = (t % 2.6) / 2.6; rect(x - 25, y - 22, 50, 44, '#4a3a2a'); Guests.draw('bingley', x - 11, y + 20, { tall: 36, dir: 'E', filter: u < .2 ? 'brightness(.6)' : undefined }); Guests.draw('jane', x + 11, y + 20, { tall: 36, dir: 'W', filter: u < .55 ? 'brightness(.6)' : undefined }); if (u > .1 && u < .3) tapping(x - 9, y + 4, 0.7); if (u > .45 && u < .65) tapping(x + 13, y + 4, 0.7); }, 'TAP a gentleman, then a lady. They STAND UP together.'],
       [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#26303a'); Guests.draw('gent1', x + 6, y + 21, { tall: 36 }); ctx.save(); ctx.translate(x - 30, y - 26); ctx.rotate(-1.0 + Math.sin(t * 1.6) * .35); const im = IMG.mn_arm; if (im) ctx.drawImage(im, 0, 63, 33, 62, -10, 14, 20, 38); ctx.restore(); }, 'The HAND must not find anybody standing ALONE.'],
       [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#4a3a2a'); const a = t * 2.4; Guests.draw('goulding', x + Math.cos(a) * 9, y + 19 + Math.sin(a) * 3, { tall: 34, dir: Guests.quarter(-Math.sin(a), Math.cos(a) * .4), walk: t * 1.6 }); Guests.draw('lady3', x - Math.cos(a) * 9, y + 19 - Math.sin(a) * 3, { tall: 34, dir: Guests.quarter(Math.sin(a), -Math.cos(a) * .4), walk: t * 1.6 }); }, 'It passes over those who are DANCING.'],

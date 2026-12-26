@@ -93,7 +93,7 @@ GAMES.needle = onWin => {
   const BTN = { x: 102, y: 349, w: 107, h: 30 }, DECK = 316;
   const cfg = {
     id: 'needle', title: 'The Needle', music: 'tension', amb: 'murmur', pauseAt: [W - 16, 4],
-    how: { goal: 'Something is under the streets, and would like hold of an ankle.', rows: [
+    how: { goal: 'Something under the streets would like hold of an ankle. Help Mr. Wickham to find it first.', rows: [
       [(x, y, t) => { img('nd_compass', x - 36.8 * .5, y - 76.4 * .5 + 6, { s: .5 }); arrow(x, y + 6, Math.sin(t * 1.4) * .9 - .3, 14, 2.8); }, 'The RED end of the needle points to it, over the houses.'],
       [(x, y, t) => { if (IMG.nd_town) ctx.drawImage(IMG.nd_town, 139, 230, 50, 44, x - 25, y - 22, 50, 44); const k = Math.floor(t / 1.3) % 4; for (let i = 0; i < 4; i++) sign(x + Math.cos(i * Math.PI / 2) * 16, y + Math.sin(i * Math.PI / 2) * 14, i * Math.PI / 2, i === k ? 1 : .55, .62); }, 'TAP the way Mr. Wickham should go at each corner.'],
       [(x, y, t) => { if (IMG.nd_town) ctx.drawImage(IMG.nd_town, 139, 160, 50, 44, x - 25, y - 22, 50, 44); img('nd_drain', x - 17, y - 5); const s = Math.sin(t * 5) > .6 ? 0 : 5; Guests.draw('officer', x, y + 9 - s, { tall: 32, dir: 'S' }); }, 'On the right grating, STAMP, before somebody walks over it.'],

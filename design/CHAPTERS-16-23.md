@@ -7,7 +7,7 @@ Volume the Third. One game to a chapter, and none in the last, which ends with s
 
 | | Chapter card | Game | Its relations elsewhere |
 |---|---|---|---|
-| XVI | **The Yellow House**: In which Mr. Darcy puts down the bottle. | The Number of Horses | whack-a-mole |
+| XVI | **The Yellow House**: In which Mr. Darcy puts down the bottle. | The Number of Horses | red light, green light, with a gentleman for the lamp |
 | XVII | **Immediately Below**: In which Mrs. Bennet is believed. | Immediately Below | hot and cold |
 | XVIII | **A Quarter of an Hour**: In which Lydia has a new gown. | Above a Quarter of an Hour | a virtual pet |
 | XIX | **The Vacant Place**: In which Mr. Bingley is only a tenant. | Mr. Bingley Shoots | *Duck Hunt* |
@@ -24,11 +24,13 @@ XVI `c16a`, game `pails`, `c16b` · XVII `c17a`, game `below`, `c17b` · XVIII `
 
 *"...put a pail over a little puddle by the pump, and went on with the number of horses."*
 
-**You do:** touch a puddle when it begins to boil, and a pail goes over it. There are three pails. A pail rattles for a few seconds, and then may be used again.
+**You want** to get Elizabeth home to Lydia: four horses are to cross the yard to the carriage.
 
-- The landlady is counting four horses out to the carriage, and her counting is the clock. A puddle that boils over sends the horse in again.
-- **It turns:** the last one is under the pump, and too large for a pail. It wants the trough.
-- **Three candles:** nothing boiled over. Four boilings-over, and the carriage is ordered for the morning.
+- The screen is in two. Above, the room where she has just told Mr. Darcy everything: he walks up and down, stops, and turns round. Below, the yard. Whenever he turns, every puddle in it boils. Nobody remarks on the connexion.
+- Hold, and the horse goes where the finger is. Cross the puddles while he walks; be on dry stones when he turns.
+- A horse that is scalded goes in again, and the landlady puts two pails over the place, so that there is a way through.
+- The grey does not quite stand. The fourth yard has the large puddle, which wants the trough.
+- **Three candles:** none sent in again.
 
 ## XVII. Immediately Below
 

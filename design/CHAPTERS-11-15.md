@@ -9,7 +9,7 @@ One game to a chapter. Each is a kind of play that is not in Chapters I to X, an
 | XI | **Two Hundred Feet**: In which Elizabeth passes the salt. | Manners at Rosings | *WarioWare* |
 | XII | **Come Away from the Glass**: In which Mr. Darcy explains himself. | The Pane | *Snake* |
 | XIII | **The Plan of Pemberley**: In which there is a third sheet. | The Third Sheet | *Monument Valley* |
-| XIV | **Kitty Was Not There**: In which Lydia writes from Brighton. | The Sea Stood Up | push-your-luck |
+| XIV | **Kitty Was Not There**: In which Lydia writes from Brighton. | The Sea Stood Up | a walk, a letter, and a run home |
 | XV | **The Old Family**: In which the family is away. | Mr. Gardiner Goes Fishing | every indie game with a fishing rod |
 
 ## Order
@@ -63,36 +63,23 @@ XI `c11a`, game `manners`, `c11b` · XII `c12a`, game `pane` (or `c12q` as an or
 
 ## XIV. The Sea Stood Up
 
-Kitty was not there, and goes over it in her own way. So this is Kitty's version, and nothing in it need be true.
+*"On Tuesday the sea stood UP, Kitty, all of it at once."*
 
-**You do:** hold to walk out along the street at the bottom of the sea, and let go to run back. The farther out, the better the things to be picked up. The sea stands over the end of the street, and leans before it sits down.
+**You are** Lydia, on the Tuesday of her letter. **You want** something to write home about.
 
-- Five walks. What you bring back is yours; what you are carrying when the sea sits down is not. A wet bonnet is the worst that happens.
-- The sea gives three signs, always in the same order: it drips; the bells under it ring; it leans. Then you have about two seconds.
-- **It turns:** on each walk one more thing is on its way up the same street, towards the beach, at a walking pace.
-- The yellow house is at the far end. You may touch the knocker, for the most points of all. Nobody comes. (What it is belongs to XVI, and is not hinted at.)
-
-**Three candles:** a full apron.
+- **Out:** she follows Mr. Wickham along the street at the bottom. Whatever is odd (a lamp burning, a hat with nobody in it, tea laid out hot, a stone with LYDIA on it) is touched, and goes into the letter in her own hand, as if it were nothing.
+- **The yellow house:** he comes to a door which he seems to know. She rings. The bell makes no noise, and somebody comes directly. *Wickham said, NOT TO-DAY.* She does not go in: Chapter XVI depends upon it.
+- **Back:** the sea sits down. Hold to run; let go, to let people cross.
+- **Three candles:** everything noticed, and the bonnet dry. It is lost only with fewer than three things in the letter.
 
 ## XV. Mr. Gardiner Goes Fishing
 
-*"I am sure, aunt, I told you nothing about his fishing."*
+**You want** to land five things out of Mr. Darcy's lake. The mechanism is that of the well-known farming game: a net in a column of water, lifted by holding and sinking when let go, to be kept upon the fish while a gauge fills.
 
-**You do:** touch to cast. When the float goes under, touch again. Then hold to wind in, and let go when he pulls.
-
-1. A trout.
-2. A better trout.
-3. A hat. "Somebody has lost a hat."
-4. Something neither gentleman knows the name of. "Do you put them back?" "We generally do."
-5. A very large one. Wind, and the line does not come in. The opposite shore does.
-
-"I believe, sir, I have got hold of the other side."
-"Then I should let it go, sir."
-
-**The end:** the button to press is LET GO. The shore goes back where it was. "Very good sport. Very good sport indeed."
-**Three candles:** no broken line.
-
-Mr. Darcy is only being civil. He gives no hint, here or anywhere.
+- Cast by touching the water. The nearest fish sees the float, comes to it, noses it, and takes it. Too soon only startles him.
+- Each moves in its own way: a trout, slowly; a better one, in darts; a hat, which sinks and is pushed up; one which Mr. Gardiner does not know, which goes where the net is not.
+- A spoon and a tea-cup may be brought up besides.
+- **It turns:** the large one fills the whole column, and is the opposite shore. Mr. Darcy advises letting it go.
 
 ## Touches in the scenes
 

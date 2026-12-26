@@ -56,6 +56,16 @@ function turned(name, x, y, o = {}) {
   const im = typeof name === 'string' ? IMG[name] : name; if (!im) return; const s = o.s || 1, ax = o.ax === undefined ? .5 : o.ax, ay = o.ay === undefined ? .5 : o.ay;
   ctx.save(); if (o.a !== undefined) ctx.globalAlpha *= o.a; if (o.filter) ctx.filter = o.filter; ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot); ctx.scale((o.flip ? -1 : 1) * s * (o.kx || 1), s * (o.ky || 1)); ctx.drawImage(im, -im.width * ax, -im.height * ay); ctx.restore();
 }
+// A fish, alive: cut across into slips, each a little behind the one before it, so that the bend runs down him from the head to the tail.
+// flip: his head to the right. amp: how hard he swims. dark: how far he is only a shape. long: drawn out. up: seen from above, narrower
+const SHAPES = {};
+function shape(name, c, a) { const key = name + c + a; if (SHAPES[key]) return SHAPES[key]; const im = IMG[name]; if (!im) return null; const k = document.createElement('canvas'); k.width = im.width; k.height = im.height; const g = k.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = c; g.fillRect(0, 0, k.width, k.height); return SHAPES[key] = k; }
+function swim(name, x, y, o = {}) {
+  const im = o.dark ? shape(name, o.tone || '#0c1c1e', o.dark) : IMG[name]; if (!im) return; const s = o.s || 1, N = 24, w = im.width / N, amp = (o.amp === undefined ? 1 : o.amp) * im.height * .13, t = (o.t || 0) * 5, kx = (o.long || 1), bend = o.bend || 0;
+  ctx.save(); if (o.a !== undefined) ctx.globalAlpha *= o.a; ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot); ctx.scale((o.flip ? -1 : 1) * s * kx * (o.kx || 1), s * (o.ky || 1));
+  for (let i = 0; i < N; i++) { const u = i / N, wag = (.12 + u * u * 1.5) * amp, dy = Math.sin(t - u * 4.2) * wag + bend * u * u * im.height * .9; ctx.drawImage(im, i * w, 0, w, im.height, -im.width / 2 + i * w, -im.height / 2 + dy, w + .7, im.height); }
+  ctx.restore();
+}
 const face128 = (ch, name) => { if (!IMG['port/' + ch] && IMG[name]) IMG['port/' + ch] = IMG[name]; }; // a new person, till there is a mouth that moves
 const softly = (x, y, w, h, c, a) => { ctx.save(); ctx.translate(x, y); ctx.scale(w, h); const q = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = q; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); };
 const easeIn = t => t * t * t, shuffled = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);

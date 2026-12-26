@@ -30,7 +30,7 @@ GAMES.pane = done => {
   const speed = () => (19 + i * .75) * (rush > 0 ? 1.75 : 1) * (calm > 0 ? .62 : 1);
   const cfg = {
     id: 'pane', title: 'The Pane', music: 'dread', amb: 'wind', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'She is refusing him. Do not let the window go before she has finished.', rows: [
+    how: { goal: 'Elizabeth is refusing Mr. Darcy, and the window is cracking. Make it last till she has finished.', rows: [
       [(x, y, q) => { glassIcon(x, y); const p = []; for (let j = 0; j < 22; j++) p.push([x - 18 + j * 1.5, y + 14 - Math.sin(j * .14 + .2) * 22 + (j % 2 ? .8 : -.8)]); const m = Math.floor(6 + (q * 9) % 17); line(p.slice(0, m), 1.2, 1); const h = p[Math.min(m, 21)]; glove(h[0] + 3, h[1] + 3); }, 'The crack goes towards your finger. DRAG to lead it.'],
       [(x, y) => { glassIcon(x, y); line([[x - 16, y - 6], [x - 6, y - 8], [x + 4, y - 4], [x + 14, y - 7], [x + 24, y - 6]], 1.2, 1); star(x - 4, y + 9, 7); rect(x + 22, y - 22, 3, 44, '#b0402c'); }, 'It must not touch the FRAME, a STAR, or ITSELF.'],
       [(x, y, q) => { glassIcon(x, y); candlelight(x, y, q, 1); }, 'CANDLELIGHT makes it shorter, and calmer.'],

@@ -31,7 +31,7 @@ GAMES.inattentive = onWin => {
   const KBOX = () => kit && ({ x: kit.x - 26, y: kit.y - 92, w: 52, h: 100 });
   const cfg = {
     id: 'inattentive', title: 'Wholly Inattentive', music: 'meadow', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'They are talking, and will look at nothing. Clear the way before them.', rows: [
+    how: { goal: 'Elizabeth and Mr. Darcy are settling everything, and will look at nothing. Clear the way before them.', rows: [
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#8a9a4c'); rect(x - 12, y - 22, 24, 44, '#a88a5c'); const u = (q % 2.2) / 2.2, o = ease(clamp(u * 3 - 1.2, 0, 1)); gate(x, y + 14, .46, o); tapping(x + 6, y + 2, q); }, 'TAP whatever is IN THEIR WAY, before they come to it.'],
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#8a9a4c'); rect(x - 12, y - 22, 24, 44, '#a88a5c'); Guests.draw('darcy', x + 7, y + 21, { tall: 36, dir: 'S' }); Guests.draw('eliz', x - 7, y + 21, { tall: 36, dir: 'S' }); txt('!', x + 18, y - 6, { size: 16, color: '#ffb09a' }); }, `If they have to NOTICE ${NUM[MAY]} things, they will go home by the road.`],
     ] },

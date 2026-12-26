@@ -1,148 +1,107 @@
-// Chapter XVI: The Number of Horses. The yard of the inn at Lambton is boiling a little. The landlady has three pails, and four horses to count.
+// Chapter XVI: The Number of Horses. Elizabeth must go home to Lydia, and four horses are to be got across the yard of the inn. Above it is the room where she has told
+// Mr. Darcy everything. He walks up and down; he stops; he turns round; and whenever he does that, every puddle in the yard boils.
 'use strict';
-DATA.scenes.push('pa_horse', 'pa_horse2', 'pa_pail', 'pa_puddle0', 'pa_big', 'pa_trough', 'pa_trough_up');
+DATA.scenes.push('pa_horse', 'pa_horse2', 'pa_pail', 'pa_puddle0', 'pa_big', 'pa_trough', 'pa_trough_up', 'lambton');
 GAMES.pails = onWin => {
-  // where the puddles are (the third: the other way about), the large one, where the pails stand, and the trough
-  const SPOTS = [[64, 136], [154, 158, 1], [54, 192, 1], [170, 266], [56, 304], [158, 322, 1]], BIG = [84, 244], HOME = [[20, 366], [47, 368], [33, 349]], TROUGH = [172, 362];
-  const RATTLE = 3.1, TOP = 62, OUT = 418, STOP = 150;
-  const lane = y => 106 + 38 * Math.exp(-Math.pow((y - 244) / 58, 2)); // the way out goes round the large one
-  let P, pails, horse, out, over, strikes, next, big, trough, told, said1, done, steam, drops, first, bigOver;
-  const C = Chat(), limit = G => G.kind >= 1.4 ? 5 : 4;
-  const puff = (x, y, n = 1, v = 1) => { for (let i = 0; i < n; i++) steam.push({ x: x + rnd(-9, 9), y: y + rnd(-3, 3), vx: rnd(-7, 7) * v, vy: rnd(-34, -16) * v, t: 0, life: rnd(.6, 1.2), r: rnd(3, 6) * v }); };
-  const spit = (x, y, n) => { for (let i = 0; i < n; i++) drops.push({ x, y, vx: rnd(-46, 46), vy: rnd(-70, -24), t: 0 }); };
-  const free = () => pails.find(p => !p.busy);
-  const send = (p, x, y, on) => { p.busy = true; p.on = on; p.fx = p.x; p.fy = p.y; p.tx = x; p.ty = y; p.t = 0; p.there = false; };
-  const home = p => { p.busy = false; p.on = null; p.fx = p.x; p.fy = p.y; p.tx = p.hx; p.ty = p.hy; p.t = 0; p.there = false; };
+  const BEAM = 112, TOP = 124, OUT = 346, SPEED = 54, CROSS = [31, 62, 93, 124, 155, 186];
+  // for each horse: the lines of puddles across the yard [how far down, which of the six are dry]; how long he walks about; how long he stands before he turns
+  const YARDS = [
+    { rows: [[196, [2, 3]], [272, [1, 2]]], calm: [2.8, 3.6], stop: 2.3, say: 'That is one.' },
+    { rows: [[182, [4]], [238, []], [298, [1]]], calm: [2.1, 3.2], stop: 1.9, grey: 1, say: 'Two. Mind the grey.' },
+    { rows: [[172, []], [220, []], [268, []], [316, []]], calm: [1.6, 3], stop: 1.6, say: 'Three.' },
+    { rows: [[178, []], [228, []], [292, [2, 3]]], big: [108, 292], calm: [1.5, 2.7], stop: 1.5, twice: 1, say: 'And four.' },
+  ];
+  let n = 0, P = [], old = [], oldT = 9, newT = 9, hx = 108, hy = TOP, k = 'wait', kt = 0, w = 0, going = false, lift = 0, back = 0, steam = [], drops = [], done = 0, first = 0, told = 0, trough = 0, bigT = 0, step = 0, cleared = 0, taught = 0;
+  let mood = 'walk', mt = 0, len = 2.6, dx = 60, dd = 1, again = 0, heat = 0; // Mr. Darcy
+  const C = Chat(), Yd = () => YARDS[n], limit = G => G.kind >= 1.4 ? 10 : 8, scale = y => lerp(.74, 1.12, (y - TOP) / 230);
+  const puff = (x, y, m = 1, v = 1) => { for (let i = 0; i < m; i++) steam.push({ x: x + rnd(-10, 10), y: y + rnd(-3, 3), vx: rnd(-7, 7) * v, vy: rnd(-34, -16) * v, t: 0, life: rnd(.6, 1.2), r: rnd(3, 6) * v }); };
+  const spit = (x, y, m) => { for (let i = 0; i < m; i++) drops.push({ x, y, vx: rnd(-46, 46), vy: rnd(-70, -24), t: 0 }); };
+  const lay = () => { old = P; oldT = newT = 0; P = []; const Y = Yd(); Y.rows.forEach(([y, dry], r) => CROSS.forEach((x, i) => { if (!dry.includes(i)) P.push({ x: x + Math.sin(i * 5 + r * 3) * 4, y: y + Math.cos(i * 4 + r) * 3, flip: (i + r) % 2, row: r, pail: 0 }); })); if (Y.big) P.push({ x: Y.big[0], y: Y.big[1], big: 1, row: Y.rows.length - 1, pail: 0 }); trough = bigT = 0; };
+  const within = (p, x, y, m = 1) => Math.hypot((x - p.x) / ((p.big ? 38 : 21) * m), (y - p.y) / ((p.big ? 19 : 12) * m)) < 1, wetAt = (x, y) => P.find(p => !p.pail && within(p, x, y));
+  const boils = p => !p.pail && !done && (mood === 'turn' || p.big && !trough);
   const cfg = {
     id: 'pails', title: 'The Number of Horses', music: 'run', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Four horses are wanted for the carriage. The yard is boiling a little.', rows: [
-      [(x, y, t) => { img('nd_street', x - 25 - 50, y - 22 - 200, {}); const u = (t % 2) / 2; img('pa_puddle0', x - 15, y - 9); bubbles(x, y + 3, 12, 6, clamp(u * 2, 0, 1), t); if (u > .5) { img('pa_pail', x - 12, y - 20 + Math.max(0, .62 - u) * 90); } else tapping(x + 6, y + 2, t); }, 'When a puddle BOILS, TOUCH it. A pail goes over it.'],
-      [(x, y, t) => { img('nd_street', x - 25 - 50, y - 22 - 250, {}); for (let i = 0; i < 3; i++) img('pa_pail', x - 24 + i * 12 + (i === 1 ? Math.sin(t * 40) * .8 : 0), y - 12 + (i === 1 ? -5 : 2)); }, 'There are only THREE pails. Leave the quiet puddles alone.'],
-      [(x, y, t) => { img('nd_street', x - 25 - 80, y - 22 - 180, {}); const u = (t % 2.4) / 2.4; const hy = y - 26 + (u < .5 ? u * 22 : (1 - u) * 22); ctx.save(); ctx.imageSmoothingEnabled = true; img('pa_horse', x - 16, hy, { s: .5 }); ctx.restore(); img('pa_puddle0', x + 1, y + 6, { s: .7 }); if (u > .4) for (let i = 0; i < 3; i++) softly(x + 12 + i * 3, y + 10 - ((t * 20 + i * 7) % 18), 5, 5, '240,240,232', .55); }, 'If one BOILS OVER, the horse goes in again.'],
+    how: { goal: 'Elizabeth must go home to Lydia. Get the four horses across the yard to the carriage.', rows: [
+      [(x, y, t) => { yardBit(x, y); const u = (t % 2.4) / 2.4, j = y - 2 + u * 16; ctx.save(); ctx.beginPath(); ctx.rect(x - 25, y - 22, 50, 44); ctx.clip(); turned('pa_horse', x - 5, j, { s: .42, ay: 1 }); ctx.restore(); glove(x + 9, Math.min(y + 4, j - 4), 1, .7); }, 'HOLD, and the horse goes where your finger is.'],
+      [(x, y, t) => { ctx.save(); ctx.beginPath(); ctx.rect(x - 25, y - 22, 50, 44); ctx.clip(); if (IMG.lambton) ctx.drawImage(IMG.lambton, 20, 120, 100, 88, x - 25, y - 22, 50, 44); const s = t % 2.6; Guests.draw('darcy', x + (s < 1.3 ? -8 + s * 9 : 4), y + 21, { tall: 38, dir: s < 1.3 ? 'E' : s < 2 ? 'N' : 'S', walk: s < 1.3 ? t * 1.6 : undefined }); if (s > 1.3 && s < 2) txt('!', x + 4, y - 16, { align: 'center', size: 13, sc: true, color: '#ffd070', halo: true }); ctx.restore(); }, 'When Mr. Darcy TURNS ROUND, upstairs, the puddles BOIL.'],
+      [(x, y, t) => { yardBit(x, y); const b = t % 2.6 > 1.6 ? 1 : 0; for (const q of [-17, 0, 17]) { img('pa_puddle0', x + q - 9, y + 8, { s: .58 }); if (b) bubbles(x + q, y + 15, 7, 4, 1, t + q + 20); } turned('pa_horse', x, y + 6, { s: .34, ay: 1 }); }, 'When he STOPS, be quick, and stand on DRY stones.'],
     ] },
-    get hint() { return bigOver >= 2 ? 'The LARGE puddle is too large for a pail. TOUCH the TROUGH, and that goes over it.' : 'TOUCH a puddle as soon as it begins to bubble. Leave the quiet ones alone, and a pail will be free.'; },
-    winText: 'The carriage was at the door in five minutes. The pails were left where they were.',
-    score: { hi: false, marks: [1, 0], how: 'let nothing boil over.', get: () => ({ v: strikes, text: strikes ? `Four horses out; it boiled over ${strikes === 1 ? 'once' : strikes === 2 ? 'twice' : strikes + ' times'}` : 'Four horses out, and nothing boiled over' }) },
-    near: () => out ? `${['', 'One horse', 'Two horses', 'Three horses'][out]} had been got out.` : 'Not one horse had been got out.',
-    init(G) {
-      P = SPOTS.map(([x, y, flip]) => ({ x, y, flip, k: 'still', t: 0, T: 4, snd: 0 })); pails = HOME.map(([x, y]) => ({ x, y, hx: x, hy: y, tx: x, ty: y, fx: x, fy: y, t: 1, busy: false, on: null, there: true }));
-      horse = { i: 0, k: 'wait', y: TOP, t: -1.6, w: 0 }; out = over = strikes = told = said1 = done = first = bigOver = 0; next = 2.2; big = { k: 'still', t: 0, T: 11, snd: 0 }; trough = { k: 'home', t: 0 }; steam = []; drops = [];
-      G.dbg = () => ({ out, strikes, horse: { k: horse.k, y: Math.round(horse.y), i: horse.i }, P: P.map(p => [p.x, p.y, p.k, +p.t.toFixed(2), +p.T.toFixed(2)]), free: pails.filter(p => !p.busy).length, big: { k: big.k, t: +big.t.toFixed(2) }, told, trough: trough.k, BIG, TROUGH, done });
-    },
+    hint: 'When Mr. Darcy STOPS, there is still a moment. Get off the puddles, or LET GO before you come to them.',
+    winText: 'The carriage was at the door in five minutes. The landlady remarked that the yard was always quietest while the gentleman was walking about.',
+    score: { hi: false, marks: [2, 0], how: 'let no horse be sent in again.', get: () => ({ v: back, text: back ? `Four horses out; sent in again ${back === 1 ? 'once' : back === 2 ? 'twice' : back + ' times'}` : 'Four horses out, and none sent in again' }) },
+    near: () => n ? `${['', 'One horse', 'Two horses', 'Three horses'][n]} had been got out.` : 'Not one horse had been got out.',
+    init(G) { lay(); G.dbg = () => ({ n, k, hx, hy, mood, mt, len, back, going, trough, wet: P.filter(p => !p.pail).map(p => [p.x, p.y, p.big ? 1 : 0, p.row]), rows: Yd() ? Yd().rows.map(r => r[0]) : [], done }); },
     start() { C.say('HOST', 'Four horses for the gentleman, Tom.'); },
     update(G, dt) {
-      C.update(dt);
-      for (const s of steam) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; } steam = steam.filter(s => s.t < s.life);
-      for (const d of drops) { d.t += dt; d.vy += 190 * dt; d.x += d.vx * dt; d.y += d.vy * dt; } drops = drops.filter(d => d.t < .6);
-      for (const p of pails) if (!p.there) { p.t += dt / .2; const u = clamp(p.t, 0, 1); p.x = lerp(p.fx, p.tx, u); p.y = lerp(p.fy, p.ty, u) - Math.sin(u * Math.PI) * 16; if (u >= 1) { p.there = true; if (p.busy) landed(G, p); } }
-      if (done) { if (!C.busy()) G.win(); return; }
-      // a puddle begins
-      const going = horse.k === 'out';
-      if (going && (next -= dt) <= 0) {
-        const q = P.filter(p => p.k === 'still'), boiling = P.filter(p => p.k === 'boil').length, most = [1, 2, 3, 3][out];
-        if (q.length && boiling < most) { const p = pick(q); p.k = 'boil'; p.t = 0; p.snd = 0; p.T = ([4.4, 3.5, 2.9, 3][out] + (first ? 0 : 3)) * G.kind; if (!first) { first = 1; G.after(1.1, () => C.say('HOST', 'Never mind that. It does it in wet weather.')); } }
-        next = [3.4, 2.3, 1.55, 1.9][out] * rnd(.8, 1.2) * (G.kind > 1 ? 1.15 : 1);
-      }
-      for (const p of P) {
-        p.t += dt;
-        if (p.k === 'boil') { const u = p.t / p.T; if ((p.snd -= dt) <= 0) { p.snd = lerp(.42, .12, u); AU.sfx('plop', .1 + .22 * u, 1.3 + u * .7); } if (Math.random() < dt * (2 + u * 9)) puff(p.x, p.y - 3, 1, .5 + u * .6); if (u >= 1) boilOver(G, p, p.x, p.y); }
-        else if (p.k === 'pail') { const on = pails.find(q => q.on === p); if (on && on.there) { const u = p.t / p.len; if ((p.snd -= dt) <= 0 && p.hot) { p.snd = .13 + u * .22; AU.sfx('knock1', .2 * (1 - u), 1.9 + rnd(.4)); } if (p.hot && Math.random() < dt * 7 * (1 - u)) puff(p.x + pick([-11, 11]), p.y + 2, 1, .45); if (u >= 1) { p.k = 'still'; p.t = 0; home(on); if (p.hot) AU.sfx('cardput', .4, .8); } } else p.t = 0; }
-        else if (p.k === 'over' && p.t > 1.3) { p.k = 'still'; p.t = 0; }
-      }
-      // the large one, when three are out
-      if (big.k === 'boil') {
-        // it waits while the trough is on its way
-        if (trough.k === 'home') big.t += dt; const u = big.t / big.T; if ((big.snd -= dt) <= 0) { big.snd = lerp(.3, .1, u); AU.sfx('plop', .2 + .25 * u, .8 + u * .5); } if (Math.random() < dt * (5 + u * 12)) puff(BIG[0] + rnd(-16, 16), BIG[1] - 4, 1, .8 + u * .5);
-        if (!told && big.t > 3.2) tell(); if (u >= 1) { boilOver(G, null, BIG[0], BIG[1], 2); big.t = 0; AU.sfx('boil', .5); }
-      } else if (big.k === 'trough' && Math.random() < dt * 2.5) puff(BIG[0] + pick([-30, 30]), BIG[1] + 4, 1, .5);
-      if (trough.k === 'fly') { trough.t += dt / .65; if (trough.t >= 1) { trough.k = 'on'; big.k = 'trough'; AU.sfx('land', .9, .7); AU.sfx('stamp', .6, .8); shake(1.6, .25); cheer('', BIG[0], BIG[1], 4); G.learned(); } }
-      // the horse
-      const h = horse; h.t += dt;
-      if (h.k === 'wait') { if (h.t > 0 && !P.some(p => p.k === 'over') && over <= 0) { h.k = 'out'; h.y = TOP; h.t = 0; } }
-      else if (h.k === 'out') { h.y += 31 * dt; h.w += dt; if ((h.step = (h.step || 0) - dt) <= 0) { h.step = .3; AU.sfx('bootstep', .13, .7 + (h.w * 3.3 % 2 < 1 ? .1 : 0)); }
-        if (out === 3 && big.k !== 'trough' && h.y >= STOP) { h.y = STOP; h.k = 'stand'; }
-        if (h.y > OUT) { out++; C.say('HOST', ['That is one.', 'Two. Mind the grey.', 'Three.', 'And four.'][out - 1], { now: 1 }); AU.sfx('good', .6, 1 + out * .1); pop(['One', 'Two', 'Three', 'Four'][out - 1], 108, 330, GOLD, 1.5);
-          if (out === 4) { done = 1; C.say('HOST', 'There. And not five minutes lost.'); for (const p of P) if (p.k === 'boil') p.k = 'still'; }
-          else { h.i++; h.k = 'wait'; h.t = -1.3; h.y = TOP; if (out === 3) { big.k = 'boil'; big.t = 0; big.T = 12 * G.kind; big.snd = 0; AU.sfx('boil', .5); } } } }
-      else if (h.k === 'stand') { if (big.k === 'trough') h.k = 'out'; }
-      else if (h.k === 'shy') { if (h.t > .55) { h.k = 'in'; h.t = 0; } }
-      else if (h.k === 'in') { h.y -= 78 * dt; h.w += dt * 1.6; if (h.y <= TOP - 6) { h.k = 'wait'; h.t = -1.2; } }
-      over = Math.max(0, over - dt);
-      // a touch
-      if (tapped() && !(inp.y < 22 && inp.x > W - 30)) touch(G, inp.x, inp.y);
+      C.update(dt); for (const s of steam) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; } steam = steam.filter(s => s.t < s.life); for (const d of drops) { d.t += dt; d.vy += 190 * dt; d.x += d.vx * dt; d.y += d.vy * dt; } drops = drops.filter(d => d.t < .6);
+      kt += dt; heat = lerp(heat, mood === 'turn' ? 1 : mood === 'stop' ? .4 : 0, Math.min(1, dt * 7));
+      if (done) { if (dx < 150) { dx += 26 * dt; mood = 'walk'; dd = 1; } else mood = 'rest'; if (!C.busy() && kt > 1.4) G.win(); return; }
+      gentleman(G, dt); for (const p of P) if (p.pail) p.pail += dt; oldT += dt; newT += dt;
+      if (Yd().big && !trough) { // the large one does not wait for anybody. She sees to it
+        bigT += dt; if (Math.random() < dt * 9) puff(Yd().big[0] + rnd(-18, 18), Yd().big[1] - 4, 1, 1); if (Math.floor(bigT * 5) !== Math.floor((bigT - dt) * 5)) AU.sfx('plop', .22, rnd(.8, 1.1));
+        if (!told && (bigT > 2.6 || hy > 200)) { told = 1; cleared = bigT; C.say('HOST', 'That one wants the trough.', { now: 1 }); AU.sfx('chairscrape', .6, .8); } if (told && bigT > cleared + 2.4) { trough = .001; AU.sfx('land', .9, .7); AU.sfx('stamp', .6, .8); shake(1.6, .25); for (const p of P) if (p.row === Yd().rows.length - 1) p.pail = .001; puff(108, 292, 12, 1); } }
+      if (trough) trough += dt;
+      horse(G, dt);
     },
     draw(G) {
-      const T = G.t + (G.state === 'intro' ? G.st : 0), intro = G.state === 'intro';
-      img('nd_street', 0, 0);
-      Guests.draw('lady3', 21, 152, { tall: 50, dir: C.now ? 'SE' : 'E' });
-      // puddles
-      for (const p of P) {
-        const b = p.k === 'boil' ? p.t / p.T : 0, j = b ? Math.sin(T * 40) * b * .8 : 0;
-        if (b) softly(p.x, p.y, 24, 16, '236,240,230', .12 + .2 * b);
-        img('pa_puddle0', p.x - 15 + j, p.y - 12, { flip: p.flip });
-        if (p.k === 'boil') { bubbles(p.x, p.y, 12, 7, b, T + p.x); arc(p.x, p.y, 19, b); }
-        if (p.k === 'over') { const u = p.t / 1.3; softly(p.x, p.y - 8 - u * 22, 22 + u * 12, 18 + u * 12, '244,244,236', .75 * (1 - u)); }
-      }
-      { const b = big.k === 'boil' ? big.t / big.T : 0, j = b ? Math.sin(T * 36) * (.4 + b * .8) : 0;
-        if (big.k !== 'trough' && trough.k !== 'on') { img('pa_big', BIG[0] - 28 + j, BIG[1] - 22); if (big.k === 'boil') { bubbles(BIG[0], BIG[1], 22, 13, .5 + b * .5, T, 16); arc(BIG[0], BIG[1], 33, b); } } }
-      const tu = trough.k === 'fly' ? ease(clamp(trough.t, 0, 1)) : trough.k === 'on' ? 1 : 0;
-      if (trough.k !== 'home') { const x = lerp(TROUGH[0], BIG[0], tu), y = lerp(TROUGH[1], BIG[1], tu) - Math.sin(tu * Math.PI) * 30, r = trough.k === 'on' ? Math.sin(T * 31) * .7 : 0; if (tu > .4) softly(BIG[0], BIG[1] + 14, 34, 7, '8,6,4', .5 * tu); img(tu > .45 ? 'pa_trough_up' : 'pa_trough', x - 32 + r, y - 17); }
-      // the horse, and the boy on him
-      const h = horse;
-      if (intro || h.k !== 'wait') {
-        const y = intro ? 214 : h.y, x = lane(y) + (h.k === 'shy' ? Math.sin(h.t * 34) * 2 : 0), walking = h.k === 'out' || h.k === 'in', bob = walking ? Math.abs(Math.sin(h.w * 10.4)) * 1.6 : 0, a = clamp((y - TOP + 8) / 16, 0, 1), im = IMG[h.i === 1 ? 'pa_horse2' : 'pa_horse'];
-        if (im) { softly(x, y - 1, 13, 4, '6,4,2', .5 * a); ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); if (h.k === 'shy') ctx.rotate(Math.sin(h.t * 20) * .09); ctx.drawImage(im, -14, -80 - bob - (h.k === 'shy' ? 4 : 0)); ctx.restore(); }
-      }
-      // the pails, the nearer over the farther
-      for (const p of [...pails].sort((a, b) => a.y - b.y)) { const on = p.busy && p.there && p.on && p.on.k === 'pail' && p.on.hot, u = on ? 1 - p.on.t / p.on.len : 0; if (!p.there || p.busy) softly(p.tx, p.ty + 9, 12, 3.5, '6,4,2', .4); img('pa_pail', p.x - 12.5 + (on ? Math.sin(T * 47) * 1.5 * u : 0), p.y - 15 - (on ? Math.abs(Math.sin(T * 23)) * 2.4 * u : 0)); }
-      if (trough.k === 'home') { const lit = told && big.k === 'boil'; if (lit) softly(TROUGH[0], TROUGH[1], 44, 26, '255,214,130', .3 + .2 * Math.sin(T * 6)); img('pa_trough', TROUGH[0] - 32, TROUGH[1] - 17); }
-      for (const s of steam) softly(s.x, s.y, s.r * (1 + s.t), s.r * (1 + s.t), '240,240,232', .5 * (1 - s.t / s.life));
-      for (const d of drops) rect(d.x, d.y, 1.5, 1.5, '#e8eee6', 1 - d.t / .6);
+      const T = G.t + (G.state === 'intro' ? G.st : 0), f = heat;
+      img('nd_street', 0, 0); rect(0, BEAM, W, 30, '#0a0705', .35);
+      if (oldT < .7) for (const p of old) if (!p.big) img('pa_puddle0', p.x - 17, p.y - 12, { w: 34, h: 24, flip: p.flip, a: 1 - oldT / .7 }); // the wet dries in one place, and comes in another
+      ctx.save(); ctx.globalAlpha *= clamp(newT / .7, 0, 1);
+      for (const p of P) { if (p.pail && !p.big) { const u = clamp(p.pail / .25, 0, 1); img('pa_puddle0', p.x - 15, p.y - 12, { flip: p.flip }); if (p.by) { softly(p.x, p.y + 7, 14, 4, '6,4,2', .5); img('pa_pail', p.x - 12.5 + (p.pail < 2 ? Math.sin(T * 47) * 1.2 * (1 - p.pail / 2) : 0), p.y - 17 - (1 - u) * 40, { a: u }); } continue; } if (p.big && trough) continue;
+        const b = boils(p) ? 1 : mood === 'stop' ? clamp(mt / len, 0, 1) * .45 : 0, j = b ? Math.sin(T * 40 + p.x) * b * .9 : 0; if (b > .5) softly(p.x, p.y, p.big ? 44 : 25, p.big ? 26 : 16, '240,244,234', .34);
+        if (p.big) img('pa_big', p.x - 28 * 1.3 + j, p.y - 22 * .9, { w: 73, h: 40 }); else img('pa_puddle0', p.x - 17 + j, p.y - 12, { w: 34, h: 24, flip: p.flip }); if (b) bubbles(p.x, p.y, p.big ? 24 : 12, p.big ? 11 : 7, b, T + p.x, p.big ? 16 : 8); }
+      if (trough) { const u = clamp(trough / .3, 0, 1); softly(108, 306, 38, 8, '8,6,4', .5); img('pa_trough_up', 108 - 32, 292 - 20 - (1 - u) * 60 + (trough < 2 ? Math.sin(T * 31) * .8 : 0), { a: u }); }
+      ctx.restore();
+      Guests.draw('lady3', 14, 356, { tall: 76, dir: C.now || told && !trough ? 'NE' : 'E' }); // at the gate, counting
+      // where to go, and the horse
+      if (n < 4) { tag('To the carriage', W / 2, 375, { size: 11.5 }); }
+      ctx.save(); ctx.beginPath(); ctx.rect(0, BEAM, W, H); ctx.clip();
+      if (going && k === 'out') { ctx.strokeStyle = 'rgba(255,230,170,.75)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(clamp(inp.x, 20, W - 20), clamp(inp.y, TOP, 376), 11 + Math.sin(T * 6), 6, 0, 0, Math.PI * 2); ctx.stroke(); }
+      if (k !== 'wait' && !(n > 3) || G.state === 'intro') { const im = IMG[Yd() && Yd().grey ? 'pa_horse2' : 'pa_horse'], walk = going || k === 'in' || k === 'off', s = scale(hy), bob = walk ? Math.abs(Math.sin(w * 10.4)) * 1.8 : 0; if (im) { softly(hx, hy - 1, 14 * s, 4.5 * s, '6,4,2', .55); ctx.save(); ctx.translate(hx + (k === 'shy' ? Math.sin(kt * 34) * 2.4 : 0), hy); ctx.rotate(k === 'shy' ? Math.sin(kt * 20) * .1 : walk ? Math.sin(w * 5.2) * .018 : 0); ctx.scale(s, s); ctx.drawImage(im, -14, -81 - bob - (k === 'shy' ? 5 * Math.abs(Math.sin(kt * 9)) : 0)); ctx.restore(); } }
+      for (const s of steam) softly(s.x, s.y, s.r * (1 + s.t), s.r * (1 + s.t), '240,240,232', .5 * (1 - s.t / s.life)); for (const d of drops) rect(d.x, d.y, 1.5, 1.5, '#e8eee6', 1 - d.t / .6); ctx.restore();
+      upstairs(T, f);
       if (G.state !== 'play') return;
-      count(`Horses out: ${out} of 4`, 8); if (strikes) count(`Boiled over: ${strikes}`, 112);
-      if (C.now) C.draw(8, 23, W - 16);
-      const say = (s, o) => alarm(s, C.now ? 62 : 28, o || { fill: '#33291a', color: '#ffe6b0' });
-      const lit = told && big.k === 'boil' && trough.k === 'home';
-      if (lit) { say('TOUCH the TROUGH.'); tapping(TROUGH[0], TROUGH[1] - 4, TIME); }
-      else if (G.teach) { const p = P.find(p => p.k === 'boil'); if (p) { say('TOUCH the puddle that is boiling.'); tapping(p.x + 4, p.y + 2, TIME); } }
+      count(`Horses out: ${n} of 4`, 8); let y = BEAM + 6; if (C.now) { C.draw(8, y, W - 16); y += 37; }
+      const say = s => alarm(s, y, { fill: '#33291a', color: '#ffe6b0' });
+      if (done) return;
+      if (mood === 'turn') { if (n < 2) alarm(wetAt(hx, hy) || k !== 'out' ? 'It is BOILING!' : 'Stand still...', y); }
+      else if (mood === 'stop') alarm(wetAt(hx, hy) ? 'He has STOPPED! Get off!' : n < 2 ? 'He has STOPPED. Stay DRY.' : 'He has STOPPED.', y);
+      else if (k === 'out' && !going && n < 2 && !C.now) { say('HOLD, and lead the horse down.'); if (G.teach && !n) glove(hx + 6, hy + 34 + (TIME * 26) % 34, 1, .7); }
     },
   };
-  // bubbles, rising and breaking: n of them over an ellipse, more and larger as it gets on
-  function bubbles(x, y, rx, ry, b, t, n = 8) {
-    ctx.save(); ctx.lineWidth = .8;
-    for (let i = 0; i < n; i++) { if (i / n > .25 + b) break; const ph = (t * (1.6 + b * 2.4) + i * .37) % 1, a = i * 2.4, bx = x + Math.cos(a) * rx * (.3 + (i * .61 % .7)), by = y + Math.sin(a) * ry * (.3 + (i * .37 % .7)), r = (1 + b * 2.2) * (.4 + ph * .8);
-      ctx.globalAlpha = (1 - ph) * .95; ctx.strokeStyle = '#f4f8f2'; ctx.fillStyle = 'rgba(230,238,232,.35)'; ctx.beginPath(); ctx.arc(bx, by - ph * 2, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-    ctx.restore();
+  // up and down; he stops; he turns round
+  function gentleman(G, dt) {
+    mt += dt; const Y = Yd();
+    if (mood === 'walk') { dx += dd * 30 * dt; if (dx > 150) { dx = 150; dd = -1; } if (dx < 62) { dx = 62; dd = 1; } if (Math.floor(mt * 2.2) !== Math.floor((mt - dt) * 2.2)) AU.sfx('bootstep', .16, .8); if (mt > len && (k === 'out' || k === 'wait' && n)) { mood = 'stop'; mt = 0; len = Y.stop * Math.min(1.35, G.kind); AU.sfx('creakstep', .5, .8); AU.sfx('ui_tap', .7, .7); } }
+    else if (mood === 'stop') { if (Math.floor(mt * 7) !== Math.floor((mt - dt) * 7)) AU.sfx('plop', .1 + .15 * mt / len, 1.3 + mt / len); if (mt > len) { mood = 'turn'; mt = 0; AU.sfx('boil', .8); AU.sfx('hush', .7, .7); shake(1.6, .3); for (const p of P) if (!p.pail) { puff(p.x, p.y - 3, 2, 1); spit(p.x, p.y, 3); } if (!first) { first = 1; G.after(.9, () => C.say('HOST', 'Never mind that. It does it in wet weather.')); } } }
+    else if (mood === 'turn') { for (const p of P) if (!p.pail && Math.random() < dt * 6) puff(p.x, p.y - 3, 1, .9); if (mt > 1.5) { mt = 0; if (Y.twice && !again && Math.random() < .5) { again = 1; mood = 'stop'; len = Y.stop * .9; } else { again = 0; mood = 'walk'; len = rnd(...Y.calm) * Math.min(1.3, G.kind); dd = dx > 106 ? -1 : 1; } } }
   }
-  // how long it has: a ring that closes
-  function arc(x, y, r, u) { ctx.save(); ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * .62, 0, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1.8; ctx.strokeStyle = u > .7 ? (Math.sin(TIME * 18) > 0 ? '#ff6a50' : '#ffb09a') : '#ffd070'; ctx.beginPath(); ctx.ellipse(x, y, r, r * .62, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(u, 0, 1)); ctx.stroke(); ctx.restore(); }
-  function tell() { if (told) return; told = 1; C.say('HOST', 'That one wants the trough.', { now: 1 }); }
-  function boilOver(G, p, x, y, v = 1) {
-    strikes++; over = 1.3; if (p) { p.k = 'over'; p.t = 0; } else bigOver++; puff(x, y, 9 * v, 1.3 * v); spit(x, y, 12 * v); AU.sfx('hush', .8, .7); AU.sfx('splash1', .7, .9); shake(1.6 * v, .35); pop('It has boiled over!', clamp(x, 60, W - 60), y - 22, '#ffb09a', 1.2);
-    const h = horse, back = h.k === 'out' || h.k === 'stand'; if (back) { h.k = 'shy'; h.t = 0; AU.sfx('stamp', .7, 1.2); }
-    if (strikes >= limit(G)) { C.clear(); return G.after(.9, () => G.fail('The horses would not come out again. The carriage was ordered for the morning.')); }
-    if (back && (!said1 || (strikes === 3 && !C.busy()))) { said1 = 1; C.say('HOST', 'Take him in again, Tom, till it has done.', { now: 1 }); }
+  function horse(G, dt) {
+    if (k === 'wait') { going = false; if (kt > .5 && mood !== 'turn') { k = 'out'; kt = 0; hx = 108; hy = TOP - 14; mt = Math.min(mt, len - 1.6 > 0 && mood === 'walk' ? len - 1.6 : mt); } return; }
+    if (k === 'off') { hy += SPEED * 1.25 * dt; w += dt; if (hy > H + 90) { k = 'wait'; kt = 0; hy = TOP; } return next(G); }
+    if (k === 'shy') { if (kt > .6) { k = 'in'; kt = 0; } return; }
+    if (k === 'in') { hy -= 120 * dt; hx = lerp(hx, 108, dt * 3); w += dt * 1.8; if (hy < TOP - 16) { k = 'wait'; kt = -.2; hy = TOP; } return; }
+    const h = inp.down && inp.grace <= 0 && inp.y > BEAM - 6; let vx = 0, vy = 0; going = false;
+    if (hy < TOP + 8) { vy = 30; going = true; } else if (h) { const ax = clamp(inp.x, 24, W - 24) - hx, ay = Math.min(inp.y, 376) + 4 - hy, d = Math.hypot(ax, ay); if (d > 4) { const v = Math.min(SPEED, d * 5); vx = ax / d * v; vy = ay / d * v * (ay < 0 ? .7 : 1); going = true; } }
+    if (!h && Yd().grey && hy >= TOP + 8) { vy = 3; w += dt * .25; } // the grey does not quite stand
+    hx += vx * dt; hy = Math.max(hy + vy * dt, Math.min(hy, TOP + 8)); if (going) { w += dt; if ((step -= dt) <= 0) { step = .28; AU.sfx(wetAt(hx, hy) ? 'splash1' : 'bootstep', .2, wetAt(hx, hy) ? 1.6 : .7); } }
+    const p = P.find(p => boils(p) && within(p, hx, hy, p.big && mood !== 'turn' ? .9 : 1));
+    if (p && (mood !== 'turn' || mt > .12)) { k = 'shy'; kt = 0; going = false; back++; if (!p.big) { p.pail = .001; p.by = 1; AU.sfx('land', .7, 1.4); const q = P.filter(q => q !== p && !q.big && !q.pail && q.row === p.row).sort((a, b) => Math.abs(a.x - hx) - Math.abs(b.x - hx))[0]; if (q && Math.abs(q.x - hx) < 34) { q.pail = .001; q.by = 1; } } // two pails, and there is a way between spit(hx, hy, 14); puff(hx, hy, 8, 1.3); AU.sfx('stamp', .8, 1.2); AU.sfx('splash1', .7, .9); shake(2, .35); pop('Too hot!', hx, Math.max(196, hy - 40), '#ffb09a', 1.3);
+      if (back >= limit(G)) { C.clear(); return G.after(.9, () => G.fail('The horses would not come out again. The carriage was ordered for the morning.')); } if (back === 1 || back % 3 === 0) C.say('HOST', 'Take him in again, Tom, till it has done.', { now: 1 }); return; }
+    if (hy > OUT) { k = 'off'; kt = 0; taught = 0; G.learned(); C.say('HOST', Yd().say, { now: 1 }); AU.sfx('good', .7, 1 + n * .1); cheer(['One', 'Two', 'Three', 'Four'][n], hx, 300, n * 2); burst(hx, 330, 12, '#ffe6a8'); }
   }
-  function landed(G, p) {
-    const s = p.on;
-    if (s === big) { AU.sfx('land', .7, 1.3); G.after(.28, () => { home(p); p.fy = p.y; spit(BIG[0], BIG[1], 8); AU.sfx('splash2', .5, 1.2); pop('Too large for a pail.', BIG[0] + 20, BIG[1] - 26, '#ffd8b0', 1.2); tell(); }); return; }
-    AU.sfx('land', .7, 1.5); AU.sfx('cardput', .6, .7); s.t = 0; s.snd = 0;
-    if (s.hot) { cheer('', s.x, s.y - 4, clamp(Math.round(4 - s.left * 4), 0, 5)); G.learned(); }
-  }
-  function touch(G, x, y) {
-    const d = (p, q) => Math.hypot(p[0] - x, (p[1] - y) * 1.2);
-    if (trough.k === 'home' && Math.abs(x - TROUGH[0]) < 40 && Math.abs(y - TROUGH[1]) < 24) {
-      if (big.k === 'boil') { trough.k = 'fly'; trough.t = 0; AU.sfx('chairscrape', .7, .8); tell(); } else pop('The trough is not wanted yet.', 150, 330, '#ffd8b0'); return;
-    }
-    if (big.k !== 'trough' && trough.k === 'home' && Math.abs(x - BIG[0]) < 30 && Math.abs(y - BIG[1]) < 23 && !P.some(p => p.k === 'boil' && d([p.x, p.y]) < 20)) {
-      if (big.k === 'still') return pop('That one is quiet.', BIG[0] + 16, BIG[1] - 24, '#ffd8b0');
-      const q = free(); if (!q || pails.some(q => q.on === big)) return tell(); return send(q, BIG[0], BIG[1] - 4, big);
-    }
-    const near = P.map(p => [d([p.x, p.y]) - (p.k === 'boil' ? 8 : 0), p]).sort((a, b) => a[0] - b[0])[0]; if (near[0] > 23) return; const p = near[1];
-    if (p.k === 'pail' || p.k === 'over') return;
-    const q = free(); if (!q) { pop('No pail to spare!', clamp(p.x, 56, W - 56), p.y - 20, '#ffb09a', 1.15); AU.sfx('ui_bad', .5); return; }
-    const hot = p.k === 'boil'; p.left = hot ? 1 - p.t / p.T : 0; p.k = 'pail'; p.hot = hot; p.len = hot ? RATTLE : 2.2; p.t = 0; send(q, p.x, p.y - 3, p);
-    if (!hot) pop('Nothing under that one.', clamp(p.x, 62, W - 62), p.y - 20, '#ffd8b0');
-  }
+  function next(G) { if (k !== 'wait') return; n++; if (n > 3) { done = 1; kt = 0; mood = 'walk'; C.say('HOST', 'There. And not five minutes lost.'); return; } lay(); kt = -.3; again = 0; if (mood === 'walk') { mt = 0; len = rnd(...Yd().calm) * Math.min(1.3, G.kind) + .8; } }
+
+  // ---------- the pictures ----------
+  function upstairs(T, f) { // the room over the yard: his walk, and her letter
+    const im = IMG.lambton; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, BEAM - 5); ctx.clip(); if (im) ctx.drawImage(im, 0, 132, W, BEAM - 5, 0, 0, W, BEAM - 5); rect(0, 0, W, BEAM - 5, '#0c0906', .16);
+    softly(dx, 60, 60, 60, '140,220,190', .28 * f); const j = mood === 'turn' ? Math.sin(T * 50) * .7 : 0, y = BEAM - 8;
+    Guests.draw('eliz', 34, y, { tall: 75, dir: mood === 'stop' || mood === 'turn' ? 'E' : 'SE' }); Guests.draw('darcy', dx + j, y, { tall: 82, dir: mood === 'walk' ? (dd > 0 ? 'E' : 'W') : mood === 'stop' ? 'N' : 'S', walk: mood === 'walk' ? T * 1.5 : undefined });
+    if (mood === 'stop') txt('!', dx + 17, 44, { align: 'center', size: 24 + Math.sin(T * 14) * 2, sc: true, color: '#ffd24a', halo: true }); if (mood === 'turn') { softly(dx - 2.5, y - 72, 5, 3, '190,255,220', .5); }
+    ctx.restore(); rect(0, BEAM - 5, W, 5, '#2a1a10'); rect(0, BEAM - 5, W, 1, '#7a5634'); rect(0, BEAM - 1, W, 1.5, '#0a0604'); }
+  function yardBit(x, y) { ctx.save(); ctx.beginPath(); ctx.rect(x - 25, y - 22, 50, 44); ctx.clip(); img('nd_street', x - 25 - 80, y - 22 - 220, {}); ctx.restore(); }
+  // bubbles, rising and breaking: over an ellipse, more and larger as it gets on
+  function bubbles(x, y, rx, ry, b, t, m = 8) { ctx.save(); ctx.lineWidth = .8; for (let i = 0; i < m; i++) { if (i / m > .25 + b) break; const ph = (t * (1.6 + b * 2.4) + i * .37) % 1, a = i * 2.4, bx = x + Math.cos(a) * rx * (.3 + (i * .61 % .7)), by = y + Math.sin(a) * ry * (.3 + (i * .37 % .7)), r = (1 + b * 2.2) * (.4 + ph * .8); ctx.globalAlpha = (1 - ph) * .95; ctx.strokeStyle = '#f4f8f2'; ctx.fillStyle = 'rgba(230,238,232,.35)'; ctx.beginPath(); ctx.arc(bx, by - ph * 2, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); } ctx.restore(); }
   return MiniGame(cfg, onWin);
 };

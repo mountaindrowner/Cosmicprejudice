@@ -92,7 +92,7 @@ GAMES.parlour = onWin => {
 
   const cfg = {
     id: 'parlour', title: 'The Repeating Rooms', music: 'dread', amb: 'clock',
-    how: { goal: 'Behind Lady Lucas\u2019s card-room is another. It is almost the same.', rows: [
+    how: { goal: 'Elizabeth has found the same card-room again below this one. See what is different, before anybody comes up.', rows: [
       [(x, y, t) => { const im = IMG.cardroom, a = .5 + .5 * Math.sin(t * 4); if (im) { ctx.drawImage(im, 84, 12, 50, 32, x - 25, y - 22, 50, 21); ctx.drawImage(im, 84, 12, 50, 32, x - 25, y + 1, 50, 21); } rect(x - 14, y + 4, 12, 11, '#5c6650'); rect(x - 25, y - 1, 50, 2, GOLD); ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#ffd070'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x - 8, y + 10, 10, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }, 'THREE things in the lower room are different.'],
       [(x, y, t) => { const im = IMG.cardroom; if (im) ctx.drawImage(im, 95, 60, 50, 44, x - 25, y - 22, 50, 44); tapping(x + 1, y + 4, t); }, 'TAP each one. Then on to the next room. There are three.'],
       [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#0c0a0a'); const im = IMG.pr_stoop, h = 26 + 14 * ((t * .3) % 1); if (im) { ctx.save(); ctx.filter = 'brightness(.9)'; ctx.drawImage(im, x - h * im.width / im.height / 2, y + 20 - h, h * im.width / im.height, h); ctx.restore(); } }, 'Be QUICK. Something in the doorway is coming nearer.'],

@@ -1,103 +1,161 @@
-// Chapter XV: Mr. Gardiner Goes Fishing. Two gentlemen, one rod, and a very fine piece of water. The last of them is a large one.
+// Chapter XV: Mr. Gardiner Goes Fishing. Two gentlemen, one rod, and a very fine piece of water. The fish goes up and down as he likes;
+// a net is lifted by holding and sinks when let go; while the net is on him he comes in. The last of them is a large one.
 'use strict';
 GAMES.fishing = onWin => {
-  const SH = 146, TIP = [120, 262], HAND = [84, 322], BANK = [112, 316];
-  // what is in the lake, in the order in which it comes. pull: how hard; heavy: it only has to be wound in
+  const SH = 146, HAND = [84, 322], BANK = [118, 300], COL = { x: 168, y: 78, w: 40, h: 228 };
+  // what is in the lake, in the order in which it comes. net: how much of the water it covers. way: how it moves. gain, lose: how fast it is brought in, and got away
   const FISH = [
-    { pic: 'fi_trout', name: 'A trout', note: 'One pound and a half.', s: .62, pull: .8, n: 3, say: [['GARD', 'Ah! There he is.']] },
-    { pic: 'fi_trout2', name: 'A better trout', note: 'Three pounds. Mr. Gardiner is quite silent.', s: .86, pull: 1.05, n: 4, say: [['GARD', 'Gently, now. Gently.']] },
-    { pic: 'fi_hat', name: 'A hat', note: 'It is a very good one.', s: .9, heavy: 1, say: [['GARD', 'Somebody has lost a hat.']] },
-    { pic: 'fi_odd', name: 'Mr. Gardiner does not know this one', note: 'It was put back.', s: .92, pull: 1.2, n: 4, say: [['GARD', 'I do not know this one. Do you put them back?'], ['DARCY', 'We generally do.']] },
-    { big: 1, name: 'A large one' },
+    { pic: 'fi_trout', name: 'A trout', note: 'One pound and a half.', s: .62, net: .36, way: 'slow', gain: .125, lose: .06 },
+    { pic: 'fi_trout2', name: 'A better trout', note: 'Three pounds. Mr. Gardiner is quite silent.', s: .86, net: .31, way: 'dart', gain: .108, lose: .085, also: ['lu_spoon', 'And a spoon. It is one of the Pemberley spoons.', .5] },
+    { pic: 'fi_hat', name: 'A hat', note: 'It is a very good one.', s: .9, net: .29, way: 'sink', gain: .125, lose: .08, say: [['GARD', 'Somebody has lost a hat.']] },
+    { pic: 'fi_odd', name: 'Mr. Gardiner does not know this one', note: 'It was put back.', s: .92, net: .3, way: 'odd', gain: .1, lose: .085, long: 1.25, also: ['gr_cup', 'And a tea-cup. There was still tea in it.', .5], say: [['GARD', 'I do not know this one. Do you put them back?'], ['DARCY', 'We generally do.']] },
+    { big: 1, pic: 'fi_trout', name: 'A large one', net: .3 },
   ];
-  let i = 0, k = 'aim', t = 0, fx = 108, fy = 230, from = [0, 0], to = [108, 230], wait = 0, nib = 0, dip = 0, d = 1, ten = 0, mode = 'tired', left = 0, turns = 0, broke = 0, missed = 0, rings = [], drops = [], near = 0, told = 0, said = 0, let_ = 0, freed = 0, wind = 0, bend = 0, tick = 0;
-  const C = Chat(), sh = [0, 1, 2].map(n => ({ x: 50 + n * 60, y: 200 + n * 24, a: n * 2, v: 9 + n * 3, f: n % 2 })), F = () => FISH[i];
+  let i = 0, k = 'aim', t = 0, fx = 108, fy = 230, to = [108, 230], wait = 0, nibs = [], dip = 0, broke = 0, early = 0, rings = [], drops = [], near = 0, said = 0, let_ = 0, freed = 0, tick = 0, bend = 0, swing = 0, lead = null, got = [];
+  let net = 0, nv = 0, pos = .2, want = .2, pv = 0, pick_ = 0, prog = .35, on = false, was = false, leap = 0, leapAt = 0, extra = null, held0 = 0, calm = 0, hop = 0, jump = null, jumpIn = 5, shown = 0;
+  const C = Chat(), F = () => FISH[i], held = () => inp.down && inp.grace <= 0, near_ = () => ease(clamp(near, 0, 1));
+  const lake = [0, 1, 2].map(n => ({ x: 46 + n * 58, y: 196 + n * 26, h: n % 2 ? 1 : -1, face: n % 2 ? 1 : -1, v: 10, tx: 60 + n * 50, ty: 200 + n * 20, p: n * 3, amp: .8, s: .27 + n * .03, pic: n === 1 ? 'fi_trout2' : 'fi_trout' }));
   const ring = (x, y) => { rings.push([x, y, 0]); if (rings.length > 6) rings.shift(); };
-  const splash = (x, y, n = 8) => { for (let q = 0; q < n; q++) drops.push({ x, y, vx: rnd(-22, 22), vy: rnd(-52, -18), t: 0 }); ring(x, y); };
+  const splash = (x, y, n = 8, v = 1) => { for (let q = 0; q < n; q++) drops.push({ x: x + rnd(-4, 4), y, vx: rnd(-26, 26) * v, vy: rnd(-66, -20) * v, t: 0, g: y + 4 }); ring(x, y); };
   const go_ = q => { k = q; t = 0; };
-  const near_ = () => ease(clamp(near, 0, 1));
+  const tipAt = () => [lerp(120, 40, clamp(-swing, 0, 1)) + clamp(swing, 0, 1) * 20 - bend * 12, 262 - Math.sin(clamp(Math.abs(swing), 0, 1) * Math.PI) * 26 + clamp(swing, 0, 1) * 14 + bend * 24];
   const cfg = {
     id: 'fishing', title: 'Mr. Gardiner Goes Fishing', music: 'longbourn', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
     how: { goal: 'Help Mr. Gardiner to land whatever is in Mr. Darcy\u2019s lake.', rows: [
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#3c4a46'); const p = (q % 2) / 2, by = y + (p > .5 ? 5 : Math.sin(q * 3)); floatAt(x, by, p > .5 ? .8 : 0); if (p > .5) { ctx.strokeStyle = '#e8f0e4'; ctx.lineWidth = .8; ctx.beginPath(); ctx.ellipse(x, y + 4, 5 + (p - .5) * 24, 2 + (p - .5) * 8, 0, 0, Math.PI * 2); ctx.stroke(); tapping(x + 8, y + 2, q); } }, 'When the float goes UNDER, TAP at once.'],
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#3c4a46'); img('fi_trout', x - 22, y - 12, { s: .3 }); glove(x + 4, y + 2, 1, .6); }, 'HOLD to wind him in.'],
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#4a2a22'); ctx.save(); ctx.translate(x, y - 5); ctx.rotate(Math.sin(q * 14) * .2); img('fi_trout', -22, -7, { s: .3 }); ctx.restore(); glove(x + 4, y + 8 + Math.abs(Math.sin(q * 2)) * 4); }, 'When he PULLS, LET GO, or the line will break.'],
+      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#3c4a46'); const p = (q % 2) / 2, d = p > .5 ? 1 : 0; swim('fi_trout', x + 9 - d * 5, y + 10, { s: .26, t: q, dark: .55 }); floatAt(x - 8, y + (d ? 5 : Math.sin(q * 3)), d * .8); if (d) { txt('!', x - 8, y - 6, { align: 'center', size: 17, sc: true, color: '#ffd070' }); tapping(x + 8, y + 2, q); } }, 'TAP the water to cast. When the float goes UNDER, TAP again.'],
+      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#1d302f'); const u = .5 + .5 * Math.sin(q * 1.5); rect(x - 20, y + 4 - u * 22, 26, 16, '#8fd07a', .45); ctx.strokeStyle = '#c8f0b0'; ctx.lineWidth = 1; ctx.strokeRect(x - 20, y + 4 - u * 22, 26, 16); swim('fi_trout', x - 7, y + 12 - u * 22, { s: .15, t: q }); glove(x + 13, y + 2 + (Math.cos(q * 1.5) > 0 ? 0 : 7), 1, Math.cos(q * 1.5) > 0 ? .7 : 0); }, 'HOLD to raise the net. LET GO, and it sinks.'],
+      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#1d302f'); const u = (q * .35) % 1; rect(x - 20, y - 4, 26, 16, '#8fd07a', .45); swim('fi_trout', x - 7, y + 4 + Math.sin(q * 3) * 2, { s: .15, t: q }); rect(x + 12, y - 18, 6, 36, '#0b0806'); rect(x + 12, y + 18 - 36 * u, 6, 36 * u, GOLD); }, 'Keep the net ON the fish till the gold is full.'],
     ] },
-    hint: 'HOLD while he is quiet. The moment he splashes, LET GO, and wait for him to be tired.',
+    hint: 'HOLD in short touches, and the net will hover. Follow him; do not chase him.',
     winText: 'The opposite shore went back to where it had been. Both gentlemen agreed that the evenings were drawing in.',
-    score: { hi: false, marks: [2, 0], how: 'do not let him break the line.', get: () => ({ v: broke, text: broke ? `Five things caught, and the line broken ${broke === 1 ? 'once' : broke === 2 ? 'twice' : broke + ' times'}` : 'Five things caught, and the line never broken' }) },
+    score: { hi: false, marks: [2, 0], how: 'let none of them get away.', get: () => ({ v: broke, text: (broke ? `Five things caught, and ${broke === 1 ? 'one' : broke === 2 ? 'two' : broke} got away` : 'Five things caught, and none got away') + (got.length ? `; also a ${got.join(' and a ')}` : '') }) },
     near: () => `There were ${['', 'one', 'two', 'three', 'four', 'five'][5 - i]} still to come.`,
-    init(G) { face128('GARD', 'fi_gard'); G.dbg = () => ({ i, k, t, d, ten, mode, left, near, let_, broke, missed, fx, fy, sh: sh.map(s => [s.x, s.y]), dip }); },
+    init(G) { face128('GARD', 'fi_gard'); G.dbg = () => ({ i, k, t, net, nv, size: size(G), pos, pv, prog, on, let_, near, broke, early, lake: lake.map(s => [s.x, s.y]), fx, fy, extra: extra && !extra.got ? extra.pos : null }); },
     start() { C.say('GARD', 'A very fine piece of water, sir.'); C.say('DARCY', 'Pray make use of my rod, sir.'); },
     update(G, dt) {
-      t += dt; C.update(dt); for (const r of rings) r[2] += dt; rings = rings.filter(r => r[2] < 2.4); for (const p of drops) { p.t += dt; p.vy += 130 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } drops = drops.filter(p => p.t < .75);
-      for (const s of sh) { s.a += dt * .35; s.x += Math.cos(s.a) * s.v * dt; s.y += Math.sin(s.a * 1.7) * s.v * .4 * dt; s.x = clamp(s.x, 24, W - 24); s.y = clamp(s.y, 178, 268); }
-      const held = inp.down && inp.grace <= 0, tap = tapped();
-      if (k === 'aim') { if (i === 4 && !told) { told = 1; }
-        if (tap && inp.y > SH + 12) { to = [clamp(inp.x, 18, W - 18), clamp(inp.y, SH + 26, 272)]; from = [...TIP]; go_('fly'); AU.sfx('hush', .5, 1.6); G.cast = true; } }
-      else if (k === 'fly') { const u = clamp(t / .6, 0, 1); fx = lerp(from[0], to[0], u); fy = lerp(from[1], to[1], u) - Math.sin(u * Math.PI) * 54; if (u >= 1) { splash(fx, fy, 6); AU.sfx('plop', .8, 1.2); const q = sh.map(s => Math.hypot(s.x - fx, (s.y - fy) * 1.6)).sort((a, b) => a - b)[0]; wait = i === 4 ? 2.2 : q < 40 ? rnd(1.1, 2) : rnd(2.4, 4); nib = i ? wait * rnd(.4, .6) : 99; go_('wait'); } }
-      else if (k === 'wait') { dip = Math.max(0, dip - dt * 3); if (t > nib) { nib = 99; dip = .45; ring(fx, fy); AU.sfx('plop', .25, 1.8); }
-        const s = sh.map(s => [Math.hypot(s.x - fx, s.y - fy), s]).sort((a, b) => a[0] - b[0])[0][1], u = clamp(dt * 1.6, 0, 1); s.x = lerp(s.x, fx + 6, u); s.y = lerp(s.y, fy + 7, u);
-        if (tap && t > .3) { if (t < wait) { missed++; pop('Too soon. He has gone.', W / 2, 196, '#ffd8b0', 1.2); AU.sfx('ui_bad', .5); go_('aim'); } }
-        else if (t > wait) { go_('bite'); splash(fx, fy, 5); AU.sfx('plop', 1, .7); } }
-      else if (k === 'bite') { dip = 1; if (Math.random() < dt * 8) ring(fx + rnd(-3, 3), fy);
-        if (tap) { d = 1; ten = 0; turns = 0; mode = 'tired'; left = i === 0 ? 2.4 : rnd(1.2, 1.9); from = [fx, fy]; go_('reel'); cheer(i === 4 ? '' : 'Hooked!', fx, fy - 16, i); if (i === 0) C.say('GARD', 'Ah! There he is.'); if (i === 1) C.say('GARD', 'Gently, now. Gently.', { now: 1 }); }
-        else if (t > 1.25 * G.kind + (i ? 0 : .8)) { missed++; C.say('GARD', 'He has thought better of it.', { now: !(C.now && C.now.who === 'DARCY') }); dip = 0; go_('aim'); } }
-      else if (k === 'reel') reel(G, dt, held);
-      else if (k === 'land') { if (t > 1.1 && (tap || t > 4.6 && !C.busy())) { i++; d = 1; dip = 0; go_('aim'); fx = TIP[0]; fy = TIP[1] + 26; } }
-      else if (k === 'back') { near = Math.max(0, near - dt * .55); if (Math.random() < dt * 5) ring(rnd(30, 186), rnd(200, 300)); if (near <= 0 && !freed) { freed = 1; C.say('GARD', 'Very good sport. Very good sport indeed.'); } if (freed && !C.busy()) return G.win(); }
-      bend = lerp(bend, k === 'reel' ? (held ? .45 : .15) + ten * .55 : 0, Math.min(1, dt * 9)); wind += (k === 'reel' && held ? dt : 0);
-      if (k === 'reel' && held && (tick -= dt) <= 0) { tick = .13; AU.sfx('cardturn', .28, 2.1); }
+      t += dt; C.update(dt); for (const r of rings) r[2] += dt; rings = rings.filter(r => r[2] < 2.4); for (const p of drops) { p.t += dt; p.vy += 170 * dt; p.x += p.vx * dt; p.y += p.vy * dt; } drops = drops.filter(p => p.t < .9 && p.y < p.g + 6); hop = Math.max(0, hop - dt);
+      swims(dt); const tap = tapped() && !(inp.y < 24 && inp.x > W - 34);
+      if (k === 'aim') { swing = lerp(swing, 0, Math.min(1, dt * 6)); if (tap && inp.y > SH + 8) { to = [clamp(inp.x, 22, W - 22), clamp(inp.y, SH + 26, 262)]; go_('back_'); AU.sfx('hush', .35, 1.1); G.cast = true; } }
+      else if (k === 'back_') { swing = -ease(clamp(t / .3, 0, 1)); if (t > .36) { go_('fly'); AU.sfx('hush', .6, 1.8); } }
+      else if (k === 'fly') { const u = clamp(t / .62, 0, 1); swing = t < .16 ? lerp(-1, 1, t / .16) : lerp(1, 0, ease(clamp((t - .16) / .5, 0, 1))); fx = lerp(40, to[0], easeOut(u)); fy = lerp(262, to[1], u) - Math.sin(u * Math.PI) * 78;
+        if (u >= 1) { [fx, fy] = to; splash(fx, fy, 7); AU.sfx('plop', .8, 1.2); lead = lake.slice().sort((a, b) => Math.hypot(a.x - fx, a.y - fy) - Math.hypot(b.x - fx, b.y - fy))[0]; lead.pic = F().big || F().pic === 'fi_hat' ? lead.pic : F().pic; for (const s of lake) if (s !== lead) flee(s); wait = i === 4 ? 2.6 : rnd(2.1, 3.2); nibs = i === 4 ? [] : [wait - .95, wait - .5].slice(i ? rint(0, 1) : 1); go_('wait'); } }
+      else if (k === 'wait') { dip = Math.max(0, dip - dt * 4); if (nibs.length && t > nibs[0]) { nibs.shift(); dip = .45; ring(fx, fy); AU.sfx('plop', .3, 1.8); lead.nose = .3; }
+        if (tap && t > .3) { early++; AU.sfx('ui_bad', .4); pop('Too soon. He is coming back.', W / 2, 190, '#ffd8b0', 1.15); flee(lead); t = 0; wait = rnd(2, 2.8); nibs = [wait - .5]; } // he has only been startled: nothing need be cast again
+        else if (t > wait) { go_('bite'); splash(fx, fy, 7); AU.sfx('plop', 1, .7); AU.sfx('good', .5, .8); } }
+      else if (k === 'bite') { dip = 1; if (Math.random() < dt * 9) ring(fx + rnd(-3, 3), fy);
+        if (tap) hook(G); else if (t > 1.5 * G.kind + (i ? 0 : 1.5)) { C.say('GARD', 'He has thought better of it.', { now: !(C.now && C.now.who === 'DARCY') }); dip = 0; flee(lead); t = 0; wait = rnd(2, 2.8); nibs = [wait - .5]; k = 'wait'; } }
+      else if (k === 'play') play(G, dt);
+      else if (k === 'lift') { if (t > .95) { go_('land'); AU.sfx('good', .7, 1 + i * .12); burst(108, 146, 18, '#ffe6a8'); C.clear(); (F().say || []).forEach(([w, s]) => C.say(w, s)); } }
+      else if (k === 'land') { if (t > 1.1 && (tap || t > 4.8 && !C.busy())) { i++; dip = 0; prog = .35; go_('aim'); } }
+      else if (k === 'home') { near = Math.max(0, near - dt * .55); if (Math.random() < dt * 5) ring(rnd(30, 186), rnd(200, 300)); if (near <= 0 && !freed) { freed = 1; C.say('GARD', 'Very good sport. Very good sport indeed.'); } if (freed && !C.busy()) return G.win(); }
+      bend = lerp(bend, k === 'play' ? (F().big ? .35 + near * .6 : on ? .5 + .12 * Math.sin(t * 9) : .85 + .1 * Math.sin(t * 31)) : k === 'bite' ? .35 : k === 'lift' ? .3 : 0, Math.min(1, dt * 9));
     },
     draw(G) {
-      const T = G.t + (G.state === 'intro' ? G.st : 0), n = near_(), big = F().big && (k === 'reel' || k === 'back'), z = 1 + n * 1.75, sy = SH + n * 64;
+      const T = G.t + (G.state === 'intro' ? G.st : 0), n = near_(), big = F().big && (k === 'play' || k === 'home'), z = 1 + n * 1.75, sy = SH + n * 64, playing = k === 'play' && G.state === 'play';
       water('fi_shore', sy, T, { near: z, cx: 108, rings, sky: '#626b66', dip: 0 });
       if (n > .02) { const u = clamp(n * 1.6 - .25, 0, 1); for (const q of [-30, 0, 30]) softly(108 + q * z * .5, sy - 34 * z, 3 * z, 4 * z, '255,190,90', .75 * u); } // three windows, of a room where there is somebody
-      for (const s of sh) if (!big && k !== 'land') turned('fi_trout', s.x, s.y, { s: .24, flip: Math.cos(s.a) > 0, a: .42, filter: 'brightness(.12)' });
-      // the line, the float, and what is on it
-      const tx = TIP[0] - bend * 12, ty = TIP[1] + bend * 22;
-      if (k !== 'land') { const hang = k === 'aim', ex = hang ? tx + Math.sin(T * 1.4) * 3 : fx, ey = hang ? ty + 28 : fy + dip * 3, slack = k === 'reel' ? (1 - bend) * 12 : hang ? 0 : 16;
-        if (k !== 'back') { ctx.save(); ctx.strokeStyle = ten > .6 ? '#ff9a80' : '#efe8d4'; ctx.globalAlpha = .9; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo((tx + ex) / 2 + (ten > .6 ? rnd(-1, 1) : 0), (ty + ey) / 2 + slack, ex, ey); ctx.stroke(); ctx.restore(); if (!(k === 'reel' && big)) floatAt(ex, ey, k === 'reel' ? .4 : dip); } }
-      if (k === 'reel' && !big && F().pic) { const w = mode === 'pull', s = .2 + (1 - d) * .14; turned(F().pic, fx + 10, fy + 9, { s, rot: w ? Math.sin(T * 17) * .3 : Math.sin(T * 3) * .06, a: .8, filter: 'brightness(.55) saturate(.7)' }); }
-      for (const p of drops) rect(p.x, p.y, 1.6, 1.6, '#e6f0ea', 1 - p.t / .75);
+      if (!big && k !== 'land') for (const s of lake) if (!((k === 'play' || k === 'lift') && s === lead) && !(k === 'wait' && i === 2 && s === lead)) { ctx.save(); ctx.globalAlpha = .28; swim(s.pic, s.x + 5, s.y + 9, { s: s.s, kx: -s.face, t: s.p, amp: s.amp, dark: 1 }); ctx.restore(); swim(s.pic, s.x, s.y, { s: s.s, kx: -s.face, t: s.p, amp: s.amp, dark: .42, tone: '#22403e', a: .85 }); }
+      if (i === 2 && (k === 'wait' || k === 'bite')) { const u = k === 'bite' ? 1 : clamp(t / wait, 0, 1); turned(shape('fi_hat', '#1c3634', .6), lerp(fx - 60, fx + 4, ease(u)), fy + 12 + Math.sin(T * 1.6) * 2, { s: .42, rot: Math.sin(T * 1.2) * .25, a: .85 }); }
+      if (jump) { const u = jump.t, y = jump.y - Math.sin(u * Math.PI) * 30; swim('fi_trout', jump.x + jump.d * u * 40, y, { s: .26, flip: jump.d > 0, rot: jump.d * Math.cos(u * Math.PI) * -.9, t: T * 4, amp: 1.7 }); }
+      const [tx, ty] = tipAt();
+      if (playing && !big) { // him, at the end of the line
+        const hat = F().pic === 'fi_hat', d = 1 - clamp((prog - .1) / .9, 0, 1), up = leap > 0 ? Math.sin((1 - leap / .75) * Math.PI) : 0, r = leap > 0 ? Math.cos((1 - leap / .75) * Math.PI) * -.8 * Math.sign(leapAt || 1) : 0, s = .26 + (1 - d) * .16;
+        if (up > .05) softly(fx, fy + 6, 18 * s * 3, 5, '6,16,16', .4 * (1 - up * .5));
+        if (hat) turned(up ? 'fi_hat' : shape('fi_hat', '#22403e', .35), fx, fy + 8 - up * 34, { s: s * 1.5, rot: Math.sin(T * 5) * .3 + r }); else swim(F().pic, fx, fy + 8 - up * 40, { s, flip: (leapAt || pv) > 0, rot: r, t: T * (on ? 2.4 : 4), amp: up ? 1.9 : on ? 1.1 : 1.7, dark: up > .2 ? 0 : .3, tone: '#22403e', long: F().long });
+      }
+      // the line and the float
+      if (k !== 'land' && k !== 'home' && k !== 'lift') { const hang = k === 'aim' || k === 'back_', ex = hang ? (k === 'back_' ? lerp(tx + 3, tx - 22, clamp(t / .3, 0, 1)) : tx + Math.sin(T * 1.4) * 3) : fx, up = playing && leap > 0 ? Math.sin((1 - leap / .75) * Math.PI) * 40 : 0, ey = hang ? ty + 28 - (k === 'back_' ? 12 * clamp(t / .3, 0, 1) : 0) : fy + dip * 3 - up, slack = playing ? (on || big ? 0 : 7 + Math.sin(T * 40) * 2) : hang ? 0 : k === 'fly' ? -18 : 14;
+        ctx.save(); ctx.strokeStyle = playing && !on && !big ? '#ffb098' : '#f2ecd8'; ctx.globalAlpha = .9; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo((tx + ex) / 2, (ty + ey) / 2 + slack, ex, ey); ctx.stroke(); ctx.restore(); if (!playing) floatAt(ex, ey, dip); }
+      if (k === 'bite') { const u = Math.min(1, t * 7); txt('!', fx, fy - 15 - u * 5 - Math.abs(Math.sin(t * 9)) * 3, { align: 'center', size: 34 * u, sc: true, color: '#ffd24a', halo: true }); }
+      for (const p of drops) rect(p.x, p.y, 1.8, 1.8, '#eef6f0', 1 - p.t / .9);
       if (IMG.run_reeds0) { img('run_reeds0', -14, 292 + Math.sin(T * .8) * .8, { s: 1.05 }); img('run_reeds1', W - 44, 288 + Math.sin(T * .7 + 1) * .8, { s: 1.1 }); }
       img('fi_bank', 0, H - 36, { w: W, h: 38 });
-      Guests.draw('darcy', 154, 374, { tall: 86, dir: big && n > .3 ? 'N' : k === 'land' ? 'W' : 'NW' }); Guests.draw('gent2', 76, 376, { tall: 82, dir: k === 'land' ? 'E' : 'NE' });
-      { ctx.save(); ctx.lineCap = 'round'; const cx = lerp(HAND[0], tx, .55) - 4 - bend * 5, cy = lerp(HAND[1], ty, .55) - 6 - bend * 6; for (const [w, c] of [[2.8, '#20140c'], [1.5, '#8a5e34']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(HAND[0] - 4, HAND[1] + 8); ctx.quadraticCurveTo(cx, cy, tx, ty); ctx.stroke(); } ctx.restore(); }
-      if (k === 'land') { const u = easeOut(clamp(t * 2.2, 0, 1)), f = F(); rect(0, 0, W, H, '#060806', .6 * u); box(14, 96, W - 28, 132, { a: u }); softly(108, 146, 84, 40, '255,220,150', .22 * u); turned(f.pic, 108, 146 - (1 - u) * 30, { s: f.s * (.7 + .3 * u), rot: -.05 + Math.sin(T * 2) * .03, a: u }); txt(f.name, W / 2, 194, { align: 'center', size: Math.min(17, 17 * 176 / measure(f.name, { size: 17, italic: true })), italic: true, color: GOLD, a: u }); txt(f.note, W / 2, 212, { align: 'center', size: Math.min(12, 12 * 176 / measure(f.note, { size: 12 })), color: INK, a: u }); if (t > 1.1) txt('Tap to go on', W / 2, 246, { align: 'center', size: 12, sc: true, color: DIM, a: .6 + .4 * Math.sin(TIME * 4) }); }
+      const hp = hop > 0 ? Math.abs(Math.sin(hop * 9)) * 4 : 0, lean = playing ? Math.sin(T * (on ? 5 : 22)) * (on ? .6 : 1) : 0;
+      Guests.draw('darcy', 140, 374, { tall: 86, dir: big && n > .3 ? 'N' : k === 'land' || k === 'lift' ? 'W' : 'NW' }); Guests.draw('gent2', 76 + lean, 376 - hp, { tall: 82, dir: k === 'land' ? 'E' : 'NE' });
+      rod(tx, ty, lean, hp);
+      if (k === 'lift') { const u = ease(clamp(t / .85, 0, 1)), x = lerp(fx, 112, u), y = lerp(fy, 236, u) - Math.sin(u * Math.PI) * 44; ctx.save(); ctx.strokeStyle = '#f2ecd8'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke(); ctx.restore(); const f = F(), s = lerp(.42, .6, u); if (f.pic === 'fi_hat') turned('fi_hat', x, y + 16, { s: s * 1.1, rot: Math.sin(T * 7) * .3 }); else swim(f.pic, x, y + 30, { s, rot: Math.PI / 2 - Math.sin(T * 6) * .2, t: T * 4.5, amp: 1.8, long: f.long }); if (Math.random() < .4) drops.push({ x: x + rnd(-6, 6), y: y + 40, vx: rnd(-6, 6), vy: 0, t: 0, g: 330 }); }
+      if (k === 'land') card(T);
       if (G.state !== 'play') return;
       count(`Caught ${i + (k === 'land' ? 1 : 0)} of 5`, 8);
-      if (k === 'reel' && !big) { meter(100, 12, 62, 1 - d, 'Wound in', { back: true, size: 9 }); }
-      if (C.now) C.draw(8, k === 'land' ? 256 : 23, W - 16);
-      const say = (s, y = C.now ? 62 : 32) => { alarm(s, y, { fill: '#33291a', color: '#ffe6b0' }); };
-      if (k === 'aim') { if (!C.now || C.now.t > .8) say(i || G.cast ? 'TAP the water to cast again.' : 'TAP the water, near a fish.'); if (!G.cast && !C.now) { const s = sh[1]; tapping(s.x, s.y, TIME); } }
-      else if (k === 'wait' && !G.hooked) say('Wait for the float to go UNDER...');
+      if (playing) column(G, T);
+      if (C.now) C.draw(8, k === 'land' ? 268 : 23, W - 16);
+      const say = s => alarm(s, C.now ? 62 : 32, { fill: '#33291a', color: '#ffe6b0' });
+      if (k === 'aim') { if (!C.now || C.now.t > .8) say(i || G.cast ? 'TAP the water to cast again.' : 'TAP the water, near a fish.'); if (!G.cast && !C.now) tapping(lake[1].x, lake[1].y, TIME); }
+      else if (k === 'wait' && i < 2) say('Wait for the float to go UNDER...');
       else if (k === 'bite') alarm('NOW! TAP!', C.now ? 62 : 32);
-      else if (k === 'reel') { G.hooked = 1; if (big) { if (let_) alarm('LET GO!', C.now ? 62 : 32); else say(held() ? 'Keep winding...' : 'HOLD to wind him in.'); } else if (mode === 'pull') alarm(held() ? 'He PULLS! LET GO!' : 'Good. Let him pull.', C.now ? 62 : 32, held() ? {} : { fill: '#3a2a16', color: '#ffe0a0' }); else say(held() ? 'Good. Keep winding.' : 'HOLD to wind him in.'); if (!held() && (i === 0 || big) && mode !== 'pull' && !let_) glove(108, 214, 1, .5 + .5 * Math.sin(TIME * 6)); }
-      if (k === 'reel' && ten > .05) { const x = clamp(fx, 30, W - 30), y = fy - 20; ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = ten > .55 ? '#ff6a50' : '#ffd070'; ctx.beginPath(); ctx.arc(x, y, 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ten); ctx.stroke(); ctx.restore(); }
+      else if (playing && big && let_) alarm('LET GO!', C.now ? 62 : 32);
     },
   };
-  const held = () => inp.down && inp.grace <= 0;
-  function floatAt(x, y, under) { ctx.save(); ctx.beginPath(); ctx.rect(x - 12, y - 14, 24, 15 - under * 9 + 0); ctx.clip(); const q = y + under * 8; rect(x - .6, q - 12, 1.2, 5, '#2a1c12'); rect(x - 2.5, q - 8, 5, 4, '#c8402c'); rect(x - 2.5, q - 8, 1.6, 4, '#ee7a58'); rect(x - 2, q - 4, 4, 4, '#f0e6cc'); rect(x + .8, q - 4, 1.2, 4, '#b8a888'); ctx.restore(); }
-  function snap(G, text) { broke++; AU.sfx('drycrack', .9); shake(2, .3); oops('', fx, fy); splash(fx, fy, 14); pop(text, W / 2, 150, '#ffb09a', 1.2); ten = 0; dip = 0; go_('aim'); if (broke >= 5) G.fail('Mr. Gardiner had no more line. Mr. Darcy offered to send to Lambton for some, and they went in to tea.'); }
-  function reel(G, dt, held) {
-    const f = F(); left -= dt;
-    if (f.big) { // it does not come in. The other side does
-      if (held) { near = Math.min(near + dt * .115 * (1.1 - near * .3), let_ > 1.6 ? 1 : .97); ten = clamp(near * .9, 0, .95); if (Math.random() < dt * 3) { ring(rnd(30, 186), rnd(210, 300)); shake(.5 + near, .2); } if (Math.random() < dt * 1.2) AU.sfx('rumble', .4 + near * .4, .8); } else { near = Math.max(0, near - dt * .10); ten = Math.max(0, ten - dt); }
-      fx = lerp(from[0], 108, clamp(near * 2, 0, 1)); fy = lerp(from[1], SH + near_() * 64 + 6, clamp(near * 2, 0, 1));
-      // he remarks on it, he remarks on it again, and Mr. Darcy advises him. Not before that is it to be let go
-      if (said < 1 && near > .05) { said = 1; C.say('GARD', 'This is a large one. I cannot see the end of him.', { now: !(C.now && C.now.who === 'DARCY') }); } if (said < 2 && near > .4) { said = 2; C.say('GARD', 'I believe, sir, I have got hold of the other side.'); C.say('DARCY', 'Then I should let it go, sir.'); }
-      if (let_ || said > 1 && C.now && C.now.who === 'DARCY') let_ += dt;
-      if (let_ && !held) { go_('back'); AU.sfx('deep', .9); shake(3, .8); splash(fx, fy, 24); near = Math.min(near, .98); cheer('', 108, 200, 5); return; }
-      if (near >= 1) { broke++; AU.sfx('drycrack', 1); shake(3, .6); go_('back'); pop('The line broke, which settled it.', W / 2, 150, '#ffd8b0', 1.2); } return;
-    }
-    if (left <= 0 && !f.heavy) { if (mode === 'tired') { mode = 'warn'; left = .38 * G.kind; splash(fx, fy, 8); AU.sfx('splash1', .6, 1.3); } else if (mode === 'warn') { mode = 'pull'; left = rnd(.9, 1.5) * (i === 3 ? 1.2 : 1); turns++; } else { mode = 'tired'; left = rnd(1.2, 2.2); } }
-    const pull = mode === 'pull', p = f.pull || 0;
-    if (pull) { if (held) { ten += dt * .85 * p / G.kind; d = Math.max(.04, d - dt * .02); } else { ten = Math.max(0, ten - dt * 1.4); d = Math.min(1, d + dt * .04); } if (Math.random() < dt * 9) splash(fx + rnd(-4, 4), fy, 2); }
-    else { ten = Math.max(0, ten - dt * .9); if (held) { d -= dt * (f.heavy ? .3 : .19) / Math.max(1, p * .95); if (mode === 'tired') G.wound = 1; } else d = Math.min(1, d + dt * .015); }
-    const w = pull ? Math.sin(t * 9) * 9 : Math.sin(t * 2.2) * 4; fx = lerp(BANK[0], from[0], d) + w; fy = lerp(BANK[1] - 16, from[1], d) + (pull ? Math.sin(t * 13) * 2 : 0);
-    if (ten >= 1) return snap(G, 'The line is broken!');
-    if (d <= .03) { AU.sfx('splash2', .8); AU.sfx('good', .7, 1 + i * .12); go_('land'); C.clear(); f.say.slice(i < 2 ? 1 : 0).forEach(([who, s]) => C.say(who, s)); G.learned(); burst(108, 146, 18, '#ffe6a8'); }
+
+  const size = G => Math.min(.5, F().net * (1 + (G.kind - 1) * .6));
+  function flee(s) { s.tx = s.x < 108 ? rnd(24, 60) : rnd(150, 192); s.ty = rnd(180, 268); s.v = 60; s.amp = 1.9; s.fled = 1.1; }
+  function swims(dt) { // those that are free
+    for (const s of lake) {
+      s.fled = Math.max(0, (s.fled || 0) - dt); const called = s === lead && (k === 'wait' || k === 'bite') && !s.fled;
+      if (called) { s.nose = Math.max(0, (s.nose || 0) - dt); const side = s.x < fx ? -1 : 1, off = s.nose > 0 || k === 'bite' ? 17 : 24 + Math.sin(t * 2) * 3; s.tx = fx + side * off; s.ty = fy + 9; s.v = Math.min(46, Math.hypot(s.tx - s.x, s.ty - s.y) * 2.2 + 3); s.amp = lerp(s.amp, .5 + s.v / 40, Math.min(1, dt * 4)); if (Math.abs(s.x - fx) < 40) s.h = -side; }
+      else { if (Math.hypot(s.tx - s.x, s.ty - s.y) < 8) { s.tx = rnd(22, W - 22); s.ty = rnd(176, 268); } s.v = lerp(s.v, 13 + 9 * Math.sin(s.p * .6), Math.min(1, dt * 1.6)); s.amp = lerp(s.amp, .55 + s.v / 34, Math.min(1, dt * 2)); }
+      const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy) || 1, m = Math.min(d, s.v * dt); s.x += dx / d * m; s.y += dy / d * m * .8; if (!called && Math.abs(dx) > 5) s.h = Math.sign(dx); s.face = clamp(s.face + Math.sign(s.h - s.face) * dt * 5, -1, 1); if (Math.abs(s.h - s.face) < .01) s.face = s.h; if (Math.abs(s.face) < .12) s.face = .12 * s.h; s.p += dt * (.7 + s.v / 26); }
+    if (jump) { jump.t += dt / .8; if (jump.t >= 1) { splash(jump.x + jump.d * 40, jump.y, 6, .7); AU.sfx('plop', .3, .9); jump = null; } } else if ((k === 'aim' || k === 'wait') && i < 4 && (jumpIn -= dt) < 0) { jumpIn = rnd(6, 11); jump = { x: rnd(50, 150), y: rnd(172, 190), d: pick([-1, 1]), t: 0 }; splash(jump.x, jump.y, 5, .6); AU.sfx('splash1', .25, 1.5); }
   }
+  function hook(G) { go_('play'); dip = 0; to = [fx, fy]; net = 0; nv = 0; pos = want = .14; pv = 0; pick_ = i ? .9 : 2.4; prog = i ? .35 : .4; on = was = false; leap = 0; calm = 0; extra = F().also ? { pic: F().also[0], pos: rnd(.55, .85), at: 3.2, u: 0, got: 0 } : null; AU.sfx('splash1', .7, 1.2); splash(fx, fy, 12, 1.2);
+    cheer(F().big ? '' : 'Hooked!', fx, fy - 18, i); if (i === 0) C.say('GARD', 'Ah! There he is.', { now: !(C.now && C.now.who === 'DARCY') }); if (i === 1) C.say('GARD', 'Gently, now. Gently.', { now: 1 }); }
+  // the net and the fish. 0 is the bottom of the water, 1 the top
+  function play(G, dt) {
+    const f = F(), h = held(), sz = size(G); held0 += h ? dt : 0;
+    nv += (h ? 2.5 : -2.1) * dt; nv *= Math.pow(.35, dt); net += nv * dt; if (net < 0) { net = 0; nv = nv < -.25 ? -nv * .38 : 0; } if (net > 1 - sz) { net = 1 - sz; nv = Math.min(0, nv); }
+    if (h && (tick -= dt) <= 0) { tick = .12; AU.sfx('cardturn', .2, 2.1); }
+    if (f.big) return large(G, dt, h);
+    pick_ -= dt; const mid = net + sz / 2;
+    if (f.way === 'slow') { if (pick_ < 0) { want = rnd(.12, .85); pick_ = rnd(1.6, 2.8); } go2(want, .42, 2.2, dt); }
+    else if (f.way === 'dart') { if (pick_ < 0) { want = clamp(pos + pick([-1, 1]) * rnd(.25, .55), .08, .92); pick_ = rnd(.9, 2.1); if (Math.abs(want - pos) > .32) jumpUp(); } go2(want, .95, 4.2, dt); }
+    else if (f.way === 'sink') { // a hat does not swim: it goes down, and something gives it a push
+      if (pick_ < 0) { want = rnd(.5, .95); pv = 1.1; pick_ = rnd(1.8, 2.7); splash(fx, fy, 3, .5); } pv -= .62 * dt; pv *= Math.pow(.4, dt); pos += pv * dt; if (pos < .07) { pos = .07; pv = 0; } if (pos > .93) { pos = .93; pv = 0; } }
+    else { if (pick_ < 0) { calm = calm ? 0 : 1; pick_ = calm ? rnd(.8, 1.3) : rnd(1, 1.8); want = calm ? pos : mid > .5 ? rnd(.08, .4) : rnd(.6, .92); if (!calm) jumpUp(); } go2(want, calm ? .1 : .85, calm ? 9 : 3.4, dt); } // it keeps quite still, and then it goes where the net is not
+    pos = clamp(pos, .06, .94); leap = Math.max(0, leap - dt); if (was && leap <= 0 && leapAt) { leapAt = 0; splash(fx, fy, 10); AU.sfx('splash1', .5, 1.1); }
+    was = leap > 0; on = pos > net - .02 && pos < net + sz + .02;
+    if (on) prog += f.gain * dt * (1 + (G.kind - 1)); else if (t > 1 && !(i === 0 && prog < .16 && G.teach)) prog -= f.lose * dt / G.kind;
+    if (extra && !extra.got && t > extra.at) { const o = extra.pos > net && extra.pos < net + sz; extra.u = clamp(extra.u + (o ? dt / 1.1 : -dt * .5), 0, 1); if (extra.u >= 1) { extra.got = 1; got.push(extra.pic === 'lu_spoon' ? 'spoon' : 'tea-cup'); cheer('Something else!', COL.x - 20, 150, 5); } }
+    // where he is in the lake: nearer as he is wound in, and swinging about when he is not held
+    const d = 1 - clamp((prog - .1) / .9, 0, 1); fx = lerp(fx, clamp(lerp(BANK[0], to[0], d) + (pos - .5) * 60 * (.4 + d), 24, 158), Math.min(1, dt * 5)); fy = lerp(fy, lerp(BANK[1] - 26, to[1], d), Math.min(1, dt * 4)); if (Math.random() < dt * (on ? 2 : 8)) splash(fx + rnd(-5, 5), fy, on ? 1 : 3, .6);
+    if (prog >= 1) { go_('lift'); AU.sfx('splash2', .8); splash(fx, fy, 18, 1.2); G.learned(); hop = .8; cheer('', fx, fy, 6); return; }
+    if (prog <= 0) { broke++; AU.sfx('drycrack', .7); AU.sfx('splash1', .6); splash(fx, fy, 12); pop('He got away.', W / 2, 176, '#ffb09a', 1.3); C.say('GARD', 'He has thought better of it.', { now: 1 }); flee(lead); lead.x = fx; lead.y = fy; go_('aim'); if (broke >= 6) G.fail('Mr. Gardiner had no more bait. Mr. Darcy offered to send to Lambton for some, and they went in to tea.'); }
+  }
+  const go2 = (w, top, acc, dt) => { pv = lerp(pv, clamp((w - pos) * 3.4, -top, top), Math.min(1, acc * dt)); pos += pv * dt; };
+  function jumpUp() { leap = .75; leapAt = pick([-1, 1]); splash(fx, fy, 9); AU.sfx('splash1', .5, 1.4); }
+  // it does not come in. The other side does
+  function large(G, dt, h) {
+    on = true; pos = .5; if (h) { near = Math.min(near + dt * .115 * (1.1 - near * .3), let_ > 1.6 ? 1 : .97); if (Math.random() < dt * 3) { ring(rnd(30, 186), rnd(210, 300)); shake(.5 + near, .2); } if (Math.random() < dt * 1.2) AU.sfx('rumble', .4 + near * .4, .8); } else near = Math.max(0, near - dt * .10);
+    prog = clamp(.35 + near * .6, 0, .97); fx = lerp(to[0], 108, clamp(near * 2, 0, 1)); fy = lerp(to[1], SH + near_() * 64 + 6, clamp(near * 2, 0, 1));
+    // he remarks on it, he remarks on it again, and Mr. Darcy advises him. Not before that is it to be let go
+    if (said < 1 && near > .05) { said = 1; C.say('GARD', 'This is a large one. I cannot see the end of him.', { now: !(C.now && C.now.who === 'DARCY') }); } if (said < 2 && near > .4) { said = 2; C.say('GARD', 'I believe, sir, I have got hold of the other side.'); C.say('DARCY', 'Then I should let it go, sir.'); }
+    if (let_ || said > 1 && C.now && C.now.who === 'DARCY') let_ += dt;
+    if (let_ && !h) { go_('home'); AU.sfx('deep', .9); shake(3, .8); splash(fx, fy, 24); near = Math.min(near, .98); cheer('', 108, 200, 5); return; }
+    if (near >= 1) { broke++; AU.sfx('drycrack', 1); shake(3, .6); go_('home'); pop('The line broke, which settled it.', W / 2, 150, '#ffd8b0', 1.2); }
+  }
+
+  // ---------- the pictures ----------
+  function column(G, T) { // the water from the side: the net, the fish, and how nearly he is landed
+    const { x, y, w, h } = COL, f = F(), sz = size(G), Yp = v => y + h - v * h, a = clamp(t * 4, 0, 1); shown = a; ctx.save(); ctx.globalAlpha *= a;
+    rect(x - 14, y - 6, w + 20, h + 12, '#0b0806', .86); ctx.strokeStyle = GOLD; ctx.lineWidth = .8; ctx.strokeRect(x - 13.5, y - 5.5, w + 19, h + 11);
+    const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#5f8a80'); g.addColorStop(.5, '#2f5a56'); g.addColorStop(1, '#12302f'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    for (let q = 0; q < 7; q++) { const u = (T * (.05 + q * .008) + q * .37) % 1; ctx.strokeStyle = 'rgba(220,240,232,.35)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.arc(x + 5 + (q * 13) % (w - 8) + Math.sin(T + q) * 2, Yp(u), 1 + q % 3 * .5, 0, 7); ctx.stroke(); }
+    // the net
+    const ny = Yp(net + sz), nh = sz * h, c = on ? '150,226,120' : '236,190,96'; rect(x + 1, ny, w - 2, nh, `rgb(${c})`, .3 + (on ? .1 * Math.sin(T * 12) : 0)); ctx.strokeStyle = `rgba(${c},.35)`; ctx.lineWidth = .5; ctx.beginPath(); for (let q = -nh; q < w; q += 7) { ctx.moveTo(x + Math.max(1, q), ny + Math.max(0, -q)); ctx.lineTo(x + Math.min(w - 1, q + nh), ny + Math.min(nh, w - q)); ctx.moveTo(x + Math.min(w - 1, w - q), ny + Math.max(0, q > 0 ? 0 : -q)); ctx.lineTo(x + Math.max(1, w - q - nh), ny + Math.min(nh, nh)); } ctx.save(); ctx.beginPath(); ctx.rect(x + 1, ny, w - 2, nh); ctx.clip(); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = `rgb(${c})`; ctx.lineWidth = 1.6; ctx.strokeRect(x + 1.5, ny + .8, w - 3, nh - 1.6);
+    if (extra && !extra.got && t > extra.at) { const s = extra.pic === 'lu_spoon' ? .22 : .36, yy = Yp(extra.pos); softly(x + w / 2, yy, 15, 15, '255,236,160', .45 + .2 * Math.sin(T * 6)); turned(extra.pic, x + w / 2, yy, { s, rot: Math.sin(T * 2) * .3 + (extra.pic === 'lu_spoon' ? 1 : 0) }); if (extra.u > 0) { ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + w / 2, yy, 13, -Math.PI / 2, -Math.PI / 2 + extra.u * Math.PI * 2); ctx.stroke(); } }
+    if (f.big) { for (let q = 0; q < 3; q++) swim('fi_trout', x + w / 2 + Math.sin(T * .7 + q) * 5, y + h * (.18 + q * .33), { s: 1.05, rot: Math.PI / 2 + Math.sin(T * .5 + q) * .12, t: T * .7 + q, dark: .88, tone: '#081414' }); } // wherever the net is put, there he is
+    else if (f.pic === 'fi_hat') turned('fi_hat', x + w / 2, Yp(pos), { s: .42, rot: clamp(pv, -1, 1) * -.4 + Math.sin(T * 3) * .12 }); else swim(f.pic, x + w / 2 + (on ? 0 : Math.sin(T * 30) * .8), Yp(pos), { s: .235, t: T * (1.4 + Math.abs(pv) * 5), amp: 1 + Math.abs(pv) * 1.4, rot: clamp(pv, -1, 1) * .8, long: f.long ? 1.08 : 1 });
+    ctx.restore();
+    // how nearly
+    rect(x - 10, y, 7, h, '#1c1410'); const ph = h * clamp(prog, 0, 1), pc = prog < .2 ? (Math.sin(TIME * 14) > 0 ? '#ff6a50' : '#c8402c') : on ? '#ffd870' : '#c89a4a'; rect(x - 10, y + h - ph, 7, ph, pc); rect(x - 10, y + h - ph, 2, ph, '#fff', .25); ctx.restore();
+    if (f.big) { if (!let_) tag(held() ? 'He is coming...' : 'HOLD', x + w / 2 - 4, y + h + 20, { size: 12 }); } else tag(on ? 'Good!' : pos > net + sz / 2 ? 'HOLD' : 'LET GO', x + w / 2 - 4, y + h + 20, { size: 12.5, sc: !on, color: on ? '#c8f0b0' : '#ffd8a0' });
+    if (G.teach && i === 0 && t < 7 || f.big && !held() && !let_) glove(118, 226 + (pos > net + sz / 2 || f.big ? 0 : 9), 1, pos > net + sz / 2 || f.big ? .5 + .5 * Math.sin(TIME * 6) : 0);
+  }
+  function card(T) { const u = easeOut(clamp(t * 2.2, 0, 1)), f = F(), ex = extra && extra.got; rect(0, 0, W, H, '#060806', .6 * u); box(14, 88, W - 28, ex ? 168 : 140, { a: u }); softly(108, 142, 84, 44, '255,220,150', .22 * u); if (f.pic === 'fi_hat') { turned(f.pic, 108, 142 - (1 - u) * 30, { s: f.s * (.7 + .3 * u), rot: Math.sin(T * 1.4) * .04, a: u }); if (Math.floor(T * 5) !== Math.floor(T * 5 - .1)) drops.push({ x: rnd(88, 128), y: 160, vx: 0, vy: 0, t: .2, g: 190 }); } else { const kick = Math.max(0, Math.sin(T * 2.1)); swim(f.pic, 108, 142 - (1 - u) * 30, { s: f.s * (.7 + .3 * u), t: T * 2.2, amp: .25 + kick * 1.1, rot: -.04 + Math.sin(T * 9) * .03 * kick, a: u }); }
+    txt(f.name, W / 2, 194, { align: 'center', size: Math.min(17, 17 * 176 / measure(f.name, { size: 17, italic: true })), italic: true, color: GOLD, a: u }); txt(f.note, W / 2, 212, { align: 'center', size: Math.min(12.5, 12.5 * 172 / measure(f.note, { size: 12.5 })), color: INK, a: u }); if (ex) { turned(extra.pic, 34, 236, { s: extra.pic === 'lu_spoon' ? .2 : .4, rot: extra.pic === 'lu_spoon' ? .5 : 0, a: u }); even(f.also[1], 140, { size: 11.5, italic: true }).forEach((l, q) => txt(l, 54, 233 + q * 13, { size: 11.5, italic: true, color: INK, a: u })); }
+    if (t > 1.1 && !C.now) txt('Tap to go on', W / 2, 282, { align: 'center', size: 12.5, sc: true, color: DIM, a: .6 + .4 * Math.sin(TIME * 4) }); }
+  function rod(tx, ty, lean, hp) { const hx = HAND[0] - 4 + lean, hy = HAND[1] + 8 - hp, cx = lerp(hx, tx, .6) - 6 * (1 - Math.abs(swing)) - bend * 7, cy = lerp(hy, ty, .6) - 7 - bend * 9; ctx.save(); ctx.lineCap = 'round'; for (const [w, c] of [[3.4, '#20140c'], [1.9, '#8a5e34'], [.7, '#c08a50']]) { let px = hx, py = hy; ctx.strokeStyle = c; for (let q = 1; q <= 10; q++) { const u = q / 10, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), x = a * hx + b * cx + u * u * tx, y = a * hy + b * cy + u * u * ty; ctx.lineWidth = w * (1 - u * .62); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke(); px = x; py = y; } } ctx.restore(); }
+  function floatAt(x, y, under) { ctx.save(); ctx.beginPath(); ctx.rect(x - 12, y - 14, 24, 15 - under * 9); ctx.clip(); const q = y + under * 8; rect(x - .6, q - 12, 1.2, 5, '#2a1c12'); rect(x - 2.5, q - 8, 5, 4, '#c8402c'); rect(x - 2.5, q - 8, 1.6, 4, '#ee7a58'); rect(x - 2, q - 4, 4, 4, '#f0e6cc'); rect(x + .8, q - 4, 1.2, 4, '#b8a888'); ctx.restore(); }
   return MiniGame(cfg, onWin);
 };

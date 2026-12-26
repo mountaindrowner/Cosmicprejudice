@@ -31,7 +31,7 @@ GAMES.teacoffee = onWin => {
 
   const cfg = {
     id: 'teacoffee', title: 'Tea or Coffee', music: 'none', amb: 'clock',
-    how: { goal: 'Keep breakfast pleasant.', rows: [
+    how: { goal: 'Something is under the breakfast-table. You are Elizabeth. Keep everybody from noticing.', rows: [
       [(x, y, t) => { headIcon('MRSB', x - 23, y - 20, 22); img('creamjug', x - 7, y - 8, { s: .27 }); tapping(x + 12, y + 8, t); }, 'Somebody asks for something. TAP it on the tray.'],
       [(x, y, t) => { const n = Math.floor(t * 2.4) % 5; ['Knock.', 'Knock.', 'Knock.'].forEach((s, i) => { if (i < n) txt(s, x - 8 + i * 8, y - 8 + i * 12, { align: 'center', size: 11, italic: true, color: '#ffd890' }); }); }, 'Knocking under a chair? Tap the question, QUICKLY.'],
       [(x, y) => { const im = IMG.longbourn_breakfast; if (im) { const k = im.width / 216; ctx.drawImage(im, 42 * k, 270 * k, 60 * k, 53 * k, x - 25, y - 22, 50, 44); } txt('\u2717', x, y + 12, { align: 'center', size: 34, color: '#e0603c' }); }, 'NEVER look under the table.'],

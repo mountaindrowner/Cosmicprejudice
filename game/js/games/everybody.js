@@ -115,7 +115,7 @@ GAMES.everybody = onWin => {
 
   const cfg = {
     id: 'everybody', title: 'Where Is Everybody?', music: 'assembly', amb: 'murmur',
-    how: { goal: 'A very crowded ball. Twenty-nine people came in.', rows: [
+    how: { goal: 'Mrs. Long counted twenty-nine people in, and now makes it thirty. Find them all for her.', rows: [
       [(x, y, t) => { [0, 1, 4].forEach((n, i) => { ctx.save(); ctx.translate(x - 24 + i * 16.5, y - 8); ctx.scale(.7, .7); icon(FIND[n], 0, 0, 22, t); ctx.restore(); }); }, 'Find everybody in the PICTURES along the bottom.'],
       [(x, y, t) => { const a = Math.sin(t * 1.5) * 12, im = IMG.assembly_wide; if (im) { ctx.drawImage(im, 180 - a * 2, 300, 60, 53, x - 25, y - 22, 50, 44); } glove(x + a, y + 6, 1, .6); }, 'DRAG to look round. The room is bigger than the screen.'],
       [(x, y, t) => { Guests.draw('jane', x - 5, y + 20, { tall: 41, dir: 'SE', shadow: false }); tapping(x + 5, y + 2, t); }, 'TAP them when you see them. They will not stand still.'],

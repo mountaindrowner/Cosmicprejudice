@@ -128,6 +128,21 @@ const BOTS = {
     if (SLOW) { c.x += (Math.random() - .5) * 26; c.y += (Math.random() - .5) * 26; } const tall = 44 + 22 * clamp((c.y - 286) / 60, 0, 1), at = [c.x, c.y - tall * .5 + 6]; if (!p.held) { await think(); await p.down(...at); p.held = true; } else await p.move(...at); return sleep(SLOW ? 420 : 50);
   },
   async ceremonies(p, d) { if (d.phase === 'stamp' || d.phase === 'news') { await sleep(SLOW ? 1500 : 600); return p.tap(108, 200); } if (d.phase !== 'wait') return sleep(80); await think(); if (SLOW) await sleep(1500); if (d.masked && d.looks && Math.random() < .15) { await p.tap(172, 25); return sleep(300); } const yes = slipUp(.12) ? !d.ok : d.ok; await p.tap(yes ? 58 : 158, 362); await sleep(150); },
+  async sea(p, d) {
+    if (d.k === 'walk') { if (!d.things.length) return sleep(80); await think(); d = await p.dbg(); const q = d.things[0]; if (q && !slipUp(.2)) await p.tap(q[1], q[2]); return sleep(250); }
+    if (d.k === 'house') { if (d.bell) { await think(); await p.tap(...d.bell); } return sleep(120); }
+    if (d.k === 'run') { const soon = d.cr.some(c => c[2] > 1.3 && c[2] < 1.75 && Math.abs(c[1]) < .8 && !p.held), run = !d.stop && !soon; if (run !== !!p.held) { if (SLOW) await sleep(200 + Math.random() * 250); p.held = run; if (run) await p.down(150, 320); else await p.up(); } return sleep(30); }
+    if (p.held) { p.held = false; await p.up(); } return sleep(80);
+  },
+  async fishing(p, d) {
+    if (d.k !== 'play' && p.held) { p.held = false; await p.up(); } if (d.k === 'aim') { if (d.t < .7) return sleep(60); await think(); return p.tap(d.lake[1][0], Math.min(250, d.lake[1][1])); }
+    if (d.k === 'wait') { if (slipUp(.004)) await p.tap(108, 220); return sleep(50); } if (d.k === 'bite') { await sleep(SLOW ? 750 : 260); return p.tap(100, 220); } if (d.k === 'land') { if (d.t > 1.5) await p.tap(108, 220); return sleep(150); } if (d.k !== 'play') return sleep(60);
+    if (SLOW) await sleep(110); const up = d.i === 4 ? !d.let_ : d.net + d.size / 2 + d.nv * .28 < d.pos; if (up !== !!p.held) { p.held = up; if (up) await p.down(108, 280); else await p.up(); } return sleep(20);
+  },
+  async pails(p, d) {
+    const on = d.wet.some(q => Math.hypot((d.hx - q[0]) / 24, (d.hy - q[1]) / 15) < 1), before = d.wet.some(q => Math.abs(d.hx - q[0]) < 24 && q[1] > d.hy && q[1] - d.hy < 22), go = d.k === 'out' && (on || !(before && (d.mood !== 'walk' || d.wet.some(q => q[2])))); if (SLOW && !!p.held !== go) await sleep(250 + Math.random() * 300);
+    if (go) { if (!p.held) await p.down(d.hx, Math.min(376, d.hy + 40)); else await p.move(d.hx, Math.min(376, d.hy + 40)); p.held = true; } else if (p.held) { p.held = false; await p.up(); } return sleep(30);
+  },
 };
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let bad = 0;
@@ -150,7 +165,7 @@ const BOTS = {
     await p.goto('http://localhost:8765/?game=' + id); await p.waitForFunction(() => window.__G, null, { timeout: 60000 }); await sleep(700);
     const by = await p.evaluate(() => __G.beginAt[1]);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_00.png` }); await p.tap(108, by); await sleep(100); if (await p.evaluate(() => __G.state === 'intro')) { await sleep(900); await p.tap(108, by); await sleep(100); } if (FROM !== null) await p.evaluate(n => __G.dbg(+n), FROM); let k = 0, st, shot = 0, shots = 0; const t0 = Date.now();
-    while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < 240000) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; if (ROUGH && Date.now() - t0 < 20000 && Math.random() < .5) await rough(p); const d = await p.dbg(), at = d.room ?? d.step ?? d.idx; if (FROM !== null && at !== undefined && at !== +FROM) break; await BOTS[id](p, d); }
+    while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < 240000) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; if (ROUGH && Date.now() - t0 < 20000 && Math.random() < .5) await rough(p); if (ROUGH && p.held && !await p.evaluate(() => inp.down)) { await p.mouse.up(); p.held = false; } const d = await p.dbg(), at = d.room ?? d.step ?? d.idx; if (FROM !== null && at !== undefined && at !== +FROM) break; await BOTS[id](p, d); }
     await sleep(3000); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_end.png` });
     const r = await p.evaluate(() => ({ s: __G.state, t: __G.t, r: __G.result, m: __G.msg })); if (r.s === 'intro') err('never began'); if (r.s === 'play' && FROM === null) err('never came to an end');
     console.log(`${id.padEnd(12)} ${r.s.padEnd(5)} ${r.t.toFixed(0).padStart(4)}s  ${r.r ? r.r.n + ' candles: ' + r.r.text : r.m}${errs.length ? '  ERRORS ' + errs.length + ': ' + [...new Set(errs)].join(' | ') : ''}`); await p.close();
