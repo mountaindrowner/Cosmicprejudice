@@ -142,3 +142,4 @@ Nothing is bought without saying the number first and being told yes.
 
 **Rule for pictures (the user's, after playing XIV and XV).** Nothing is taped on. A person, a house, a hand or a hat is not cut out of one picture and laid upon another: a scene is painted whole, in one light and one pixel size, or it does not go in. Strangeness must look intended.
 To be painted afresh, when the cost is agreed: i_music_r (Elizabeth at Rosings) and i_music (Georgiana at Pemberley), each her own picture and neither of them Mary's; i_sea, i_yellow, i_fishes, the street, wall and houses of the sea game, pem_hall, pem_door / pem_breakfast, i_bread, i_gallery (and pem_boy to match), i_smile, i_smile2, bridge, linen, fi_hat (and the keepsake), and a little dog for pem_water.
+Also: the horses of the inn yard (XVI), drawn moving: a trot, a gallop and a shy, a bay and a grey; and an inn yard with the carriage standing in it.
