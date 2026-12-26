@@ -316,7 +316,8 @@ def hands_only():
 def things():  # what is moved about in the scenes, and what is kept
     h = tone(crop(gm("mn_hand")), 0, (1, 1, 1)); a = arr(h); blue = (a[..., 2] > a[..., 0] + 4); l = lum(a); a[..., :3] = np.where(blue[..., None], np.stack([l * 1.5 + 4, l * 1.12 + 2, l * .86], -1), a[..., :3]); save(img(a).transpose(Image.ROTATE_90), "lb_hand")
     for w, n in (("gent2", "pw_uncle"), ("lady2", "pw_aunt"), ("darcy", "pw_darcy")): save(figure(w, "r_south", None), n)
-    ht = gm("fi_hat").crop((17, 0, 80, 50)); save(size(ht, 21, 16), "pw_hat"); save(shore("fi_shore"), "pw_shore")
+    r = gm("fi_hat").crop((48, 1, 80, 47)); ht = Image.new("RGBA", (64, 46)); ht.paste(r, (32, 0)); ht.paste(r.transpose(Image.FLIP_LEFT_RIGHT), (0, 0)); q = arr(ht); g = lum(q); q[..., :3] = np.stack([g * .82, g * .82, g * .95], -1); save(size(img(q), 22, 16), "pw_hat");  # a hat in good repair: the sound half of the drowned one, and the same again
+    save(shore("fi_shore"), "pw_shore")
     def keep(s, n): c = Image.new("RGBA", (104, 104)); k = min(88 / s.width, 80 / s.height); s = up(s, k) if k < 1 else s; c.alpha_composite(s, ((104 - s.width) // 2, (104 - s.height) // 2)); save(c, n)
     s = arr(gm("mn_slip")); hh, ww = s.shape[:2]; f = Image.new("RGBA", (ww, hh + 12)); half = img(s).crop((0, 0, ww, hh)); f.alpha_composite(half, (0, 6)); f = f.resize((ww, hh + 12)); q = arr(f)
     for k, (x0, x1, g, sk) in enumerate([(0, 24, .86, -4), (24, 47, 1.0, 3), (47, 70, .80, -4)]):

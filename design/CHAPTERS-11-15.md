@@ -139,3 +139,6 @@ Nothing is bought without saying the number first and being told yes.
 - **Story:** Mr. Darcy and Lady Catherine do not smile for the sake of a vowel. The ball, the card-party and Lucas Lodge are seen when they are remembered.
 
 **Mr. Gardiner with the rod (bought afterwards, on the user's word; 14 PixelLab generations).** He was a standing figure with a rod drawn over him. He is now drawn holding it: five poses edited from his own picture, and the movement between them, 38 pictures in `game/assets/img/fi_rod.png` (`tools/make_gard.py`). The line begins at the end of the drawn rod in every one. While the net is on the fish he has his heel in the bank; while it is not, he is dragged after it. Mr. Darcy stands on the left, where the rod goes over his head.
+
+**Rule for pictures (the user's, after playing XIV and XV).** Nothing is taped on. A person, a house, a hand or a hat is not cut out of one picture and laid upon another: a scene is painted whole, in one light and one pixel size, or it does not go in. Strangeness must look intended.
+To be painted afresh, when the cost is agreed: i_sea, i_yellow, i_fishes, the street, wall and houses of the sea game, pem_hall, pem_door / pem_breakfast, i_bread, i_gallery (and pem_boy to match), i_smile, i_smile2, bridge, linen, fi_hat (and the keepsake), and a little dog for pem_water.
