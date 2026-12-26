@@ -166,6 +166,29 @@ const BOTS = {
     if (d.k === 'papa') { if (d.t < .6) return sleep(100); await think(); return p.tap(...d.bonnet); } if (d.k === 'want') { await think(); d = await p.dbg(); if (d.k !== 'want' || !d.at) return; if (slipUp(.15)) return p.tap(108, 300); return p.tap(d.at[0] + 2, d.at[1] + 2); }
     if (d.k === 'bored' || d.k === 'door' || d.k === 'huff') { await think(); d = await p.dbg(); return p.tap(d.x, d.y - d.tall / 2); } return sleep(80);
   },
+  async shoot(p, d) { // one shot to see which way he misses, and then as far on the other side of the bird
+    const b = d.bird; if (d.done || d.reload > 0 || !b || !b.alive || b.mode === 'off' || b.t < 1.2 || b.x < 24 || b.x > 192 || (!['fly', 'hang'].includes(b.mode) && !b.sat)) return sleep(60);
+    if (SLOW) await sleep(500); d = await p.dbg(); if (!d.bird || !d.bird.alive || d.bird.mode === 'off') return; const q = d.bird, wild = !d.shots || slipUp(.2);
+    await p.tap(clamp(q.x + q.vx * .22 - (wild ? 0 : d.off[0]), 6, 210), clamp(q.y - (wild ? 0 : d.off[1]), 26, 258)); await sleep(SLOW ? 1500 : 300);
+  },
+  async shadow(p, d) { // out of whatever darkens, to the nearest strip that is light
+    if (d.k === 'laugh') { await think(); return p.tap(...d.laugh); }
+    const at = clamp(Math.round((d.ex - 24) / 42), 0, 4), bad = c => d.cols[c] === 'warn' || d.cols[c] === 'down'; if (d.k !== 'talk' || !bad(at)) return sleep(50);
+    if (SLOW) await sleep(280 + Math.random() * 250); const to = [0, 1, 2, 3, 4].filter(c => !bad(c)).sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0]; if (to === undefined) return sleep(50);
+    await p.drag([[24 + at * 42, 300], [24 + to * 42, 300]]); await sleep(120);
+  },
+  async inattentive(p, d) {
+    if (d.kit === 'ask') { await think(); return p.tap(d.kx, d.ky); } const e = d.ents[0]; if (!e || e.self || e.r > (SLOW ? 500 : 800)) return sleep(70);
+    if (slipUp(.1)) return sleep(1800); if (SLOW) await sleep(350); d = await p.dbg(); const q = d.ents[0]; if (q && !q.self) await p.tap(clamp(q.x, 4, 212), clamp(q.y, 24, 370)); await sleep(120);
+  },
+  async room(p, d) { // when the hand has gone by, two who stand near one another
+    if (d.tired) { await think(); return p.tap(...d.tired); } if (d.k !== 'play' || d.P.some(q => q[4] === 'walk')) return sleep(80); const by = i => d.P.find(q => q[0] === i), tap = q => p.tap(q[2], q[3] - 15), one = async (a, b) => { await tap(a); await sleep(SLOW ? 900 : 250); await tap(b); await sleep(200); };
+    if (d.n < 2) { await think(); return one(by('bingley'), by('jane')); }
+    if (by('goulding')[4] !== 'pair' && d.heard >= 3 && !by('goulding')[5] && !by('lady3')[5]) return one(by('goulding'), by('lady3'));
+    const free = d.P.filter(q => q[4] === 'down' && !['goulding', 'lady3', 'bingley', 'jane'].includes(q[0])), side = Math.sign(d.sweep) || 1, far = q => { const a = Math.atan2(q[3] - 14 - 124, q[2] - 72); return (a - d.ang) * side; }; // how far the hand has to go to come to him
+    let best = null; for (const a of free.filter(q => q[1])) for (const b of free.filter(q => !q[1])) { const w = Math.hypot(a[2] - b[2], a[3] - b[3]), s = Math.min(far(a), far(b)); if (s > -.12 && s < .5 + w / 160) continue; if (!best || w < best[2]) best = [a, b, w]; }
+    if (!best) return sleep(80); await one(best[0], best[1]);
+  },
 };
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let bad = 0;
