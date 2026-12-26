@@ -67,7 +67,7 @@ GAMES.matchmaking = onWin => {
 
   const cfg = {
     id: 'matchmaking', title: 'Matchmaking', music: 'assembly', amb: 'murmur', pauseAt: [W - 15, 3],
-    how: { goal: 'Help Mrs. Bennet to marry everybody off.', rows: [
+    how: { goal: 'Mrs. Bennet has five daughters, one evening, and no time to lose. Help her to pair off the whole assembly, before the room is too full to dance in.', rows: [
       [(x, y, t) => { const a = Math.sin(t * 1.6) * 13, k = (t % 1.2) / 1.2; token({ tier: 0, sex: 'm' }, x + a, y - 11, 10, { bare: true }); ctx.save(); ctx.strokeStyle = 'rgba(255,240,206,.6)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x + a, y); ctx.lineTo(x + a, y + 22); ctx.stroke(); ctx.restore(); glove(x + a + 3, y + 5, 1, 1 - k); }, 'DRAG to aim. LET\u00a0GO, and the guest drops in.'],
       [(x, y, t) => { const k = 11 + 2 * Math.sin(t * 3); token({ tier: 1, sex: 'm' }, x - k, y - 2, 12); token({ tier: 1, sex: 'f' }, x + k, y - 2, 12); heart(x, y - 14, 1.2 + .2 * Math.sin(t * 6), 1); }, 'A lady and a gentleman with the SAME money marry when they touch.'],
       [(x, y) => token({ tier: 5, sex: 'm' }, x, y - 3, 18), 'Each match is worth more. Keep on until you get MR. BINGLEY.'],

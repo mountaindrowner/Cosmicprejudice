@@ -44,7 +44,7 @@ GAMES.shadow = done => {
   }
   const cfg = {
     id: 'shadow', title: 'The Wrong Side of the Sun', music: 'collins', amb: 'none', pauseAt: [W - 16, 4],
-    how: { goal: 'Lady Catherine is displeased. Keep Elizabeth out of the shadow of the house until she has done.', rows: [
+    how: { goal: 'Lady Catherine has come to forbid the marriage, and the shadow of the house comes out to support her. You are Elizabeth. Keep in the sun, until she has done.', rows: [
       [(x, y, q) => { lawnIcon(x, y); const dx = Math.sin(q * 2.2) * 13; Guests.draw('eliz', x + dx, y + 20, { tall: 36, dir: 'S', walk: q * 1.6 }); glove(x + dx + 4, y + 6); }, 'DRAG her to one side or the other.'],
       [(x, y, q) => { lawnIcon(x, y); const p = (q % 2.4) / 2.4, u = clamp(p / .55, 0, 1), d = p > .55 && p < .9; rect(x - 20, y - 22, 20, 44, INKC, d ? .62 : .08 + .26 * u); rect(x - 25, y - 22, 50, 6, INKC, .62); Guests.draw('eliz', lerp(x - 10, x + 13, ease(clamp(p * 3 - .5, 0, 1))), y + 20, { tall: 36, dir: 'S', walk: q * 1.6 }); }, 'Where the grass DARKENS, a shadow is coming. Keep her in the SUN.'],
     ] },
@@ -84,7 +84,7 @@ GAMES.shadow = done => {
     },
     draw(G) {
       const T = G.t + (G.state === 'intro' ? G.st : 0), im = IMG.sd_lawn, still = i + 1 === STILL && k === 'talk';
-      if (im) { const o = -(scroll % 384); ctx.drawImage(im, 0, o); ctx.drawImage(im, 0, o + 384); } else rect(0, 0, W, H, '#6f9a44');
+      if (im) { for (let o = -(scroll % im.height); o < H; o += im.height) ctx.drawImage(im, 0, Math.round(o)); } else rect(0, 0, W, H, '#6f9a44');
       const e = E + (still || k !== 'talk' ? 0 : Math.sin(T * .9) * 1.5);
       for (let c = 0; c < 5; c++) { const q = cols[c]; if (q.k === 'warn') { const u = q.t / q.w; rect(LX(c) - HALF, e, HALF * 2, H - e, INKC, Math.min(.16, u * 1.6) + .2 * u + (u > .6 ? .05 * Math.sin(TIME * 30) : 0)); } } // the grass darkens a moment before it comes: enough to be seen at once, and more
       // the two ladies; the elder a little nearer the house, which suits her
@@ -112,7 +112,7 @@ GAMES.shadow = done => {
     },
   };
   const LAUGH = { x: 43, y: 318, w: 130, h: 40 };
-  function lawnIcon(x, y) { const im = IMG.sd_lawn; if (im) ctx.drawImage(im, 40, 60, 50, 44, x - 25, y - 22, 50, 44); else rect(x - 25, y - 22, 50, 44, '#6f9a44'); }
+  function lawnIcon(x, y) { const im = IMG.sd_lawn; if (im) ctx.drawImage(im, 12, 60, 50, 44, x - 25, y - 22, 50, 44); else rect(x - 25, y - 22, 50, 44, '#6f9a44'); }
   // what is being said, at the foot of the lawn: each word lit as it is said
   function said(who, id, s, at, a) {
     const f = { size: 11.5, italic: true }, cen = who === 'N', Ls = wrap(s, cen ? 184 : 152, f), h = Math.max(36, Ls.length * 13.5 + 13), y = H - h - 6; box(6, y, W - 12, h, { a });

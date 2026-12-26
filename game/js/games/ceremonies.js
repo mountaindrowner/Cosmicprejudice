@@ -134,7 +134,7 @@ GAMES.ceremonies = onWin => {
 
   const cfg = {
     id: 'ceremonies', title: 'The Master of Ceremonies', music: 'assembly', amb: 'murmur',
-    how: { goal: 'You keep the front door at the ball. When they knock, look out.', rows: [
+    how: { goal: 'The next assembly at Meryton. You keep the door, and must be particular: in this part of the country, not everybody who comes up to a ball comes up from the street. When they knock, look out.', rows: [
       [(x, y, t) => { const ok = t % 3 < 1.5; paper(x - 23, y - 18, 46, 20); txt(ok ? 'Mr. Darcy' : 'Mr. Jones', x, y - 4, { align: 'center', size: 10.5, italic: true, color: '#24160a', shadow: false }); txt(ok ? '\u2713' : '\u2717', x, y + 19, { align: 'center', size: 20, color: ok ? '#a8dc90' : '#ff9a80' }); }, 'They put a card through the door. Is the name on your LIST?'],
       [(x, y, t) => { const ok = t % 3 < 1.5; [['IN', '#8ac07a', -23], ['OUT', '#e08068', 0]].forEach(([s, c, dx], i) => { rect(x + dx, y - 12, 23, 16, '#100c09'); ctx.save(); ctx.strokeStyle = c; ctx.strokeRect(x + dx + .5, y - 11.5, 22, 15); ctx.restore(); txt(s, x + dx + 11, y, { align: 'center', size: 9.5, color: c }); }); tapping(x + (ok ? -10 : 14), y + 3, t); }, 'If YES, let them in. If NO, turn them away.'],
       [(x, y) => { for (let i = 0; i < 4; i++) { const u = x - 23 + i * 12; rect(u, y - 5, 10, 10, '#1c150f'); ctx.save(); ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(u + 2, y - 3); ctx.lineTo(u + 8, y + 3); ctx.moveTo(u + 8, y - 3); ctx.lineTo(u + 2, y + 3); ctx.stroke(); ctx.restore(); } }, 'New RULES are added as you go. ' + (LIVES > 4 ? 'Five' : 'Four') + ' mistakes, and you lose.'],

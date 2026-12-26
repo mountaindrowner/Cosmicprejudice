@@ -96,7 +96,7 @@ GAMES.devotions = onWin => {
 
   const cfg = {
     id: 'devotions', title: 'Original Readings', music: 'night', amb: 'rain', pauseAt: [W - 15, 3],
-    how: { goal: 'Mr. Collins has cut four pages out of Mary\u2019s book, and written on them. He would rather nobody read them. Find them.', rows: [
+    how: { goal: 'Mr. Collins has cut four pages out of Mary\u2019s book, and written on them instead. You are Mary. The household is in bed, and he is walking about with a candle. Find your pages.', rows: [
       [(x, y, t) => { Guests.draw('eliz', x - 6 + (t % 2) * 5, y + 19, { tall: 38, dir: 'E', walk: t * 1.3, shadow: false }); glove(x + 12, y + 8, 1, .7); }, 'HOLD where you want her to walk. LET\u00a0GO to stand still.'],
       [(x, y, t) => { ctx.save(); const gr = ctx.createRadialGradient(x, y + 14, 1, x, y + 14, 24); gr.addColorStop(0, 'rgba(255,190,90,.75)'); gr.addColorStop(1, 'rgba(220,140,50,.1)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, y + 14, 23, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); Guests.draw('collins', x, y + 20, { tall: 38, dir: 'S', shadow: false }); if (Math.sin(t * 4) > -.3) { ctx.save(); ctx.fillStyle = '#c03a24'; ctx.beginPath(); ctx.arc(x + 15, y - 14, 6, 0, Math.PI * 2); ctx.fill(); ctx.restore(); txt('!', x + 15, y - 10.5, { align: 'center', size: 11, shadow: false }); } }, 'Keep out of Mr. Collins\u2019s LIGHT. If he listens, STAND STILL.'],
       [(x, y, t) => { ctx.save(); ctx.shadowColor = '#ffe6a0'; ctx.shadowBlur = 8 + 4 * Math.sin(t * 4); img('hs_leaf', x - 12, y - 16, { w: 24, h: 32 }); ctx.restore(); }, 'Take the shining PAGE back to the door.'],

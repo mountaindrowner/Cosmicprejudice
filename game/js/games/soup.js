@@ -53,7 +53,7 @@ GAMES.soup = onWin => {
 
   const cfg = {
     id: 'soup', title: 'A Little Soup, a Little Fish', music: 'collins', amb: 'fire',
-    how: { goal: 'You are cooking for Lady Catherine. Mr. Collins tells you how.', rows: [
+    how: { goal: 'Mr. Collins has told Longbourn how dinner is got ready for Lady Catherine. You are to cook it, exactly so. She knows at once when it has been done otherwise.', rows: [
       [(x, y, t) => { const im = IMG.so_white, a = t * 2.6; if (im) ctx.drawImage(im, x - 24, y - 22, 46, 46 * im.height / im.width); glove(x + Math.cos(a) * 11, y + Math.sin(a) * 8, 1, .6); }, 'STIR the soup. Go round and round with your finger.'],
       [(x, y, t) => { img('so_lemon', x - 25, y - 14, { s: .85 }); img('so_salt', x - 1, y - 14, { s: .85, a: .5 }); tapping(x - 9, y + 5, t); }, 'When he asks for something, TAP it.'],
       [(x, y) => headIcon('LADYC', x - 20, y - 20, 40, 'aa'), 'When LADY CATHERINE speaks, STOP.'],

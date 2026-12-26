@@ -30,7 +30,7 @@ GAMES.reel = onWin => {
   const beat = () => s / B, at = n => n.b * B - s; // seconds until it is wanted
   const cfg = {
     id: 'reel', title: 'The Northern Reel', music: 'cards', amb: 'murmur', pauseAt: [W - 16, 4],
-    how: { goal: 'Dance with Mr. Darcy, in time to the music.', rows: [
+    how: { goal: 'You are Elizabeth, dancing with Mr. Darcy at Netherfield. In the great glass, the dancers have stopped. He asks you not to look there. Keep in step with him, and it cannot catch you out.', rows: [
       [(x, y, t) => { const k = (t % 1.7) / 1.3, on = k > .82; ctx.save(); ctx.strokeStyle = on ? '#ffd86a' : '#f4ead0'; ctx.lineWidth = on ? 2.6 : 1.5; ctx.beginPath(); ctx.ellipse(x - 4, y + 9, 18, 10, 0, 0, Math.PI * 2); ctx.stroke(); if (k < 1) { ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x - 4, y + 9, 18 + (1 - k) * 14, 10 + (1 - k) * 8, 0, 0, Math.PI * 2); ctx.stroke(); } ctx.restore(); if (k < 1.1) img('rl_shoe', x - 19, y - 26 + Math.min(1, k) * 20, { w: 30, h: 27 }); glove(x + 7, y + (on ? 5 : 11), 1, on ? .8 : 0); }, 'TAP that side when the two RINGS meet round the slipper.'],
       [(x, y, t) => { for (const s of [-1, 1]) { ctx.save(); ctx.filter = GILT; img('rl_shoe', x + s * 12 - 12, y - 11 + Math.sin(t * 4) * 1.5, { w: 24, h: 22, flip: s > 0 }); ctx.restore(); } }, 'GOLD slippers are a turn. Tap EITHER side.'],
       [(x, y, t) => img('rl_hands', x - 25, y - 14 + Math.sin(t * 2), { s: .39 }), 'When he takes your hand, HOLD your finger down.'],

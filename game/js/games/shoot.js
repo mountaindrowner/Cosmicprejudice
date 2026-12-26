@@ -48,7 +48,7 @@ GAMES.shoot = onWin => {
   }
   const cfg = {
     id: 'shoot', title: 'Mr. Bingley Shoots', music: 'meadow', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Five birds are wanted for Mrs. Bennet\u2019s dinner. Mr. Bingley has twelve charges.', rows: [
+    how: { goal: 'Mr. Bingley is come back, and would like to be asked to dinner, for Jane\u2019s sake. Mrs. Bennet wants five birds for it. He has twelve charges.', rows: [
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#b9b58e'); const f = Math.floor(q * 8) % 2; img('sh_bird' + f, x - 3, y - 14, { s: .8 }); tapping(x - 2, y - 4, q); }, 'TAP where Mr. Bingley is to aim.'],
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#b9b58e'); const u = (q % 2) / 2; finger(x - 12, y + 6, 1); if (u > .4) { dots(x - 12, y + 6, x + 12, y - 2, 1); puff(x + 12, y - 2, clamp((u - .4) * 3, 0, 1)); } }, 'He always misses the SAME way. See where the smoke is.'],
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#b9b58e'); const u = (q % 2) / 2; img('sh_bird0', x + 2, y - 14, { s: .8 }); finger(x - 14, y + 2, 1); if (u > .4) { dots(x - 14, y + 2, x + 10, y - 6, 1); puff(x + 10, y - 6, clamp((u - .4) * 3, 0, 1)); } }, 'So aim to ONE SIDE of the bird.'],

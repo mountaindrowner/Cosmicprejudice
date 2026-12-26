@@ -306,6 +306,32 @@
     "shading": true
    },
    "desc": "top-down high view looking steeply down on a formal garden lawn beside a country house on a bright sunny afternoon, like the ground of a top-down game: smooth mown green grass with faint alternating mowing stripes running from the top of the picture to the bottom, fallen leaves, daisies, two or three small clumps of flowers, at the left and right edges a neat low clipped box hedge with a flower border of roses running straight from top to bottom. The whole middle is empty open lawn. No house, no people, no shadows of buildings, no path across. Continuous from top edge to bottom edge."
+  },
+  {
+   "id": "pm_glasses",
+   "w": 216,
+   "h": 384,
+   "seed": 191,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. The candlelit wall of a grand Regency ballroom at night: FOUR tall narrow gilt-framed looking-glasses hang side by side in a row along the wall, with lit candle sconces between them. In EVERY ONE of the four mirrors exactly the same reflection is seen: a white door standing open on a pale sunny yellow room, and in the doorway the same small boy of eight with brown hair in a brown coat, holding out one slice of bread and butter in his hand towards the viewer. The four boys are identical. In front of the wall the ballroom floor is empty polished wood. Nobody in the real room."
+  },
+  {
+   "id": "pm_water",
+   "w": 216,
+   "h": 384,
+   "seed": 192,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view across calm grey-green water towards its near grassy bank, a soft cloudy spring day. The bank runs straight across the picture a little above the middle. On the bank, whole figures seen from the front in right natural human proportions, small heads, stand from left to right: a kindly gentleman of fifty in a brown coat and grey hair; in the middle a tall handsome young gentleman in a dark blue coat, white cravat, buff breeches, boots and a black top hat sitting properly on his head; a fashionable lady of forty in a sage green gown and bonnet; and at her feet a little brown and white spaniel. Behind them a park with trees and far off a very large handsome pale stone country house. The whole lower half of the picture is the still water, holding a clear upside-down REFLECTION of the bank, the brown-coated gentleman, the green lady and the little spaniel; but under the young gentleman in the middle the water shows NO reflection of him at all, only dark empty deep green water."
   }
  ],
  "edits": [
@@ -350,6 +376,18 @@
    "src": "assets/raw/art/sm_rosings.png",
    "seed": 187,
    "desc": "The same gentleman in the same clothes standing in the same place and pose, but now it is a bright afternoon in a light airy PALE BLUE and white music-room with long sunny windows on a green park. He is LAUGHING freely and happily, eyes creased, an ordinary warm human laugh, looking to the left. No candles burning. The pianoforte is slender and golden-brown."
+  },
+  {
+   "id": "pm_music0",
+   "src": "assets/raw/art/pn_georg.png",
+   "seed": 193,
+   "desc": "Exactly the same room, windows, golden pianoforte, long seat, harp, roses and light, but the two young ladies are gone: the seat is empty and nobody is in the room."
+  },
+  {
+   "id": "pm_water2",
+   "src": "assets/raw/art/pm_water.png",
+   "seed": 194,
+   "desc": "Everything exactly the same: the same people in the same places, the same house, trees, dog, bank and water. Only the young gentleman in the middle has now taken off his black top hat: he is bareheaded, with dark hair, bowing his head very slightly and holding the hat in his hand against his chest."
   }
  ]
 }

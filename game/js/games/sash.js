@@ -42,7 +42,7 @@ GAMES.sash = onWin => {
 
   const cfg = {
     id: 'sash', title: 'The Sash', music: 'moon', amb: 'wind',
-    how: { goal: 'The lawn is rising, and Mr. Darcy is holding it off. Let in the air, and it will sink.', rows: [
+    how: { goal: 'The lawn is rising against the house, and Mr. Darcy is holding it off. You are Elizabeth, and the room is very close. Open the window: let in the air, and it will sink.', rows: [
       [(x, y, t) => { const im = IMG.sash_lever, n = Math.min(10, Math.floor((t * 7) % 16)); img('sash_plate', x - 22, y - 16, { s: .7 }); if (im) ctx.drawImage(im, n % 5 * 172, Math.floor(n / 5) * 172, 172, 172, x - 60, y - 56, 120, 120); const a = -1.2 + n * .09; glove(x + Math.cos(a) * 20 - 2, y + Math.sin(a) * 18, 1, .5); }, 'TURN the brass catch with your finger.'],
       [(x, y, t) => { const k = Math.floor(t / .8) % 2, u = (t % .8) / .8, L = k ? 6 : u * 12, R = k ? u * 12 : 6; img('sash_handle', x - 25, y - 2 - L, { s: .5 }); img('sash_handle', x, y - 2 - R, { s: .5 }); glove(x + (k ? 13 : -12), y + 12 - (k ? R : L) * 1.4, 1, 1 - u); }, 'Push UP on the LEFT, then the RIGHT, by turns.'],
       [(x, y, t) => { img('sash_root', x - 38, y - 18, { s: .8 }); tapping(x + 2, y + 6, t); }, 'If the lawn comes in, TAP it until it goes.'],

@@ -38,7 +38,7 @@ GAMES.quarter = onWin => {
   }
   const cfg = {
     id: 'quarter', title: 'Above a Quarter of an Hour', music: 'cards', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Lydia is in the yellow house. She thinks that she is only waiting for Mr. Wickham. Keep her amused till she is fetched, and do not let her go through that door.', rows: [
+    how: { goal: 'Lydia sits in the yellow house, sure that Mr. Wickham is only gone down to settle a bill. Nobody who goes down there comes up. Keep her amused, till somebody comes to fetch her.', rows: [
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#3b3a30'); thought(x - 5, y - 4, 'fan', 1 - (q % 3) / 3, 14); const im = IMG.qu_i_fan; if (im) img(im, x - 5 - im.width * .4, y - 4 - im.height * .4, { s: .8 }); tapping(x + 13, y + 6, q); }, 'She thinks of a thing. TOUCH it in the room.'],
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#3b3a30'); rect(x + 8, y - 20, 13, 40, '#14100c'); rect(x + 6, y - 20, 2, 40, '#8a7a5c'); const u = (q % 2.4) / 2.4; Guests.draw('lydia', x - 14 + Math.min(u, .7) * 22, y + 21, { tall: 44, dir: 'E', walk: q * 1.6 }); if (u > .45) tapping(x - 12 + Math.min(u, .7) * 22, y + 2, q); }, 'If she goes to the DOOR, TOUCH LYDIA.'],
     ] },

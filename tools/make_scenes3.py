@@ -94,14 +94,3 @@ out = d.copy()
 out[shawl, :3] = np.stack([lum * .55, lum * .8 + 8, lum * .7 + 14], -1)[shawl]                  # bottle green
 out[hair, :3] = np.stack([lum * .86 + 6, lum * .6, lum * .4], -1)[hair]                          # brown
 Image.fromarray(out.clip(0, 255).astype(np.uint8)).save(P + "HOST.png", optimize=True); print("HOST")
-
-# ---------- the linen-press with the linen in it (the press and the piles of the game, as the story finds them: full) ----------
-press = Image.open(G + "bl_press.png").convert("RGBA")
-shelves = (142, 248, 351)                                                                     # the tops of the three boards the piles sit on
-for si, base in enumerate(shelves):
-    for ci, cx in enumerate((64, 152)):
-        for name, dy, sc in (("bl_pile_c", -22, .8), ("bl_pile_b", -12, .9), (("bl_pile", "bl_pile_b", "bl_pile_c")[(si + ci) % 3], 0, 1)):   # three deep on every shelf
-            im = Image.open(G + name + ".png").convert("RGBA"); w, h = int(im.width * sc * 1.05), int(im.height * sc * 1.05); im = im.resize((w, h), Image.NEAREST)
-            press.alpha_composite(im, (cx - w // 2, base - h + dy))
-a = np.asarray(press.convert("RGB")).astype(float); yy, xx = np.mgrid[0:384, 0:216]; glow = np.clip(1.15 - np.hypot(xx - 108, yy - 230) / 260, .5, 1.1)[..., None]   # one candle held up to it
-Image.fromarray((a * glow * np.array([1.05, .98, .86])).clip(0, 255).astype(np.uint8)).save(G + "linen.png", optimize=True); print("linen")

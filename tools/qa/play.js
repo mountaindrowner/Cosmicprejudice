@@ -155,6 +155,17 @@ const BOTS = {
     const go = d.k === 'ride' && (d.wet >= 0 || d.edge > 14 || d.mood === 'walk' && d.mt < (SLOW ? 1.4 : .9)); if (SLOW && !!p.held !== go) await sleep(200 + Math.random() * 250);
     if (go !== !!p.held) { p.held = go; if (go) await p.down(150, 300); else await p.up(); } return sleep(25);
   },
+  async below(p, d) { // goes the way the laugh comes from, by guess, as somebody would who can only hear it; and takes the pile that shook last
+    if (d.fl === 2) { if (d.k === 'free') { await think(); return p.tap(clamp(d.press[0], 6, 210), d.press[1]); } return sleep(120); }
+    if (d.fl === 3) { if (d.k !== 'pick') return sleep(60); await think(); d = await p.dbg(); if (d.k !== 'pick' || !d.want) return; if (slipUp(.2)) return p.tap(40 + Math.random() * 136, 60 + Math.random() * 280); return p.tap(...d.want); }
+    const to = async g => { d = await p.dbg(); await p.tap(clamp(g - d.camX, 6, 210), d.floor - d.camY + 4); await sleep(250); };
+    if (d.k === 'free') { await think(); p.far = 0; return to(40 + Math.random() * 180); } if (d.k !== 'hear') return sleep(80); await sleep(SLOW ? 1100 : 500); d = await p.dbg(); if (d.k !== 'hear') return;
+    const e = d.src - d.glass, a = Math.abs(e); return to(d.glass + Math.sign(e) * (a > 95 ? 85 + Math.random() * 50 : a > 42 ? 40 + Math.random() * 45 : 14 + Math.random() * 24));
+  },
+  async quarter(p, d) {
+    if (d.k === 'papa') { if (d.t < .6) return sleep(100); await think(); return p.tap(...d.bonnet); } if (d.k === 'want') { await think(); d = await p.dbg(); if (d.k !== 'want' || !d.at) return; if (slipUp(.15)) return p.tap(108, 300); return p.tap(d.at[0] + 2, d.at[1] + 2); }
+    if (d.k === 'bored' || d.k === 'door' || d.k === 'huff') { await think(); d = await p.dbg(); return p.tap(d.x, d.y - d.tall / 2); } return sleep(80);
+  },
 };
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); let bad = 0;

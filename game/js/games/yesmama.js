@@ -68,7 +68,7 @@ GAMES.yesmama = onWin => {
   }
   const cfg = {
     id: 'yesmama', title: 'Yes, Mama', music: 'longbourn', amb: 'clock',
-    how: { goal: 'Everybody at Longbourn wants something of Lizzy.', rows: [
+    how: { goal: 'You are Lizzy, the second of five sisters. Everybody at Longbourn wants something of you, and no answer pleases them all. Keep the peace till the week is out.', rows: [
       [(x, y, t) => { rect(x - 23, y - 7, 22, 14, '#100c09'); rect(x + 1, y - 7, 22, 14, '#100c09'); ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = .8; ctx.strokeRect(x - 22.5, y - 6.5, 21, 13); ctx.strokeRect(x + 1.5, y - 6.5, 21, 13); ctx.restore(); txt('Yes', x - 12, y + 4, { align: 'center', size: 10, italic: true }); txt('No', x + 12, y + 4, { align: 'center', size: 10, italic: true }); tapping(x + (t % 2.6 < 1.3 ? -10 : 14), y + 6, t); }, 'Read each card. TAP one of the two answers.'],
       [(x, y, t) => { for (let i = 0; i < 4; i++) bar(x - 20, y - 19 + i * 10.4, 40, .5 + .42 * Math.sin(t * 1.3 + i * 2), t); }, 'Every answer moves the four bars. Keep them near the MIDDLE.'],
       [(x, y, t) => { rect(x - 22, y - 4, 44, 16, '#100c09'); ctx.save(); ctx.strokeStyle = GOLD; ctx.lineWidth = .8; ctx.strokeRect(x - 21.5, y - 3.5, 43, 15); ctx.restore(); bar(x - 20, y - 16, 40, .5, t, .3 * Math.sin(Math.min(1, t % 2) * Math.PI / 2)); glove(x + 4, y + 6, 1, .6); }, 'Not sure? HOLD an answer to see what it will do.'],

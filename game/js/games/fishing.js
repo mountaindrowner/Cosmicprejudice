@@ -35,7 +35,7 @@ GAMES.fishing = onWin => {
   }
   const cfg = {
     id: 'fishing', title: 'Mr. Gardiner Goes Fishing', music: 'longbourn', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
-    how: { goal: 'Help Mr. Gardiner to land whatever is in Mr. Darcy\u2019s lake.', rows: [
+    how: { goal: 'Mr. Darcy, whom everybody calls proud, has asked Elizabeth\u2019s uncle to fish with him. You are Mr. Gardiner. Land whatever is in the lake, and do not remark on it.', rows: [
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#3c4a46'); const p = (q % 2) / 2, d = p > .5 ? 1 : 0; swim('fi_trout', x + 9 - d * 5, y + 10, { s: .26, t: q, dark: .55 }); floatAt(x - 8, y + (d ? 5 : Math.sin(q * 3)), d * .8); if (d) { txt('!', x - 8, y - 6, { align: 'center', size: 17, sc: true, color: '#ffd070' }); tapping(x + 8, y + 2, q); } }, 'TAP the water to cast. When the float goes UNDER, TAP again.'],
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#1d302f'); const u = .5 + .5 * Math.sin(q * 1.5); rect(x - 20, y + 4 - u * 22, 26, 16, '#8fd07a', .45); ctx.strokeStyle = '#c8f0b0'; ctx.lineWidth = 1; ctx.strokeRect(x - 20, y + 4 - u * 22, 26, 16); swim('fi_trout', x - 7, y + 12 - u * 22, { s: .15, t: q }); glove(x + 13, y + 2 + (Math.cos(q * 1.5) > 0 ? 0 : 7), 1, Math.cos(q * 1.5) > 0 ? .7 : 0); }, 'HOLD to raise the net. LET GO, and it sinks.'],
       [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#1d302f'); const u = (q * .35) % 1; rect(x - 20, y - 4, 26, 16, '#8fd07a', .45); swim('fi_trout', x - 7, y + 4 + Math.sin(q * 3) * 2, { s: .15, t: q }); rect(x + 12, y - 18, 6, 36, '#0b0806'); rect(x + 12, y + 18 - 36 * u, 6, 36 * u, GOLD); }, 'Keep the net ON the fish till the gold is full.'],

@@ -47,7 +47,7 @@ GAMES.tableau = onWin => {
 
   const cfg = {
     id: 'tableau', title: "Elizabeth's Account", music: 'cards', amb: 'murmur',
-    how: { goal: 'The floor has given way at the ball. Elizabeth means to tell everybody.', rows: [
+    how: { goal: 'The floor has given way at the ball, and a gentleman has gone through it. You are Elizabeth, and it is much too good a story to waste. Find the words, and tell everybody.', rows: [
       [(x, y, t) => { ctx.save(); ctx.strokeStyle = '#ffe6b0'; ctx.globalAlpha = .5 + .4 * Math.sin(t * 4); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x - 6, y + 17, 14, 4, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); Guests.draw('sirw', x - 6, y + 18, { tall: 37, dir: 'SE' }); tapping(x + 5, y + 4, t); }, 'FIRST, tap everybody with a ring. Each gives her a WORD.'],
       [(x, y, t) => { paper(x - 22, y - 18, 44, 36); const k = ease(clamp((t % 2.4) / .9, 0, 1)); rect(x - 17, y - 9, 34, 1, '#7a5a3a'); rect(x - 17, y + 12, 34, 1, '#7a5a3a'); rect(x - 13, y - 2, 26, 10, '#e0a040', .5); txt('foot', x, lerp(y + 34, y + 6, k), { align: 'center', size: 11, italic: true, color: '#8a3a10', shadow: false }); }, 'THEN tap the word that belongs in each GAP of her story.'],
     ] },
