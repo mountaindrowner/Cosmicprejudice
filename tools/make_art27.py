@@ -96,3 +96,32 @@ lady, hand, fing = rgb(G + 'pem_lady.png'), rgb('assets/raw/art/tw_hand_0.png'),
 h = patch(hand, lady, (88, 130, 166, 260), 40, 5); f = patch(fing, hand, (78, 74, 196, 238), 34, 3); out = f.copy(); out[:, :165] = 0; f[:, 164:] = 0; f[:, 107:112] = 0; f[118:124] = 0
 sh = np.zeros_like(out); sh[3:, 165:] = 0; m = np.roll(out[..., 3] > 0, (3, 2), (0, 1)); m[:, :165] = False; sh[m] = (6, 8, 10, 120); s = Image.fromarray(sh, 'RGBA'); s.alpha_composite(Image.fromarray(out, 'RGBA'))   # these are in the room, and throw a shadow
 for n, i in (('ld_hand', Image.fromarray(h, 'RGBA')), ('ld_fingers', Image.fromarray(f, 'RGBA')), ('ld_out', s)): i.save(G + n + '.png', optimize=True)
+# the same lady, as she is seen in Chapter XIV: a great way off in the standing sea, behind the houses. Three shapes, from the three paintings: at rest, her hand up, her fingers out
+def box_(v):
+    for ax in (0, 1):
+        for _ in range(3): v = sum(np.roll(v, k, ax) for k in range(-4, 5)) / 9
+    return v
+def far_off(a, extra=None):
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]; yy, xx = np.mgrid[0:384, 0:216]; F = lambda m, f: np.array(Image.fromarray((m * 255).astype('uint8')).filter(f)) > 0
+    glass = (xx > 53) & (xx < 164) & (yy > 100) & (yy < 326); her = glass & ((r > g * .82) & (r > 60) | (r > 118) & (g > 160)); bars = (xx >= 105) & (xx <= 113) | (yy >= 116) & (yy <= 125) | (yy >= 184) & (yy <= 198) | (yy >= 256) & (yy <= 266); her &= ~bars
+    c = her.copy()
+    for w, ax in ((14, 1), (18, 0)): # across the glazing bars, where there is something of her on either side
+        p = np.zeros_like(c); q = np.zeros_like(c)
+        for k in range(1, w): p |= np.roll(c, k, ax); q |= np.roll(c, -k, ax)
+        c |= bars & glass & p & q
+    c = F(F(c, ImageFilter.MaxFilter(5)), ImageFilter.MinFilter(5)); seen = np.zeros_like(c); todo = [(120, 215)]
+    while todo: # her, and not the lights in the water
+        x, y = todo.pop()
+        if 0 <= x < 216 and 0 <= y < 384 and c[y, x] and not seen[y, x]: seen[y, x] = True; todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    if extra is not None: seen |= extra
+    solid = seen.copy(); out = np.zeros_like(seen); todo = [(0, 0)]
+    while todo: # and her cup, and whatever else has nothing but her all round it
+        x, y = todo.pop()
+        if 0 <= x < 216 and 0 <= y < 384 and not solid[y, x] and not out[y, x]: out[y, x] = True; todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    hole = ~out & ~solid; big = F(F(hole, ImageFilter.MinFilter(3)), ImageFilter.MaxFilter(5)) & hole; big[:, 113:] = False; seen = solid | (hole & ~big) | (big & (np.arange(384)[:, None] > 205) & (np.arange(384)[:, None] < 236))
+    if extra is not None or a is hand: seen[130:184, 127:166] = (her | (extra if extra is not None else her))[130:184, 127:166]; seen[130:184, 127:166] |= F(her, ImageFilter.MaxFilter(3))[130:184, 127:166]   # between her fingers there is only water
+    blur = box_
+    l = a.mean(2).astype(float); w = (seen & ~bars & (l > 34)).astype(float); m = blur(l * w) / np.maximum(blur(w), 1e-3); l = np.where(w > 0, l * .55 + m * .45, np.where(bars | hole, m, l * .55 + m * .45))   # what the bars hid is made up from what is next to it
+    o = np.zeros((384, 216, 4)); t = np.clip(l / 215, 0, 1)[..., None]; o[..., :3] = np.array([8, 40, 50]) * (1 - t) + np.array([58, 128, 126]) * t; o[..., 3] = seen * 255 * np.clip((330 - yy) / 90, 0, 1); return Image.fromarray(o.clip(0, 255).astype('uint8'), 'RGBA')
+long_ = np.abs(fing - hand).sum(2) > 40; long_[238:] = False; long_[:74] = False; long_[:, :78] = False; long_ = np.array(Image.fromarray((long_ * 255).astype('uint8')).filter(ImageFilter.MedianFilter(3))) > 0
+for n, a, e in (('sl_lady', lady, None), ('sl_hand', hand, None), ('sl_long', fing, long_)): far_off(a, e).save(G + n + '.png', optimize=True)

@@ -1,11 +1,12 @@
 // Chapter XIV: The Sea Stood Up. The Tuesday of Lydia's letter. The sea has gone up on end, as it does there, and left its floor dry with a town on it, and all Brighton has
 // walked out to look. She goes along the street after Mr. Wickham; whatever is touched on the way goes into the letter; he comes to a yellow house, which he seems to know;
-// and then the sea comes down again, and she must run for the beach.
+// and then the sea comes down again, and she must run for the beach. The street is a good deal longer going home; and all that she passed is still there, and she passes it again.
+// There is somebody in the sea, behind the houses. Nothing is said of her. She may be seen between one house and the next, and whoever touches her may write of her; and in Chapter XXII she comes to a window.
 // Everything goes by from the side: the wall of water far behind, the roofs before it, and the street before them.
 'use strict';
 GAMES.sea = onWin => {
-  const GY = 288, FOOT = 336, TALL = 66, PATH = 305, TS = 1.05, TOWN = [[1, 150], [2, 720], [1, 1290], [2, 1860]], LONG = 448 * TS; // where the houses stand; where she walks; where other people do; the houses, and the gaps between them
-  const OUT = 44, RUN = 104, HER = 78, BACK = 128, FROM = 1700, HOME = 310, AIR = .86, UP = 54;
+  const GY = 288, FOOT = 336, TALL = 66, PATH = 305, TS = 1.05, TOWN = [[1, 150], [2, 720], [1, 1290], [2, 1860], [1, 2430], [2, 3000]], LONG = 448 * TS; // where the houses stand; where she walks; where other people do; the houses, and the gaps between them
+  const OUT = 44, RUN = 104, HER = 78, BACK = 128, FROM = 3180, HOME = 310, AIR = .86, UP = 54;
   const nod = (q, T, l = 1.4) => q.told ? Math.sin(Math.PI * clamp((T - q.at) / l, 0, 1)) : 0; // each of them takes some notice of being noticed: up, and down again
   const under = (x, y, w, a = .42) => softly(x, y, w, Math.max(3, w * .2), '12,20,22', a);
   // what there is to be seen, in its order; x: where in the street; w, h: its size; say: what Lydia makes of it
@@ -22,10 +23,12 @@ GAMES.sea = onWin => {
     { id: 'tall', snd: ['creakstep', .6], x: 1596, y: PATH + 6, w: 54, h: 122, say: 'The tallest man I ever saw bent down to look at my bonnet. He did not say that he liked it.', draw(x, y, T, q) { under(x, y, 20, .5); turned('pr_stoop', x, y + 1, { s: 1.12, ay: 1, rot: -.03 - (q.told ? .16 * ease(clamp((T - q.at) * 1.2, 0, 1)) : 0) + Math.sin(T * .9) * .02, flip: true }); } },
     { id: 'eye', snd: ['deep', 1.2], sky: 1, x: 1812, y: 214, w: 96, h: 72, say: 'And there was an EYE. I never saw so large a one. It is just the green I want for my sash.' },
   ];
-  const SAYS = { bell: 'I rang at his door, and it made no noise whatever, so I took the bell down for you.', no: 'Somebody came directly. Wickham said, NOT TO-DAY.' };
-  const WAY = ['fish', 'tea', 'fish', 'sheep', 'hat', 'tea', 'fish'], BIG = { fish: [15, 13], tea: [16, 34], sheep: [18, 30], hat: [10, 16] }; // what lies in the way going home: half as wide, and how high
+  const SAYS = { lady: 'There was a lady behind the houses, keeping step with us. She was taller than the chimneys, and VERY well dressed.', bell: 'I rang at his door, and it made no noise whatever, so I took the bell down for you.', no: 'Somebody came directly. Wickham said, NOT TO-DAY.' };
+  // what lies in the way going home, and how far beyond the last: single, then in pairs, then closer; half as wide, and how high
+  const WAY = [['fish', 0], ['tea', 186], ['fish', 182], ['hat', 176], ['arm', 214], ['fish', 138], ['sheep', 226], ['tea', 180], ['fish', 140], ['arm', 214], ['hat', 170], ['sheep', 166], ['fish', 138], ['tea', 206], ['arm', 158]], BIG = { fish: [15, 13], tea: [16, 34], sheep: [18, 30], hat: [10, 16], arm: [13, 24] };
+  const GAPS = [[670, .8, .42, 0], [1240, 1.02, .52, 1]], AGAIN = [[2380, .92, .52, 1], [1240, 1.1, .6, 2]]; // where she is seen going out, and going home: at which opening, how large, how plainly, and what she does with her other hand
   const BELL = [95, 232], LAMPS = [[55, 50, 34, 64], [55, 113, 34, 70], [36, 203, 22, 66]], DOOR = [64, 205, 28, 80];
-  let k = 'walk', t = 0, lx = 38, v = 0, list = [], told = 0, note = null, pace = 0, eye = 0, step = 0, mid = 0, first = 0, bell = 0, veil = 0, turn = 0, gap = .85, way = [], jt = 0, stun = 0, dry = 1, fallen = 0, folk = [], drops = [], look = 'E', slow = 0;
+  let k = 'walk', t = 0, lx = 38, v = 0, list = [], told = 0, note = null, pace = 0, eye = 0, step = 0, mid = 0, first = 0, bell = 0, veil = 0, turn = 0, gap = .85, way = [], jt = 0, stun = 0, dry = 1, fallen = 0, folk = [], drops = [], look = 'E', slow = 0, lady = null, met = 0, ridden = 0, longer = 0, deep = null;
   const C = Chat(), KEPT = {}, post = [];
   const homeward = () => k === 'run' || k === 'wet' || k === 'turn' && turn > .5, cam = () => lx - (homeward() ? BACK : HER), hop = () => jt > 0 ? UP * 4 * (jt / AIR) * (1 - jt / AIR) : 0;
   const hot = q => ({ x: q.x - cam() - Math.max(22, q.w / 2 + 4), y: q.y - q.h - 6, w: Math.max(44, q.w + 8), h: q.h + 12 });
@@ -40,11 +43,11 @@ GAMES.sea = onWin => {
     ] },
     hint: 'TAP whatever ought not to be there: a lamp, a hat, a horse. Lydia will write it down.',
     winText: 'Lydia put it all upon one sheet, crossed it twice, and was afraid that there was very little news.',
-    score: { hi: true, marks: [8, 13], how: 'miss nothing on the way out, and be home before the sea.', get: () => ({ v: told + dry, text: `${told} thing${told === 1 ? '' : 's'} in the letter, and the bonnet ${dry ? 'dry' : 'wet'}` }) },
+    score: { hi: true, marks: [8, 13], how: 'miss nothing on the way out, and be home before the sea.', get: () => ({ v: told + dry, text: `${told} thing${told === 1 ? '' : 's'} in the letter, ${met ? 'and a lady; ' : 'and '}the bonnet ${dry ? 'dry' : 'wet'}` }) },
     init(G) {
-      list = THINGS.map(q => ({ ...q, told: 0, at: 0 }));
+      list = THINGS.map(q => ({ ...q, x0: q.x, told: 0, at: 0 }));
       folk = [['lady2', 96, 1, 15], ['gent1', 118, 1, 15], ['lady4', 210, -1, 12], ['jones', 330, 1, 9], ['gent3', 372, -1, 17], ['lady1', 392, -1, 17]].map(([id, x, d, s], i) => ({ id, x, d, s, y: PATH - 4 + i % 3 * 3, p: i * .3 }));
-      G.dbg = () => ({ k, told, dry, lx, note: !!note, things: list.filter(canTap).map(q => { const r = hot(q); return [q.id, r.x + r.w / 2, r.y + r.h / 2]; }), bell: k === 'house' && t > 2.4 && !bell ? BELL : null, gap, jt, stun, t, next: k === 'run' ? Math.min(999, ...way.filter(o => !o.done && o.x < lx).map(o => lx - o.x)) : null });
+      G.dbg = () => ({ k, met, lady: lady && [lady.x, lady.y, lady.a], told, dry, lx, note: !!note, things: list.filter(canTap).map(q => { const r = hot(q); return [q.id, r.x + r.w / 2, r.y + r.h / 2]; }), bell: k === 'house' && t > 2.4 && !bell ? BELL : null, gap, jt, stun, t, next: k === 'run' ? Math.min(999, ...way.filter(o => !o.done && o.x < lx).map(o => lx - o.x)) : null });
     },
     start() { C.say('LYDIA', 'Come along! It is only the sea.'); },
     update(G, dt) {
@@ -66,7 +69,7 @@ GAMES.sea = onWin => {
       const say = (s, bad) => alarm(s, y, bad ? {} : { fill: '#1f3634', color: '#d8f0e6' });
       if (k === 'walk') { const q = list.find(canTap); if (q && G.teach && !first) { const r = hot(q); if (!C.now) say('TAP the lamp.'); tapping(r.x + r.w / 2, r.y + r.h * .3, TIME); } else if (q && q.sky && !note) say('Something is looking. TAP it.'); }
       else if (k === 'house' && t > 2.4 && !bell) { if (!C.now && !note) say('TAP the bell.'); tapping(BELL[0] + 3, BELL[1] + 6, TIME); }
-      else if (k === 'run') { if (slow > 0) { say('TAP, to jump!', 1); glove(150, 262, 1, .5 + .5 * Math.sin(TIME * 7)); } else if (gap < .32) alarm('It is at your heels!', y); else if (t < 1.6) say('Run for the beach!', 1); }
+      else if (k === 'run') { if (slow > 0) { say('TAP, to jump!', 1); glove(150, 262, 1, .5 + .5 * Math.sin(TIME * 7)); } else if (gap < .32) alarm('It is at your heels!', y); else if (t < 1.6) say('Run for the beach!', 1); if (t > 1.6) meter(W - 118, 13, 78, fallen, 'The beach', { back: true, size: 9 }); }
     },
   };
 
@@ -81,6 +84,7 @@ GAMES.sea = onWin => {
     if (tapped()) {
       const q = list.filter(q => canTap(q) && inRect(inp.x, inp.y, hot(q))).sort((a, b) => Math.abs(a.x - cam() - inp.x) - Math.abs(b.x - cam() - inp.x))[0];
       if (q) { q.told = 1; q.at = G.t; told++; first = 1; pace = 1.7; look = q.y > FOOT ? 'S' : q.x - lx > 26 ? 'NE' : q.x - lx < -26 ? 'NW' : 'N'; G.learned(); write(q.say); AU.sfx(q.snd[0], .55, q.snd[1]); cheer('', inp.x, inp.y, told % 8); }
+      else if (lady && !met && lady.a > .1 && Math.abs(inp.x - lady.x) < 34 && Math.abs(inp.y - lady.y) < 74) { met = 1; pace = 1.9; look = 'N'; write(SAYS.lady); AU.sfx('deep', .5, .6); AU.sfx('glasswater', .5, .7); cheer('', inp.x, inp.y, 6); }
       else if (inp.y > 90 && !(inp.x > W - 30 && inp.y < 30)) { const o = plain(inp.x, inp.y); if (o) pop(o, clamp(inp.x, 56, W - 56), inp.y - 14, '#e8f4ee'); }
     }
     if (ex < 60 || e.told && pace < .2) { if (!veil) AU.music('dread'); veil = Math.min(1, veil + dt * 1.8); if (veil >= 1) { k = 'house'; t = 0; v = 0; } }
@@ -100,7 +104,7 @@ GAMES.sea = onWin => {
   }
 
   // ---------- and back ----------
-  function setup() { lx = FROM; gap = .9; drops = []; look = 'W'; way = WAY.map((who, i) => ({ who, x: FROM - 236 - i * 176, done: 0, hit: 0 })); folk.forEach((f, i) => f.x = FROM - 120 + i * 50); }
+  function setup() { lx = FROM; gap = .9; drops = []; look = 'W'; { let x = FROM - 236; way = WAY.map(([who, d]) => ({ who, x: x -= d, done: 0, hit: 0 })); } ridden = 0; lady = null; folk.forEach((f, i) => f.x = FROM - 120 + i * 50); }
   function flee(G, dt) {
     const o = way.find(o => !o.done && o.x < lx), d = o ? lx - o.x : 999; slow = G.teach && o === way[0] && d < 46 && !jt && slow < 9 ? slow + dt : 0; // the first of them waits for her
     stun = Math.max(0, stun - dt); v = lerp(v, stun > 0 ? RUN * .35 : slow ? 3 : RUN, Math.min(1, dt * (slow || stun ? 12 : 6))); lx -= v * dt; step += v * dt / 46;
@@ -108,7 +112,9 @@ GAMES.sea = onWin => {
     if (jt) { jt += dt; if (jt >= AIR) { jt = 0; AU.sfx('splash1', .4, 1.3); splash(BACK, FOOT, 6); } } else if (v > 40 && Math.floor(step * 3) !== Math.floor((step - v * dt / 46) * 3)) { AU.sfx('splash1', .16, rnd(1.4, 1.8)); splash(BACK + 6, FOOT, 2); }
     if (o) { const [w, h] = BIG[o.who]; if (Math.abs(d) < w + 3 && hop() < h * .72) { o.done = o.hit = 1; o.at = G.t; stun = .55; gap -= .2 / G.kind; AU.sfx(o.who === 'tea' ? 'clink' : o.who === 'sheep' ? 'sheep' : 'stumble', .8); AU.sfx('stumble', .6); shake(1.6, .3); pop('I beg your pardon!', 108, 236, '#ffe2c0', 1.2); } else if (d < -w - 2 || lx < o.x - w) o.done = 1; }
     if (way.some(o => o.x > lx && !o.over && !o.hit && o.x - lx > 16 && (o.over = 1))) cheer('', BACK, FOOT - 80, way.filter(o => o.over).length);
-    if (!slow) gap = Math.min(1, gap + dt * (stun ? 0 : .024)); fallen = clamp((FROM - lx) / (FROM - HOME), 0, 1); if (Math.random() < dt * 1.6) AU.sfx('rumble', .25 + (1 - gap) * .4, 1.1);
+    if (!slow) gap = Math.min(1, gap + dt * (stun ? 0 : .026)); fallen = clamp((FROM - lx) / (FROM - HOME), 0, 1); if (Math.random() < dt * 1.6) AU.sfx('rumble', .25 + (1 - gap) * .4, 1.1);
+    if (!longer && lx < 2790) { longer = 1; pop('It was not so long a street when we came.', W / 2, 150, '#e8f4ee', 2.2); }
+    if (!ridden && lx < 1090) { ridden = .001; AU.sfx('hoof', .5, 1.1); pop('He had found the way.', 118, 214, '#e8f4ee', 1.8); } if (ridden) { const w = ridden; ridden += dt; if (ridden < 3 && Math.floor(w * 3.4) !== Math.floor(ridden * 3.4)) AU.sfx('hoof', .34, rnd(.95, 1.15)); } // the gentleman on the grey horse
     if (gap <= 0) { k = 'wet'; t = 0; dry = 0; AU.sfx('splash2', 1, .8); shake(3, .6); return; }
     if (lx <= HOME) ashore();
   }
@@ -127,7 +133,18 @@ GAMES.sea = onWin => {
     strip(0, 44, down, 44 * s + .5, 0); for (let r = 44; r < 219; r += 3) { const y = down + r * s; if (y > GY) break; strip(r, 3, y, 3 * s + .6, Math.sin(r * .11 + T * 1.2) * 1.3 + Math.sin(r * .05 - T * .8) * 1.2); }
     for (let i = 0; i < 9; i++) { const f = .1 + (i % 3) * .05, x = ((i * 67 + T * (5 + i % 4 * 3) - c * f) % 300 + 300) % 300 - 40; swim('fi_trout', x, 92 + down * .6 + ((i * 47) % 170) + Math.sin(T * .7 + i) * 4, { s: .1 + (i % 3) * .07, flip: true, a: .42, dark: .85, t: T * 1.2 + i }); }
     if (fallen || k === 'run') { const p = .35 + fallen * .65; for (let x = -4; x < W; x += 5) { const n = nth(x, 3), y = down + 42 * s, u = (T * (.7 + n * .5) + n * 7) % 1; rect(x, y + u * (GY - y), 2 + n * 3, 26 + n * 50, '#eaf7f4', (.5 - Math.abs(u - .5)) * p); } for (let x = 0; x < W; x += 3) rect(x, down + 42 * s - 4 - nth(x, 4) * 7 * p - Math.sin(T * 7 + x) * 1.6, 3.2, 8 + nth(x, 5) * 14 * p, '#f6fdfb', .92); }
+    somebody(T, c, down);
     const g = ctx.createLinearGradient(0, 150, 0, GY); g.addColorStop(0, 'rgba(206,232,226,0)'); g.addColorStop(1, 'rgba(206,232,226,.3)'); ctx.fillStyle = g; ctx.fillRect(0, 150, W, GY - 150); // air between it and the roofs
+  }
+  // Somebody in the sea, a long way in, and a great deal larger than the houses. She goes along as Lydia goes, and stops when she stops, and is to be seen at an opening between two roofs, by whoever looks up
+  function somebody(T, c, down) {
+    lady = null; for (const [gx, s, most, does] of homeward() ? AGAIN : GAPS) {
+      const u = gx - c - W / 2, x = W / 2 + u * .34, a = most * ease(clamp((150 - Math.abs(u)) / 90, 0, 1)) * (.86 + .14 * Math.sin(T * .8)); if (a < .01) continue;
+      const up = does && clamp((homeward() ? 90 + u : 70 - u) / 70, 0, 1), top = down + 64, head = (homeward() ? top + 34 * s : 78), y = head - 100 * s + Math.sin(T * .7) * 2.5; lady = { x, y: head + 62 * s, a }; // y: so that her head is over the chimneys, and never out of the water
+      if (!deep) { deep = document.createElement('canvas'); deep.width = W; deep.height = H; } const d = deep.getContext('2d'); d.imageSmoothingEnabled = false;
+      const lay = (name, b) => { const im = IMG[name]; if (!im || b <= .01) return; d.clearRect(0, 0, W, H); for (let q = Math.ceil(Math.max(top, y + 72 * s)); q < Math.min(GY, y + 330 * s); q++) { const r = (q - y) / s; d.drawImage(im, 0, r, 216, 1 / s, Math.round(x - 109 * s + Math.sin(r * .06 + T * 1.1) * 2 + Math.sin(r * .021 - T * .7) * 2.4), q, Math.round(216 * s), 1); } ctx.save(); ctx.globalAlpha *= b; ctx.drawImage(deep, 0, 0); ctx.restore(); };
+      const h = ease(up || 0); lay('sl_lady', a * (1 - h)); lay(does > 1 ? 'sl_long' : 'sl_hand', a * h);
+    }
   }
   const nth = (i, n) => { const a = Math.sin(i * 127.1 + n * 31.7) * 43758.5; return a - Math.floor(a); };
   function street(G, T) {
@@ -146,6 +163,8 @@ GAMES.sea = onWin => {
       const still = v < 6; all.push({ y: FOOT - 2, f: () => Guests.draw('officer', HER + 76, FOOT - 2, { tall: TALL, dir: still ? 'SW' : 'E', walk: still ? undefined : step }) });
       all.push({ y: FOOT, f: () => Guests.draw('lydia', HER, FOOT, { tall: TALL, dir: still ? look : 'E', walk: still ? undefined : step + .2 }) });
     } else {
+      for (const q of list) { if (q.sky || ['hat', 'horse', 'carpet'].includes(q.id)) continue; const x = q.x0 - c; if (on(x)) all.push({ y: q.y, f: () => q.draw(x, q.y, T, { told: q.id === 'tall' && x < W - 20, at: q.bow = x < W - 20 ? q.bow || T : 0 }) }); }
+      if (ridden && ridden < 3.4) { const x = W + 50 - ridden * 104, b = Math.abs(Math.sin(T * 9)); all.push({ y: 321, f: () => { under(x, 321, 38); turned('se_rider', x, 323 - b * 5, { s: .84, ay: 1, flip: true, rot: Math.sin(T * 9) * .05 }); } }); }
       for (const o of way) { const x = o.x - c; if (on(x)) all.push({ y: FOOT + 1, f: () => lying(o, x, T) }); }
       const h = hop(); all.push({ y: FOOT + 2, f: () => { under(BACK, FOOT, 15 - h * .1, .45 - h * .005); ctx.save(); ctx.translate(BACK, FOOT - h); ctx.rotate(stun > .2 ? -.16 : h ? -.07 : -.05); Guests.draw('lydia', 0, 0, { tall: TALL, dir: 'W', walk: h ? .18 : step, shadow: false }); ctx.restore(); } });
     }
@@ -157,6 +176,7 @@ GAMES.sea = onWin => {
   function lying(o, x, T) { const y = FOOT + 1, j = o.hit ? clamp((T - o.at) * 2, 0, 1) : 0; under(x, y, BIG[o.who][0] + 3);
     if (o.who === 'fish') for (let i = 0; i < 2; i++) { const u = (T * 1.7 + i * .5) % 1, h = Math.sin(u * Math.PI) * 5; swim(i ? 'fi_trout2' : 'fi_trout', x + (i ? 7 : -6), y - 5 - h - i * 3, { s: .2, flip: !!i, t: T * 4 + i, amp: 1.7, rot: Math.cos(u * Math.PI) * (i ? .3 : -.3) }); }
     else if (o.who === 'tea') turned('se_tea', x, y + 2, { s: .42, ay: 1, rot: j * 1.2 }); else if (o.who === 'hat') turned('se_hat', x, y - 9, { s: .27, rot: Math.sin(T * 4) * .25 + j * 2 });
+    else if (o.who === 'arm') turned('run_reedarm', x, y + 3, { s: .5, ay: 1, flip: true, rot: Math.sin(T * 5 + o.x) * .12 - j * .5 });
     else turned('run_sheep0', x, y + 1 - Math.abs(Math.sin(j * 9)) * 4, { s: .8, ay: 1, flip: true });
   }
   function wave(T) { // what is behind her: one painting, always coming on
