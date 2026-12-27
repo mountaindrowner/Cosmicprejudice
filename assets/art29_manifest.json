@@ -1,0 +1,166 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "finely detailed pixel art, Regency England 1810s, dark thin outlines, rich shading, one coherent light source, painted as one whole scene, right perspective, everything whole and in proportion,",
+ "items": [
+  {
+   "id": "lt_darcy",
+   "w": 216,
+   "h": 384,
+   "seed": 401,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. Close view, first person, looking down: a lady's two hands in soft tan kid gloves hold open a letter in the upper middle of the picture, large, seen square on. It is thick: two big sheets of cream paper folded down the middle like a book, every inch closely written from edge to edge in small firm upright brown handwriting, more writing showing through from behind, a broken dark red wax seal at the lower edge. Her sleeves are a brown spring pelisse with narrow cuffs, coming up naturally from the bottom of the picture. Beyond and below the paper, softly out of focus, a gravel path, new spring grass, a low wooden park paling and grey trunks of trees in cool early morning light. No people unless named, no readable words, no borders."
+  },
+  {
+   "id": "lt_plan",
+   "w": 216,
+   "h": 384,
+   "seed": 402,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. Close view, first person, looking steeply down into the lap of a lady who is sitting on the wooden step of a stile. Across the knees of her brown pelisse lies one big sheet of cream paper, unfolded, with the creases of its folds across it, filling the upper two thirds of the picture. On it is an architect's plan of the ground floor of a great country house in fine brown ink: straight walls, square rooms, doorways, a long gallery. In the middle of the plan one square room is not drawn flat: it is a real dark square opening going down into the paper, with a small worn stone stair descending inside it into blackness. Her two hands in tan kid gloves hold the left and right edges of the sheet. Spring grass and a gravel path below. Cool morning light. No people unless named, no readable words, no borders."
+  },
+  {
+   "id": "lt_lydia",
+   "w": 216,
+   "h": 384,
+   "seed": 403,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. Close view from above of a girl's bed with a white quilted counterpane. On it, large in the upper middle, lie three short careless letters on small sheets of pale paper, crookedly unfolded: a very few lines each in big loose looping scrawl with underlinings and large ink blots, half of each sheet left empty. Fine yellow sea sand has run out of the folds onto the white quilt, with three little sea shells and a scrap of dried green seaweed. Beside them a scarlet ribbon and a torn outer cover with a red wafer. Bright summer window light from the upper left, soft shadows in the quilt. No people unless named, no readable words, no borders."
+  },
+  {
+   "id": "lt_jane",
+   "w": 216,
+   "h": 384,
+   "seed": 424,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. Close view from directly above the edge of a dark old oak table in a country inn, the way a seated reader sees it. Two large opened letters fill the upper two thirds of the picture, upright and facing us, side by side and a little overlapping. They are plain sheets of cream paper with the creases of having been folded into small packets, covered in neat small slanting brown handwriting, each with a broken red wax seal at its edge. The left sheet is grubby, creased and stained with travel, and on its folded-over flap an address has been crossed out and written again three times in different inks. The right sheet is clean and new. Below them on the wood a pair of tan gloves dropped in haste and the green ribbon ends of a bonnet. Warm summer morning light from the right. No envelopes, no postage stamps, no postmarks. No people, no readable words, no borders."
+  },
+  {
+   "id": "lt_terms",
+   "w": 216,
+   "h": 384,
+   "seed": 425,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. Close view from directly above of a gentleman's mahogany writing desk with a green leather top, the way a person sitting at it sees it. One large sheet of good white paper lies upright and facing us in the upper middle, filling most of the width, with three fold creases across it. On it a short tidy business letter in brown clerkly handwriting: a few lines at the top, then a short column of figures ruled off with a line, then a flourished signature, very wide empty margins; a broken black wax seal at its lower edge. A pair of small round steel spectacles lies across the lower corner of the sheet. Around it, partly in shadow, a glass ink-well, a white goose quill, a stick of black wax, a small brass bell and the corner of a pile of leather books. Grey daylight from the left. No envelope. No people, no readable words, no borders."
+  },
+  {
+   "id": "lt_gard",
+   "w": 216,
+   "h": 384,
+   "seed": 426,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. Close view from above, the way somebody sitting beside it sees it, of the seat of an old silver-grey wooden garden bench. A very long letter fills the upper two thirds of the picture: six large cream sheets fanned out one over another, upright and facing us, all covered with lively round brown handwriting, the top one with a second lot of lines written crosswise over the first, a smooth grey pebble holding them down. The brim of a straw bonnet with a green ribbon comes in at the lower right corner, and two small yellow leaves have fallen on the paper. Bright late-summer afternoon sun comes through leaves above and throws a clear pattern of light and leaf shadows over the paper and the grey wood. Fresh green laurel leaves and grass at the edges. Sunny, warm, not dark. No people, no readable words, no borders."
+  },
+  {
+   "id": "lambton_inn",
+   "w": 216,
+   "h": 384,
+   "seed": 407,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. The private upstairs parlour of a comfortable old Derbyshire market-town inn on a bright summer morning. Low ceiling with heavy black oak beams, uneven cream plaster walls, a wide low leaded window of small panes at the RIGHT with a deep window-seat and red cushion, showing slate roofs, a church tower and green hills. A high-backed dark oak settle at the left, a broad stone hearth with a jug of flowers in the empty grate. In the middle foreground a round oak table with a small green glass smelling-bottle, a travelling writing-case and a tray, and one plain wooden chair drawn up. Bare broad floor boards with a small rag rug, two travelling trunks by the wall, a door standing open on a passage. Cheerful, plain, quite different from a drawing-room. No people unless named, no readable words, no borders."
+  },
+  {
+   "id": "lucas_lodge",
+   "w": 216,
+   "h": 384,
+   "seed": 408,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. The small upstairs work-room of a respectable newly built red-brick village house in the morning. Pale primrose-yellow plain painted walls with a white dado, white sash window on the LEFT with short dimity curtains and a view of a village green. In the middle foreground an oval sewing-table covered with needlework: a plain white gown laid over it with a dull grey silk ribbon half unpicked from it, scissors, pins, a reel, an open work-basket. Two simple painted cane chairs facing one another beside it. On the far wall one absurdly large gilt-framed print of a royal court with a little sword hung above it, and a small plain bookshelf. A narrow white-painted fireplace at the right with two china dogs. Bare scrubbed boards and one oval green rug. Neat, thrifty, sunny. No people unless named, no readable words, no borders."
+  },
+  {
+   "id": "lb_evening",
+   "w": 216,
+   "h": 384,
+   "seed": 409,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. The same country-house drawing-room as in the style picture, with its sage-green striped wallpaper, dark wainscot, buff upholstered sofa and green carpet, but seen from quite another corner and in the evening by candlelight. In the left foreground the end of an upright square piano with its keys, music and two lit candles. In the middle the buff sofa and two armchairs drawn close together round a small table with one candle and a work-basket. In the back wall a glowing fireplace with a clock and a portrait of a lady in red above it. At the right a tall window, the curtains half drawn, deep blue rainy dusk outside with drops on the panes. Warm pools of gold light, deep green-brown shadows. Intimate and quiet. No people unless named, no readable words, no borders.",
+   "style_image": "game/assets/img/longbourn_drawing.png"
+  },
+  {
+   "id": "lb_spring",
+   "w": 216,
+   "h": 384,
+   "seed": 410,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. The same country-house drawing-room as in the style picture, with its sage-green striped wallpaper, dark wainscot, buff sofa and green carpet, but seen from another side on a bright spring morning. In the back wall a pair of tall glass garden doors stand wide open upon a sunny lawn with apple trees in white blossom and daffodils, white curtains blowing a little inwards. The buff sofa stands at the left turned towards the doors, two armchairs at the right, and in the middle a low round table with a tea-tray, three cups and a glass jug of yellow daffodils. The fireplace at the right is empty with a paper fan in it. A straw bonnet on a chair. Clean yellow sunlight lying in long bright shapes over the carpet. Fresh, happy, airy. No people unless named, no readable words, no borders.",
+   "style_image": "game/assets/img/longbourn_drawing.png"
+  },
+  {
+   "id": "lib_night",
+   "w": 216,
+   "h": 384,
+   "seed": 411,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. The same gentleman's small library as in the style picture, with its dark bookshelves, glass-fronted case and old leather armchair, but seen from behind the writing desk late at night, lit by a single candle. In the lower middle the broad desk covered with open ledgers, old maps and loose papers, one brass candlestick with a tall flame, a glass of wine. Beyond it the worn leather armchair, and a plain wooden chair standing by itself at the left. At the back the tall bookcase with its two glass doors standing OPEN and half its shelves empty, the books heaped in piles on the floor all round. At the right a dark uncurtained window with a thin old moon. Deep brown and blue-black shadows, one circle of gold light. No people unless named, no readable words, no borders.",
+   "style_image": "game/assets/img/library.png"
+  },
+  {
+   "id": "pem_after",
+   "w": 216,
+   "h": 384,
+   "seed": 412,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view. The same great cream and gold ball-room as in the style picture, after the dancing, nearly dark, seen from the floor and looking straight at a row of three very tall windows that fill the back wall. Moonlight comes through them in long pale shapes over the bare polished boards; outside an empty stone terrace with a balustrade and the night sky. Half the candles of one chandelier are still burning at the top. Alone before the middle window, seen small and whole from behind, stands one stately old lady in a stiff black gown with black plumes in her hair, looking out. Gilt chairs stand pushed back anyhow against the walls at both sides. On the floor in front a single dropped long white glove, a small tangle of grey wool, and a little puddle of water shining in the moonlight. Quiet, sad, grand. No people unless named, no readable words, no borders.",
+   "style_image": "game/assets/img/pem_ball.png"
+  }
+ ]
+}

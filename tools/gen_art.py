@@ -19,8 +19,9 @@ def job(a):
             "no_background": a.get("nobg", False)}
     if a.get("style", True):
         from PIL import Image
-        im = Image.open(STYLE)
-        body["style_image"] = {"image": pl.b64img(STYLE), "size": {"width": im.width, "height": im.height}}
+        st = os.path.join(ROOT, a["style_image"]) if a.get("style_image") else STYLE  # a room may be painted after an older picture of itself
+        im = Image.open(st)
+        body["style_image"] = {"image": pl.b64img(st), "size": {"width": im.width, "height": im.height}}
         body["style_options"] = a.get("style_options", {"color_palette": True, "outline": True, "detail": True, "shading": True})
     if a.get("seed") is not None: body["seed"] = a["seed"]
     try:

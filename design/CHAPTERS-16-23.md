@@ -167,7 +167,7 @@ Made for nothing, from what there was:
 | the library at Pemberley, the Harringtons' parlour, the shrubbery | pictures bought earlier and never used |
 | the landlady | the housekeeper's face, in a green shawl and brown hair |
 | Mr. Darcy after London | his own face, grey at the temples from Chapter XIX on |
-| the letter read out of doors | the letter of Chapter VI, with summer at the window instead of snow |
+| ~~the letter read out of doors~~ | replaced: see "Letters and rooms" below |
 
 Nothing is bought without the number being said first and a yes.
 
@@ -205,3 +205,22 @@ The yellow house was not bought: there was one already (`i_yellow`).
 **The title.** From Chapter X somebody stands now and then at a window; from XIV there is lightning a long way behind the house, and for as long as it lasts something is hanging out of the cloud; from XVI somebody is under the great tree where the couple were; from XX the lightning shews somebody at every window. It calls itself A Romance till Chapter X, A History till XVII, A Warning till the end, and then A Romance, notwithstanding.
 
 **Found on the way.** Two games had lost half a line each to a comment written in the middle of it (the big puddle of Chapter XVI made no sound; the sea of Chapter XIV kept a player waiting who had come home). Both mended.
+
+## Letters and rooms (repainted after a count)
+
+Which picture is up was counted for every line of the story. Where one had to serve for several, new ones were painted (`assets/art29_manifest.json`, put in by `tools/make_art29.py`).
+
+| Picture | Where | Instead of |
+|---|---|---|
+| `lt_darcy`, `lt_plan`, `lt_back` | XIII | the one held letter, which was also Jane's and Mrs. Gardiner's |
+| `lt_lydia` | XIV | Mr. Collins's letter at breakfast |
+| `lt_jane` | XVI | the held letter |
+| `lt_terms`, `lt_gard` | XVIII | the breakfast letter; the held letter |
+| `lambton_inn` | XVI | Hunsford, the other way about |
+| `lucas_lodge` | III, VIII | the Longbourn breakfast-room, rearranged. The hidden version keeps the old one, which its own pictures are made to match |
+| `lb_evening` | XIV, XIX | the drawing-room by day |
+| `lb_spring` | XXIII | the same |
+| `lib_night` | XVII, XXI | the library by day |
+| `pem_after` | XXII, after the dance | the ball-room. The picture begins low, on what was left on the floor, and rises to the window |
+
+The drawing-room by day stays for I, IV, V, VIII and IX, the library by day for VIII and XIV, and Hunsford for Hunsford.

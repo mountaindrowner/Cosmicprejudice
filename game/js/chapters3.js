@@ -35,24 +35,29 @@ LIVE.lawn_night = [{ fx: 'stars', n: 90 }, { fx: 'fog', poly: [[0, 250], [216, 2
 // ---------- the rooms ----------
 // Several are rooms the story has been in before, under another name; some are standing in for pictures not yet made (marked so)
 Object.assign(LOC, {
-  i_gletter: '', // a letter is read wherever its reader happens to be
+  lt_jane: '', lt_terms: '', lt_gard: '', // a letter is read wherever its reader happens to be
   lambton: 'The inn at Lambton', mrsb_room: 'Mrs. Bennet\u2019s dressing-room', linen: 'The linen-press, Longbourn', lawn_night: 'The lawn at Longbourn', shrubbery: 'The shrubbery, Longbourn', stubble: 'Mr. Bennet\u2019s stubble',
-  wilderness: 'The little wilderness, Longbourn', lane: 'The lane to Lucas Lodge', bridge: 'The little wooden bridge', pem_ball: 'The ball-room at Pemberley', pem_window: 'Pemberley: the long windows',
+  wilderness: 'The little wilderness, Longbourn', lane: 'The lane to Lucas Lodge', bridge: 'The little wooden bridge', pem_ball: 'The ball-room at Pemberley', pem_window: 'Pemberley: the long windows', pem_after: 'The ball-room at Pemberley', library_night: LOC.library, longbourn_spring: LOC.longbourn_drawing,
   pem_library: 'The library at Pemberley', pem_small: 'The little breakfast-room', pem_gate: 'Pemberley', harringtons: 'The Harringtons\u2019, Meryton', i_listen: 'The Harringtons\u2019, Meryton', pem_lady: 'Pemberley', pem_boy: 'Pemberley', i_stairs: '', i_yellow: '', wd_two: 'Longbourn church', nf_day: 'Netherfield',
 });
 Object.assign(SCN, {
-  lambton: { motes: true }, mrsb_room: { motes: true }, linen: { candle: true }, lawn_night: { mist: true }, shrubbery: { motes: true }, stubble: { img: 'sg_field', motes: true },
+  lambton: { img: 'lambton_inn', motes: true }, lucas_room: { img: 'lucas_lodge', motes: true }, library_night: { img: 'lib_night' }, longbourn_spring: { img: 'lb_spring', motes: true }, pem_after: { moonlight: true }, lt_jane: { motes: true }, lt_terms: {}, lt_gard: { motes: true }, mrsb_room: { motes: true }, linen: { candle: true }, lawn_night: { mist: true }, shrubbery: { motes: true }, stubble: { img: 'sg_field', motes: true },
   wilderness: { img: 'lc_wild', motes: true }, lane: { mist: true }, bridge: { mist: true }, pem_ball: { candle: true }, pem_window: { moonlight: true },
   dn_chair: { candle: true }, dn_chair2: { candle: true }, en_jane: { motes: true }, lc_chaise: { motes: true }, lc_shade: { motes: true }, pr_stop: { motes: true }, pr_yes: { motes: true }, br_bride: { motes: true }, wd_two: {}, nf_day: { motes: true }, pc_guard: { candle: true }, pc_kneel: { candle: true }, pc_bow: { candle: true },
   pem_library: { img: 'hs_library', candle: true }, pem_small: { img: 'pc_small', candle: true }, pem_gate: { img: 'gt_key', candle: true }, harringtons: { candle: true, push: true }, i_listen: { candle: true }, pem_lady: {}, pem_boy: { candle: true }, i_stairs: { candle: true },
 });
 { const have = n => DATA.scenes.includes(n) || DATA.sprites.includes(n);
-  for (const n of ['pem_ball', 'pem_ball2', 'ld_hand', 'ld_fingers', 'ld_out', 'dn_chair', 'dn_chair2', 'en_jane', 'lc_chaise', 'lc_shade', 'lc_shadow', 'pr_stop', 'pr_yes', 'br_bride', 'wd_two', 'nf_day', 'pc_guard', 'pc_kneel', 'pc_bow', 'pc_small', 'lambton', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'i_gletter', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
+  for (const n of ['pem_ball', 'pem_ball2', 'ld_hand', 'ld_fingers', 'ld_out', 'dn_chair', 'dn_chair2', 'en_jane', 'lc_chaise', 'lc_shade', 'lc_shadow', 'pr_stop', 'pr_yes', 'br_bride', 'wd_two', 'nf_day', 'pc_guard', 'pc_kneel', 'pc_bow', 'pc_small', 'pem_after', 'lt_jane', 'lt_terms', 'lt_gard', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
 { // what moves in them: as in the rooms they were made from, the other way about
   const X = 215, turn = f => { const g = { ...f }, box = b => b.length === 4 ? [X - b[2], b[1], X - b[0], b[3]] : [X - b[0], ...b.slice(1)]; if (f.poly) g.poly = f.poly.map(([x, y]) => [X - x, y]); if (f.box) g.box = f.fx === 'sparks' ? [X - f.box[1], X - f.box[0], f.box[2], f.box[3]] : box(f.box); if (f.at) g.at = Array.isArray(f.at[0]) ? f.at.map(a => f.fx === 'flame' ? box(a) : [X - a[0], ...a.slice(1)]) : [X - f.at[0], ...f.at.slice(1)]; return g; };
   const still = f => !['fog', 'snow', 'bob', 'birds'].includes(f.fx);
-  if (LIVE.chaise) LIVE.mrsb_room = LIVE.chaise.filter(still).map(turn); if (LIVE.hunsford) LIVE.lambton = LIVE.hunsford.filter(still).map(turn); 
+  if (LIVE.chaise) LIVE.mrsb_room = LIVE.chaise.filter(still).map(turn);
   const leaves = n => ({ fx: 'leaves', n }), fire = (x0, y0, x1, y1, R) => [{ fx: 'flame', fire: true, at: [[x0, y0, x1, y1]] }, { fx: 'glow', at: [[(x0 + x1) / 2, (y0 + y1) / 2, R]], a: .26 }, { fx: 'sparks', box: [x0 + 2, x1 - 2, y0, 20], n: 5 }], glow = (a, ...at) => ({ fx: 'glow', at, a });
+  // the rooms and letters painted later, so that no place has to stand in for another
+  LIVE.lambton_inn = [{ fx: 'dust', poly: [[150, 120], [216, 118], [216, 250], [90, 384], [30, 384]], n: 34, col: [255, 244, 210], beam: .05 }]; LIVE.lucas_lodge = [{ fx: 'dust', poly: [[4, 40], [66, 40], [150, 300], [120, 384], [10, 384]], n: 30, col: [255, 252, 226], beam: .04 }, { fx: 'sway', poly: [[2, 92], [68, 88], [68, 150], [2, 152]], amp: 1, sp: .8, fix: 'top', loose: 0 }];
+  LIVE.lib_night = [{ fx: 'flame', at: [[142, 230, 146, 242]] }, glow(.3, [144, 236, 70]), { fx: 'moth', at: [144, 228, 14] }]; LIVE.pem_after = [glow(.26, [109, 90, 20], [78, 86, 16]), { fx: 'glint', box: [150, 316, 190, 340], n: 4, lum: 90 }, { fx: 'shade', poly: [[0, 160], [216, 160], [216, 290], [0, 290]], a: .3, sp: 6, on: (v, l) => l > 60 }];
+  LIVE.lb_spring = [{ fx: 'sway', poly: [[94, 32], [120, 32], [146, 172], [126, 178], [106, 130]], amp: 2.4, sp: 1, kx: .06, ky: .03, loose: 0, fix: 'top', feather: 1 }, { fx: 'sway', poly: [[40, 34], [58, 34], [56, 160], [40, 160]], amp: 1.4, sp: .9, loose: 0, fix: 'top', ph: 1, feather: 1 }, { fx: 'dust', poly: [[58, 60], [98, 60], [170, 340], [90, 340]], n: 26, col: [255, 250, 220], beam: .04 }];
+  LIVE.lt_jane = [{ fx: 'dust', poly: [[120, 0], [216, 0], [216, 200], [40, 260]], n: 18, col: [255, 240, 206] }]; LIVE.lt_gard = [{ fx: 'shade', poly: [[0, 0], [216, 0], [216, 384], [0, 384]], a: .2, sp: 3.4, on: (v, l) => l > 100 }, { fx: 'sway', poly: [[146, 0], [216, 0], [216, 92], [170, 84]], amp: 1.3, sp: 1.1, up: .5 }, { fx: 'sway', poly: [[0, 262], [60, 250], [76, 384], [0, 384]], amp: 1.3, sp: 1, ph: 1 }];
   LIVE.pem_ball = LIVE.pem_ball2 = [glow(.22, [109, 95, 34], [78, 86, 22], [203, 112, 26], [168, 108, 20]), { fx: 'dust', poly: [[96, 70], [120, 70], [150, 220], [120, 300], [40, 300], [60, 90]], n: 22, col: [255, 214, 150] }];
   LIVE.pc_guard = [glow(.24, [18, 62, 40], [208, 118, 22])]; LIVE.pc_kneel = [glow(.24, [132, 52, 50], [72, 126, 20], [204, 90, 22])]; LIVE.pc_bow = [glow(.24, [70, 72, 38], [200, 52, 40], [125, 110, 14], [170, 106, 14])]; LIVE.pc_small = [glow(.3, [108, 250, 60])];
   LIVE.dn_chair = LIVE.dn_chair2 = [glow(.26, [88, 165, 34], [140, 204, 26], [168, 104, 18])]; LIVE.en_jane = [...fire(196, 176, 212, 196, 54), { fx: 'dust', poly: [[20, 40], [60, 40], [110, 330], [20, 330]], n: 18, col: [226, 236, 240] }];
@@ -150,6 +155,9 @@ const Ball = (() => {
     scene(name, t, o); const im = IMG.lc_shadow; if (!im) return; // the shadow of the house comes over the grass by itself, and is laughed at, and goes back
     const dy = L === 'c20b_01' ? 14 * over(1, 1.5, u) - 6 * over(1.7, 3, u) + 330 * Math.pow(clamp((u - 8.7) / 2, 0, 1), 1.7) : 310 * (1 - over(3.4, 7.2, u)) + Math.sin(at * .8) * .8;
     ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.drawImage(im, 0, Math.round(dy)); ctx.restore(); }; }
+{ let tilt = 0, was = 0; const scene = drawScene; drawScene = (name, t, o = {}) => { // after the dance: first what is left on the floor, and then up from it to who is left at the window
+    if (name === 'pem_after') { const at = o.at === undefined ? t : o.at, low = window.CUT_LINE === 'c22b_01', dt = at - was; was = at; if (dt < 0 || dt > .5) tilt = low ? 1 : 0; else tilt = clamp(tilt + (low ? dt * 3 : -dt / 2.2), 0, 1); SCN.pem_after.up = 74 * ease(tilt); }
+    return scene(name, t, o); }; }
 { const scene = drawScene; drawScene = (name, t, o = {}) => {
     if (name !== 'pem_ball' || typeof Guests === 'undefined') return scene(name, t, o);
     const at = o.at === undefined ? t : o.at; Ball.step(at); scene(name, t, { ...o, z: (o.z || 0) + Ball.zoom }); Ball.draw(at); }; }
@@ -160,8 +168,9 @@ const Ball = (() => {
   for (const p of DATA3.c23a) if (p.bg === 'i_lamp') p.bg = 'hunsford';           // the lamp is taken down by hand, and then the room is without it
   const of = {}; for (const c of Object.values(DATA3)) for (const p of c) for (const l of p.lines) of[l[0]] = l;
   const at = (s, w, v = .7, r) => ({ s, at: w, v, r }), stage = (id, ex) => Object.assign(of[id][4], ex), run = (c, a, b, ex) => { for (let i = a; i <= b; i++) stage(c + '_' + String(i).padStart(2, '0'), ex); };
+  { const to = (first, bg) => { for (const p of Object.values(DATA3).flat()) if (p.lines[0][0] === first) p.bg = bg; }; for (const id of ['c17b_04', 'c17b_11', 'c21b_24']) to(id, 'library_night'); for (const id of ['c19b_10', 'c19b_15']) to(id, 'longbourn_evening'); for (const id of ['c23a_04', 'c23b_01']) to(id, 'longbourn_spring'); to('c22b_01', 'pem_after'); }
   // XVI
-  run('c16a', 1, 4, { pic: 'i_gletter' }); stage('c16a_01', { fx: [at('page', 'letters', .6)] }); stage('c16a_02', { fx: [at('page', 'second', .5, 1.1)] }); stage('c16a_05', { fx: [at('creakstep', 'passage', .5)] });
+  run('c16a', 1, 4, { pic: 'lt_jane' }); stage('c16a_01', { fx: [at('page', 'letters', .6)] }); stage('c16a_02', { fx: [at('page', 'second', .5, 1.1)] }); stage('c16a_05', { fx: [at('creakstep', 'passage', .5)] });
   stage('c16a_07', { fx: [at('chairscrape', 'chair', .4)] }); stage('c16a_09', { fx: [at('clink', 'bottle', .6, .8)] }); stage('c16a_14', { fx: [at('creakstep', 'walked', .5), at('creakstep', 'window', .5, .9)] });
   stage('c16a_11', { pic: 'i_yellow', dark: .08 }); stage('c16a_12', { pic: 'i_yellow2', dark: .2, fx: [at('deep', 'go', .4)] }); stage('c16a_17', { dark: .12 }); stage('c16a_18', { pic: 'i_yard', bare: true, fx: [at('boil', 'boiling', .55), at('clink', 'pail', .6, .6)] });
   stage('c16a_19', { pic: 'i_yard', bare: true, fx: [{ ...at('stamp', 'cross', .6, 1.2) }, at('boil', 'boiling', .4, 1.1)] }); stage('c16a_20', { pic: 'i_yard' }); stage('c16a_21', { pic: 'i_yard', linger: .7, fx: [at('creakstep', 'gentleman', .5, .8)] }); stage('c16b_02', { fx: [at('doorshut', 'gone', .5)] });
@@ -170,8 +179,8 @@ const Ball = (() => {
   stage('c17b_05', { fx: [at('page', 'books', .5)] }); stage('c17b_09', { pic: 'i_book', fx: [at('page', 'book', .6)] }); stage('c17b_10', { pic: 'i_book' }); run('c17b', 14, 16, { pic: 'i_book' }); stage('c17b_14', { fx: [at('page', 'spread', .6)] });
   stage('c17b_15', { fx: [at('quill', 'scratched', .5)] }); stage('c17b_18', { fx: [at('chairscrape', 'round', .5)] }); stage('c17b_22', { dark: .3, fx: [at('laugh', 'unequal', .1, .62)] }); stage('c17b_25', { fx: [at('stairs', 'stairs', .6)] });
   // XVIII
-  run('c18a', 1, 2, { pic: 'i_letter' }); stage('c18a_01', { fx: [at('page', 'letter', .6)] }); stage('c18a_07', { fx: [at('murmur', 'window', .3)] });
-  run('c18a', 9, 12, { pic: 'i_gletter', bare: true }); run('c18b', 1, 5, { pic: 'i_gletter', bare: true }); stage('c18a_09', { fx: [at('page', 'letter', .6)] });
+  run('c18a', 1, 2, { pic: 'lt_terms' }); stage('c18a_01', { fx: [at('page', 'letter', .6)] }); stage('c18a_07', { fx: [at('murmur', 'window', .3)] });
+  run('c18a', 9, 12, { pic: 'lt_gard', bare: true }); run('c18b', 1, 5, { pic: 'lt_gard', bare: true }); stage('c18a_09', { fx: [at('page', 'letter', .6)] });
   stage('c18a_08', { fx: [at('deep', 'forgot', .32, 1.2)] }); stage('c18a_11', { pic: 'i_yellow2', bare: true, dark: .16, fx: [at('deep', 'describe', .35)] }); stage('c18a_12', { glimpse: { img: 'g_rooms', word: 'quarter', dur: 2.6 } });
   stage('c18b_02', { pic: 'i_stairs', bare: true, dark: .1, fx: [at('creakstep', 'stairs', .5), at('whisper', 'hair', .22, .7)] }); stage('c18b_03', { pic: 'i_stairs', bare: true, dark: .1 });
   stage('c18b_06', { fx: [at('clock', 'going', .5)] }); stage('c18b_11', { fx: [at('cardput', 'away', .5)] });
@@ -202,12 +211,12 @@ const Ball = (() => {
 
 // ---------- the small things to be touched ----------
 Object.assign(TOUCH, {
-  c16a_08: { say: 'Put down the bottle', at: [150, 196], r: 60, dur: 1.2, fx: [['clink', .1, .7, .8]] },
+  c16a_08: { say: 'Put down the bottle', at: [174, 240], r: 60, dur: 1.2, fx: [['clink', .1, .7, .8]] },
   c16b_01: { say: 'Hold out your hand', face: 'DARCY', vis: 'rest', dur: 1.6, fx: [['rustle', 0, .4]] },
   c17a_04: { say: 'Take the key', at: [172, 232], r: 55, dur: 1.2, fx: [['clink', 0, .6, 1.6], ['clink', .2, .4, 1.9]] },
   c17b_01: { say: 'Shut the press', at: [108, 190], r: 80, dur: 1.4, fx: [['doorshut', 0, .7]], dark: .3 },
   c17b_09: { say: 'Touch the ink', pic: 'i_book', at: [120, 150], r: 70, dur: 1.3, fx: [['plop', 0, .4, 1.6]] },
-  c17b_18: { say: 'Bring Mary\u2019s chair round', at: [78, 226], r: 60, dur: 1.5, fx: [['chairscrape', 0, .7], ['chairscrape', .5, .5, 1.1]] },
+  c17b_18: { say: 'Bring Mary\u2019s chair round', at: [26, 186], r: 60, dur: 1.5, fx: [['chairscrape', 0, .7], ['chairscrape', .5, .5, 1.1]] },
   c17b_21: { say: 'Look up', at: [108, 70], r: 80, dur: 2.2, push: 1.5, fx: [['wind', 0, .4]], dark: .2 },
   c18b_06: { say: 'Listen to his watch', face: 'WICK', vis: 'rest', dur: 2.6, fx: [0, .5, 1, 1.5, 2].map(t => ['clock', t, .5]) },
   c19b_05: { say: 'Look at the vacant place', at: [74, 262], r: 50, dur: 1.8, push: 1.4, fx: [['chairscrape', .3, .6]] },
