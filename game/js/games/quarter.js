@@ -1,6 +1,6 @@
 // Chapter XVIII: Above a Quarter of an Hour. Lydia's account of the front parlour. The clock on the chimney-piece agrees with her; the window does not.
 'use strict';
-DATA.scenes.push('qu_room', 'qu_fg', 'qu_glass', 'qu_fan', 'qu_tea', 'qu_cup', 'qu_cards', 'qu_hand', 'qu_bonnet', 'qu_clock', 'qu_i_glass', 'qu_i_fan', 'qu_i_tea', 'qu_i_cards', 'qu_i_window', 'qu_i_bonnet');
+DATA.scenes.push('qu_dusk', 'qu_dark', 'qu_room', 'qu_fg', 'qu_glass', 'qu_fan', 'qu_tea', 'qu_cup', 'qu_cards', 'qu_hand', 'qu_bonnet', 'qu_clock', 'qu_i_glass', 'qu_i_fan', 'qu_i_tea', 'qu_i_cards', 'qu_i_window', 'qu_i_bonnet');
 GAMES.quarter = onWin => {
   const DAY = 12.5, DAYS = 6, LONG = DAY * DAYS, DOOR = [96, 185], MID = [132, 213], BONNET = [198, 166];
   // what there is in the room to amuse her. at: where it is; stand: where she stands to it; from: the day on which it is first thought of
@@ -79,11 +79,8 @@ GAMES.quarter = onWin => {
       // the window: the sun goes over it, and it is evening, and it is night
       ctx.save(); ctx.beginPath(); ctx.rect(GLASS.x, GLASS.y, GLASS.w, GLASS.h); ctx.clip();
       const u = clamp(p / .66, 0, 1), sx = GLASS.x - 6 + u * (GLASS.w + 12), sy = GLASS.y + 78 - Math.sin(u * Math.PI) * 62;
-      if (night < 1) { softly(sx, sy, 20, 20, dusk > .3 ? '255,170,80' : '255,250,220', .9 * (1 - night)); softly(sx, sy, 6, 6, '255,255,240', 1 - night); }
-      if (dusk > 0) rect(GLASS.x, GLASS.y, GLASS.w, GLASS.h, '#e07828', .42 * dusk);
-      if (night > 0) { rect(GLASS.x, GLASS.y, GLASS.w, GLASS.h, '#0a1226', .9 * night); for (let i = 0; i < 7; i++) rect(GLASS.x + 4 + (i * 17) % 36, GLASS.y + 8 + (i * 29) % 70, 1, 1, '#dfe6f4', night * (.5 + .5 * Math.sin(TIME * 2 + i))); }
-      if (dawn > 0) rect(GLASS.x, GLASS.y, GLASS.w, GLASS.h, '#f0b890', .35 * dawn * (1 - dawn) * 4);
-      if (night > 0) { for (const y of [66, 120]) rect(GLASS.x, y, GLASS.w, 1.2, '#3b4150', night); rect(GLASS.x, 92.5, GLASS.w, 2.4, '#3b4150', night); rect(187.5, GLASS.y, 1.3, GLASS.h, '#3b4150', night); } // the bars of it, by the light of the room
+      if (night < 1) { softly(sx, sy, 20, 20, dusk > .3 ? '255,170,80' : '255,250,220', .9 * (1 - night) * (1 - dusk)); softly(sx, sy, 6, 6, '255,255,240', (1 - night) * (1 - dusk)); }
+      img('qu_dusk', 160, 34, { a: Math.max(dusk, clamp(dawn * (1 - dawn) * 3, 0, 1) * .7) }); if (night > 0) { img('qu_dark', 160, 34, { a: night }); softly(182, 58, 11, 11, '214,224,240', .3 * night); } // only the glass of it: the bars and the curtain are in front
       ctx.restore();
       if (night < 1 && p < .66) softly(150 - u * 70, 300, 60, 26, '255,240,200', .13 * Math.sin(u * Math.PI) * (1 - night)); // where it falls on the carpet
       // the things, as they were left, and as they were not

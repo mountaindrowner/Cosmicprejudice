@@ -6,9 +6,10 @@ GAMES.inattentive = onWin => {
   const HY = 112, PY = 304, D = PY - HY, F = 170, K = .7, SPEED = 124, B0 = 9300, BL = 256 * K, MID = B0 + BL * .5, LIMIT = 3;
   const Z = r => (r + F) / F, SY = r => HY + D / Z(r), SX = (x, r) => W / 2 + x / Z(r);
   // what is in their way, and where. self: it gets out of the way without being asked (they are near the end)
-  const COURSE = [['gate', 900], ['sheep', 1480], ['log', 2020], ['bough', 2560], ['gate', 3100], ['sheep', 3560, -20], ['sheep', 3740, 22], ['log', 4520], ['bough', 4960], ['gate', 5360], ['sheep', 5720],
-    ['log', 6020], ['gate', 6360], ['sheep', 6540], ['bough', 6920], ['sheep', 7420, -16], ['log', 7590, 14], ['gate', 7960], ['sheep', 8300, 0, 1], ['gate', 8660, 0, 1]];
-  const KITTY = [4130, 7060], NAME = { gate: 'the gate', sheep: 'a sheep', log: 'a log', bough: 'a bough' }, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+  // From the half way it is the same company that stood in her way in The Lower Meadows. They are upon better terms with her now, and she does not see them
+  const COURSE = [['gate', 900], ['sheep', 1480], ['log', 2020], ['bough', 2560], ['gate', 3100], ['sheep', 3560, -20], ['sheep', 3740, 22], ['up', 4520], ['bough', 4960], ['gate', 5360], ['hand', 5720],
+    ['log', 6020], ['gate', 6360], ['scare', 6640], ['bough', 7040], ['hand', 7420, -16], ['gent', 7700, 8], ['gate', 8010], ['up', 8300, 0, 1], ['gate', 8660, 0, 1]];
+  const KITTY = [4130, 7060], NAME = { gate: 'the gate', sheep: 'a sheep', log: 'a log', bough: 'a bough', up: 'a sheep in a waistcoat', hand: 'a hand', scare: 'a scarecrow', gent: 'a gentleman' }, CIVIL = { up: 'It begged their pardon.', hand: 'It drew itself in.', scare: 'He stood aside.', gent: 'He took off his hat to them.' }, NOISE = { gate: 'creakstep', sheep: 'sheep', up: 'sheep', log: 'land', hand: 'plop', gent: 'curtsey' }, NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
   const MAY = Math.round(LIMIT * (1 + .2 * Math.min(3, FAILS.inattentive || 0))); // what the frame will make of it: a little more is forgiven each time it is lost
   let dist = 0, k = 'walk', t = 0, step = 0, noticed = 0, streak = 0, ents = [], kit = null, kitN = 0, told = 0, tex = null, btex = null, foot = 0, rings = [], cleared = 0, firstKit = true, facing = 0;
   const C = Chat();
@@ -16,15 +17,15 @@ GAMES.inattentive = onWin => {
   function lay() {
     ents = COURSE.map(([kind, at, x, self]) => ({ k: kind, at, x: x || 0, self, v: rint(0, 2), side: Math.random() < .5 ? -1 : 1, u: 0, seed: Math.random() * 9 }));
     for (let y = 260; y < B0 + 900; y += rnd(120, 230)) for (const s of [-1, 1]) { if (Math.random() < .25 || (y > B0 - 90 && y < B0 + BL + 90)) continue; const big = Math.random() < .28; ents.push({ k: big ? 'elm' : 'bush', decor: 1, at: y + rnd(60), x: s * (big ? rnd(190, 420) : rnd(108, 250)), v: rint(0, 1), flip: Math.random() < .5, s: big ? rnd(1.1, 1.5) : rnd(1, 1.5) }); }
-    ents.push({ k: 'scare', decor: 1, at: 5150, x: -168, s: 1 });
     for (let j = 0; j <= 4; j++) for (const s of [-1, 1]) ents.push({ k: 'post', decor: 1, at: B0 + 3 + j * (BL - 6) / 4, x: s * 46, j, s });
   }
   // where a thing is on the glass: the middle of its foot, how large, and the box it fills
-  const SIZE = { gate: [94, 49], sheep: [41, 39], log: [47, 25], bough: [150, 70] };
+  const SIZE = { gate: [94, 49], sheep: [41, 39], log: [47, 25], bough: [150, 70], up: [38, 78], hand: [17, 36], scare: [58, 88], gent: [32, 88] };
   function place(e) { const r = e.at - dist, z = Z(r), [w, h] = SIZE[e.k], x = SX(e.x, r), y = SY(r); return { r, z, x, y, box: e.k === 'bough' ? { x: x - w * .55 / z, y: y - 104 / z, w: w / z, h: h / z } : { x: x - w / 2 / z, y: y - h / z, w: w / z, h: h / z } }; }
   const inWay = e => !e.decor && !e.cleared && !e.seen && e.at - dist > 4 && e.at - dist < 1150;
   function clear(G, e, by) { e.cleared = true; e.by = by; const p = place(e), cx = p.box.x + p.box.w / 2, cy = p.box.y + p.box.h / 2;
-    AU.sfx(e.k === 'gate' ? 'creakstep' : e.k === 'sheep' ? 'sheep' : e.k === 'log' ? 'land' : 'rustle', e.k === 'sheep' ? .5 : .7, e.k === 'gate' ? .8 : 1);
+    AU.sfx(NOISE[e.k] || 'rustle', e.k === 'sheep' || e.k === 'up' ? .5 : .7, e.k === 'gate' ? .8 : e.k === 'up' ? .72 : e.k === 'hand' ? .6 : 1);
+    if (CIVIL[e.k] && by === 'hand') pop(CIVIL[e.k], W / 2, clamp(p.box.y - 12, 84, 190), '#e8f0d8', 1.5);
     if (by === 'hand') { cleared++; cheer(streak > 1 && streak % 4 === 3 ? 'Unobserved.' : '', clamp(cx, 30, W - 30), clamp(cy, 80, 300), streak++); G.learned(); } }
   function notice(G, what) { noticed++; streak = 0; k = 'stop'; t = 0; AU.sfx('ui_bad', .6); shake(1, .2); pop(what, W / 2, 206, '#ffb09a', 1.2);
     if (noticed >= Math.round(LIMIT * G.kind)) G.after(1.3, () => G.fail('They were obliged to look where they were going, and came home by the road, which is half a mile shorter.')); }
@@ -55,7 +56,7 @@ GAMES.inattentive = onWin => {
           if (hit) clear(G, hit, 'hand');
           else if (water && inp.y > HY + 6 && inp.y < 300) { rings.push([inp.x, inp.y, 0]); AU.sfx('plop', .3, 1.3); if (!told) { told = 1; pop('It does not need you.', W / 2, 180, '#e8f0e4', 1.2); } } }
       }
-      for (const e of ents) { if (e.decor) continue; const r = e.at - dist; if (e.cleared) { e.u = Math.min(1, e.u + dt / (e.k === 'sheep' ? 1.4 : .6)); continue; }
+      for (const e of ents) { if (e.decor) continue; const r = e.at - dist; if (e.cleared) { e.u = Math.min(1, e.u + dt / (e.k === 'gent' ? 2.2 : e.k === 'up' || e.k === 'scare' ? 1.7 : e.k === 'sheep' ? 1.4 : .6)); continue; }
         if (e.self && r < 560) { clear(G, e, 'self'); const b = place(e).box; pop(e.k === 'gate' ? 'It opened of its own accord.' : 'It got up of its own accord.', W / 2, clamp(b.y - 8, 90, 200), '#e8f0d8', 1.1); }                    // it knows them by now
         else if (r <= (e.k === 'bough' ? 34 : 40) && k === 'walk' && !e.seen) { e.seen = true; notice(G, `They noticed ${NAME[e.k]}.`); G.after(.6, () => clear(G, e, 'them')); } }
       // Kitty, who had gone, and has come back to ask
@@ -71,7 +72,8 @@ GAMES.inattentive = onWin => {
       world(T);
       const list = ents.filter(e => e.at - dist < 2100 && e.at - dist > -F * .8).sort((a, b) => b.at - a.at); let drawn = false;
       for (const e of list) { if (!drawn && e.at - dist < 0) { pair(G, T); drawn = true; } thing(e, T); } if (!drawn) pair(G, T);
-      { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,214,150,.16)'); g.addColorStop(1, 'rgba(255,226,170,.05)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } // a fine afternoon, getting on
+      { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,206,130,.2)'); g.addColorStop(1, 'rgba(255,220,150,.04)'); ctx.save(); ctx.globalCompositeOperation = 'soft-light'; rect(0, 0, W, H, '#ff9a3a', .62); ctx.restore(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+      for (let i = 0; i < 16; i++) { const sp = 9 + i % 5 * 4, y = (i * 53 + T * sp) % (H + 30) - 15, x = ((i * 71 + Math.sin(T * .8 + i) * 16 + T * (4 + i % 3 * 3)) % (W + 30)) - 15, q = Math.sin(T * 3 + i); rect(x, y, 1 + 2 * Math.abs(q), 1.6, ['#e8b04a', '#c9782e', '#f0cf74'][i % 3], .85); } // the leaves are coming down // a fine afternoon, getting on
       if (G.state !== 'play') return;
       count(noticed ? `Noticed: ${noticed} of ${Math.round(LIMIT * G.kind)}` : 'Noticed: nothing', 8); meter(W - 40 - 78, 13, 78, clamp(dist / MID, 0, 1), 'The walk', { back: true, size: 9 });
       if (C.now) C.draw(8, 23, W - 16);
@@ -113,11 +115,15 @@ GAMES.inattentive = onWin => {
       const q = .5 + .5 * Math.sin(TIME * (hot ? 10 : 4.5)), R = Math.max(b.w, b.h * 1.2) * .58 + 5 + q * 1.5; ctx.save(); ctx.globalAlpha = 1; ctx.strokeStyle = hot ? `rgba(255,176,130,${.6 + .3 * q})` : `rgba(255,246,206,${.34 + .3 * q})`; ctx.lineWidth = hot ? 1.3 : 1; ctx.beginPath(); ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, R, R * .78, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } // a ring of light about whatever may be touched: a log on a brown track is not easily seen
     if (e.k === 'gate') gate(x, y, s * .62, ease(e.u));
     else if (e.k === 'sheep') { const u = e.u, go_ = e.side * u * 150; spr('run_sheep' + e.v, SX(e.x + go_, r), y + (u > 0 && u < 1 ? -Math.abs(Math.sin(u * 16)) * 3 * s : 0), s * .8, { flip: u > 0 ? e.side > 0 : e.v === 1 }); }
+    // these three only step to the side of the path, and pay their respects as the two go by
+    else if (e.k === 'up') { const go_ = ease(clamp(e.u * 1.3, 0, 1)), pass = e.cleared ? Math.sin(clamp((430 - r) / 330, 0, 1) * Math.PI) : 0; spr('run_sheepup', SX(e.x + e.side * go_ * 92, r), y - Math.abs(Math.sin(go_ * 15)) * 2.5 * s, s * .49, { rot: -pass * .3 * e.side, flip: e.side < 0 }); }
+    else if (e.k === 'gent') { const go_ = ease(clamp(e.u * 1.3, 0, 1)); spr(e.cleared && r < 430 ? 'run_hat' : 'run_gent', SX(e.x + e.side * go_ * 92, r), y, s * .53); }
+    else if (e.k === 'scare') { const u = ease(e.u), pass = e.cleared ? Math.sin(clamp((430 - r) / 330, 0, 1) * Math.PI) : 0; spr('run_scaref', SX(e.x + e.side * u * 96, r), y - Math.abs(Math.sin(u * 12)) * 7 * s, s * .5, { rot: Math.sin(u * 12) * .09 - pass * .22 * e.side }); }
+    else if (e.k === 'hand') { const im = IMG.run_hand, u = ease(e.u), h = im ? im.height * (1 - u) : 0; if (h > 1) { softly(x, y, 13 * s, 4 * s, '40,26,14', .7); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(T * 1.7 + e.at) * .07); ctx.drawImage(im, 0, 0, im.width, h, -im.width * .19 * s, -h * .38 * s, im.width * .38 * s, h * .38 * s); ctx.restore(); } }
     else if (e.k === 'log') { const u = ease(e.u); spr('run_log', SX(e.x + e.side * u * 140, r), y - 12 * s, s * .9, { rot: e.side * u * 7, ay: .5 }); }
     else if (e.k === 'bough') { const u = ease(e.u), r1 = r + 6, s1 = 1 / Z(r1); spr('run_elm', SX(e.x + 130, r1), SY(r1) + 3 * s1, s1 * .95); spr('run_bough', SX(e.x + 118, r), y - 34 * s, s * .8, { ax: 1, ay: .82, rot: u * .95, a: 1 - u * .35 }); }
     else if (e.k === 'bush') spr('run_bush' + e.v, x, y + 2 * s, s * e.s, { flip: e.flip });
     else if (e.k === 'elm') spr('run_elm', x, y + 3 * s, s * e.s, { flip: e.flip });
-    else if (e.k === 'scare') spr('run_scare', x, y, s * e.s);
     else if (e.k === 'post') { spr('in_post', x, y, s * .92);
       if (e.j < 4) { const r2 = r + (BL - 6) / 4, z2 = Z(r2), x2 = SX(e.x, r2), y2 = SY(r2); if (z > .25) for (const [h, wd] of [[35, 3.4], [19, 2.4]]) { ctx.lineCap = 'round'; for (const [c, o] of [['#2a2016', 1.3], ['#8c7654', 0]]) { ctx.strokeStyle = c; ctx.lineWidth = (wd + o) / Math.min(z, 4) + .3; ctx.beginPath(); ctx.moveTo(x, y - h / z); ctx.lineTo(x2, y2 - h / z2); ctx.stroke(); } } } }
     ctx.restore();
@@ -126,8 +132,9 @@ GAMES.inattentive = onWin => {
     const end = k === 'end', turn = end && t > .7, walk = k === 'walk' && G.state !== 'intro' ? step : undefined, look = k === 'stop' && t > .15;
     if (kit && kit.y <= PY) lady();
     softly(W / 2, PY - 1, 30, 5, '20,24,10', .32);
-    Guests.draw('eliz', W / 2 - 13, PY, { tall: 80, dir: turn ? 'E' : facing > 0 ? 'SW' : look ? 'NE' : 'N', walk: turn || look || facing > 0 ? undefined : walk });
-    Guests.draw('darcy', W / 2 + 13, PY, { tall: 80, dir: turn ? 'W' : look ? 'NW' : 'N', walk: turn || look ? undefined : walk });
+    const near = lerp(14, 9.5, ease(clamp(dist / MID * 1.15, 0, 1))); // they were a yard apart when they set out
+    Guests.draw('eliz', W / 2 - near, PY, { tall: 80, dir: turn ? 'E' : facing > 0 ? 'SW' : look ? 'NE' : 'N', walk: turn || look || facing > 0 ? undefined : walk });
+    Guests.draw('darcy', W / 2 + near, PY, { tall: 80, dir: turn ? 'W' : look ? 'NW' : 'N', walk: turn || look ? undefined : walk });
     if (kit && kit.y > PY) lady();
     if (look && t < 1.3) txt('!', W / 2, PY - 84, { align: 'center', size: 20, color: '#ffb09a', halo: true });
   }
