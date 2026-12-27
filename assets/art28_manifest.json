@@ -1,0 +1,103 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "finely detailed pixel art, Regency England 1810s, dark thin outlines, rich shading, coherent single light source, painted as one whole scene,",
+ "items": [
+  {
+   "id": "qs_day",
+   "w": 216,
+   "h": 384,
+   "seed": 301,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, first person, from the eyes of somebody sitting at a card table and looking straight across it. The lowest two fifths of the picture is only the bare top of the table, covered with plain dark green baize with a thin polished mahogany rim, seen from above at a slant, quite empty, nothing on it at all, its far edge running level across the picture. Directly across the table, in the very middle, stands one empty high-backed mahogany dining chair with a yellow silk seat, facing us, whole, drawn up to the far edge. Behind the chair, in the middle, one tall sash window with white muslin curtains, bright noon light, blue sky and a far calm sea. A small sunny front parlour of a seaside lodging house: yellow striped wallpaper, white wainscot. At the left a plain white panelled door standing a little open on a quite black stair. At the right a white marble chimney-piece with one candle in a brass candlestick on it and a small oval looking-glass above. Right perspective, tidy, quiet, no people, no cards, no tea things, no text."
+  },
+  {
+   "id": "qs_cards",
+   "w": 216,
+   "h": 384,
+   "nobg": true,
+   "seed": 302,
+   "style_options": {
+    "color_palette": false,
+    "outline": false,
+    "detail": true,
+    "shading": true
+   },
+   "pre": "finely detailed pixel art, flat front view,",
+   "desc": "nine antique hand-coloured woodcut playing cards from about 1800, laid out in a tidy grid of three columns and three rows with wide empty gaps between them, every card whole, upright, the same size, cream paper with rounded corners and a thin dark edge. No letters and no numbers. One large simple coloured figure on each card, easy to tell apart at a glance. First row: a queen with a crown and red gown, seen to the waist; an officer in a scarlet coat; a silver fish. Second row: a straw bonnet with a red ribbon; a brass key; a yellow house. Third row: a round clock face; the same queen with a crown and red gown again but her face is a smooth blank oval with no eyes, nose or mouth; the back of a card, dark blue with a regular white diamond pattern."
+  },
+  {
+   "id": "qs_hands",
+   "w": 216,
+   "h": 384,
+   "nobg": true,
+   "seed": 303,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "pre": "finely detailed pixel art, separate objects on an empty background with wide gaps between them, each one whole, nothing touching, nothing cut off,",
+   "desc": "seen from above, as on a table. Top row: two long white kid evening gloves, a right and a left, quite empty with nobody in them, filled out as if there were hands in them, palms down, the fingers spread and pointing DOWN towards the viewer, open dark hollow cuffs at the top. Middle row: a young lady's bare right hand and forearm, palm down, fingers together pointing UP, with a short white muslin frill at the elbow end; and a folded ivory and lace fan. Bottom row: a small coil of scarlet silk ribbon; a small gold locket on a chain; a small netted green purse with a brass ring."
+  },
+  {
+   "id": "fi_kin",
+   "w": 216,
+   "h": 384,
+   "nobg": true,
+   "seed": 304,
+   "style_options": {
+    "color_palette": false,
+    "outline": false,
+    "detail": true,
+    "shading": true
+   },
+   "pre": "finely detailed pixel art in the manner of an old natural history plate, speckled brown and silver freshwater skin, dark thin outlines, three separate creatures one above another with wide empty gaps, each one whole, all swimming to the LEFT in pure side view, nothing cut off,",
+   "desc": "three horrid river fishes of no known kind, uncanny and grotesque, all grown of one living skin with no joins. Top: a very long thin eel-like trout whose back fin is one long row of thin pale human fingers rising from the spine, and with a small human ear behind the gill. Middle: a deep-bodied fish whose whole front is a sleeping human face, eyes shut, lips a little open, the scales running smoothly into the cheeks and brow, ragged trailing fins like wet lace. Bottom: a blind lumpy pale fish with no eyes, with too many small mouths along its side, and its tail and belly fins drawn out into long trailing human hair."
+  }
+ ],
+ "edits": [
+  {
+   "id": "fo_odd",
+   "src": "assets/raw/art/fo_src.png",
+   "nobg": true,
+   "seed": 305,
+   "desc": "Repaint this trout as one horrid living creature, all of one skin with no joins: the body narrows smoothly to a thin wrist, and the wrist opens into a tail that is a long thin spread human hand with five very long jointed fingers, still speckled and scaly down to the knuckles and growing pale only at the finger tips. The breast fin, the belly fin and the back fin are smaller long-fingered hands of the same speckled skin. The eye is a human eye, wide open, looking at us, and there are small human teeth in the mouth. Same size, same place, same side view facing left, same pixel art style and lighting."
+  },
+  {
+   "id": "qs_dusk",
+   "src": "assets/raw/art/qs_day.png",
+   "seed": 311,
+   "desc": "The same room at sunset: deep orange and crimson sky in the window with a low red sun on the sea, warm red light falling through the window on the chair, the floor and the far part of the green table, long shadows, the walls in amber dusk. Everything else exactly as it is, every piece of furniture in the same place, the same size, the same pixel art style; the green table quite bare."
+  },
+  {
+   "id": "qs_night",
+   "src": "assets/raw/art/qs_day.png",
+   "seed": 312,
+   "desc": "The same room late at night: black-blue sky with a small moon and stars over a dark sea in the window, the candle on the chimney-piece lit with a warm glow round it, the rest of the room in deep blue shadow, the doorway black, soft candle light on the green table. Everything else exactly as it is, every piece of furniture in the same place, the same size, the same pixel art style; the green table quite bare."
+  },
+  {
+   "id": "qs_coat",
+   "src": "assets/raw/art/qs_day.png",
+   "seed": 313,
+   "desc": "A gentleman's suit of evening clothes sits bolt upright in the chair behind the table, facing us, with nobody in it: a black tailcoat well filled out at the chest and shoulders, white waistcoat, high white collar and a beautifully tied white cravat, and above the collar nothing at all, only the chair back and the window. Both sleeves are laid politely forward on the far edge of the table, their cuffs open, dark and hollow, no hands. Everything else exactly as it is, every piece of furniture in the same place, the same size, the same pixel art style; the green table quite bare."
+  },
+  {
+   "id": "qs_papa",
+   "src": "assets/raw/art/qs_day.png",
+   "seed": 314,
+   "desc": "The white door at the left stands wide open and in the doorway stands Mr. Bennet, a lean dry elderly gentleman with grey hair in a brown greatcoat and travelling boots, his whole figure seen from head to foot standing on the floor, no taller than the doorway, one hand on the door, looking at us with patience, his hat in the other hand. The chair behind the table is empty. Everything else exactly as it is, every piece of furniture in the same place, the same size, the same pixel art style; the green table quite bare."
+  },
+  {
+   "id": "qs_who",
+   "src": "assets/raw/art/qs_coatn_src.png",
+   "seed": 321,
+   "desc": "Now there is a gentleman in the evening clothes in the chair, sitting very upright, wearing them: the buttons, waistcoat and cravat still face us, but his head is turned entirely the wrong way round upon the collar, so that where his face should be we see only the BACK of his head: neat powdered grey hair combed smooth, tied behind in a queue with a black silk bow, and the backs of two ears. No face, no eyes. Natural size of head. The candle light touches one side of his hair. The sleeves stay on the edge of the table with dark empty cuffs. Everything else exactly as it is: the same night room, every piece of furniture in the same place, the same pixel art style, the green table quite bare."
+  }
+ ]
+}

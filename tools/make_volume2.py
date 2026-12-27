@@ -42,7 +42,7 @@ q = np.array(hat); yy, xx = np.mgrid[0:64, 0:64]; band = (yy > 14) & (yy < 21) &
 save(crop(up(tone(hat, .75, (1.02, 1.0, .98), 1.05), 2)), "fi_hat")  # a gentleman's; somebody has lost it
 # one that neither gentleman knows the name of: a trout as far as it goes, and then not
 body = tr.crop((0, 0, 121, tr.height)); hd = tone(crop(h.crop((10, 0, 61, 47))), .55, (1.0, .97, .9), .95).rotate(-90, expand=True, resample=Image.NEAREST); hd = crop(hd); hd = hd.resize((round(hd.width * .8), round(hd.height * .8)), Image.NEAREST)
-im = Image.new("RGBA", (114 + hd.width, max(tr.height, hd.height + 4))); im.alpha_composite(hd, (112, max(0, 26 - hd.height // 2))); im.alpha_composite(body, (0, 4)); save(crop(im), "fi_odd")
+im = Image.new("RGBA", (114 + hd.width, max(tr.height, hd.height + 4))); im.alpha_composite(hd, (112, max(0, 26 - hd.height // 2))); im.alpha_composite(body, (0, 4)) # (number four is painted whole now: tools/make_snap.py)
 # the farther shore
 land = op("run_sky").crop((178, 0, 394, 128)); a = np.array(land).astype(float); a[..., 0] = a[..., 0] * 1.10 + 8; a[..., 1] = a[..., 1] * 1.05 + 4; a[..., 2] *= .93; land = Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
 hh = np.array(op("rn_house").crop((61, 18, 122, 64))); hh[27:33, 25:31, :3] = hh[27:33, 14:20, :3]; hh = Image.fromarray(hh)  # nobody has lit that window

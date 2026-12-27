@@ -9,7 +9,7 @@ Volume the Third. One game to a chapter, and none in the last, which ends with s
 |---|---|---|---|
 | XVI | **The Yellow House**: In which Mr. Darcy puts down the bottle. | The Number of Horses | red light, green light, with a gentleman for the lamp |
 | XVII | **Immediately Below**: In which Mrs. Bennet is believed. | Immediately Below | hot and cold |
-| XVIII | **A Quarter of an Hour**: In which Lydia has a new gown. | Above a Quarter of an Hour | a virtual pet |
+| XVIII | **A Quarter of an Hour**: In which Lydia has a new gown. | Above a Quarter of an Hour | Snap |
 | XIX | **The Vacant Place**: In which Mr. Bingley is only a tenant. | Mr. Bingley Shoots | *Duck Hunt* |
 | XX | **No Promise of the Kind**: In which Lady Catherine takes no leave. | The Wrong Side of the Sun | a dodging game |
 | XXI | **The Little Wooden Bridge**: In which the wood is quite dry. | Wholly Inattentive | an escort mission, the other way about |
@@ -47,12 +47,15 @@ XVI `c16a`, game `pails`, `c16b` · XVII `c17a`, game `below`, `c17b` · XVIII `
 
 Lydia's account of the front parlour. *"She had been there six days."*
 
-**You do:** keep Lydia amused. She thinks of a thing, and it is shown over her head; touch it in the room. If she is left to herself she goes to the door, to go down and hurry him. Touch her, and she comes back.
+**You do:** play Snap. You are Lydia, at the card table in the front parlour, and somebody has dealt for two. When the two cards turned up are the same, tap before the other hand does. The house plays for time: a pair is a minute, three pairs are a hand, five hands are a quarter of an hour. If the other hand wins three, it takes one of her things (fan, ribbon, locket, purse); when she has none left she goes down to hurry him.
 
-- The sun goes over the window six times. The clock on the chimney-piece gets through a quarter of an hour.
-- **It turns:** each day one thing in the room is not as she left it. The tea has been made. The cards are dealt for two. She thinks it very civil.
-- **The end:** her father's voice. The only thing to touch is her bonnet.
-- **Three candles:** she never got as far as the door.
+- **The window:** Monday noon, Tuesday sunset, Thursday, Friday, Saturday night, Sunday. The clock allows fifteen minutes of it.
+- **The other chair:** nobody; then a pair of gloves; then a suit of evening clothes with nobody in it; then a gentleman whose head is on the wrong way round. Nobody remarks on it.
+- **It turns:** a queen with no face, who pairs with nobody (Thursday); the gloves pretend to have seen a pair (Friday); quicker (Saturday).
+- **The end:** her father at the door. The last card is a bonnet.
+- **Why it belongs:** Mr. Darcy's uncle can get no answer as to "how many years were required of him". This is what that house plays for.
+- **Three candles:** one pair lost, at most.
+- The table is drawn in true perspective (`flat` in `quarter.js`): everything on it lies down in it, with its own shadow, in the light of the hour. Pictures: `assets/art28_manifest.json`, `tools/make_snap.py`.
 
 ## XIX. Mr. Bingley Shoots
 

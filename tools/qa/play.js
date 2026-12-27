@@ -162,9 +162,9 @@ const BOTS = {
     if (d.k === 'free') { await think(); p.far = 0; return to(40 + Math.random() * 180); } if (d.k !== 'hear') return sleep(80); await sleep(SLOW ? 1100 : 500); d = await p.dbg(); if (d.k !== 'hear') return;
     const e = d.src - d.glass, a = Math.abs(e); return to(d.glass + Math.sign(e) * (a > 95 ? 85 + Math.random() * 50 : a > 42 ? 40 + Math.random() * 45 : 14 + Math.random() * 24));
   },
-  async quarter(p, d) {
-    if (d.k === 'papa') { if (d.t < .6) return sleep(100); await think(); return p.tap(...d.bonnet); } if (d.k === 'want') { await think(); d = await p.dbg(); if (d.k !== 'want' || !d.at) return; if (slipUp(.15)) return p.tap(108, 300); return p.tap(d.at[0] + 2, d.at[1] + 2); }
-    if (d.k === 'bored' || d.k === 'door' || d.k === 'huff') { await think(); d = await p.dbg(); return p.tap(d.x, d.y - d.tall / 2); } return sleep(80);
+  async quarter(p, d) { // Snap: two cards the same, and be quicker than the gloves
+    if (d.k === 'papa') { if (d.t < 1.2) return sleep(100); await think(); return p.tap(...d.bonnet); }
+    if (d.k === 'pair') { await sleep(SLOW ? 1050 : 420); d = await p.dbg(); return d.k === 'pair' ? p.tap(108, 285) : 0; } if (d.k === 'deal' && d.tops[0] && d.tops[1] && slipUp(.03)) return p.tap(108, 285); return sleep(50);
   },
   async shoot(p, d) { // one shot to see which way he misses, and then as far on the other side of the bird
     const b = d.bird; if (d.done || d.reload > 0 || !b || !b.alive || b.mode === 'off' || b.t < 1.2 || b.x < 24 || b.x > 192 || (!['fly', 'hang'].includes(b.mode) && !b.sat)) return sleep(60);
