@@ -132,15 +132,11 @@ function Title(open) {
   // what kind of book it says it is. It says a romance for as long as it can; and at the very end it says so again
   const under = (tp.s < 10 ? 'A Romance' : tp.s < 17 ? 'A History' : tp.s < 23 ? 'A Warning' : 'A Romance, notwithstanding') + (tp.s < 23 ? ', in Three Volumes' : '');
   AU.music(tp.s < 14 ? 'longbourn' : 'title'); AU.ambience('wind', lerp(.5, .12, tp.b)); // (main.js makes the same choice of music, to have it ready)
-  const M = {};
+  const M = {}, door = typeof Door !== 'undefined' && Door; if (door) door.begin(); // somebody else is in: door.js
   let struck = 0, due = 0, fl = 0; // lightning, a long way behind the house: the dark lifts for as long as it lasts, and what thunder there is comes late and faint
-  M.update = dt => { t += dt; fl = TitlePic.flash(t); if (fl > .3 && !struck) { struck = 1; due = t + 1.7; } else if (struck === 1 && t > due) { struck = 2; if (tp.s >= 19) AU.sfx('thunder', .1, .7); } else if (struck === 2 && !fl && t > due + 1) struck = 0; };
-  M.draw = () => {
-    drawScene('title_now', t);
-    if (tp.sun) { const g = ctx.createRadialGradient(200, 0, 10, 200, 0, 260); g.addColorStop(0, 'rgba(255,240,190,.34)'); g.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } // the sun, while there is one
-    rect(0, 0, W, H, '#0b0907', .25 * (1 - tp.b) * (1 - .8 * fl));
-    const a = clamp(t * .6, 0, 1);
-    // title block
+  M.update = dt => { t += dt; if (door) door.update(dt, !sub); fl = TitlePic.flash(t); if (fl > .3 && !struck) { struck = 1; due = t + 1.7; } else if (struck === 1 && t > due) { struck = 2; if (tp.s >= 19) AU.sfx('thunder', .1, .7); } else if (struck === 2 && !fl && t > due + 1) struck = 0; };
+  // title block
+  const words = a => {
     const g = ctx.createLinearGradient(0, 40, 0, 200), v = day ? '255,252,246' : '8,6,5', va = day ? .8 : (.22 + .78 * (1 - tp.b)) * (1 - .8 * fl); g.addColorStop(0, `rgba(${v},${.78 * va})`); g.addColorStop(.7, `rgba(${v},${.5 * va})`); g.addColorStop(1, `rgba(${v},0)`);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, 200);
     txt('Pride and Prejudice', W / 2, 50, { align: 'center', size: 14, sc: true, color: C.top, a, spacing: .6, ...HL });
@@ -149,6 +145,15 @@ function Title(open) {
     txt('Not Spoken Of', W / 2, 128, { align: 'center', size: 30, italic: true, color: C.ink, a, ...HL });
     rect(W / 2 - 30, 140, 60, .6, C.rule, a * .8);
     txt(under, W / 2, 157, { align: 'center', size: day ? 13 : 12, sc: !day, italic: day, color: C.sub, a, halo: true, ...HL });
+  };
+  M.draw = () => {
+    if (door && door.draw(t, () => words(1))) return;
+    drawScene('title_now', t);
+    if (tp.sun) { const g = ctx.createRadialGradient(200, 0, 10, 200, 0, 260); g.addColorStop(0, 'rgba(255,240,190,.34)'); g.addColorStop(1, 'rgba(255,240,190,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); } // the sun, while there is one
+    rect(0, 0, W, H, '#0b0907', .25 * (1 - tp.b) * (1 - .8 * fl));
+    const a = clamp(t * .6, 0, 1);
+    if (door) door.pane(t, !sub);
+    words(a);
     drawPost({ vig: 1 - tp.b });
     if (t < 1.2) return;
     if (sub === 'chapters') return drawChapters();

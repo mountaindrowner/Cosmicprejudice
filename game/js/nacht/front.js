@@ -29,6 +29,7 @@ const GONE = (() => {
   const s = KNOWN.seen ? (Date.now() - KNOWN.seen) / 1000 : 0, say = (n, w) => `You were gone ${n === 1 ? (w === 'hour' ? 'an' : 'a') : n} ${w}${n > 1 ? 's' : ''}.`; KNOWN.visits++; KNOWN.save();
   return s < 180 ? '' : s < 5400 ? say(Math.round(s / 60), 'minute') : s < 129600 ? say(Math.round(s / 3600), 'hour') : say(Math.round(s / 86400), 'day');
 })();
+const CAME = location.hash === '#in', out = () => { AU.ambience('none'); AU.music('none', .4); go(() => { location.href = 'index.html'; return { update() { }, draw() { rect(0, 0, W, H, '#050403'); } }; }); }; if (CAME) KNOWN.warned = false; // let in at the window of the other game's title page (js/door.js): it is told again what is in here, and there is a way back
 const wordy = n => n < 13 ? ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][n] : String(n);
 
 // ---------- the warning. It is meant ----------
@@ -41,7 +42,7 @@ function Warning() {
     txt('Best with headphones, in the dark.', W / 2, y + 3, { align: 'center', size: 12.5, italic: true, color: GOLD, a: clamp(t * 1.2 - 1.6, 0, 1) }); if (t < 1.6) return;
     if (!HA.ready) { txt('A candle is being put out...', W / 2, 318, { align: 'center', size: 12, italic: true, color: DIM }); return; }
     const on = soft => { KNOWN.soft = soft; KNOWN.warned = true; KNOWN.save(); AU.unlock(); go(KNOWN.name ? Title : Announce); };
-    if (button({ x: 20, y: 292, w: W - 40, h: 34 }, 'I UNDERSTAND', { size: 14, pulse: true })) on(false); else if (button({ x: 20, y: 334, w: W - 40, h: 34 }, 'WITHOUT THE SHOCKS', { size: 12.5, color: '#d0c2a4' })) on(true);
+    const Y = CAME ? [280, 317, 351] : [292, 334]; if (button({ x: 20, y: Y[0], w: W - 40, h: CAME ? 32 : 34 }, 'I UNDERSTAND', { size: 14, pulse: true })) on(false); else if (button({ x: 20, y: Y[1], w: W - 40, h: CAME ? 29 : 34 }, 'WITHOUT THE SHOCKS', { size: 12.5, color: '#d0c2a4' })) on(true); else if (CAME && button({ x: 20, y: Y[2], w: W - 40, h: 27 }, 'LET ME OUT', { size: 12, color: '#d0c2a4' })) out();
   } };
 }
 // ---------- by what name ----------
@@ -69,9 +70,9 @@ function Announce() {
     HA.base.title = HA.base.title_now = KNOWN.ended ? 'n_title2' : SAVE.max > 0 ? 'n_title1' : 'n_title'; let hold = 0;
     HA.titleOver = dt => { // hold the name of it for two seconds, and there is a list
       if (HA.modeT > 1.5 && GONE && !open && !OVER) txt(GONE, W / 2, 26, { align: 'center', size: 12, italic: true, color: '#c8b896', halo: true, a: clamp(HA.modeT * .7 - 1.4, 0, 1) });
-      hold = inp.down && !OVER && Math.hypot(inp.x - W / 2, (inp.y - 95) * 1.4) < 70 ? hold + dt : 0; if (hold > 1.8) { hold = -99; AU.sfx('drawer', .8); inp.down = false; over(momentsPanel()); }
+      hold = inp.down && !OVER && Math.hypot(inp.x - W / 2, (inp.y - 95) * 1.4) < 70 ? hold + dt : 0; if (hold > 1.8) { hold = -99; AU.sfx('drawer', .8); inp.down = false; over(PUBLIC ? keptPanel() : momentsPanel()); }
     };
-    return title(open);
+    const M = title(open); if (CAME) { const draw = M.draw; let t = 0; const up = M.update; M.update = dt => { t += dt; up(dt); }; M.draw = () => { draw(); if (t > 1.4 && !OVER && !(M.sub && M.sub()) && button({ x: W - 84, y: 5, w: 79, h: 24 }, 'LET ME OUT', { size: 11, pad: 4, fill: 'rgba(12,10,9,.8)' })) out(); }; } return M;
   };
 }
 const card0 = Card; Card = (c, d) => { if (c === 1 && KNOWN.invited) HA.nextOver = () => txt('You said that it might come up.', W / 2, 338, { align: 'center', size: 13, italic: true, color: '#b8a888', a: clamp(Math.min(HA.modeT - 2.3, 1), 0, 1) }); return card0(c, d); };
@@ -94,6 +95,16 @@ const TheEnd = () => {
 End = () => Left(TheEnd); // but first the drawer opens by itself: see last.js
 
 // ---------- the hidden list: every moment, to be looked at by itself ----------
+// in the copy for the public there is no list; only what it has been told, and may be told again
+function keptPanel() {
+  return { draw() {
+    rect(0, 0, W, H, '#050403', .96); box(20, 84, W - 40, 210); txt(KNOWN.name || 'Nobody', W / 2, 116, { align: 'center', size: 22, italic: true, color: INK }); txt('It has been written down.', W / 2, 134, { align: 'center', size: 12.5, italic: true, color: '#d0c2a4' });
+    if (button({ x: 34, y: 148, w: W - 68, h: 30 }, KNOWN.soft ? 'WITHOUT THE SHOCKS' : 'WITH THE SHOCKS', { size: 12 })) { KNOWN.soft = !KNOWN.soft; KNOWN.save(); }
+    if (button({ x: 34, y: 183, w: W - 68, h: 30 }, 'ANOTHER NAME', { size: 12 })) { over(null); go(Announce); }
+    if (button({ x: 34, y: 218, w: W - 68, h: 30 }, 'FORGET ME', { size: 12 })) { for (const k of ['known', 'tnso_save', 'tnso_max', 'tnso_best', 'tnso_drawer']) STORE.removeItem(k); KNOWN.save = () => { }; location.reload(); }
+    if (button({ x: 34, y: 253, w: W - 68, h: 30 }, 'BACK', { size: 12, color: '#d0c2a4' }) || inp.hit.Escape) over(null);
+  } };
+}
 let momentsPage = 0;
 function showMoment(m) {
   const loose = LOOSE.includes(m), at = m.at || (m.where.includes('cut') ? { cut: 'c1a', line: 'c1a_05' } : { game: 'tableau' }); HA.trial = loose ? { m } : null; HA.D.pending = null; HA.D.wait = Math.max(HA.D.wait, 60); FREE = true; over(null);

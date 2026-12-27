@@ -8,9 +8,17 @@ Something has noticed the player. It is never named, shown whole, or explained. 
 
 ## Kept apart from the present game
 
-- Its own link, title page, saved place and keepsake drawer. The present game never mentions it.
+- Its own title page, saved place and keepsake drawer. **Since the 27th of December it travels inside the game, as a secret, at the user's wish**: see "The way in". No menu or page names it.
 - The same games, scenes and pictures underneath, with the haunting laid over them. A mend to one mends both.
 - The haunting is a separate piece that is simply absent from the present game, and a test will prove the present game is unchanged.
+
+## The way in
+
+- `game/js/door.js`, on the title page of the present game. If nothing is touched for seventeen seconds (and every forty-two after that) the upper window on the far right goes dark, somebody pale is at it, and there are three little strokes, not loud. It is the knock of Chapter I.
+- Three touches upon that window are three knocks. The title fades, all the daylight of the story goes in two seconds and a half, and the knocks are given back; at each of the three somebody is nearer (`n_title`, `n_title1`, `n_title2`). Then the door of the Master of Ceremonies, the shutter, and "Yes?" One may ask to come in, or say good night, and then it is spring again. Whoever has been in before is met sooner, with "You again."
+- It goes to `nacht.html#in`. Come in that way, the warning is given every time, and there is LET ME OUT on the warning and on the title. When Nacht has been seen to its end, somebody stays at that window.
+- The copy for the public (`tools/make_zip.py --public`) has it too, without its list of games and without the list of every moment; holding the word "Nacht" shows only what it was told.
+- Test: `tools/qa/door.js [pictures] [port]`.
 
 ## What we take from other games
 

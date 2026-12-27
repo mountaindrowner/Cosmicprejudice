@@ -18,7 +18,8 @@ ASKED = [
  ("May I play it with my mother?", "She would be very welcome. Let her have the chair nearest the door."),
 ]
 NERVES = ["This is a comedy and a love story. It is also a horror story, though nobody in it will admit as much.",
- "It contains strange bodies and faces, eyes where there should be none, drowning and deep water, people being followed, a missing sister, some sudden sounds, and a little lightning. There is no gore, and nothing sexual."]
+ "It contains strange bodies and faces, eyes where there should be none, drowning and deep water, people being followed, a missing sister, some sudden sounds, and a little lightning. There is hardly any blood, and nothing sexual.",
+ "One part of the house is a good deal more frightening than the rest. It gives its own warning at the door, and you may say good night."]
 SMALL = "After Jane Austen's Pride and Prejudice (1813). The pictures were made with PixelLab and the voices with ElevenLabs, which are generative AI tools. The type is IM Fell, by Igino Marini."
 def page():
     o = ["<p>%s</p>" % p for p in OPEN]
@@ -39,6 +40,7 @@ REPLIES = [
  ("Somebody says they saw the hill move", "It is an old house, and it settles."),
  ("Somebody found the face in the water", "Please do not wake him. He was up very late."),
  ("Somebody found the word in the first letters of the page", "You have beautiful manners. You will need them in the fifteenth chapter."),
+ ("Somebody says that they heard knocking on the title page", "Then it is only civil to knock back."),
  ("Somebody says this is a horror game", "Miss Bingley says that it is nothing of the kind, and she was there."),
 ]
 TAGS = ["romance", "historical", "jane-austen", "pixel-art", "story-rich", "comedy", "minigames", "voice-acting", "surreal", "horror"]

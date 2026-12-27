@@ -38,6 +38,6 @@
   }
   const title = Title; Title = open => {
     const M = title(open), draw = M.draw; let t = 0; const up = M.update; M.update = dt => { t += dt; up(dt); };
-    M.draw = () => { const plain = !open; draw(); if (plain && t > 1.2 && !(M.sub && M.sub()) && button({ x: W - 78, y: 5, w: 73, h: 24 }, 'DEV SKIP', { size: 11, pad: 4, fill: 'rgba(20,12,8,.8)' })) { AU.unlock(); go(Skip); } }; return M;
+    M.draw = () => { const plain = !open; draw(); if (plain && t > 1.2 && !(M.sub && M.sub()) && !(typeof Door !== 'undefined' && Door.busy) && button({ x: W - 78, y: 5, w: 73, h: 24 }, 'DEV SKIP', { size: 11, pad: 4, fill: 'rgba(20,12,8,.8)' })) { AU.unlock(); go(Skip); } }; return M;
   };
 }
