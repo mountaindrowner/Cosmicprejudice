@@ -66,6 +66,7 @@
     }
   };
   // debugging: ?step=N jumps into the story
+  if (PUBLIC) return;
   if (q.has('step')) { started = true; setMode(stepMode(+q.get('step'))); }
   if (q.has('game')) { started = true; FREE = true; setMode(GAMES[q.get('game')](() => go(() => Title('games')))); }
 })();

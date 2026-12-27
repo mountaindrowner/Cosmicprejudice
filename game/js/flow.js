@@ -109,7 +109,9 @@ const GAME_LIST = [
   ['soup', '\u2766', 'A Little Soup, a Little Fish'], ['ceremonies', '\u2766', 'The Master of Ceremonies'],
 ];
 const GAME_IDS = GAME_LIST.filter(Boolean).map(g => g[0]);
-const playFree = id => go(() => { FREE = true; gamesPage = Math.max(0, GAMES_PER.findIndex(p => p.some(g => g && g[0] === id))); return GAMES[id](() => go(() => Title('games'))); });
+const playFree = id => go(() => { FREE = true; gamesPage = Math.max(0, GAMES_PER.findIndex(p => p.some(g => g && g[0] === id))); return GAMES[id](() => go(() => Title(PUBLIC ? 'drawer' : 'games'))); });
+// has the story come as far as this game?
+const reached = id => { const i = FLOW.findIndex(s => s.game === id || s.ask === id), c = i < 0 ? 0 : chapterOf(i); return !!BEST.get(id) || !!STORE.getItem('tnso_done') || c < SAVE.max || SAVE.step > i; };
 let gamesPage = 0; // the page of the list last looked at
 const GAMES_PER = [GAME_LIST.slice(0, 8), GAME_LIST.slice(8)];
 function nextGame(id) { playFree(GAME_IDS[(GAME_IDS.indexOf(id) + 1) % GAME_IDS.length]); }
@@ -159,9 +161,9 @@ function Title(open) {
       txt('CONTINUE', W / 2, y + 20, { align: 'center', size: 16, sc: true, color: B.color, shadow: !day }); txt(name, W / 2, y + 35, { align: 'center', ...f, size: Math.min(11.5, 11.5 * (w - 12) / measure(name, f)), color: C.name, shadow: !day }); y += 51;
     }
     if (button({ x, y, w, h: 34 }, has ? 'BEGIN AGAIN' : 'BEGIN', { pulse: !has, size: has ? 14 : 16, ...B })) { AU.unlock(); startAsk(0); } y += 41;
-    const chs = SAVE.max > 0 || has, half = chs ? (w - 7) / 2 : w;
+    const chs = SAVE.max > 0 || has, half = chs && !PUBLIC ? (w - 7) / 2 : w;
     if (chs && button({ x, y, w: half, h: 32 }, 'CHAPTERS', { size: 11.5, ...B })) { sub = 'chapters'; volume = Math.max(0, vols().indexOf(CHAPTERS[has ? chapterOf(place.step) : SAVE.max].vol)); }
-    if (button({ x: x + w - half, y, w: half, h: 32 }, 'GAMES', { size: 11.5, ...B })) sub = 'games'; y += 39;
+    if (!PUBLIC && button({ x: x + w - half, y, w: half, h: 32 }, 'GAMES', { size: 11.5, ...B })) sub = 'games'; if (!PUBLIC || chs) y += 39;
     if (kept && button({ x, y, w, h: 30 }, 'KEEPSAKES', { size: 12.5, pulse: !STORE.getItem('tnso_drawer'), ...B })) { AU.unlock(); AU.sfx('drawer', .9); STORE.setItem('tnso_drawer', '1'); sub = 'drawer'; }
     if (day ? button({ x: W - 84, y: H - 30, w: 78, h: 22 }, AU.muted ? 'SOUND OFF' : 'SOUND', { pad: 5, size: 11, ...B }) : smallButton({ x: W - 84, y: H - 30, w: 78, h: 22 }, AU.muted ? 'SOUND OFF' : 'SOUND', 11)) over(soundPanel(() => over(null)));
     txt('After Jane Austen', 8, H - 15, { size: 11, italic: true, color: C.small });

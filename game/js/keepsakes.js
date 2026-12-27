@@ -54,13 +54,14 @@ function keepPanel(k, why, on) {
     drawKeep(k, W / 2, F.y + F.h / 2 - (why ? (1 - easeOut(clamp(t * 1.8, 0, 1))) * 10 : 0), 96, has);
     txt(has ? name : 'Nothing here yet', W / 2, 196, { align: 'center', size: 18, italic: true, color: GOLD, a: fade(.3) });
     let y = 216; const say = (s, st, color, a, lh) => { even(s, 172, st).forEach(l => { txt(l, W / 2, y, { align: 'center', ...st, color, a }); y += lh; }); y += 5; };
-    if (!has) say(`Win ${gameName(k)}, and something will be put here.`, HS, '#e0d2b4', 1, 15);
+    const met = !PUBLIC || k === 'list' || reached(k);
+    if (!has) say(met ? `Win ${gameName(k)}, and something will be put here.` : 'Something will be put here, further on in the story.', HS, '#e0d2b4', 1, 15);
     else {
       say(one, TS, INK, fade(.7), 16.5);
       if (n === 3) say(two, TS, '#e8c98c', fade(why === 'new' ? 2.2 : 1.4, 1.1), 16.5); else if (k !== 'list') say(why ? 'Light all three candles, and there will be more to say of it.' : `Light all three candles in ${gameName(k)}, and look again.`, HS, '#c8b896', fade(1.6), 15); else say('Light every candle, and look again.', HS, '#c8b896', fade(1.6), 15);
     }
     if (why) { if (t > .9 && (button({ x: 20, y: 316, w: W - 40, h: 32 }, 'PUT IT IN THE DRAWER', { size: 12.5, pulse: true }) || inp.hit.Enter || inp.hit.Escape)) { AU.sfx('drawer', .8, .9); over(null); on(); } return; }
-    const play = k !== 'list' && n < 3;
+    const play = k !== 'list' && n < 3 && met;
     if (play && button({ x: 24, y: 318, w: 92, h: 30 }, has ? 'PLAY AGAIN' : 'PLAY IT', { size: 12, pulse: true })) { over(null); on ? on(k) : playFree(k); }
     else if (button({ x: play ? 122 : W / 2 - 46, y: 318, w: play ? 70 : 92, h: 30 }, 'BACK', { size: 12, color: '#d0c2a4' }) || inp.hit.Escape) over(null);
   } };

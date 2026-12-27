@@ -9,6 +9,8 @@ function sayLine(text) {
 const GAMES = {};
 const FAILS = {};
 let FREE = false; // true when a game is played from the Parlour Games list, not in the story
+// the copy for the public has no list of games and no way to skip about: tools/make_zip.py says so in its page. There, a game that has been reached is played again out of the drawer
+const PUBLIC = !!window.TNSO_PUBLIC, BACK_TO = PUBLIC ? 'THE DRAWER' : 'THE LIST';
 
 // ---------- results ----------
 // Every win is worth one to three candles. The best for each game is kept.
@@ -112,7 +114,7 @@ function MiniGame(cfg, onWin) {
     const b = (y, label, o) => button({ x: 38, y, w: W - 76, h: 27 }, label, { size: 12, ...o });
     if (b(139, 'RESUME', { pulse: true })) unpause();
     else if (b(171, 'START OVER')) again();
-    else if (b(203, FREE ? 'TO THE LIST' : 'SKIP THIS GAME')) { G.paused = false; leave(); }
+    else if (b(203, FREE ? 'TO ' + BACK_TO : 'SKIP THIS GAME')) { G.paused = false; leave(); }
     else if (FREE) { if (b(235, 'SOUND')) over(soundPanel(() => over(null))); }
     else if (button({ x: 38, y: 235, w: 80, h: 27 }, 'LOOK BACK', { size: 11 })) over(lookPanel(FLOW.findIndex(s => s.game === cfg.id || s.ask === cfg.id), null, () => over(null)));
     else if (button({ x: 123, y: 235, w: W - 161, h: 27 }, 'SOUND', { size: 11 })) over(soundPanel(() => over(null)));
@@ -161,9 +163,9 @@ function MiniGame(cfg, onWin) {
     const L = { x: 10, y: 290, w: 94, h: 28 }, R = { x: W / 2 + 4, y: 290, w: 94, h: 28 };
     const then = fn => { const why = G.keep; G.keep = null; if (why) putAway(cfg.id, why, fn); else fn(); };
     if (button(L, 'AGAIN', { size: 12 })) then(again);
-    else if (FREE ? button(R, 'NEXT GAME', { size: 12, pulse: true }) : button(R, 'GO ON', { size: 12, pulse: true })) then(FREE ? () => nextGame(cfg.id) : leave);
+    else if (FREE && !PUBLIC ? button(R, 'NEXT GAME', { size: 12, pulse: true }) : button(R, FREE ? BACK_TO : 'GO ON', { size: 12, pulse: true })) then(FREE && !PUBLIC ? () => nextGame(cfg.id) : leave);
     else if (cfg.playOn && !G.extra && button({ x: 10, y: 323, w: W - 20, h: 24 }, cfg.playOn, { size: 10.5, sc: false })) { G.extra = true; G.resume(); }
-    else if (FREE && smallButton({ x: W / 2 - 34, y: 354, w: 68, h: 20 }, 'THE LIST', 10)) then(leave);
+    else if (FREE && !PUBLIC && smallButton({ x: W / 2 - 34, y: 354, w: 68, h: 20 }, BACK_TO, 10)) then(leave);
   }
   function drawLose() {
     const a = clamp(G.st * 1.2, 0, 1);
@@ -175,7 +177,7 @@ function MiniGame(cfg, onWin) {
     if (G.st < .8 || G.state !== 'lose') return;
     // fail softly: the story can always go on
     if (button({ x: 10, y: H / 2 + 8, w: 94, h: 28 }, 'TRY AGAIN', { size: 12, pulse: (FAILS[cfg.id] || 0) < 3 })) again();
-    else if (button({ x: W / 2 + 4, y: H / 2 + 8, w: 94, h: 28 }, FREE ? 'THE LIST' : 'GO ON', { size: 12, pulse: (FAILS[cfg.id] || 0) >= 3 })) leave();
+    else if (button({ x: W / 2 + 4, y: H / 2 + 8, w: 94, h: 28 }, FREE ? BACK_TO : 'GO ON', { size: 12, pulse: (FAILS[cfg.id] || 0) >= 3 })) leave();
   }
   return M;
 }
