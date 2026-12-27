@@ -78,7 +78,7 @@ GAMES.shoot = onWin => {
       else { const b = bird; place(b, dt);
         if (b.mode === 'post' && b.sat) once('post', 'MRB', 'They take you for part of the hedge, sir.');
         if (b.mode === 'gun' && b.sat) once('gun', 'MRB', 'The birds are very much obliged to you, Mr. Bingley.');
-        if (b.mode !== 'off' && (b.t > b.life || b.x < -20 || b.x > W + 20)) { if (b.mode === 'fly') gone(G); else { b.mode = 'off'; b.vx = side * -30; b.alive = false; AU.sfx('rustle', .5, 1.7); } }
+        if (b.mode !== 'off' && (b.t > b.life || b.mode === 'fly' && (b.x < -20 || b.x > W + 20))) { if (b.mode === 'fly') gone(G); else { b.mode = 'off'; b.vx = side * -30; b.alive = false; AU.sfx('rustle', .5, 1.7); } }
         else if (b.mode === 'off' && (b.y < -20 || b.s <= .32)) gone(G); }
       // his orders
       if (aim) { aim.t -= dt; if (aim.t <= 0) { const a = aim; aim = null; fire(G, a.x, a.y); } }
