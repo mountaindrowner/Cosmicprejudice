@@ -34,7 +34,7 @@ GAMES.inattentive = onWin => {
     id: 'inattentive', title: 'Wholly Inattentive', music: 'meadow', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
     how: { goal: 'Elizabeth and Mr. Darcy are engaged at last, and walking home so happy that they look at nothing. The ground hereabouts wants looking at. Clear the way before them.', rows: [
       [(x, y, q) => { { const im = IMG.in_ground; if (im) ctx.drawImage(im, 206, 60, 100, 88, x - 25, y - 22, 50, 44); } const u = (q % 2.2) / 2.2, o = ease(clamp(u * 3 - 1.2, 0, 1)); gate(x, y + 14, .46, o); tapping(x + 6, y + 2, q); }, 'TAP whatever is IN THEIR WAY, before they come to it.'],
-      [(x, y, q) => { { const im = IMG.in_ground; if (im) ctx.drawImage(im, 206, 60, 100, 88, x - 25, y - 22, 50, 44); } Guests.draw('darcy', x + 7, y + 21, { tall: 36, dir: 'S' }); Guests.draw('eliz', x - 7, y + 21, { tall: 36, dir: 'S' }); txt('!', x + 18, y - 6, { size: 16, color: '#ffb09a' }); }, `If they have to NOTICE ${NUM[MAY]} things, they will go home by the road.`],
+      [(x, y, q) => { { const im = IMG.in_ground; if (im) ctx.drawImage(im, 206, 60, 100, 88, x - 25, y - 22, 50, 44); } Guests.draw('darcyw', x + 7, y + 21, { tall: 36, dir: 'S' }); Guests.draw('elizw', x - 7, y + 21, { tall: 36, dir: 'S' }); txt('!', x + 18, y - 6, { size: 16, color: '#ffb09a' }); }, `If they have to NOTICE ${NUM[MAY]} things, they will go home by the road.`],
     ] },
     hint: 'TAP each thing in the path while it is still a long way off.',
     winText: 'A mile and a half, by the fields. Neither of them could afterwards have said which fields.',
@@ -73,6 +73,7 @@ GAMES.inattentive = onWin => {
       const list = ents.filter(e => e.at - dist < 2100 && e.at - dist > -F * .8).sort((a, b) => b.at - a.at); let drawn = false;
       for (const e of list) { if (!drawn && e.at - dist < 0) { pair(G, T); drawn = true; } thing(e, T); } if (!drawn) pair(G, T);
       { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,206,130,.2)'); g.addColorStop(1, 'rgba(255,220,150,.04)'); ctx.save(); ctx.globalCompositeOperation = 'soft-light'; rect(0, HY, W, H - HY, '#ff9a3a', .62); ctx.restore(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+      ctx.save(); ctx.globalAlpha = .66; pair(G, T); ctx.restore(); // the evening is upon them as upon everything; but his coat is still blue, and hers green
       for (let i = 0; i < 16; i++) { const sp = 9 + i % 5 * 4, y = (i * 53 + T * sp) % (H + 30) - 15, x = ((i * 71 + Math.sin(T * .8 + i) * 16 + T * (4 + i % 3 * 3)) % (W + 30)) - 15, q = Math.sin(T * 3 + i); rect(x, y, 1 + 2 * Math.abs(q), 1.6, ['#e8b04a', '#c9782e', '#f0cf74'][i % 3], .85); } // the leaves are coming down // a fine afternoon, getting on
       if (G.state !== 'play') return;
       count(noticed ? `Noticed: ${noticed} of ${Math.round(LIMIT * G.kind)}` : 'Noticed: nothing', 8); meter(W - 40 - 78, 13, 78, clamp(dist / MID, 0, 1), 'The walk', { back: true, size: 9 });
@@ -133,8 +134,8 @@ GAMES.inattentive = onWin => {
     if (kit && kit.y <= PY) lady();
     softly(W / 2, PY - 1, 30, 5, '20,24,10', .32);
     const near = lerp(14, 9.5, ease(clamp(dist / MID * 1.15, 0, 1))); // they were a yard apart when they set out
-    Guests.draw('eliz', W / 2 - near, PY, { tall: 80, dir: turn ? 'E' : facing > 0 ? 'SW' : look ? 'NE' : 'N', walk: turn || look || facing > 0 ? undefined : walk });
-    Guests.draw('darcy', W / 2 + near, PY, { tall: 80, dir: turn ? 'W' : look ? 'NW' : 'N', walk: turn || look ? undefined : walk });
+    Guests.draw('elizw', W / 2 - near, PY, { tall: 80, dir: turn ? 'E' : facing > 0 ? 'SW' : look ? 'NE' : 'N', walk: turn || look || facing > 0 ? undefined : walk });
+    Guests.draw('darcyw', W / 2 + near, PY, { tall: 80, dir: turn ? 'W' : look ? 'NW' : 'N', walk: turn || look ? undefined : walk });
     if (kit && kit.y > PY) lady();
     if (look && t < 1.3) txt('!', W / 2, PY - 84, { align: 'center', size: 20, color: '#ffb09a', halo: true });
   }

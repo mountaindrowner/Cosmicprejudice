@@ -10,7 +10,7 @@ GAMES.room = done => {
   const WHO = [['bingley', 1, 126, 162, 'Mr. Bingley', 'jane'], ['jane', 0, 152, 186, 'Jane', 'bingley'], ['goulding', 1, 94, 226, 'Mr. Bennet', 'lady3'], ['lady3', 0, 64, 222, 'Mrs. Bennet', 'goulding'],
     ['gent2', 1, 66, 160], ['kitty', 0, 96, 158, 'Kitty'], ['mrslong', 0, 60, 190, 'Mrs. Long'], ['gent1', 1, 90, 190], ['lady1', 0, 150, 222], ['harrington', 1, 182, 216],
     ['jones', 1, 70, 256], ['lady2', 0, 104, 258], ['gent3', 1, 138, 254], ['hurst', 0, 170, 250]];
-  let P, couples, sel = null, downs = 0, armOn = 0, len = 0, ph = 0, ang = A0, k = 'play', q = [], now = null, heard = 0, from = 0, found = 0, calm = 0, lastTurn = 1, wet = [], endT = 0, idle = 0, slow = 0, dark = null, rest = 2.5, revived = 0;
+  let P, couples, sel = null, downs = 0, armOn = 0, len = 0, ph = 0, ang = A0, k = 'play', q = [], now = null, heard = 0, from = 0, found = 0, calm = 0, lastTurn = 1, wet = [], endT = 0, idle = 0, slow = 0, rest = 2.5, revived = 0;
   const limit = G => Math.round(5 * G.kind), by = id => P.find(p => p.id === id), dir = () => [Math.cos(ang), Math.sin(ang)];
   const floor = (x, y, wet) => { const im = IMG[wet ? 'pem_ball2' : 'pem_ball']; if (im) ctx.drawImage(im, 60, wet ? 140 : 190, 50, 44, x - 25, y - 22, 50, 44); };
   const tell = (...ns) => { for (const n of ns) if (n > from) q.push(n); };
@@ -119,16 +119,7 @@ GAMES.room = done => {
     const o = P.find(o => o.to === p); Guests.draw(p.id, p.x, p.y, { tall: h, dir: o ? Guests.eighth(o.x - p.x, o.y - p.y) : 'S' });
   }
   // Her sleeve is as long as it is wanted, and her hand is at the end of it. It is laid down a slice at a time along a line that is never quite straight: narrow where it comes over the sill, and broad where it is near
-  function arm(T) {
-    const im = IMG.rm_arm; if (!im) return; if (!dark) { dark = document.createElement('canvas'); dark.width = im.width; dark.height = im.height; const g = dark.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0a0608'; g.fillRect(0, 0, im.width, im.height); }
-    const bend = clamp(len / LMAX, 0, 1), lay = (pic, dx, dy) => { ctx.save(); ctx.translate(AX + dx, AY + dy); ctx.rotate(ang - Math.PI / 2);
-      for (let d = 0; d < len; d += 2) { const u = d / len, own = 242 - (len - d) / .56, row = own > 84 ? own : 84 - (84 - own) * .22, k = .56 * lerp(.5, 1, clamp(d / 125, 0, 1)); // above the elbow the silk is only pulled out longer
-        const off = Math.sin(u * Math.PI) * (Math.sin(T * .9) * 5 + Math.sin(u * 7 - T * 2.1) * 2.2) * bend; ctx.drawImage(pic, 0, clamp(Math.floor(row), 2, 252), 64, 3, off - 32 * k, d, 64 * k, 2.7); }
-      ctx.restore(); };
-    ctx.save(); ctx.globalAlpha = .3; lay(dark, 5, 7); ctx.restore(); lay(im, 0, 0);
-    { const g = ctx.createRadialGradient(AX, AY - 8, 4, AX, AY - 8, 34); g.addColorStop(0, 'rgba(18,58,62,.95)'); g.addColorStop(.45, 'rgba(26,84,88,.6)'); g.addColorStop(1, 'rgba(26,84,88,0)'); ctx.fillStyle = g; ctx.fillRect(AX - 34, AY - 42, 68, 68); } // it comes out of the dark of the water
-    for (let i = 0; i < 6; i++) { const q = (T * .7 + i * .37) % 1, d = len * (.2 + .13 * i), [dx, dy] = dir(); if (d < len - 20 && len > 60) rect(AX + dx * d + 6, AY + dy * d + 8 + q * 16, 1, 2.4, '#bfe6e4', .7 * (1 - q)); } // and drips
-  }
+  const arm = T => longArm(AX, AY, ang, len, T, LMAX);
   function said() { // the story goes on at the foot of the room
     const a = clamp(Math.min(now.t * 5, (now.dur - now.t) * 5), 0, 1);
     if (now.who === 'N') { const f = { size: 10.5, italic: true }, l = even(now.text, W - 28, f), h = l.length * 12.5 + 12, y = H - 6 - h; box(6, y, W - 12, h, { a }); l.forEach((s, i) => txt(s, W / 2, y + 15 + i * 12.5, { ...f, align: 'center', a })); }

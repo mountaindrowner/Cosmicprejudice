@@ -50,13 +50,15 @@ keep(Image.fromarray(f).rotate(-28, Image.NEAREST, expand=True), "shoot")
 # ---------- Mr. Darcy after London: grey at the temples (the same face, six times over, a few hairs changed) ----------
 P = os.path.join(R, "game/assets/port/"); d = np.asarray(Image.open(P + "DARCY.png").convert("RGBA")).copy()
 for f in range(d.shape[1] // 128):
-    for y in range(26, 66):
+    for y in range(26, 64):
         for x in range(66, 94):
-            r, g, b, al = d[y, f * 128 + x].astype(int)
-            if al < 200 or r + g + b > 110: continue                                          # only his hair, which is very nearly black
-            e = ((x - 80) / 10) ** 2 + ((y - 41) / 11.5) ** 2; h = ((x * 73 + y * 151) % 17) / 17    # thick in the middle of the temple, thinning out
-            burn = 72 <= x <= 78 and 46 <= y <= 63 and (x + y) % 2
-            if e < 1 and h > .12 + e ** 1.3 or burn: d[y, f * 128 + x, :3] = (142, 140, 148) if (x - y) % 5 == 0 else (108, 106, 114) if (x - y) % 5 == 2 else (74, 72, 80)
+            r, g, b, al = d[y, f * 128 + x].astype(int); v = max(r, g, b)
+            if al < 200 or r + g + b > 210 or v > 92 or v < 12: continue                     # only his hair; its outlines stay as they were
+            e = ((x - 80) / 11) ** 2 + ((y - 40) / 13) ** 2; burn = 71 <= x <= 79 and 45 <= y <= 62
+            k = max(0, 1 - e) ** .6 if not burn else max(.55, max(0, 1 - e) ** .6)
+            if k <= .05: continue
+            strand = .5 + .5 * np.sin(x * .9 - y * 1.15 + 1.2 * np.sin(x * .35)); q = k * (.28 + .6 * strand); t = 74 + v * 1.05 + 34 * strand   # the lights in it whiten first
+            d[y, f * 128 + x, :3] = np.clip(np.array([r, g, b]) * (1 - q) + np.array([t, t * .985, t * 1.0]) * q, 0, 255)
 Image.fromarray(d).save(P + "DARCY2.png", optimize=True); print("DARCY2", d.shape)
 
 # ---------- the letter in the hand, at a window in summer (it was painted in the snow) ----------

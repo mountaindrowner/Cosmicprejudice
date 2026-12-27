@@ -7,7 +7,7 @@ from PIL import Image
 R = 'assets/raw/cast/'; M = json.load(open('assets/cast_manifest.json'))['cast']; IDS = [i for i in M if os.path.exists(R + i + '/walking_north_0.png') or os.path.exists(R + i + '/r_south.png')]
 DIR = ['south', 'south-east', 'east', 'north-east', 'north', 'north-west', 'west', 'south-west']
 SIZES = [36, 44, 52, 62, 80]             # how tall a gentleman of ordinary height stands, in each sheet
-TALL = {'darcy': 1.06, 'sirw': .96, 'mrslong': .98, 'nobody': 1.04, 'lydia': .9, 'collins': 1.05}
+TALL = {'darcy': 1.06, 'darcyw': 1.06, 'sirw': .96, 'mrslong': .98, 'nobody': 1.04, 'lydia': .9, 'collins': 1.05, 'ladyc': 1.02, 'anne': .95, 'georg': .97}
 # second suits of clothes, so that a full room is not full of the same six people: whose, and how far round the colours go
 DYE = {'gent1b': ('gent1', 95, None), 'gent2b': ('gent2', 0, (28, .42)), 'gent3b': ('gent3', 150, None), 'partnerb': ('partner', -130, None),
        'lady1b': ('lady1', 120, None), 'lady1c': ('lady1', -48, None), 'lady1d': ('lady1', 62, None), 'lady3b': ('lady3', 215, None), 'lady3c': ('lady3', -80, None)}
@@ -19,12 +19,17 @@ DRESS = {'sirw': ('sirw', lambda h, s, v: (h > 185) & (h < 262) & (s > .22), (32
          'hurst': ('lady1', lambda h, s, v: (h > 160) & (h < 262) & (s > .18), (158, .66, .56), None, None),
          'kitty': ('partner', lambda h, s, v: (s > .1), (346, .36, 1.02), lambda h, s, v: (v < .8) & (s > .3) & ((h > 300) | (h < 32)) & ~((s > .42) & (v > .6)), (20, .6, 1.35), .3),
          'jones': ('gent3', lambda h, s, v: (h > 200) & (h < 262) & (v < .85), (230, .16, .5), lambda h, s, v: (s >= .57), (22, .34, .5)),
+         'ladyc': ('mrslong', lambda h, s, v: (v > .12), (265, .14, .36), lambda h, s, v: ((h > 235) & (h < 335) & (s > .16)) | ((v > .72) & (s < .2)), (265, .1, .3), .33),   # black, with black plumes
+         'anne': ('jane', lambda h, s, v: (s > .04), (42, .08, 1.12), lambda h, s, v: (s > .2) & ((v < .82) | (s > .56)), (44, .2, 1.45), .3),                                  # white, and very pale
+         'georg': ('jane', lambda h, s, v: (s > .04), (200, .24, 1.02), lambda h, s, v: (s > .2) & ((v < .82) | (s > .56)), (32, .46, 1.12), .3),                               # blue, as at the piano
+         'darcyw': ('darcy', lambda h, s, v: (v < .42) & (s < .5), (217, .6, 1.62), None, None),                                                                                # as he walks in the lane, in his blue coat
+         'elizw': ('eliz', lambda h, s, v: (v > .52) | ((s < .3) & (v > .3)), (152, .42, .4), None, None, (.215, .405)),                                                         # and she, in her green spencer
          'goulding': ('gent1', None, None, lambda h, s, v: (v < .46) & ((h > 300) | (h < 25)), (40, .07, 1.9))}
 def dressed(im, cloth, c, hair, hc, gown=9):   # gown: how far down she is all gown and gloves, though the silk be the colour of a cheek
     A = np.asarray(im).astype(float) / 255; R, G, B = A[..., 0], A[..., 1], A[..., 2]; mx, mn = A[..., :3].max(2), A[..., :3].min(2); d = mx - mn + 1e-9
     h = np.where(mx == R, ((G - B) / d) % 6, np.where(mx == G, (B - R) / d + 2, (R - G) / d + 4)) * 60; s = d / (mx + 1e-9); y0, y1 = im.getbbox()[1], im.getbbox()[3]; row = (np.arange(A.shape[0])[:, None] - y0) / (y1 - y0)
     skin = (h > 5) & (h < 42) & (s > .18) & (s < .72) & (mx > .5); on = (A[..., 3] > .5) & (mx > .115); out = A.copy()
-    for test, (hue, sat, val), where in ((cloth, c or (0, 0, 0), (row > .205) & (~skin | (row > gown))), (hair, hc or (0, 0, 0), row < .245)):
+    for test, (hue, sat, val), where in ((cloth, c or (0, 0, 0), (row > .205) & (~skin | (row > gown)) if not isinstance(gown, tuple) else (row > gown[0]) & (row < gown[1])), (hair, hc or (0, 0, 0), row < .245)):
         if not test: continue
         m = on & where & test(h, s, mx); v = np.clip(mx * val, 0, 1); k = lambda n: (n + hue / 60) % 6; g = lambda n: v - v * sat * np.clip(np.minimum(k(n), 4 - k(n)), 0, 1); out[..., :3][m] = np.dstack([g(5), g(3), g(1)])[m]
     return Image.fromarray((out * 255).astype('uint8'), 'RGBA')
@@ -82,7 +87,7 @@ all_, meta = {}, {'ids': IDS, 'sizes': SIZES, 'cells': [], 'tall': {}}
 def sheet_of(s):
     cw, ch = int(s * .84) // 2 * 2 + 4, int(s * 1.16) + 4; sheet = Image.new('RGBA', (cw * 26, ch * len(IDS)))
     for r, i in enumerate(IDS):
-        fs = all_[i]; b0 = fs[0].getbbox(); H = b0[3] - b0[1] - (9 if i == 'mrslong' else 0); k = s * share(i) / H
+        fs = all_[i]; b0 = fs[0].getbbox(); H = b0[3] - b0[1] - (9 if i in ('mrslong', 'ladyc') else 0); k = s * share(i) / H
         for n, f in enumerate(fs):
             b = f.getbbox(); grp = fs[:8] if n < 8 else fs[8 + (n - 8) // 6 * 6:14 + (n - 8) // 6 * 6]; g = box(grp)
             ax = (b[0] + b[2]) / 2 if n < 8 or i == 'nobody' and n < 14 else f.width / 2; sheet.paste(small(f, k, ax, g[3] - 1, cw, ch), (n * cw, r * ch))

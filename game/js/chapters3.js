@@ -47,7 +47,7 @@ Object.assign(SCN, {
   pem_library: { img: 'hs_library', candle: true }, pem_small: { img: 'pc_small', candle: true }, pem_gate: { img: 'gt_key', candle: true }, harringtons: { candle: true, push: true }, i_listen: { candle: true }, pem_lady: {}, pem_boy: { candle: true }, i_stairs: { candle: true },
 });
 { const have = n => DATA.scenes.includes(n) || DATA.sprites.includes(n);
-  for (const n of ['pem_ball', 'pem_ball2', 'dn_chair', 'dn_chair2', 'en_jane', 'lc_chaise', 'lc_shade', 'pr_stop', 'pr_yes', 'br_bride', 'wd_two', 'nf_day', 'pc_guard', 'pc_kneel', 'pc_bow', 'pc_small', 'lambton', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'i_gletter', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
+  for (const n of ['pem_ball', 'pem_ball2', 'dn_chair', 'dn_chair2', 'en_jane', 'lc_chaise', 'lc_shade', 'lc_shadow', 'pr_stop', 'pr_yes', 'br_bride', 'wd_two', 'nf_day', 'pc_guard', 'pc_kneel', 'pc_bow', 'pc_small', 'lambton', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'i_gletter', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
 { // what moves in them: as in the rooms they were made from, the other way about
   const X = 215, turn = f => { const g = { ...f }, box = b => b.length === 4 ? [X - b[2], b[1], X - b[0], b[3]] : [X - b[0], ...b.slice(1)]; if (f.poly) g.poly = f.poly.map(([x, y]) => [X - x, y]); if (f.box) g.box = f.fx === 'sparks' ? [X - f.box[1], X - f.box[0], f.box[2], f.box[3]] : box(f.box); if (f.at) g.at = Array.isArray(f.at[0]) ? f.at.map(a => f.fx === 'flame' ? box(a) : [X - a[0], ...a.slice(1)]) : [X - f.at[0], ...f.at.slice(1)]; return g; };
   const still = f => !['fog', 'snow', 'bob', 'birds'].includes(f.fx);
@@ -61,6 +61,20 @@ Object.assign(SCN, {
   LIVE.harringtons = [{ fx: 'glow', at: [[150, 180, 34], [175, 178, 34]], a: .26 }, { fx: 'dust', poly: [[40, 60], [190, 60], [200, 330], [30, 330]], n: 18, col: [255, 214, 150] }];
 }
 
+// ---------- the arm of the lady at the window ----------
+// Laid down a slice at a time from the shoulder, so that it can bend, and be as long as it likes: only the silk above the elbow is ever pulled out. In the story and in the game it is the same arm
+const longArm = (() => { let dark = null;
+  return (AX, AY, ang, len, T, LMAX = 198) => {
+    const im = IMG.rm_arm; if (!im || len < 2) return; if (!dark) { dark = document.createElement('canvas'); dark.width = im.width; dark.height = im.height; const g = dark.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0a0608'; g.fillRect(0, 0, im.width, im.height); }
+    const bend = clamp(len / LMAX, 0, 1), dx = Math.cos(ang), dy = Math.sin(ang), lay = (pic, ox, oy) => { ctx.save(); ctx.translate(AX + ox, AY + oy); ctx.rotate(ang - Math.PI / 2);
+      for (let d = 0; d < len; d += 2) { const u = d / len, own = 242 - (len - d) / .56, row = own > 84 ? own : 84 - (84 - own) * .22, k = .56 * lerp(.5, 1, clamp(d / 125, 0, 1));
+        const off = Math.sin(u * Math.PI) * (Math.sin(T * .9) * 5 + Math.sin(u * 7 - T * 2.1) * 2.2) * bend; ctx.drawImage(pic, 0, clamp(Math.floor(row), 2, 252), 64, 3, off - 32 * k, d, 64 * k, 2.7); }
+      ctx.restore(); };
+    ctx.save(); ctx.globalAlpha *= .3; lay(dark, 5, 7); ctx.restore(); lay(im, 0, 0);
+    { const g = ctx.createRadialGradient(AX, AY - 8, 4, AX, AY - 8, 34); g.addColorStop(0, 'rgba(18,58,62,.95)'); g.addColorStop(.45, 'rgba(26,84,88,.6)'); g.addColorStop(1, 'rgba(26,84,88,0)'); ctx.fillStyle = g; ctx.fillRect(AX - 34, AY - 42, 68, 68); } // it comes out of the dark of the water
+    for (let i = 0; i < 6; i++) { const q = (T * .7 + i * .37) % 1, d = len * (.2 + .13 * i); if (d < len - 20 && len > 60) rect(AX + dx * d + 6, AY + dy * d + 8 + q * 16, 1, 2.4, '#bfe6e4', .7 * (1 - q)); } // and drips
+  }; })();
+
 // ---------- the company at the ball ----------
 // The room is the one the game is played in, and the company does in it what the story says of them: they talk, and stand up for the Reel; they stop;
 // they give way to the window, a little more at every line; and two of them stand up again
@@ -73,16 +87,22 @@ const Ball = (() => {
     .map(([id, x, y, mate, rx, ry]) => ({ id, x, y, mate, rx, ry, px: x, py: y, w: 0, bow: 0 }));
   const by = id => P.find(p => p.id === id); for (const p of P) if (p.rx === undefined) { const m = by(p.mate); p.rx = m.rx; p.ry = m.ry; p.half = Math.PI; } else p.half = 0;
   // what they are about, at which line: the first that begins at or before it
-  const WHEN = [['c22a_07', 'talk'], ['c22a_17', 'reel'], ['c22a_19', 'stop'], ['c22a_32', 'way', .15], ['c22a_33', 'way', .3], ['c22a_34', 'way', .6], ['c22a_35', 'way', .85], ['c22a_36', 'way', 1], ['c22a_43', 'way', .9], ['c22a_44', 'space', .8], ['c22a_46', 'space', .8], ['c22a_52', 'two', .8], ['c22a_55', 'pair', .7],
+  const WHEN = [['c22a_07', 'talk'], ['c22a_17', 'reel'], ['c22a_19', 'stop'], ['c22a_31', 'way', .05], ['c22a_32', 'way', .15], ['c22a_33', 'way', .3], ['c22a_34', 'way', .6], ['c22a_35', 'way', .85], ['c22a_36', 'way', 1], ['c22a_43', 'way', .9], ['c22a_44', 'space', .8], ['c22a_46', 'space', .8], ['c22a_52', 'two', .8], ['c22a_55', 'pair', .7],
     ['c22q_01', 'pair', .6], ['c22q_02', 'some', .45, 2], ['c22q_03', 'some', .4, 2], ['c22q_07', 'some', .3, 4], ['c22q_08', 'some', .1, 9], ['c22b_01', 'after']];
+  // and those whom the story sends about the room by name: where each of them is to be found at that line, and which way she looks. Nobody, where she is not spoken of yet
+  const WHERE = { ladyc: L => L < 'c22a_10' ? null : L < 'c22a_31' ? [190, 220, 'W'] : L < 'c22b_01' ? [52, 160, 'NE', .5] : L < 'c22b_07' ? [76, 158, 'N'] : [140, 160, 'E'],
+    anne: L => L < 'c22a_10' ? null : L < 'c22a_36' ? [203, 229, 'W'] : L < 'c22a_38' ? [122, 212, 'NW'] : L < 'c22b_01' ? [152, 282, 'NW'] : [150, 278, 'W'],
+    georg: L => L < 'c22a_31' ? [184, 240, 'NW'] : L < 'c22a_52' ? [104, 180, 'NW'] : L < 'c22b_01' ? [66, 178, 'E'] : L < 'c22b_03' ? [126, 176, 'W'] : L < 'c22b_07' ? [92, 162, 'W'] : [150, 166, 'E'],
+    footman: L => L === 'c22b_01' ? spoken > 10.6 ? [98, 178, 'S', 1] : null : L === 'c22b_02' ? [98, 178, 'S', 1] : L.startsWith('c22b') ? [146, 158, 'E'] : null };
+  const X = Object.keys(WHERE).map(id => ({ id, px: 0, py: 0, w: 0, bow: 0, dir: 'S', on: false }));
   const NEAR = { way: .16, space: .24, two: .55, pair: .5 }; // how far in the picture goes
-  let last = -9, now = '', zoom = 0, wet = 0, ph = 0;
+  let last = -9, now = '', zoom = 0, wet = 0, ph = 0, reach = 0, ribbonAt = 0, spoken = 0, lineWas = '';
   const of = L => { const c = L.slice(0, 4); let b = null; for (const w of WHEN) if (w[0].slice(0, 4) === c && w[0] <= L) b = w; return b || (c === 'c22b' ? WHEN[WHEN.length - 1] : ['', 'talk']); };
   const back = (p, k) => { const dx = p.x - CX, dy = (p.y - CY) * 1.3, l = Math.hypot(dx, dy) || 1, tx = clamp(CX + dx / l * 92, 44, 192), ty = clamp(CY + dy / l * 62, 158, 284); return [lerp(p.x, tx, k * .62), lerp(p.y, ty, k * .62)]; };
   const GOES = [['bingley', 'jane'], ['goulding', 'lady3'], ['gent2', 'kitty'], ['mrslong', 'gent1'], ['lady1', 'harrington'], ['jones', 'lady2'], ['gent3', 'hurst'], ['collins', 'char']];
   function step(at) {
-    const L = window.CUT_LINE || 'c22a_07', [, mode, k = 0, n = 0] = of(L), cold = at - last > .6 || at < last, dt = cold ? 0 : at - last; last = at; now = mode; ph += dt;
-    zoom = cold ? NEAR[mode] || 0 : lerp(zoom, NEAR[mode] || 0, Math.min(1, dt * .8)); const wetTo = mode === 'way' || mode === 'space' ? .5 + k * .5 : mode === 'two' ? .8 : mode === 'pair' ? .6 : mode === 'some' ? k : 0; wet = cold ? wetTo : lerp(wet, wetTo, Math.min(1, dt * .6));
+    const L = window.CUT_LINE || 'c22a_07', [, mode, k = 0, n = 0] = of(L), cold = at - last > .6 || at < last, dt = cold ? 0 : at - last; last = at; now = mode; ph += dt; if (cold || L !== lineWas) { lineWas = L; spoken = 0; } spoken += dt;
+    zoom = cold ? NEAR[mode] || 0 : lerp(zoom, NEAR[mode] || 0, Math.min(1, dt * .8)); const wetTo = mode === 'way' || mode === 'space' ? .5 + k * .5 : mode === 'two' ? .8 : mode === 'pair' ? .6 : mode === 'some' ? k : 0; wet = cold ? L === 'c22b_01' ? .4 : wetTo : lerp(wet, wetTo, Math.min(1, dt * .6));
     for (const p of P) { let x = p.x, y = p.y, dir = null, round = false, bow = 0; const lovers = p.id === 'darcy' || p.id === 'eliz', gi = GOES.findIndex(g => g.includes(p.id));
       if (mode === 'talk') { const m = by(p.mate), away = Math.sin(at * .31 + p.x) > .72; dir = away ? 'S' : m.x > p.x ? 'E' : 'W'; bow = Math.sin(at * .5 + p.x * .7) > .97 ? .5 : 0; }
       else if (mode === 'reel') round = true;
@@ -91,11 +111,15 @@ const Ball = (() => {
       else if (mode === 'space' || mode === 'two' || mode === 'pair') { [x, y] = back(p, k); bow = .8; dir = Guests.eighth(WX - x, WY - y); if (p.id === 'mrslong') bow = 0;
         if (lovers) { bow = 0; if (mode === 'space') { x = p.id === 'darcy' ? 92 : 126; y = p.id === 'darcy' ? 168 : 206; dir = p.id === 'darcy' ? L > 'c22a_47' ? 'SE' : 'NW' : L >= 'c22a_50' ? 'SE' : 'NW'; } else if (mode === 'two') { x = p.id === 'darcy' ? 108 : 130; y = 208; dir = p.id === 'darcy' ? 'E' : 'W'; if (p.id === 'darcy') bow = L < 'c22a_54' ? 1 : .2; } else round = true; } }
       else if (mode === 'some') { round = lovers || gi >= 0 && gi < n - 1; if (!round) { [x, y] = back(p, k); bow = k * 1.4; dir = k > .2 ? Guests.eighth(WX - x, WY - y) : by(p.mate).x > p.x ? 'E' : 'W'; } }
-      else if (mode === 'after') { [x, y] = back(p, 1); dir = Math.sin(at * .3 + p.y) > .4 ? 'S' : by(p.mate).x > p.x ? 'E' : 'W'; if (lovers) { x = p.id === 'darcy' ? 150 : 164; y = 206; dir = p.id === 'darcy' ? 'E' : 'W'; } }
+      else if (mode === 'after') { [x, y] = back(p, 1); if (p.id === 'gent2' || p.id === 'kitty') { x = p.id === 'kitty' ? 166 : 154; y = p.id === 'kitty' ? 174 : 170; } // she is alone at the window
+        dir = Math.sin(at * .3 + p.y) > .4 ? 'S' : by(p.mate).x > p.x ? 'E' : 'W'; if (lovers) { x = p.id === 'darcy' ? 150 : 164; y = 206; dir = p.id === 'darcy' ? 'E' : 'W'; } }
       if (round) { const a = at * 2.1 + p.rx + p.half, r = 8.5; x = p.rx + Math.cos(a) * r; y = p.ry + Math.sin(a) * r * .42; if (lovers) { x += CX - p.rx; y += CY - p.ry; } dir = Guests.quarter(-Math.sin(a), Math.cos(a) * .42); }
       const dx = x - p.px, dy = y - p.py, d = Math.hypot(dx, dy), v = (round ? 60 : 30) * dt; p.going = false;
       if (cold) { p.px = x; p.py = y; } else if (d > .3) { const u = Math.min(1, v / d); p.px += dx * u; p.py += dy * u; if (d > 2.2 || round) { p.going = true; if (!round || d > 6) dir = mode === 'way' ? dir : Guests.quarter(dx, dy); } }
       p.dir = dir || 'S'; p.w += dt * (round ? 1.7 : 1.4); p.bow = cold ? bow : lerp(p.bow, p.going && !round ? 0 : bow, Math.min(1, dt * 5)); }
+    for (const p of X) { const to = WHERE[p.id](L); if (!to) { p.on = false; continue; } const [x, y, dir, bow = 0] = to, new_ = cold || !p.on; if (new_) { p.on = true; p.px = x; p.py = y; if (p.id === 'footman') { p.px = 146; p.py = 158; } }
+      const dx = x - p.px, dy = y - p.py, d = Math.hypot(dx, dy); p.going = d > 1; if (d > .3) { const u = Math.min(1, (p.id === 'anne' ? 40 : 30) * dt / d); p.px += dx * u; p.py += dy * u; } p.dir = p.going ? Guests.quarter(dx, dy) : dir; p.w += dt * 1.4; p.bow = lerp(p.bow, p.going ? 0 : bow, new_ ? 1 : Math.min(1, dt * 5)); }
+    const out = L >= 'c22a_31' && L < 'c22a_38' ? 1 : 0; reach = cold ? out * (L === 'c22a_31' ? 0 : 1) : clamp(reach + (out ? dt * .4 : -dt * .8), 0, 1); // she waits at the threshold, and her hand goes about amongst them
   }
   function draw(at) {
     ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z);
@@ -105,12 +129,23 @@ const Ball = (() => {
       const g = ctx.createLinearGradient(0, 134, 0, 300); g.addColorStop(0, `rgba(26,84,88,${.3 * wet})`); g.addColorStop(1, `rgba(12,36,44,${.22 * wet})`); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(14, 141); ctx.lineTo(126, 139); ctx.lineTo(216, 206); ctx.lineTo(216, 270); ctx.lineTo(0, 322); ctx.lineTo(0, 160); ctx.closePath(); ctx.fill();
       for (let i = 0; i < 40; i++) { const h = (i * .6180339) % 1, y = 142 + (i * 37 % 140), x = (h * 216 + Math.sin(at * .6 + i) * 4), s = .5 + (y - 142) / 140; if (y < 206 && x > 126 + (y - 139) * 1.34) continue; rect(x, y, (6 + i % 4 * 3) * s, .8 * s, '#c9efec', wet * (.12 + .2 * Math.max(0, Math.sin(at * 1.6 + i * 1.9)))); } }
     softly(CX, CY + 4, 74, 34, '255,206,140', .1);
-    for (const p of [...P].sort((a, b) => a.py - b.py)) { const tall = 30 + (p.py - 150) * .1, b = p.bow; ctx.save(); ctx.translate(p.px, p.py); ctx.scale(1, 1 - .17 * b); const dim = (now === 'way' || now === 'space' || now === 'two' || now === 'pair') && p.id !== 'darcy' && p.id !== 'eliz' && p.id !== 'mrslong';
+    for (const p of [...P, ...X.filter(p => p.on && !(p.id === 'footman' && now === 'after' && !p.going && p.dir === 'E'))].sort((a, b) => a.py - b.py)) { const tall = 30 + (p.py - 150) * .1, b = p.bow; ctx.save(); ctx.translate(p.px, p.py); ctx.scale(1, 1 - .17 * b); const dim = (now === 'way' || now === 'space' || now === 'two' || now === 'pair') && p.id !== 'darcy' && p.id !== 'eliz' && p.id !== 'mrslong' && p.id !== 'anne';
       Guests.draw(p.id, 0, 0, { tall, dir: p.dir, walk: p.going ? p.w + p.half / 6 : undefined, filter: dim ? 'sepia(.2) brightness(.7)' : 'sepia(.22) brightness(.95)' }); ctx.restore(); }
+    { const a = X.find(p => p.id === 'anne'), L = window.CUT_LINE; if (a.on && L === 'c22a_37') { const n = 46, k = clamp((ph - ribbonAt) * .5, 0, 1); for (let i = 0; i < n * k; i++) { const u = i / n, x = lerp(a.px - 3, WX, u), y = lerp(a.py - 14, WY + 2, u) + Math.sin(u * Math.PI) * 15 + Math.sin(u * 9 - at * 2) * 1.4 * u; rect(x, y, 1.7, 1.2, i % 5 ? '#a9adb4' : '#dfe3e8'); rect(x, y + 1.2, 1.7, .6, '#33383f', .6); } } else ribbonAt = ph; } // one end of it, trailing out upon the lake
+    if (reach > .01) longArm(WX, WY - 2, .95 + Math.sin(at * .42) * .62, 168 * ease(reach), at);
     ctx.restore();
   }
   return { step, draw, get zoom() { return zoom; }, dbg: () => ({ now, zoom, wet, P: P.map(p => [p.id, Math.round(p.px), Math.round(p.py), p.dir]) }) };
 })();
+// ---------- two pictures in which something happens at a word ----------
+{ let line = null, since = 0, was = 0; const over = (a, b, t) => ease(clamp((t - a) / (b - a), 0, 1));
+  const scene = drawScene; drawScene = (name, t, o = {}) => {
+    if (name !== 'lc_shade' && name !== 'pr_word') return scene(name, t, o);
+    const at = o.at === undefined ? t : o.at, L = window.CUT_LINE; if (L !== line || at - was > .6 || at < was) { line = L; since = at; } was = at; const u = at - since;
+    if (name === 'pr_word') { const k = L === 'c21a_15' ? over(14.4, 15.9, u) : 1; if (k < 1) scene('pr_stop', t, o); if (k > 0) { ctx.save(); ctx.globalAlpha *= k; scene('pr_yes', t, o); ctx.restore(); } return; } // what she said was very little
+    scene(name, t, o); const im = IMG.lc_shadow; if (!im) return; // the shadow of the house comes over the grass by itself, and is laughed at, and goes back
+    const dy = L === 'c20b_01' ? 14 * over(1, 1.5, u) - 6 * over(1.7, 3, u) + 330 * Math.pow(clamp((u - 8.7) / 2, 0, 1), 1.7) : 310 * (1 - over(3.4, 7.2, u)) + Math.sin(at * .8) * .8;
+    ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.drawImage(im, 0, Math.round(dy)); ctx.restore(); }; }
 { const scene = drawScene; drawScene = (name, t, o = {}) => {
     if (name !== 'pem_ball' || typeof Guests === 'undefined') return scene(name, t, o);
     const at = o.at === undefined ? t : o.at; Ball.step(at); scene(name, t, { ...o, z: (o.z || 0) + Ball.zoom }); Ball.draw(at); }; }
@@ -153,10 +188,10 @@ const Ball = (() => {
   stage('c23a_05', { pic: 'i_watch', fx: [at('clock', 'watch', .4)] }); stage('c23a_12', { fx: [at('clink', 'rang', .5, 1.8), at('clink', 'tea', .4, 2)] }); stage('c23b_10', { fx: [at('knock3', 'application', .7)] }); stage('c23b_13', { fx: [at('knock1', 'listened', .35, .8)] });
   // the paintings made for them
   const show = (ns, pic, ex = {}) => { for (const n of ns) stage(n, { pic, bare: true, ...ex }); }, c = (k, ...n) => n.map(x => `${k}_${String(x).padStart(2, '0')}`);
-  show(c('c18a', 7, 8), 'br_bride'); show(c('c19b', 3, 4, 5, 8), 'dn_chair'); show(c('c19b', 6, 7), 'dn_chair2'); stage('c19b_09', { pic: 'dn_chair' }); show(c('c19b', 10, 11, 14), 'en_jane');
+  show(c('c18a', 7, 8), 'br_bride'); show(c('c19b', 1, 2, 3, 4, 5, 8), 'dn_chair'); show(c('c19b', 6, 7), 'dn_chair2'); stage('c19b_09', { pic: 'dn_chair' }); show(c('c19b', 10, 11, 14), 'en_jane');
   show(['c20a_01', 'c20b_04'], 'lc_chaise'); for (const n of ['c20a_02', 'c20b_02', 'c20b_03']) stage(n, { bare: true }); show(['c20a_02B', 'c20b_01'], 'lc_shade'); stage('c20a_02B', { linger: .6, fx: [at('deep', 'shadow', .4, .8)] });
-  show(c('c21a', 5, 6, 7, 8, 12, 13, 14), 'pr_stop'); show(c('c21a', 15, 16), 'pr_yes'); stage('c21a_15', { fx: [at('rustle', 'speak', .4)] });
-  show(c('c22a', 38, 39, 40, 41, 42), 'pc_kneel'); show(c('c22a', 46, 48), 'pc_guard'); stage('c22a_46', { fx: [at('glasswater', 'window', .45)] }); show(['c22a_55'], 'pc_bow', { linger: .5 }); show(c('c22b', 8, 9, 10, 11), 'pem_small');
+  show(c('c21a', 5, 6, 7, 8, 12, 13, 14), 'pr_stop'); show(c('c21a', 15, 16), 'pr_yes'); stage('c21a_15', { pic: 'pr_word' }); stage('c21a_15', { fx: [at('rustle', 'speak', .4)] });
+  show(c('c22a', 38, 39, 40, 41, 42), 'pc_kneel'); show(c('c22a', 46, 48), 'pc_guard'); stage('c22a_46', { fx: [at('glasswater', 'window', .45)] }); show(['c22a_55'], 'pc_bow', { linger: .5 }); for (const n of [22, 23, 24, 25, 27, 28, 29, 30, 31]) stage('c22a_' + n, { bare: true }); stage('c22a_31', { bg: 'pem_ball' }); for (const n of ['02', '03', '07']) stage('c22b_' + n, { bare: true }); show(c('c22b', 8, 9, 10, 11), 'pem_small');
   show(c('c23a', 1, 2), 'wd_two'); show(['c23a_03'], 'nf_day'); show(c('c23a', 13, 14), 'gt_key'); stage('c23a_13', { fx: [at('glasswater', 'gate', .4)] });
   for (const p of Object.values(DATA3).flat()) for (const l of p.lines) if (l[4].mus === undefined) delete l[4].mus;
 }
