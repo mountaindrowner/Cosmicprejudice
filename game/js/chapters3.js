@@ -47,7 +47,7 @@ Object.assign(SCN, {
   pem_library: { img: 'hs_library', candle: true }, pem_small: { img: 'pc_small', candle: true }, pem_gate: { img: 'gt_key', candle: true }, harringtons: { candle: true, push: true }, i_listen: { candle: true }, pem_lady: {}, pem_boy: { candle: true }, i_stairs: { candle: true },
 });
 { const have = n => DATA.scenes.includes(n) || DATA.sprites.includes(n);
-  for (const n of ['pem_ball', 'pem_ball2', 'dn_chair', 'dn_chair2', 'en_jane', 'lc_chaise', 'lc_shade', 'lc_shadow', 'pr_stop', 'pr_yes', 'br_bride', 'wd_two', 'nf_day', 'pc_guard', 'pc_kneel', 'pc_bow', 'pc_small', 'lambton', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'i_gletter', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
+  for (const n of ['pem_ball', 'pem_ball2', 'ld_hand', 'ld_fingers', 'ld_out', 'dn_chair', 'dn_chair2', 'en_jane', 'lc_chaise', 'lc_shade', 'lc_shadow', 'pr_stop', 'pr_yes', 'br_bride', 'wd_two', 'nf_day', 'pc_guard', 'pc_kneel', 'pc_bow', 'pc_small', 'lambton', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'i_gletter', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
 { // what moves in them: as in the rooms they were made from, the other way about
   const X = 215, turn = f => { const g = { ...f }, box = b => b.length === 4 ? [X - b[2], b[1], X - b[0], b[3]] : [X - b[0], ...b.slice(1)]; if (f.poly) g.poly = f.poly.map(([x, y]) => [X - x, y]); if (f.box) g.box = f.fx === 'sparks' ? [X - f.box[1], X - f.box[0], f.box[2], f.box[3]] : box(f.box); if (f.at) g.at = Array.isArray(f.at[0]) ? f.at.map(a => f.fx === 'flame' ? box(a) : [X - a[0], ...a.slice(1)]) : [X - f.at[0], ...f.at.slice(1)]; return g; };
   const still = f => !['fog', 'snow', 'bob', 'birds'].includes(f.fx);
@@ -137,12 +137,16 @@ const Ball = (() => {
   }
   return { step, draw, get zoom() { return zoom; }, dbg: () => ({ now, zoom, wet, P: P.map(p => [p.id, Math.round(p.px), Math.round(p.py), p.dir]) }) };
 })();
-// ---------- two pictures in which something happens at a word ----------
+// ---------- three pictures in which something happens at a word ----------
 { let line = null, since = 0, was = 0; const over = (a, b, t) => ease(clamp((t - a) / (b - a), 0, 1));
   const scene = drawScene; drawScene = (name, t, o = {}) => {
-    if (name !== 'lc_shade' && name !== 'pr_word') return scene(name, t, o);
+    if (name !== 'lc_shade' && name !== 'pr_word' && name !== 'pem_hand') return scene(name, t, o);
     const at = o.at === undefined ? t : o.at, L = window.CUT_LINE; if (L !== line || at - was > .6 || at < was) { line = L; since = at; } was = at; const u = at - since;
     if (name === 'pr_word') { const k = L === 'c21a_15' ? over(14.4, 15.9, u) : 1; if (k < 1) scene('pr_stop', t, o); if (k > 0) { ctx.save(); ctx.globalAlpha *= k; scene('pr_yes', t, o); ctx.restore(); } return; } // what she said was very little
+    if (name === 'pem_hand') { // she lifts her other hand; and then it goes on unfolding, a joint at a time: four fingers up the glass, and two round the edge of it and into the room
+      scene('pem_lady', t, o); const joint = (a, b, r0, r1, n) => { const q = clamp((u - a) / (b - a), 0, 1) * n, i = Math.floor(q); return lerp(r0, r1, Math.min(1, (i + ease(clamp((q - i) * 2.4, 0, 1))) / n)); };
+      const lay = (im, a, rad) => { if (!im || a <= 0) return; ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.globalAlpha *= a; if (rad) { ctx.beginPath(); ctx.arc(145, 165, rad, 0, Math.PI * 2); ctx.clip(); } ctx.drawImage(im, 0, 0); ctx.restore(); };
+      lay(IMG.ld_hand, over(1.5, 2.1, u)); lay(IMG.ld_fingers, over(3.6, 3.95, u), joint(3.9, 6.1, 29, 98, 4)); if (u > 6.5) lay(IMG.ld_out, 1, joint(6.5, 8.2, 18, 82, 3)); return; }
     scene(name, t, o); const im = IMG.lc_shadow; if (!im) return; // the shadow of the house comes over the grass by itself, and is laughed at, and goes back
     const dy = L === 'c20b_01' ? 14 * over(1, 1.5, u) - 6 * over(1.7, 3, u) + 330 * Math.pow(clamp((u - 8.7) / 2, 0, 1), 1.7) : 310 * (1 - over(3.4, 7.2, u)) + Math.sin(at * .8) * .8;
     ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.drawImage(im, 0, Math.round(dy)); ctx.restore(); }; }
@@ -181,7 +185,7 @@ const Ball = (() => {
   stage('c21b_28', { fx: [at('rustle', 'Lizzy', .4)] });
   // XXII
   stage('c22a_12', { pic: 'i_ribbon', fx: [at('rustle', 'cloak', .5)] }); stage('c22a_13', { fx: [at('chairscrape', 'sat', .5)] }); stage('c22a_19', { pic: 'pem_boy', bare: true, dark: .1, fx: [at('doorshut', 'opened', .3, 1.6)] }); stage('c22a_20', { pic: 'pem_boy', dark: .1 }); stage('c22a_21', { dark: .2 });
-  stage('c22a_22', { fx: [at('glasswater', 'water', .6)] }); run('c22a', 23, 30, { bg: 'pem_lady' }); stage('c22a_23', { fx: [at('glasswater', 'lady', .45)] }); stage('c22a_27', { dark: .1 }); stage('c22a_30', { dark: .28, fx: [at('deep', 'fingers', .6)] }); stage('c22a_31', { dark: .2, fx: [at('sting', 'screamed', .45), at('splash2', 'house', .6, .7)] });
+  stage('c22a_22', { fx: [at('glasswater', 'water', .6)] }); run('c22a', 23, 30, { bg: 'pem_lady' }); stage('c22a_23', { fx: [at('glasswater', 'lady', .45)] }); stage('c22a_27', { dark: .1 }); stage('c22a_30', { pic: 'pem_hand', dark: .08, linger: .8, fx: [at('glasswater', 'glass', .5, .8), at('deep', 'fingers', .6), at('creakstep', 'unfolding', .45, 1.7), at('creakstep', 'quite', .5, 1.35)] }); stage('c22a_31', { dark: .2, fx: [at('sting', 'screamed', .45), at('splash2', 'house', .6, .7)] });
   run('c22a', 32, 45, { dark: .16 }); stage('c22a_35', { fx: [at('clink', 'chandeliers', .5, 1.5), at('clink', 'another', .5, 1.3)] }); stage('c22a_38', { fx: [at('stumble', 'knees', .5)] }); stage('c22a_39', { fx: [at('land', 'sat', .7)] });
   stage('c22a_42', { fx: [at('laugh', 'laugh', .3)] }); for (const n of [21, 34, 35, 37, 38, 39, 43, 44, 45, 46, 50, 51, 53, 55]) stage('c22a_' + n, { bare: true }); for (const n of [2, 3, 7, 8, 9]) stage('c22q_0' + n, { bare: true }); stage('c22a_51', { dark: .3, fx: [at('glasswater', 'water', .6)] }); stage('c22b_01', { fx: [at('chairscrape', 'chairs', .5), at('clink', 'chandeliers', .4, 1.4)] });
   // XXIII

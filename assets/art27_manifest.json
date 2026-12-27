@@ -373,6 +373,18 @@
    "src": "assets/raw/art/lc_wild.png",
    "seed": 273,
    "desc": "Keep the two ladies, the house, trees and flowers exactly as they are. On the sunlit green LAWN behind and between the two ladies and across the gravel walk in front of them, paint the dark cast SHADOW of the whole house: a big flat dark blue-green shape on the grass with a clearly recognisable outline of a pitched roof and a row of tall chimney-stacks, lying on the ground, with crisp edges, pointing from the right side of the picture towards the bottom left; the ends of the chimney shadows touch the hem of the white gown. All the grass around the shape stays bright yellow-green in the sun."
+  },
+  {
+   "id": "tw_hand",
+   "src": "pem_lady",
+   "seed": 311,
+   "desc": "Exactly the same window, frame, glazing bars, shutters, curtains, green water, and the same lady with her white wig, her face, her rose gown and the cup and saucer, which she now holds in the hand on the left alone, close to her waist. Her OTHER arm, the one on the right, is raised: the lace cuff falls back from the wrist, and her pale open hand is pressed flat with its palm against the inside of the glass in the pane beside her face, on the right. The hand is elegant and quite calm, but it has too many fingers, seven of them, each far too long and slender with one joint too many, spread like a fan over the pane, the last two still half curled and unfolding. The pads of the fingers are flattened white where they touch the glass. The glazing bars stay in front of her. Her face does not change."
+  },
+  {
+   "id": "tw_fingers",
+   "src": "assets/raw/art/tw_hand_0.png",
+   "seed": 318,
+   "desc": "Change ONLY the raised hand on the right. Its fingers have grown and unfolded: there are now EIGHT fingers instead of five, and every one is enormously long and thin, three times as long as before, with extra knuckles, spreading out like the ribs of a fan or the legs of a spider crab across the glass. The longest fingers reach up over the glazing bar into the top pane, others stretch sideways behind the lady's white wig and along the pane to the edge of the window, and two of them are still curled at the tips and unfolding. Pale skin, dark outlines, white flattened fingertips pressed on the glass. The palm stays where it is. Clearly not a human hand. The lady herself is exactly the same, calm and polite, with the same face, wig, rose gown and cup of tea; the same window frame, glazing bars in front, shutters, curtains and green water."
   }
  ]
 }

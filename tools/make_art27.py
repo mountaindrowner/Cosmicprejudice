@@ -86,3 +86,13 @@ for i in range(4): Image.open(A + f'sg_man_{i}.png').convert('RGBA').save(G + f'
 d = np.array(Image.open(A + 'au_arm2.png').convert('RGBA')).astype(float); r, g, b = d[..., 0], d[..., 1], d[..., 2]; l = d[..., :3].mean(2); yy = np.arange(256)[:, None] * np.ones((1, 64)); skin = (yy > 128) & (l > 40)
 d[skin, :3] = np.stack([l * .87 + 4, l * .95 + 4, l * .9 + 4], 2)[skin]; silk = (yy <= 128) & (r > b + 14); d[silk, :3] = np.stack([l * 1.12 + 8, l * .74 + 4, l * .88 + 12], 2)[silk]; d[..., 3] = np.where(d[..., 3] > 128, 255, 0)
 Image.fromarray(np.clip(d, 0, 255).astype('uint8'), 'RGBA').save(G + 'rm_arm.png', optimize=True)
+# the lady lifts her other hand: three layers over pem_lady, each lying exactly where it was painted. Her arm raised; her fingers, behind the glazing bars; and what comes round the frame
+def patch(new, old, box, t, grow):
+    d = np.abs(new - old).sum(2) > t; m = np.zeros((384, 216), bool); x0, y0, x1, y1 = box; m[y0:y1, x0:x1] = d[y0:y1, x0:x1]
+    p = np.array(Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5))) > 0  # specks are not hand
+    m = np.array(Image.fromarray(((m & p) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(grow))) > 0; o = np.zeros((384, 216, 4), 'uint8'); o[m, :3] = new[m]; o[m, 3] = 255; return o
+rgb = lambda p: np.asarray(Image.open(p).convert('RGB')).astype(int)
+lady, hand, fing = rgb(G + 'pem_lady.png'), rgb('assets/raw/art/tw_hand_0.png'), rgb('assets/raw/art/tw_fingers_0.png')
+h = patch(hand, lady, (88, 130, 166, 260), 40, 5); f = patch(fing, hand, (78, 74, 196, 238), 34, 3); out = f.copy(); out[:, :165] = 0; f[:, 164:] = 0; f[:, 107:112] = 0; f[118:124] = 0
+sh = np.zeros_like(out); sh[3:, 165:] = 0; m = np.roll(out[..., 3] > 0, (3, 2), (0, 1)); m[:, :165] = False; sh[m] = (6, 8, 10, 120); s = Image.fromarray(sh, 'RGBA'); s.alpha_composite(Image.fromarray(out, 'RGBA'))   # these are in the room, and throw a shadow
+for n, i in (('ld_hand', Image.fromarray(h, 'RGBA')), ('ld_fingers', Image.fromarray(f, 'RGBA')), ('ld_out', s)): i.save(G + n + '.png', optimize=True)
