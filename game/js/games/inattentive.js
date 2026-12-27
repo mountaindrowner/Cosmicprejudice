@@ -1,7 +1,7 @@
 // Chapter XXI: Wholly Inattentive. They walk, and settle what has passed between them, and look at nothing.
 // It is The Lower Meadows the other way about: then everything was in her way; now the country gets out of it, when it is asked.
 'use strict';
-DATA.scenes.push('in_ground', 'in_bridge', 'in_post');
+DATA.scenes.push('wi_sky', 'au_tree0', 'au_tree1', 'au_tree2', 'au_tree3', 'in_ground', 'in_bridge', 'in_post');
 GAMES.inattentive = onWin => {
   const HY = 112, PY = 304, D = PY - HY, F = 170, K = .7, SPEED = 124, B0 = 9300, BL = 256 * K, MID = B0 + BL * .5, LIMIT = 3;
   const Z = r => (r + F) / F, SY = r => HY + D / Z(r), SX = (x, r) => W / 2 + x / Z(r);
@@ -16,7 +16,7 @@ GAMES.inattentive = onWin => {
   const mips = c => { const o = [c]; for (let i = 0; i < 2; i++) { const a = o[i], n = document.createElement('canvas'); n.width = a.width >> 1; n.height = Math.max(1, a.height >> 1); const g = n.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(a, 0, 0, n.width, n.height); o.push(n); } return o; };
   function lay() {
     ents = COURSE.map(([kind, at, x, self]) => ({ k: kind, at, x: x || 0, self, v: rint(0, 2), side: Math.random() < .5 ? -1 : 1, u: 0, seed: Math.random() * 9 }));
-    for (let y = 260; y < B0 + 900; y += rnd(120, 230)) for (const s of [-1, 1]) { if (Math.random() < .25 || (y > B0 - 90 && y < B0 + BL + 90)) continue; const big = Math.random() < .28; ents.push({ k: big ? 'elm' : 'bush', decor: 1, at: y + rnd(60), x: s * (big ? rnd(190, 420) : rnd(108, 250)), v: rint(0, 1), flip: Math.random() < .5, s: big ? rnd(1.1, 1.5) : rnd(1, 1.5) }); }
+    for (let y = 260; y < B0 + 900; y += rnd(120, 230)) for (const s of [-1, 1]) { if (Math.random() < .25 || (y > B0 - 90 && y < B0 + BL + 90)) continue; const big = Math.random() < .28; ents.push({ k: big ? 'elm' : 'bush', decor: 1, at: y + rnd(60), x: s * (big ? rnd(190, 420) : rnd(108, 250)), v: rint(0, 1), seed: Math.random() * 40, flip: Math.random() < .5, s: big ? rnd(1.1, 1.5) : rnd(1, 1.5) }); }
     for (let j = 0; j <= 4; j++) for (const s of [-1, 1]) ents.push({ k: 'post', decor: 1, at: B0 + 3 + j * (BL - 6) / 4, x: s * 46, j, s });
   }
   // where a thing is on the glass: the middle of its foot, how large, and the box it fills
@@ -33,8 +33,8 @@ GAMES.inattentive = onWin => {
   const cfg = {
     id: 'inattentive', title: 'Wholly Inattentive', music: 'meadow', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
     how: { goal: 'Elizabeth and Mr. Darcy are engaged at last, and walking home so happy that they look at nothing. The ground hereabouts wants looking at. Clear the way before them.', rows: [
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#8a9a4c'); rect(x - 12, y - 22, 24, 44, '#a88a5c'); const u = (q % 2.2) / 2.2, o = ease(clamp(u * 3 - 1.2, 0, 1)); gate(x, y + 14, .46, o); tapping(x + 6, y + 2, q); }, 'TAP whatever is IN THEIR WAY, before they come to it.'],
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#8a9a4c'); rect(x - 12, y - 22, 24, 44, '#a88a5c'); Guests.draw('darcy', x + 7, y + 21, { tall: 36, dir: 'S' }); Guests.draw('eliz', x - 7, y + 21, { tall: 36, dir: 'S' }); txt('!', x + 18, y - 6, { size: 16, color: '#ffb09a' }); }, `If they have to NOTICE ${NUM[MAY]} things, they will go home by the road.`],
+      [(x, y, q) => { { const im = IMG.in_ground; if (im) ctx.drawImage(im, 206, 60, 100, 88, x - 25, y - 22, 50, 44); } const u = (q % 2.2) / 2.2, o = ease(clamp(u * 3 - 1.2, 0, 1)); gate(x, y + 14, .46, o); tapping(x + 6, y + 2, q); }, 'TAP whatever is IN THEIR WAY, before they come to it.'],
+      [(x, y, q) => { { const im = IMG.in_ground; if (im) ctx.drawImage(im, 206, 60, 100, 88, x - 25, y - 22, 50, 44); } Guests.draw('darcy', x + 7, y + 21, { tall: 36, dir: 'S' }); Guests.draw('eliz', x - 7, y + 21, { tall: 36, dir: 'S' }); txt('!', x + 18, y - 6, { size: 16, color: '#ffb09a' }); }, `If they have to NOTICE ${NUM[MAY]} things, they will go home by the road.`],
     ] },
     hint: 'TAP each thing in the path while it is still a long way off.',
     winText: 'A mile and a half, by the fields. Neither of them could afterwards have said which fields.',
@@ -72,7 +72,7 @@ GAMES.inattentive = onWin => {
       world(T);
       const list = ents.filter(e => e.at - dist < 2100 && e.at - dist > -F * .8).sort((a, b) => b.at - a.at); let drawn = false;
       for (const e of list) { if (!drawn && e.at - dist < 0) { pair(G, T); drawn = true; } thing(e, T); } if (!drawn) pair(G, T);
-      { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,206,130,.2)'); g.addColorStop(1, 'rgba(255,220,150,.04)'); ctx.save(); ctx.globalCompositeOperation = 'soft-light'; rect(0, 0, W, H, '#ff9a3a', .62); ctx.restore(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+      { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,206,130,.2)'); g.addColorStop(1, 'rgba(255,220,150,.04)'); ctx.save(); ctx.globalCompositeOperation = 'soft-light'; rect(0, HY, W, H - HY, '#ff9a3a', .62); ctx.restore(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
       for (let i = 0; i < 16; i++) { const sp = 9 + i % 5 * 4, y = (i * 53 + T * sp) % (H + 30) - 15, x = ((i * 71 + Math.sin(T * .8 + i) * 16 + T * (4 + i % 3 * 3)) % (W + 30)) - 15, q = Math.sin(T * 3 + i); rect(x, y, 1 + 2 * Math.abs(q), 1.6, ['#e8b04a', '#c9782e', '#f0cf74'][i % 3], .85); } // the leaves are coming down // a fine afternoon, getting on
       if (G.state !== 'play') return;
       count(noticed ? `Noticed: ${noticed} of ${Math.round(LIMIT * G.kind)}` : 'Noticed: nothing', 8); meter(W - 40 - 78, 13, 78, clamp(dist / MID, 0, 1), 'The walk', { back: true, size: 9 });
@@ -90,7 +90,7 @@ GAMES.inattentive = onWin => {
     for (let i = 0; i < N; i++) for (const right of [0, 1]) { const x = right ? S * N + im.width + i * S : S * (N - 1 - i), sx = right ? im.width - S : 0, flip = i % 2 === 0; g.save(); g.translate(flip ? x + S : x, 0); g.scale(flip ? -1 : 1, 1); g.drawImage(im, sx, 0, S, im.height, 0, 0, S, im.height); g.restore(); }
     return c; }
   function world(T) {
-    const sky = IMG.run_sky; rect(0, 0, W, H, '#b9c2b0'); if (sky) { const top = HY - 116; ctx.drawImage(sky, 0, 0, 432, 6, -108, 0, 432, top + 1); ctx.drawImage(sky, -108, top); } rect(0, 0, W, HY + 16, '#ffdfa8', .22);
+    const sky = IMG.wi_sky; rect(0, 0, W, H, '#f0b878'); if (sky) ctx.drawImage(sky, -84 + Math.sin(T * .02) * 6, HY - 149);
     if (!tex) return; rect(0, HY, W, H - HY, '#93a04c'); ctx.save(); ctx.imageSmoothingEnabled = false;
     for (let y = HY + 2; y < H; y++) {
       const z = D / (y - HY), r = z * F - F, w = dist + r, m = z > 5 ? 2 : z > 2.4 ? 1 : 0, br = w >= B0 && w < B0 + BL, Tm = (br ? btex : tex)[m], kk = K * (1 << m), q = kk / z, wd = Tm.width * q, x0 = W / 2 - wd / 2;
@@ -102,7 +102,7 @@ GAMES.inattentive = onWin => {
     // the water runs very quietly
     for (let i = 0; i < 14; i++) { const wz = B0 + BL * (.18 + .64 * ((i * .381) % 1)), r = wz - dist; if (r < -F * .7 || r > 1500) continue; const wx = (((i * 97 + T * (9 + i % 4 * 3)) % 420) - 210); if (Math.abs(wx) < 50) continue; const z = Z(r); rect(SX(wx, r), SY(r), 12 / z, Math.max(.6, 1.4 / z), '#e8f6f4', .32 + .2 * Math.sin(T * 2 + i)); }
     for (const [x, y, a] of rings) { ctx.save(); ctx.strokeStyle = `rgba(236,246,240,${.6 * (1 - a / 1.6)})`; ctx.lineWidth = .9; ctx.beginPath(); ctx.ellipse(x, y, 4 + a * 16, 1.5 + a * 5, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
-    { const g = ctx.createLinearGradient(0, HY - 20, 0, HY + 46); g.addColorStop(0, 'rgba(214,208,170,0)'); g.addColorStop(.4, 'rgba(214,208,170,.9)'); g.addColorStop(.55, 'rgba(214,208,170,.75)'); g.addColorStop(1, 'rgba(214,208,170,0)'); ctx.fillStyle = g; ctx.fillRect(0, HY - 20, W, 66); }
+    { const g = ctx.createLinearGradient(0, HY - 20, 0, HY + 46); g.addColorStop(0, 'rgba(232,178,104,0)'); g.addColorStop(.4, 'rgba(232,178,104,.9)'); g.addColorStop(.55, 'rgba(232,178,104,.75)'); g.addColorStop(1, 'rgba(232,178,104,0)'); ctx.fillStyle = g; ctx.fillRect(0, HY - 20, W, 66); }
   }
   function spr(name, x, y, s, o = {}) { const im = IMG[name]; if (!im) return; ctx.save(); ctx.imageSmoothingEnabled = s < .7; if (o.a !== undefined) ctx.globalAlpha *= o.a; ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot); ctx.scale((o.flip ? -1 : 1) * s, s); ctx.drawImage(im, -im.width * (o.ax === undefined ? .5 : o.ax), -im.height * (o.ay === undefined ? 1 : o.ay)); ctx.restore(); }
   // a gate of two leaves: each has its post, which stays, and the rest goes back upon it
@@ -121,9 +121,9 @@ GAMES.inattentive = onWin => {
     else if (e.k === 'scare') { const u = ease(e.u), pass = e.cleared ? Math.sin(clamp((430 - r) / 330, 0, 1) * Math.PI) : 0; spr('run_scaref', SX(e.x + e.side * u * 96, r), y - Math.abs(Math.sin(u * 12)) * 7 * s, s * .5, { rot: Math.sin(u * 12) * .09 - pass * .22 * e.side }); }
     else if (e.k === 'hand') { const im = IMG.run_hand, u = ease(e.u), h = im ? im.height * (1 - u) : 0; if (h > 1) { softly(x, y, 13 * s, 4 * s, '40,26,14', .7); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(T * 1.7 + e.at) * .07); ctx.drawImage(im, 0, 0, im.width, h, -im.width * .19 * s, -h * .38 * s, im.width * .38 * s, h * .38 * s); ctx.restore(); } }
     else if (e.k === 'log') { const u = ease(e.u); spr('run_log', SX(e.x + e.side * u * 140, r), y - 12 * s, s * .9, { rot: e.side * u * 7, ay: .5 }); }
-    else if (e.k === 'bough') { const u = ease(e.u), r1 = r + 6, s1 = 1 / Z(r1); spr('run_elm', SX(e.x + 130, r1), SY(r1) + 3 * s1, s1 * .95); spr('run_bough', SX(e.x + 118, r), y - 34 * s, s * .8, { ax: 1, ay: .82, rot: u * .95, a: 1 - u * .35 }); }
+    else if (e.k === 'bough') { const u = ease(e.u), r1 = r + 6, s1 = 1 / Z(r1); spr('au_tree0', SX(e.x + 132, r1), SY(r1) + 5 * s1, s1 * .84); spr('run_bough', SX(e.x + 118, r), y - 34 * s, s * .8, { ax: 1, ay: .82, rot: u * .95, a: 1 - u * .35 }); }
     else if (e.k === 'bush') spr('run_bush' + e.v, x, y + 2 * s, s * e.s, { flip: e.flip });
-    else if (e.k === 'elm') spr('run_elm', x, y + 3 * s, s * e.s, { flip: e.flip });
+    else if (e.k === 'elm') { softly(x, y, 46 * s * e.s, 8 * s * e.s, '40,30,10', .35); spr('au_tree' + (Math.floor(e.seed) % 4), x, y + 5 * s, s * e.s * .82, { flip: e.flip }); }
     else if (e.k === 'post') { spr('in_post', x, y, s * .92);
       if (e.j < 4) { const r2 = r + (BL - 6) / 4, z2 = Z(r2), x2 = SX(e.x, r2), y2 = SY(r2); if (z > .25) for (const [h, wd] of [[35, 3.4], [19, 2.4]]) { ctx.lineCap = 'round'; for (const [c, o] of [['#2a2016', 1.3], ['#8c7654', 0]]) { ctx.strokeStyle = c; ctx.lineWidth = (wd + o) / Math.min(z, 4) + .3; ctx.beginPath(); ctx.moveTo(x, y - h / z); ctx.lineTo(x2, y2 - h / z2); ctx.stroke(); } } } }
     ctx.restore();

@@ -115,8 +115,9 @@ N|He put his watch away.
 == c19a
 @ bg=stubble mus=meadow amb=none cast=BINGLEY,MRB
 N|Mr. Bingley returned to Netherfield in September to shoot. The birds, by the end of a week, were so little sensible of his being in the country, that Mr. Bennet invited him to come and shoot at Longbourn.
-@ bg=stubble mus=meadow amb=none cast=BINGLEY,DARCY
+@ bg=stubble mus=meadow amb=none cast=BINGLEY,DARCY,MRSB
 N|He brought Mr. Darcy.
+MRSB[bustling, delighted, calling out over a lawn, then a loud whisper]{c19a_02B}|Five birds, Mr. Bingley, and you shall stay to dinner! Jane, my love, come away from the window. He cannot shoot if he is looking at you.
 
 == c19b
 @ bg=longbourn_dining mus=longbourn amb=none cast=MRSB,BINGLEY,DARCY,ELIZ
@@ -148,6 +149,7 @@ BINGLEY[rueful, laughing]|Yes, I know. But he would not tell me.
 N|Lady Catherine de Bourgh came into Hertfordshire in a chaise and four to put an end to a report which, by her own account, no person of common understanding could possibly believe.
 @ bg=wilderness mus=collins amb=none cast=LADYC,ELIZ
 N|In the little wilderness at the side of the lawn she acquainted Elizabeth with the shocking particulars. Mr. Darcy, her own nephew, was supposed to be on the point of making her an offer.
+N[dry, even, composed storyteller]{c20a_02B}|Elizabeth was listening with tolerable composure, when she observed that the shadow of the house had come round the corner after them. The sun was upon the other side of it.
 
 == c20q
 @ bg=wilderness mus=collins amb=none cast=LADYC,ELIZ

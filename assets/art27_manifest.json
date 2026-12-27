@@ -1,0 +1,378 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "finely detailed pixel art, Regency England 1810s, dark thin outlines, rich shading, coherent single light source, painted as one whole scene,",
+ "items": [
+  {
+   "id": "pc_guard",
+   "w": 216,
+   "h": 384,
+   "seed": 201,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. In a great country house ball-room at night, pale panelled walls with gilding and tall mirrors, chandeliers full of candles, polished oak floor, very tall windows down to the ground with dark night behind them. By one very tall window stand two people: Mr. Darcy, a very tall handsome grave young man with short tousled dark hair, in a black evening tailcoat and white cravat, stands in front of the window with one arm stretched out to bar it, his face anxious and resolute; a thin bright red line runs round his bare wrist. Close behind his shoulder shelters his shy sister of seventeen with fair brown hair in a pale blue silk gown. Behind the glass the night is not air but deep green lit water, right up to the top of the window, and thin wet runs in over the sill on to the floor. No other people near."
+  },
+  {
+   "id": "pc_kneel",
+   "w": 216,
+   "h": 384,
+   "seed": 202,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. In a great country house ball-room at night, pale panelled walls with gilding and tall mirrors, chandeliers full of candles, polished oak floor, very tall windows down to the ground with dark night behind them; the boards shine wet with a thin film of green water from the window at the left. In the middle a sensible young lady of twenty-seven with plain brown hair in a grey-blue gown kneels on the wet floor holding fast with both hands the end of a long narrow worsted RED RIBBON, which runs across the floor towards the dark green window. The ribbon is tied round the wrist of a thin pale sickly young lady with light hair in a cream gown who stands behind her and is laughing heartily. A stout solemn young clergyman in black with white bands has sat down plump on the floor beside them, surprised, legs out, holding on to the kneeling lady by her waist. Comical and tender."
+  },
+  {
+   "id": "pc_bow",
+   "w": 216,
+   "h": 384,
+   "seed": 203,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. In a great country house ball-room at night, pale panelled walls with gilding and tall mirrors, chandeliers full of candles, polished oak floor, very tall windows down to the ground with dark night behind them. The guests have all drawn far back in a dark row against the far walls, seen small, and the wide shining floor is empty. In the middle of the empty floor Mr. Darcy, a very tall handsome grave young man with short tousled dark hair, in black evening tailcoat, black breeches and white stockings, bows low with one hand held out to Elizabeth, a lively slender young lady with dark brown hair pinned up with loose curls, in a white muslin ball gown with long white gloves, who stands before him surprised and just beginning to smile. A pool of warm candlelight on the two, green watery light from a tall window at the back left. Romantic."
+  },
+  {
+   "id": "pc_small",
+   "w": 216,
+   "h": 384,
+   "seed": 204,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. A small snug breakfast-room in a great house very late at night after a ball: pale blue walls, a round table with a white cloth, one candelabrum burned low, two cups, a low fire in a white marble fireplace, a dark window. Mr. Darcy, a very tall handsome grave young man with short tousled dark hair, in black evening coat with loosened cravat, sits at the table looking down, speaking; Elizabeth, a lively slender young lady with dark brown hair pinned up with loose curls, in a white ball gown with a shawl about her, sits close beside him, her hand upon his hand, listening. Quiet, intimate, warm."
+  },
+  {
+   "id": "dn_chair",
+   "w": 216,
+   "h": 384,
+   "seed": 205,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. A Regency family dinner by candlelight in a country dining-room, seen from the side of the table: a long table with white cloth, dishes, candles. Mr. Bingley, a tall cheerful young man with short wavy golden blond hair, in a navy blue tailcoat, sits at the table turned in friendly talk to the chair on his right hand; that chair is EMPTY, an ordinary dark wooden dining chair with nobody at all in it, standing a yard away from him and a little crooked, a place laid before it with plate and full glass of red wine. At the far side a grave tall dark-haired gentleman in a dark coat and a dark-haired young lady in white look at each other over a covered dish. Nobody remarks the empty chair."
+  },
+  {
+   "id": "en_jane",
+   "w": 216,
+   "h": 384,
+   "seed": 206,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. A country drawing-room on a wet afternoon, rain running down a tall window, grey soft light, a fire in the hearth. By the fire Mr. Bingley, a tall cheerful young man with short wavy golden blond hair, in a navy blue tailcoat and buff breeches, holds both hands of Jane, a gentle beautiful young lady with golden blonde hair pinned up, in a pale lavender muslin gown; they stand close and look at one another, amazed and very happy. Nobody else in the room. Tender, glowing."
+  },
+  {
+   "id": "sg_field",
+   "w": 216,
+   "h": 384,
+   "seed": 207,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level, like the background of a shooting game: an English stubble field at Longbourn on a bright golden September morning. Rows of pale gold cut stubble run away from the viewer to a long hedge with a gate and tall elm trees across the middle of the picture, a small red brick country house with chimneys beyond at the right, low blue hills, corn stooks standing at the left and right edges, a few poppies, drifting thin mist at the hedge. The whole upper half is a wide clear open pale blue and gold SKY with a few soft high clouds. The middle of the field is empty. No people, no birds, no animals."
+  },
+  {
+   "id": "lc_chaise",
+   "w": 216,
+   "h": 384,
+   "seed": 208,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. The front of a red brick country house in the morning, gravel sweep before it. A grand black travelling chaise with a gold crest on its door and FOUR black horses in harness, with a postilion in livery, has just pulled up before the door, seen from the side and whole, wheels and all legs right. Lady Catherine, a tall stern lady of sixty with grey hair piled high, a black feathered bonnet and a black silk gown with black lace, holding a tall cane, is being handed down from it by a footman. Imposing, comic, bright day."
+  },
+  {
+   "id": "lc_wild",
+   "w": 216,
+   "h": 384,
+   "seed": 209,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. A pretty little wilderness of shrubs, gravel walk and young birch trees at the side of a lawn on a sunny autumn day; the side of a red brick house is beyond at the back. On the walk stand facing each other Lady Catherine, a tall stern lady of sixty with grey hair piled high, a black feathered bonnet and a black silk gown with black lace, leaning on her cane and pointing one finger, and Elizabeth, a lively slender young lady with dark brown hair pinned up with loose curls, in a white morning gown and a green spencer, hands folded, chin up, politely amused. Bright sunlight on the grass all round them."
+  },
+  {
+   "id": "pr_stop",
+   "w": 216,
+   "h": 384,
+   "seed": 210,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. A quiet English country lane between hedges with yellow leaves on a late golden autumn afternoon, soft low sun. Mr. Darcy, a very tall handsome grave young man with short tousled dark hair, bareheaded, in a dark blue tailcoat, buff breeches and boots, his hat in his hand, has stopped in the lane and stands turned to Elizabeth, a lively slender young lady with dark brown hair pinned up with loose curls, in a white gown, dark green spencer and straw bonnet, who has stopped a pace away with her eyes cast down, twisting her glove. A yard of empty lane between them. Hopeful, painful suspense."
+  },
+  {
+   "id": "pr_yes",
+   "w": 216,
+   "h": 384,
+   "seed": 211,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. The same quiet English country lane between hedges with yellow leaves, golden evening sun behind them making a warm rim of light, leaves drifting down. Mr. Darcy, a very tall handsome grave young man with short tousled dark hair, bareheaded, in a dark blue tailcoat, buff breeches and boots, holds both hands of Elizabeth, a lively slender young lady with dark brown hair pinned up with loose curls, in a white gown, dark green spencer and straw bonnet, very close together; she looks up at him and laughs with wet eyes, and his grave face has broken into a smile of heartfelt delight. His hat has been dropped on the grass, forgotten."
+  },
+  {
+   "id": "wi_sky",
+   "w": 384,
+   "h": 216,
+   "seed": 212,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "wide landscape view, a background strip for a game: a golden autumn evening sky full of warm light over a far English country horizon, long soft clouds lit orange, rose and gold from a low sun, a few rooks very far off; along the bottom low blue-violet hills, a tiny church spire, distant copper and yellow autumn woods and hedgerows in warm haze. No near trees, no path, no people."
+  },
+  {
+   "id": "br_bride",
+   "w": 216,
+   "h": 384,
+   "seed": 213,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. A country dining-room by day with a tall window. A plump laughing very young lady of sixteen with light brown curls, in a new bright YELLOW silk gown with a bonnet with yellow ribbons, stands in the window turning about with her arms out to show off her gown and her wedding ring. Outside the window three servants on the lawn stare in at her admiringly. At the dining table behind, two elder sisters, one golden-haired in lavender and one dark-haired in white, look at each other in silent dismay. Comic, bright."
+  },
+  {
+   "id": "wd_two",
+   "w": 216,
+   "h": 384,
+   "seed": 214,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. The door of a small old flint country church on a bright winter wedding morning, a little snow on the yews, bells. Two newly married couples have come out side by side: on the left Mr. Bingley, a tall cheerful young man with short wavy golden blond hair, in a navy coat and white waistcoat, with Jane, a gentle beautiful young lady with golden blonde hair pinned up, in a white gown and lace veil; on the right Mr. Darcy, a very tall handsome grave young man with short tousled dark hair, in a black coat and white cravat, with Elizabeth, a lively slender young lady with dark brown hair pinned up with loose curls, in a white gown and lace veil, on his arm. Behind them in the porch a stout happy lady of fifty in a mob cap and purple gown weeps into a handkerchief. Rice and petals in the air. Joyful."
+  },
+  {
+   "id": "nf_day",
+   "w": 216,
+   "h": 384,
+   "seed": 215,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. A handsome large pale stone Regency country house, on a sunny spring morning seen from its lawn, daffodils. On the lawn in front Jane, a gentle beautiful young lady with golden blonde hair pinned up, in a pale lavender gown with a parasol, and Mr. Bingley, a tall cheerful young man with short wavy golden blond hair, in a navy coat, stand arm in arm by a heap of travelling trunks and a waiting open carriage, looking with polite alarm to the left, where in the far distance a stout lady in a mob cap hurries towards them over the grass waving a handkerchief. Comic, cheerful."
+  },
+  {
+   "id": "gt_key",
+   "w": 216,
+   "h": 384,
+   "seed": 216,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. A vaulted stone cellar passage deep beneath a great house. At its end stands a high black iron GATE of plain bars, shut and locked, and beyond the bars there is only still dark green water, standing upright like glass from floor to vault and not coming through, faintly lit from within. Before the gate, seen from behind and a little from the side, stand a slender young lady of seventeen with fair brown hair in a pale blue gown, holding a large old iron key, and beside her a tall dark-haired gentleman in a dark coat with a lantern. Calm, solemn, a little absurd: a doormat and an umbrella stand are placed neatly before the gate."
+  },
+  {
+   "id": "rs_table",
+   "w": 216,
+   "h": 384,
+   "seed": 217,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level. Whole figures in right natural human proportions with small heads, correct anatomy and hands, in the middle of the picture, nothing cut off; the lowest quarter of the picture is only quiet ground or floor. A very grand crimson and gold dining-room by candlelight, seen from the foot of an enormously long polished dining table which runs straight away from the viewer; high-backed chairs stand properly on the carpet along both sides, tucked in. The table is laid for many, silver, candelabra, and at the far end of it there is dark green still water where the wall should be. Along the left and right walls stand SIX footmen in green and gold livery, every one a different man: one old and stout, one very tall and thin, one a boy, one with a red face, one with spectacles, one asleep standing up. No guests seated."
+  },
+  {
+   "id": "sl_salt",
+   "w": 216,
+   "h": 384,
+   "seed": 218,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, close-up from above at the height of a dinner guest, finely detailed: on a polished dark mahogany dinner table by candlelight a large ornate silver SALT-CELLAR with a blue glass liner full of white salt, and half tucked under its foot a small folded slip of cream paper with the corner turned up. A lady's hand in a long white evening glove, natural and complete with the arm coming in from the lower right edge, reaches two fingers to draw out the slip. Around it the rim of a china plate, a silver fork, the stem of a wine glass. No readable writing."
+  },
+  {
+   "id": "pc_small2",
+   "w": 216,
+   "h": 384,
+   "seed": 251,
+   "style": false,
+   "desc": "tall portrait view, eye level, straight on to a tall ARCHED window. A small elegant oval morning-room in a great palace of a house, very late at night by candle: walls of pale robin's-egg BLUE silk with fine white and gold plaster garlands, a white marble floor, a tall arched window with ivory satin curtains and a moonlit park and lake beyond, a gilt ceiling rose. No wallpaper, no fireplace, no portraits, no dark wood. In the middle at a tiny round marble table with a single silver candlestick and two porcelain cups sit close together on a small ivory and gold sofa: at left a tall handsome young gentleman with short tousled dark hair, black evening tailcoat, white cravat loosened, looking down as he speaks; at right a slender young lady with dark brown hair pinned up with loose curls, white muslin ball gown, a soft grey shawl, her hand laid upon his hand, watching his face. Whole figures in right natural proportions, small heads, correct hands. The lowest quarter is only the marble floor. Quiet, intimate, warm candle against blue night."
+  },
+  {
+   "id": "sg_man",
+   "w": 128,
+   "h": 128,
+   "seed": 252,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "four pictures of the SAME one man, one in each picture, each isolated and whole from the top of the gun to his boots, nothing cut off, seen exactly from BEHIND, full length, right natural proportions with a small head: a tall slim young gentleman with short wavy golden blond hair, no hat, navy blue tailcoat with tails, buff breeches, brown top-boots, shooting birds in 1810 with a long double-barrelled flintlock fowling-piece which he holds properly in BOTH hands with the wooden butt against his right shoulder and his cheek to it. Picture one: he aims the gun up into the sky to the upper LEFT. Picture two: he aims steeply straight UP over his head. Picture three: he aims up to the upper RIGHT. Picture four: he stands at ease holding the gun slanting across his body in both hands, looking up."
+  },
+  {
+   "id": "sg_dog",
+   "w": 128,
+   "h": 128,
+   "seed": 253,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "four separate pictures, each isolated and whole, nothing cut off, seen from BEHIND at three-quarters, turned towards the upper right. Picture one: a very tall handsome young gentleman with short tousled dark hair, no hat, long dark brown riding coat, buff breeches and black top-boots, standing full length with his hands clasped behind his back, watching the sky. Picture two: a brown and white springer spaniel sitting, seen from behind, looking up. Picture three: the same spaniel lying flat on the ground with both paws over its eyes. Picture four: the same spaniel running to the right, side view, carrying a dead partridge in its mouth."
+  },
+  {
+   "id": "lc_chaise3",
+   "w": 216,
+   "h": 384,
+   "seed": 271,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, eye level, a country gravel drive on a clear morning, seen from in front and a little to one side, so that everything fits inside the picture with wide margins of lawn at both sides. In the middle distance, whole, a grand black closed travelling chaise with a gold crest, coming straight towards the viewer behind FOUR matched black horses in two pairs with a postilion in green livery riding the near leader; the horses' legs, the wheels and the roof with its trunk are all complete. In the chaise's front window sits a stern old lady with grey hair, a tall black feathered bonnet and black silk. Behind it at the end of the drive a modest red brick Georgian house with a steep roof, dormers and two chimneys, great elm trees at the sides. Two hens and a cat hurry out of the way. The lowest quarter of the picture is only gravel and grass. Imposing and comic."
+  },
+  {
+   "id": "au_trees",
+   "w": 128,
+   "h": 128,
+   "seed": 272,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "four separate pictures of four different English hedgerow trees in October, one whole tree in each picture, each isolated and complete with clear margin, seen from the side at eye level standing on a small tuft of grass, natural believable branching with many small leaves in soft masses, muted old gold, copper, russet and olive, some bare twigs showing, a few leaves falling, warm low light from the left. Picture one: a spreading old elm. Picture two: a tall slender birch. Picture three: a thick round oak. Picture four: a leaning willow with long yellow hanging branches. Same scale and same detailed naturalistic pixel art style."
+  },
+  {
+   "id": "lc_shade",
+   "w": 216,
+   "h": 384,
+   "seed": 281,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view from high up, looking steeply down on a wide smooth sunny green lawn with a few yellow autumn leaves. Near the top of the picture stands, small, whole and seen from the front, a slender young lady with dark brown hair, a green spencer and a long white gown, holding her skirt a little aside and looking down with polite interest. From the bottom of the picture an enormous sharp-edged dark SHADOW of a whole house is stretched out flat over the grass towards her: a steep pitched roof with a gable and five long thin crooked chimneys, the shadows of the chimneys drawn out like long fingers of a hand and stopping just an inch short of the hem of her gown. Everything outside of the shadow is bright in the sun. No house is seen, only its shadow. Her own small shadow falls the opposite way. Uncanny, elegant, quiet."
+  }
+ ],
+ "edits": [
+  {
+   "id": "pb_night",
+   "src": "pem_ball",
+   "seed": 231,
+   "desc": "Exactly the same ball-room, the same floor, the same viewpoint from the gallery with the same banister in front, the same three tall windows, chairs along the right wall and chandeliers in the same places, still at night with dark blue night in the windows. Make it a much grander and richer room in a great house: remove the three card tables and their chairs at the left and show polished empty floor there; the three windows become very tall glazed doors reaching right down to the floor, with rich pale gold curtains; gilded mouldings, tall gilt mirrors on the right wall; many bright lit candles in the chandeliers; the oak floor polished and gleaming with warm reflected candlelight. No people."
+  },
+  {
+   "id": "i_pane3b",
+   "src": "i_pane",
+   "seed": 232,
+   "desc": "Exactly the same window, frame, shutters, curtains, wall and night, but the panes have been BROKEN: natural jagged holes with cracks running from them in several of the panes, long curved splinters of real thin transparent glass still held in the frame, faint pale edges and highlights, clear dark night seen through the holes, and a few real pieces of broken glass lying on the sill. Painted naturally in the same style, not cut out."
+  },
+  {
+   "id": "hunsford_bb",
+   "src": "hunsford_e",
+   "seed": 233,
+   "desc": "Exactly the same room, furniture, table and viewpoint. The glass of the window at the left has been BROKEN in: jagged natural holes with cracks in the panes, dark night showing through, thin transparent splinters left in the frame, the curtain blown inwards, and pieces of broken glass lying properly flat on the floor below the window and on the carpet, catching the light. Painted naturally in the same style."
+  },
+  {
+   "id": "pb_water",
+   "src": "assets/raw/art/pb_night.png",
+   "seed": 241,
+   "desc": "Exactly the same ball-room, viewpoint, furniture, chandeliers and banister. Now outside the three tall glazed windows there is no air and no night but deep clear GREEN SEA WATER, lit from within, standing right up to the very tops of the windows, with faint weed and bubbles in it, casting rippling green light into the room. A thin sheet of clear water has crept in under the windows over the far half of the floor boards, shining, with reflections of green light and candle flames. Half of the candles nearest the windows have gone out. No people."
+  },
+  {
+   "id": "tw_water",
+   "src": "pem_window",
+   "seed": 242,
+   "desc": "Exactly the same window, frame, shutters and curtains. Behind the glass is a stone garden terrace at the bottom of clear deep green water: a stone balustrade and a garden urn and a flight of steps seen dimly UNDER WATER, long weed swaying upwards, small bubbles clinging to the panes, shafts of pale light coming down from far above, a few small silver fishes. The water stands right against the glass to the very top. Two thin trickles of water run down the inside of the frame and wet the sill. No moon, no person."
+  },
+  {
+   "id": "dn_chair2",
+   "src": "assets/raw/art/dn_chair.png",
+   "seed": 243,
+   "desc": "Exactly the same dining-room, table, dishes, candles and the same dark-haired gentleman and lady. Change only this: the EMPTY wooden chair nearest the golden-haired young man in the blue coat has drawn itself up close beside him, touching his own chair, turned a little towards him; a full glass of red wine stands on the table in front of him, and he has turned his head and shoulders to that empty chair and is speaking to it with a friendly smile, one hand open. Nobody sits in the empty chair."
+  },
+  {
+   "id": "lc_wild2",
+   "src": "assets/raw/art/lc_wild.png",
+   "seed": 244,
+   "desc": "Exactly the same garden, house, trees and the same two ladies in the same places and poses, still a sunny day with a bright sky. Change only the light on the ground: an immense hard-edged black SHADOW of a house with a pointed gable and four tall crooked chimneys now lies stretched over the lawn and the gravel walk from the house towards the ladies, and its long chimneys end like reaching fingers just short of the hem of the white gown of the young lady. The rest of the grass is still in full sun. Unnatural and quiet."
+  },
+  {
+   "id": "lc_chaise2",
+   "src": "longbourn_ext",
+   "seed": 245,
+   "desc": "Exactly the same red brick house, garden, trees, sky and winding gravel drive. Added on the gravel drive in the middle of the picture, whole and not cut off, in right proportion to the house: a grand black travelling chaise with a gold crest on the door, drawn by FOUR black horses with a postilion, has just come up the drive and stands seen from the side, facing left; a tall stern old lady with a black feathered bonnet and a black gown and a cane stands beside its open door. Same light and same style."
+  },
+  {
+   "id": "hunsford_bb2",
+   "src": "hunsford_b",
+   "seed": 246,
+   "desc": "Exactly the same room, furniture, table, viewpoint and light, and exactly the same broken glass lying on the floor boards and carpet. Repaint only the window at the left: its panes are naturally BROKEN, with jagged holes and fine cracks running out from them, clear dark night seen through the holes, thin transparent splinters of glass still held in the white frame, and the curtain blowing a little into the room."
+  },
+  {
+   "id": "lc_wild3",
+   "src": "assets/raw/art/lc_wild.png",
+   "seed": 273,
+   "desc": "Keep the two ladies, the house, trees and flowers exactly as they are. On the sunlit green LAWN behind and between the two ladies and across the gravel walk in front of them, paint the dark cast SHADOW of the whole house: a big flat dark blue-green shape on the grass with a clearly recognisable outline of a pitched roof and a row of tall chimney-stacks, lying on the ground, with crisp edges, pointing from the right side of the picture towards the bottom left; the ends of the chimney shadows touch the hem of the white gown. All the grass around the shape stays bright yellow-green in the sun."
+  }
+ ]
+}

@@ -37,3 +37,8 @@ Total 555 PixelLab generations; repainting anything that comes out wrong, 145 at
 
 - c19a, before the shooting · MRSB: Five birds, Mr. Bingley, and you shall stay to dinner! Jane, my love, come away from the window. He cannot shoot if he is looking at you.
 - c20a, before the shadow · N: Elizabeth was listening with tolerable composure, when she observed that the shadow of the house had come round the corner after them. The sun was upon the other side of it.
+
+## What was made of it
+
+All of it is in the game (`tools/make_art27.py` mends the small slips and puts each picture in its place). Thirty scenes and views, four figures of Mr. Bingley with his gun, Mr. Darcy from behind, the spaniel three ways, four autumn trees, the evening sky, the long arm.
+Two lines were added: `c19a_02B` (Mrs. Bennet asks for five birds) leads into Mr. Bingley Shoots, and `c20a_02B` (the shadow comes round the corner) leads into The Wrong Side of the Sun.

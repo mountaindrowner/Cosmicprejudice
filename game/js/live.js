@@ -59,6 +59,10 @@ const Live = (() => {
         }
       } };
     },
+    // leaves (or petals) coming down across the whole of the picture, turning as they come. n: how many; col: their colours
+    leaves: (P, o) => { const C = (o.col || ['#e8b04a', '#c9782e', '#f0cf74', '#a8602a']).map(h => { const v = parseInt(h.slice(1), 16); return (0xff000000 | (v & 255) << 16 | v & 0xff00 | v >> 16) >>> 0; }), n = o.n || 10;
+      return (out, t) => { for (let i = 0; i < n; i++) { const L = 7 + hash(i) * 7, c = t / L + hash(i + 40), a = c % 1, k = hash(Math.floor(c) * 11 + i), x = Math.round(k * (P.w + 40) - 20 + Math.sin(t * (.7 + hash(i + 5) * .6) + i) * 11 + a * 22), y = Math.round(a * (P.h + 10) - 5), turn = Math.sin(t * 3 + i * 2), w = turn > .3 ? 3 : turn > -.4 ? 2 : 1, h = w === 1 ? 2 : w === 3 ? 1 : 2;
+        for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) { const X = x + u, Y = y + v; if (X >= 0 && Y >= 0 && X < P.w && Y < P.h && !(w === 2 && u === 1 && v === 1)) out[Y * P.w + X] = C[i % C.length]; } } }; },
     // sparks. box: [x0, x1, bottom, how high]
     sparks: (P, o) => (out, t) => { const [x0, x1, y0, h] = o.box, n = o.n || 5; for (let i = 0; i < n; i++) { const L = 1.6 + hash(i) * 1.8, c = t / L + hash(i + 9), a = c % 1, k = hash(Math.floor(c) * 7 + i); if (k < .35) continue; const x = Math.round(lerp(x0, x1, k) + Math.sin(a * 9 + i) * 2.2 * a), y = Math.round(y0 - a * h * (.5 + k * .5)); if (a < .85 && x >= 0 && y >= 0 && x < P.w) mix(P, out, y * P.w + x, a < .35 ? 0x7ad0ff : a < .6 ? 0x3c86f0 : 0x2c4aa8, a < .6 ? 1 : .7); } },
     // cloth, leaves, grass, dancers: the paint inside a shape shifts by whole pixels. fix: which end is held ('top', 'bottom', 'ends', none)

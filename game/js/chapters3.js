@@ -38,20 +38,26 @@ Object.assign(LOC, {
   i_gletter: '', // a letter is read wherever its reader happens to be
   lambton: 'The inn at Lambton', mrsb_room: 'Mrs. Bennet\u2019s dressing-room', linen: 'The linen-press, Longbourn', lawn_night: 'The lawn at Longbourn', shrubbery: 'The shrubbery, Longbourn', stubble: 'Mr. Bennet\u2019s stubble',
   wilderness: 'The little wilderness, Longbourn', lane: 'The lane to Lucas Lodge', bridge: 'The little wooden bridge', pem_ball: 'The ball-room at Pemberley', pem_window: 'Pemberley: the long windows',
-  pem_library: 'The library at Pemberley', pem_small: 'The little breakfast-room', pem_gate: 'Pemberley', harringtons: 'The Harringtons\u2019, Meryton', i_listen: 'The Harringtons\u2019, Meryton', pem_lady: 'Pemberley', pem_boy: 'Pemberley', i_stairs: '', i_yellow: '',
+  pem_library: 'The library at Pemberley', pem_small: 'The little breakfast-room', pem_gate: 'Pemberley', harringtons: 'The Harringtons\u2019, Meryton', i_listen: 'The Harringtons\u2019, Meryton', pem_lady: 'Pemberley', pem_boy: 'Pemberley', i_stairs: '', i_yellow: '', wd_two: 'Longbourn church', nf_day: 'Netherfield',
 });
 Object.assign(SCN, {
-  lambton: { motes: true }, mrsb_room: { motes: true }, linen: { candle: true }, lawn_night: { mist: true }, shrubbery: { motes: true }, stubble: { img: 'sh_field', mist: true },
-  wilderness: { img: 'longbourn_ext', motes: true }, lane: { mist: true }, bridge: { mist: true }, pem_ball: { candle: true }, pem_window: { moonlight: true },
-  pem_library: { img: 'hs_library', candle: true }, pem_small: { candle: true }, pem_gate: { img: 'pemberley', mist: true }, harringtons: { candle: true, push: true }, i_listen: { candle: true }, pem_lady: {}, pem_boy: { candle: true }, i_stairs: { candle: true },
+  lambton: { motes: true }, mrsb_room: { motes: true }, linen: { candle: true }, lawn_night: { mist: true }, shrubbery: { motes: true }, stubble: { img: 'sg_field', motes: true },
+  wilderness: { img: 'lc_wild', motes: true }, lane: { mist: true }, bridge: { mist: true }, pem_ball: { candle: true }, pem_window: { moonlight: true },
+  dn_chair: { candle: true }, dn_chair2: { candle: true }, en_jane: { motes: true }, lc_chaise: { motes: true }, lc_shade: { motes: true }, pr_stop: { motes: true }, pr_yes: { motes: true }, br_bride: { motes: true }, wd_two: {}, nf_day: { motes: true }, pc_guard: { candle: true }, pc_kneel: { candle: true }, pc_bow: { candle: true },
+  pem_library: { img: 'hs_library', candle: true }, pem_small: { img: 'pc_small', candle: true }, pem_gate: { img: 'gt_key', candle: true }, harringtons: { candle: true, push: true }, i_listen: { candle: true }, pem_lady: {}, pem_boy: { candle: true }, i_stairs: { candle: true },
 });
 { const have = n => DATA.scenes.includes(n) || DATA.sprites.includes(n);
-  for (const n of ['pem_ball', 'lambton', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'i_gletter', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
+  for (const n of ['pem_ball', 'pem_ball2', 'dn_chair', 'dn_chair2', 'en_jane', 'lc_chaise', 'lc_shade', 'pr_stop', 'pr_yes', 'br_bride', 'wd_two', 'nf_day', 'pc_guard', 'pc_kneel', 'pc_bow', 'pc_small', 'lambton', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'i_gletter', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
 { // what moves in them: as in the rooms they were made from, the other way about
   const X = 215, turn = f => { const g = { ...f }, box = b => b.length === 4 ? [X - b[2], b[1], X - b[0], b[3]] : [X - b[0], ...b.slice(1)]; if (f.poly) g.poly = f.poly.map(([x, y]) => [X - x, y]); if (f.box) g.box = f.fx === 'sparks' ? [X - f.box[1], X - f.box[0], f.box[2], f.box[3]] : box(f.box); if (f.at) g.at = Array.isArray(f.at[0]) ? f.at.map(a => f.fx === 'flame' ? box(a) : [X - a[0], ...a.slice(1)]) : [X - f.at[0], ...f.at.slice(1)]; return g; };
   const still = f => !['fog', 'snow', 'bob', 'birds'].includes(f.fx);
-  if (LIVE.chaise) LIVE.mrsb_room = LIVE.chaise.filter(still).map(turn); if (LIVE.hunsford) LIVE.lambton = LIVE.hunsford.filter(still).map(turn); if (LIVE.hs_grove) LIVE.lane = LIVE.hs_grove.filter(still).map(turn);
-  LIVE.pem_ball = [{ fx: 'dust', poly: [[96, 70], [120, 70], [150, 220], [120, 300], [40, 300], [60, 90]], n: 22, col: [255, 214, 150] }];
+  if (LIVE.chaise) LIVE.mrsb_room = LIVE.chaise.filter(still).map(turn); if (LIVE.hunsford) LIVE.lambton = LIVE.hunsford.filter(still).map(turn); 
+  const leaves = n => ({ fx: 'leaves', n }), fire = (x0, y0, x1, y1, R) => [{ fx: 'flame', fire: true, at: [[x0, y0, x1, y1]] }, { fx: 'glow', at: [[(x0 + x1) / 2, (y0 + y1) / 2, R]], a: .26 }, { fx: 'sparks', box: [x0 + 2, x1 - 2, y0, 20], n: 5 }], glow = (a, ...at) => ({ fx: 'glow', at, a });
+  LIVE.pem_ball = LIVE.pem_ball2 = [glow(.22, [109, 95, 34], [78, 86, 22], [203, 112, 26], [168, 108, 20]), { fx: 'dust', poly: [[96, 70], [120, 70], [150, 220], [120, 300], [40, 300], [60, 90]], n: 22, col: [255, 214, 150] }];
+  LIVE.pc_guard = [glow(.24, [18, 62, 40], [208, 118, 22])]; LIVE.pc_kneel = [glow(.24, [132, 52, 50], [72, 126, 20], [204, 90, 22])]; LIVE.pc_bow = [glow(.24, [70, 72, 38], [200, 52, 40], [125, 110, 14], [170, 106, 14])]; LIVE.pc_small = [glow(.3, [108, 250, 60])];
+  LIVE.dn_chair = LIVE.dn_chair2 = [glow(.26, [88, 165, 34], [140, 204, 26], [168, 104, 18])]; LIVE.en_jane = [...fire(196, 176, 212, 196, 54), { fx: 'dust', poly: [[20, 40], [60, 40], [110, 330], [20, 330]], n: 18, col: [226, 236, 240] }];
+  LIVE.pr_stop = [leaves(9)]; LIVE.pr_yes = [leaves(18), { fx: 'dust', poly: [[60, 60], [170, 60], [190, 330], [20, 330]], n: 22, col: [255, 226, 150] }]; LIVE.lc_wild = [leaves(7)]; LIVE.lc_shade = [leaves(6)]; LIVE.lane = [leaves(10)];
+  LIVE.wd_two = [{ fx: 'leaves', n: 26, col: ['#ffffff', '#f6dfe4', '#fff4d8'] }]; LIVE.gt_key = [glow(.3, [123, 222, 44])]; LIVE.br_bride = [{ fx: 'dust', poly: [[4, 40], [50, 40], [110, 330], [10, 330]], n: 20, col: [255, 246, 214] }]; LIVE.rosings_table = [glow(.24, [108, 188, 34], [108, 146, 20], [108, 126, 13], [22, 92, 18], [196, 92, 18])];
   LIVE.harringtons = [{ fx: 'glow', at: [[150, 180, 34], [175, 178, 34]], a: .26 }, { fx: 'dust', poly: [[40, 60], [190, 60], [200, 330], [30, 330]], n: 18, col: [255, 214, 150] }];
 }
 
@@ -59,7 +65,7 @@ Object.assign(SCN, {
 // The room is the one the game is played in, and the company does in it what the story says of them: they talk, and stand up for the Reel; they stop;
 // they give way to the window, a little more at every line; and two of them stand up again
 const Ball = (() => {
-  const WX = 72, WY = 128, CX = 121, CY = 204; // the window at which she stands, and the middle of the floor
+  const WX = 73, WY = 140, CX = 121, CY = 204; // the window at which she stands, and the middle of the floor
   // who, where he stands to talk, whom he talks to, and where his couple goes round in the Reel
   const P = [['bingley', 126, 162, 'jane', 92, 170], ['jane', 144, 168, 'bingley'], ['goulding', 92, 228, 'lady3', 80, 204], ['lady3', 74, 226, 'goulding'], ['gent2', 72, 162, 'kitty', 136, 170], ['kitty', 90, 160, 'gent2'],
     ['mrslong', 54, 194, 'gent1', 66, 182], ['gent1', 72, 192, 'mrslong'], ['lady1', 150, 218, 'harrington', 160, 200], ['harrington', 170, 216, 'lady1'], ['jones', 82, 256, 'lady2', 86, 244], ['lady2', 101, 258, 'jones'],
@@ -94,8 +100,9 @@ const Ball = (() => {
   function draw(at) {
     ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z);
     if (wet > .02) { // whoever is at the window, and the wet that comes in from it over the boards
-      for (const x of [28, 70, 108]) softly(x, 100, 19, 40, '70,196,186', .34 * wet * (.85 + .15 * Math.sin(at * 1.7 + x)));
-      const g = ctx.createLinearGradient(0, 134, 0, 300); g.addColorStop(0, `rgba(26,84,88,${.5 * wet})`); g.addColorStop(1, `rgba(12,36,44,${.3 * wet})`); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(14, 141); ctx.lineTo(126, 139); ctx.lineTo(216, 206); ctx.lineTo(216, 270); ctx.lineTo(0, 322); ctx.lineTo(0, 160); ctx.closePath(); ctx.fill();
+      img('pem_ball2', 0, 0, { a: clamp(wet * 1.5, 0, 1) });
+      for (const x of [28, 72, 109]) softly(x, 108, 19, 38, '70,196,186', .16 * wet * (1 + .6 * Math.sin(at * 1.7 + x)));
+      const g = ctx.createLinearGradient(0, 134, 0, 300); g.addColorStop(0, `rgba(26,84,88,${.3 * wet})`); g.addColorStop(1, `rgba(12,36,44,${.22 * wet})`); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(14, 141); ctx.lineTo(126, 139); ctx.lineTo(216, 206); ctx.lineTo(216, 270); ctx.lineTo(0, 322); ctx.lineTo(0, 160); ctx.closePath(); ctx.fill();
       for (let i = 0; i < 40; i++) { const h = (i * .6180339) % 1, y = 142 + (i * 37 % 140), x = (h * 216 + Math.sin(at * .6 + i) * 4), s = .5 + (y - 142) / 140; if (y < 206 && x > 126 + (y - 139) * 1.34) continue; rect(x, y, (6 + i % 4 * 3) * s, .8 * s, '#c9efec', wet * (.12 + .2 * Math.max(0, Math.sin(at * 1.6 + i * 1.9)))); } }
     softly(CX, CY + 4, 74, 34, '255,206,140', .1);
     for (const p of [...P].sort((a, b) => a.py - b.py)) { const tall = 30 + (p.py - 150) * .1, b = p.bow; ctx.save(); ctx.translate(p.px, p.py); ctx.scale(1, 1 - .17 * b); const dim = (now === 'way' || now === 'space' || now === 'two' || now === 'pair') && p.id !== 'darcy' && p.id !== 'eliz' && p.id !== 'mrslong';
@@ -144,6 +151,13 @@ const Ball = (() => {
   stage('c22a_42', { fx: [at('laugh', 'laugh', .3)] }); for (const n of [21, 34, 35, 37, 38, 39, 43, 44, 45, 46, 50, 51, 53, 55]) stage('c22a_' + n, { bare: true }); for (const n of [2, 3, 7, 8, 9]) stage('c22q_0' + n, { bare: true }); stage('c22a_51', { dark: .3, fx: [at('glasswater', 'water', .6)] }); stage('c22b_01', { fx: [at('chairscrape', 'chairs', .5), at('clink', 'chandeliers', .4, 1.4)] });
   // XXIII
   stage('c23a_05', { pic: 'i_watch', fx: [at('clock', 'watch', .4)] }); stage('c23a_12', { fx: [at('clink', 'rang', .5, 1.8), at('clink', 'tea', .4, 2)] }); stage('c23b_10', { fx: [at('knock3', 'application', .7)] }); stage('c23b_13', { fx: [at('knock1', 'listened', .35, .8)] });
+  // the paintings made for them
+  const show = (ns, pic, ex = {}) => { for (const n of ns) stage(n, { pic, bare: true, ...ex }); }, c = (k, ...n) => n.map(x => `${k}_${String(x).padStart(2, '0')}`);
+  show(c('c18a', 7, 8), 'br_bride'); show(c('c19b', 3, 4, 5, 8), 'dn_chair'); show(c('c19b', 6, 7), 'dn_chair2'); stage('c19b_09', { pic: 'dn_chair' }); show(c('c19b', 10, 11, 14), 'en_jane');
+  show(['c20a_01', 'c20b_04'], 'lc_chaise'); for (const n of ['c20a_02', 'c20b_02', 'c20b_03']) stage(n, { bare: true }); show(['c20a_02B', 'c20b_01'], 'lc_shade'); stage('c20a_02B', { linger: .6, fx: [at('deep', 'shadow', .4, .8)] });
+  show(c('c21a', 5, 6, 7, 8, 12, 13, 14), 'pr_stop'); show(c('c21a', 15, 16), 'pr_yes'); stage('c21a_15', { fx: [at('rustle', 'speak', .4)] });
+  show(c('c22a', 38, 39, 40, 41, 42), 'pc_kneel'); show(c('c22a', 46, 48), 'pc_guard'); stage('c22a_46', { fx: [at('glasswater', 'window', .45)] }); show(['c22a_55'], 'pc_bow', { linger: .5 }); show(c('c22b', 8, 9, 10, 11), 'pem_small');
+  show(c('c23a', 1, 2), 'wd_two'); show(['c23a_03'], 'nf_day'); show(c('c23a', 13, 14), 'gt_key'); stage('c23a_13', { fx: [at('glasswater', 'gate', .4)] });
   for (const p of Object.values(DATA3).flat()) for (const l of p.lines) if (l[4].mus === undefined) delete l[4].mus;
 }
 
@@ -157,9 +171,9 @@ Object.assign(TOUCH, {
   c17b_18: { say: 'Bring Mary\u2019s chair round', at: [78, 226], r: 60, dur: 1.5, fx: [['chairscrape', 0, .7], ['chairscrape', .5, .5, 1.1]] },
   c17b_21: { say: 'Look up', at: [108, 70], r: 80, dur: 2.2, push: 1.5, fx: [['wind', 0, .4]], dark: .2 },
   c18b_06: { say: 'Listen to his watch', face: 'WICK', vis: 'rest', dur: 2.6, fx: [0, .5, 1, 1.5, 2].map(t => ['clock', t, .5]) },
-  c19b_05: { say: 'Look at the vacant place', at: [176, 212], r: 55, dur: 1.8, push: 1.4, fx: [['chairscrape', .3, .6]] },
+  c19b_05: { say: 'Look at the vacant place', at: [74, 262], r: 50, dur: 1.8, push: 1.4, fx: [['chairscrape', .3, .6]] },
   c19b_09: { say: 'Smile at him', face: 'DARCY', vis: 'smile', dur: 1.8, fx: [['clink', .3, .3, 1.2]] },
-  c19b_11: { say: 'Shut the door on them', at: [108, 180], r: 80, dur: 1.2, fx: [['doorshut', 0, .7]] },
+  c19b_11: { say: 'Shut the door on them', pic: 'en_jane', at: [116, 118], r: 40, dur: 1.2, fx: [['doorshut', 0, .7]] },
   c21b_14: { say: 'Put your hand on the rail', at: [146, 262], r: 60, dur: 1.6, fx: [['land', 0, .3, 1.4]] },
   c22a_12: { say: 'Look at the bow', pic: 'i_ribbon', at: [108, 110], r: 70, dur: 1.5, push: 1.6, fx: [['rustle', 0, .5]] },
   c22a_49: { say: 'Turn your back upon the window', at: [108, 190], r: 90, dur: 2, dark: .4, fx: [['rustle', 0, .5], ['splash1', .6, .4, .5]] },

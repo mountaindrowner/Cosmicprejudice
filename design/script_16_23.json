@@ -701,7 +701,8 @@
     "amb": "none",
     "cast": [
      "BINGLEY",
-     "DARCY"
+     "DARCY",
+     "MRSB"
     ],
     "lines": [
      [
@@ -709,6 +710,12 @@
       "N",
       "He brought Mr. Darcy.",
       "He brought Mr. Darcy."
+     ],
+     [
+      "c19a_02B",
+      "MRSB",
+      "Five birds, Mr. Bingley, and you shall stay to dinner! Jane, my love, come away from the window. He cannot shoot if he is looking at you.",
+      "[bustling, delighted, calling out over a lawn, then a loud whisper] Five birds, Mr. Bingley, and you shall stay to dinner! Jane, my love, come away from the window. He cannot shoot if he is looking at you."
      ]
     ]
    }
@@ -902,6 +909,12 @@
       "N",
       "In the little wilderness at the side of the lawn she acquainted Elizabeth with the shocking particulars. Mr. Darcy, her own nephew, was supposed to be on the point of making her an offer.",
       "In the little wilderness at the side of the lawn she acquainted Elizabeth with the shocking particulars. Mr. Darcy, her own nephew, was supposed to be on the point of making her an offer."
+     ],
+     [
+      "c20a_02B",
+      "N",
+      "Elizabeth was listening with tolerable composure, when she observed that the shadow of the house had come round the corner after them. The sun was upon the other side of it.",
+      "[dry, even, composed storyteller] Elizabeth was listening with tolerable composure, when she observed that the shadow of the house had come round the corner after them. The sun was upon the other side of it."
      ]
     ]
    }

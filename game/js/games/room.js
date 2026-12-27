@@ -1,10 +1,10 @@
 // Chapter XXII: Room for Two. Everybody is curtseying to the window, and there is less room at every curtsey. Two people who stand up together make some.
 'use strict';
-for (const n of ['pem_ball', 'rm_arm']) if (!DATA.scenes.includes(n) && !DATA.sprites.includes(n)) DATA.scenes.push(n);
+for (const n of ['pem_ball', 'pem_ball2', 'rm_arm']) if (!DATA.scenes.includes(n) && !DATA.sprites.includes(n)) DATA.scenes.push(n);
 { let kept = 0; // how much of what follows had been heard, when the company gave way: nobody has to hear it twice
 GAMES.room = done => {
   const onWin = () => { kept = 0; done(); };
-  const AX = 72, AY = 124, A0 = .3, A1 = 1.98, LMAX = 198, HAND = 62, CX = 121, CY = 204, NEED = 8;
+  const AX = 73, AY = 138, A0 = .3, A1 = 1.98, LMAX = 198, HAND = 62, CX = 121, CY = 204, NEED = 8;
   const L = DATA.script.cuts.c22q.flatMap(p => p.lines); // what is said while they stand up: the scene itself
   // who is in the room: gentlemen and ladies, and the two pairs who have already made up their minds
   const WHO = [['bingley', 1, 126, 162, 'Mr. Bingley', 'jane'], ['jane', 0, 152, 186, 'Jane', 'bingley'], ['goulding', 1, 94, 226, 'Mr. Bennet', 'lady3'], ['lady3', 0, 64, 222, 'Mrs. Bennet', 'goulding'],
@@ -12,6 +12,7 @@ GAMES.room = done => {
     ['jones', 1, 70, 256], ['lady2', 0, 104, 258], ['gent3', 1, 138, 254], ['hurst', 0, 170, 250]];
   let P, couples, sel = null, downs = 0, armOn = 0, len = 0, ph = 0, ang = A0, k = 'play', q = [], now = null, heard = 0, from = 0, found = 0, calm = 0, lastTurn = 1, wet = [], endT = 0, idle = 0, slow = 0, dark = null, rest = 2.5, revived = 0;
   const limit = G => Math.round(5 * G.kind), by = id => P.find(p => p.id === id), dir = () => [Math.cos(ang), Math.sin(ang)];
+  const floor = (x, y, wet) => { const im = IMG[wet ? 'pem_ball2' : 'pem_ball']; if (im) ctx.drawImage(im, 60, wet ? 140 : 190, 50, 44, x - 25, y - 22, 50, 44); };
   const tell = (...ns) => { for (const n of ns) if (n > from) q.push(n); };
   const under = p => { if (len < 20) return false; const [dx, dy] = dir(), x = p.x - AX, y = p.y - 14 - AY, al = x * dx + y * dy, pe = Math.abs(x * dy - y * dx); return al > 8 && al < len + 3 && pe < 9; };
   const tip = () => { const [dx, dy] = dir(); return [AX + dx * (len - 14), AY + dy * (len - 14)]; };
@@ -40,9 +41,9 @@ GAMES.room = done => {
   const cfg = {
     id: 'room', title: 'Room for Two', music: 'tension', amb: 'none', pauseAt: [W - 16, 4], composureBar: false,
     how: { goal: 'There is a lady at the window, with the water behind her, and out of politeness everybody is making room for her. If the floor is left empty, she will come in. Get them to dance.', rows: [
-      [(x, y, t) => { const u = (t % 2.6) / 2.6; rect(x - 25, y - 22, 50, 44, '#4a3a2a'); Guests.draw('bingley', x - 11, y + 20, { tall: 36, dir: 'E', filter: u < .2 ? 'brightness(.6)' : undefined }); Guests.draw('jane', x + 11, y + 20, { tall: 36, dir: 'W', filter: u < .55 ? 'brightness(.6)' : undefined }); if (u > .1 && u < .3) tapping(x - 9, y + 4, 0.7); if (u > .45 && u < .65) tapping(x + 13, y + 4, 0.7); }, 'TAP a gentleman, then a lady. They STAND UP together.'],
-      [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#26303a'); Guests.draw('gent1', x + 6, y + 21, { tall: 36 }); ctx.save(); ctx.translate(x - 30, y - 26); ctx.rotate(-1.0 + Math.sin(t * 1.6) * .35); const im = IMG.rm_arm; if (im) ctx.drawImage(im, 0, 63, 33, 62, -10, 14, 20, 38); ctx.restore(); }, 'The HAND must not find anybody standing ALONE.'],
-      [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#4a3a2a'); const a = t * 2.4; Guests.draw('goulding', x + Math.cos(a) * 9, y + 19 + Math.sin(a) * 3, { tall: 34, dir: Guests.quarter(-Math.sin(a), Math.cos(a) * .4), walk: t * 1.6 }); Guests.draw('lady3', x - Math.cos(a) * 9, y + 19 - Math.sin(a) * 3, { tall: 34, dir: Guests.quarter(Math.sin(a), -Math.cos(a) * .4), walk: t * 1.6 }); }, 'It passes over those who are DANCING. If any STOP, tap them.'],
+      [(x, y, t) => { const u = (t % 2.6) / 2.6; floor(x, y, 0); Guests.draw('bingley', x - 11, y + 20, { tall: 36, dir: 'E', filter: u < .2 ? 'brightness(.6)' : undefined }); Guests.draw('jane', x + 11, y + 20, { tall: 36, dir: 'W', filter: u < .55 ? 'brightness(.6)' : undefined }); if (u > .1 && u < .3) tapping(x - 9, y + 4, 0.7); if (u > .45 && u < .65) tapping(x + 13, y + 4, 0.7); }, 'TAP a gentleman, then a lady. They STAND UP together.'],
+      [(x, y, t) => { floor(x, y, 1); Guests.draw('gent1', x + 6, y + 21, { tall: 36 }); ctx.save(); ctx.translate(x - 30, y - 26); ctx.rotate(-1.0 + Math.sin(t * 1.6) * .35); const im = IMG.rm_arm; if (im) ctx.drawImage(im, 0, 90, 64, 154, -4, 0, 24, 58); ctx.restore(); }, 'The HAND must not find anybody standing ALONE.'],
+      [(x, y, t) => { floor(x, y, 0); const a = t * 2.4; Guests.draw('goulding', x + Math.cos(a) * 9, y + 19 + Math.sin(a) * 3, { tall: 34, dir: Guests.quarter(-Math.sin(a), Math.cos(a) * .4), walk: t * 1.6 }); Guests.draw('lady3', x - Math.cos(a) * 9, y + 19 - Math.sin(a) * 3, { tall: 34, dir: Guests.quarter(Math.sin(a), -Math.cos(a) * .4), walk: t * 1.6 }); }, 'It passes over those who are DANCING. If any STOP, tap them.'],
     ] },
     hint: 'Wait till the hand has GONE BY. Then choose two who are NEAR each other.',
     winText: 'It was generally agreed to have been a very pleasant ball. Mrs. Long had her gown mended at Lambton.',
@@ -82,9 +83,9 @@ GAMES.room = done => {
       else if (k === 'end' && tapped()) { const c = couples.find(c => c.tired && Math.hypot(inp.x - c.cx, inp.y - (c.cy - 14)) < 26); if (c) { c.tired = 0; revived++; rest = Math.max(1, 2 - revived * .12); AU.sfx('curtsey', .5, 1.2); cheer(['On they go', 'Again!', 'Once more', 'Never tired'][revived % 4], clamp(c.cx, 50, W - 50), c.cy - 44, Math.min(revived, 6)); } }
     },
     draw(G) {
-      const T = G.t + (G.state === 'intro' ? G.st : 0), n = couples ? couples.length : 1, R = 34 + n * 15 - Math.min(downs, 6) * 4, end = k === 'end' ? clamp(endT / 3, 0, 1) : 0;
-      img('pem_ball', 0, 0);
-      for (const [x, a] of [[28, .3], [70, .55], [108, .3]]) softly(x, 100, 20, 42, '70,196,186', a * (1 - end) * (.85 + .15 * Math.sin(T * 1.7 + x))); // there is water up to the tops of the windows, and somebody at the middle one
+      const T = G.t + (G.state === 'intro' ? G.st : 0), n = couples ? couples.length : 1, R = 34 + n * 15 - Math.min(downs, 6) * 4, end = k === 'end' ? clamp(endT / 26, 0, 1) : 0; // she takes the water with her, by degrees
+      img('pem_ball', 0, 0); img('pem_ball2', 0, 0, { a: 1 - end });
+      for (const [x, a] of [[28, .14], [73, .34], [109, .14]]) softly(x, 108, 20, 40, '70,196,186', a * (1 - end) * (1 + .4 * Math.sin(T * 1.7 + x))); // the light of the water, going about in the windows
       // the wet, and the dry place in the middle of it, which is as large as the company makes it
       { const g = ctx.createRadialGradient(CX, CY + 6, R * .55, CX, CY + 6, R + 46); g.addColorStop(0, 'rgba(10,24,32,0)'); g.addColorStop(1, `rgba(10,24,32,${.62 * (1 - end)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
         for (const [x, y, o] of wet) { const d = Math.hypot(x - CX, (y - CY - 6) * 1.3); if (d < R + 6) continue; const a = (.12 + .14 * Math.sin(T * 1.7 + o)) * clamp((d - R) / 30, 0, 1) * (1 - end); rect(x + Math.sin(T * .7 + o) * 3, y, 7 + (o % 3) * 3, .8, '#cfe6ee', a); } }
@@ -121,8 +122,8 @@ GAMES.room = done => {
   function arm(T) {
     const im = IMG.rm_arm; if (!im) return; if (!dark) { dark = document.createElement('canvas'); dark.width = im.width; dark.height = im.height; const g = dark.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0a0608'; g.fillRect(0, 0, im.width, im.height); }
     const bend = clamp(len / LMAX, 0, 1), lay = (pic, dx, dy) => { ctx.save(); ctx.translate(AX + dx, AY + dy); ctx.rotate(ang - Math.PI / 2);
-      for (let d = 0; d < len; d += 2) { const fromTip = len - d, u = d / len, row = fromTip < 104 ? 125 - fromTip : 21 - (fromTip - 104) * .17, k = lerp(.46, 1, clamp(d / 125, 0, 1)); // beyond the folds at the elbow the silk is only pulled out longer
-        const off = Math.sin(u * Math.PI) * (Math.sin(T * .9) * 5 + Math.sin(u * 7 - T * 2.1) * 2.2) * bend; ctx.drawImage(pic, 0, clamp(Math.floor(row), 1, 123), 33, 2, off - 16.5 * k, d, 33 * k, 2.6); }
+      for (let d = 0; d < len; d += 2) { const u = d / len, own = 242 - (len - d) / .56, row = own > 84 ? own : 84 - (84 - own) * .22, k = .56 * lerp(.5, 1, clamp(d / 125, 0, 1)); // above the elbow the silk is only pulled out longer
+        const off = Math.sin(u * Math.PI) * (Math.sin(T * .9) * 5 + Math.sin(u * 7 - T * 2.1) * 2.2) * bend; ctx.drawImage(pic, 0, clamp(Math.floor(row), 2, 252), 64, 3, off - 32 * k, d, 64 * k, 2.7); }
       ctx.restore(); };
     ctx.save(); ctx.globalAlpha = .3; lay(dark, 5, 7); ctx.restore(); lay(im, 0, 0);
     { const g = ctx.createRadialGradient(AX, AY - 8, 4, AX, AY - 8, 34); g.addColorStop(0, 'rgba(18,58,62,.95)'); g.addColorStop(.45, 'rgba(26,84,88,.6)'); g.addColorStop(1, 'rgba(26,84,88,0)'); ctx.fillStyle = g; ctx.fillRect(AX - 34, AY - 42, 68, 68); } // it comes out of the dark of the water
