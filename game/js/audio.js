@@ -114,6 +114,6 @@ const AU = (() => {
   function setMuted(m) { muted = m; STORE.setItem('tnso_mute', m ? '1' : '0'); master.gain.setValueAtTime(m ? 0 : 1, AC.currentTime); }
   // how far into the tune we are (for keeping step with it), and how loud it is
   const musicAt = n => cur && cur.n === n ? (AC.currentTime - cur.t0) % cur.s.buffer.duration : null, musicVol = (v, T = .2) => { if (cur) { cur.low = v < 1; const t = AC.currentTime; cur.g.gain.cancelScheduledValues(t); cur.g.gain.setTargetAtTime(v, t, T); } };
-  return { AC, musicAt, musicVol, load, preload, pack, get kept() { return { ...len }; }, unlock, sfx, music, ambience, ambVol, say, stopVoice, hold, release, setMuted, setLevel, level: k => levels[k], get voice() { return voice && !voice.done() ? voice : null; }, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
+  return { AC, bus: { sfx: sfxBus, music: musicBus }, musicAt, musicVol, load, preload, pack, get kept() { return { ...len }; }, unlock, sfx, music, ambience, ambVol, say, stopVoice, hold, release, setMuted, setLevel, level: k => levels[k], get voice() { return voice && !voice.done() ? voice : null; }, get used() { return used; }, get muted() { return muted; }, get musicName() { return curName; }, sfxUrl, musUrl, voUrl };
 })();
 window.AU = AU;

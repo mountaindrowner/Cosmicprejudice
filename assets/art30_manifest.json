@@ -1,0 +1,169 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "very finely detailed pixel art with small pixels, cinematic, Regency England 1810s, dark thin outlines, rich painterly shading, one coherent light source, everything whole,",
+ "items": [
+  {
+   "id": "co_head",
+   "w": 384,
+   "h": 688,
+   "nobg": true,
+   "seed": 501,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": false,
+    "shading": true
+   },
+   "desc": "One colossal ancient being, as big as a range of hills, seen from the front from far below: head, neck and shoulders only, standing up out of a lake, filling the picture from side to side at the bottom. It is made of the English landscape itself: skin of wet grey-green slate and pale chalk cliffs, mossy ledges, hanging roots, strips of turf, small full-grown trees growing along its shoulders no bigger than moss, to show how enormous it is. The face is that of a very old, grave, courteous gentleman: two huge closed eyelids like long ledges of mossy stone, a long dignified nose like a sea cliff, high cheek-bones, a calm closed mouth, side-whiskers of hanging water-weed. White waterfalls pour down from the brows, cheeks and shoulders. The top of the head is cut off level like the rim of a great stone bowl just above the brow, open, and quite dark inside, dark blue night with small stars in it. Worn stone stairs, tiny, wind down one side of the neck. Lit by low gold light from the left, deep blue-green shadow on the right. Awe-inspiring, solemn, strange, beautiful, not gory, not a monster with fangs. Transparent background."
+  },
+  {
+   "id": "co_party",
+   "w": 384,
+   "h": 688,
+   "nobg": true,
+   "seed": 502,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": false,
+    "shading": true
+   },
+   "desc": "Foreground layer only, transparent everywhere above. Along the bottom third of the picture runs the near grassy bank of a lake with reeds and wild flowers, whole from the left edge to the right edge. On it stand five small figures seen from BEHIND, looking away from us across the water, each one whole from head to foot, about a quarter of the picture high: in the middle a tall young gentleman with dark curling hair in a dark blue tail-coat, buff breeches and tall boots, bareheaded, holding his black top hat out a little in his right hand; a step to the right of him a young lady in a sage-green pelisse and a straw bonnet with green ribbons; at the left a stout older gentleman in a brown coat with grey hair and a lady in a plum-coloured shawl and bonnet on his arm; at the right a small brown and white spaniel sitting. Low gold light from the left, long shadows. Nothing behind them, no lake, no sky."
+  },
+  {
+   "id": "co_hat",
+   "w": 384,
+   "h": 384,
+   "nobg": true,
+   "seed": 503,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": false,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/co_head.png",
+   "desc": "One single thing on an empty transparent background, whole, with a margin all round it: an enormous round island of English parkland, lifted clean out of the ground, seen from the front and very slightly from above, shaped like the broad flat brim and low crown of a gentleman's hat. It is nearly as wide as the picture and lies level. On top, in the middle, on a rise of green lawn, stands a great pale golden stone Georgian country house of three storeys with a long front of tall windows, a balustrade and chimneys, whole and quite small, all its windows glowing warm yellow. Round it lawns, a pale winding drive, and thick dark woods of beech and oak crowding along the whole rim. Below the rim the edge of the turf is torn: dark wet earth, chalk, slate and a fringe of long hanging roots, and lake water pouring off the whole edge in thin white waterfalls. Low gold light from the left, blue-green shadow to the right. No hand, no head, no lake."
+  },
+  {
+   "id": "co_hand",
+   "w": 216,
+   "h": 384,
+   "nobg": true,
+   "seed": 504,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": false,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/co_head.png",
+   "desc": "One single thing on an empty transparent background, whole: the colossal right hand and forearm of a giant made of wet grey-green slate and pale chalk, moss and hanging roots, rising straight up from the bottom edge of the picture. The hand is at the top, elegant and gentlemanly, raised to take hold of the brim of a hat: the thumb below and the four long fingers above, a little apart, bent forward politely at the knuckles, with room between finger and thumb. At the wrist a falling lace-like cuff of trailing green water-weed and white waterfalls. Tiny full-grown trees growing on the forearm, no bigger than moss, show how enormous it is. Low gold light from the left, blue-green shadow on the right. Nothing held in the hand."
+  },
+  {
+   "id": "co_eye",
+   "w": 384,
+   "h": 688,
+   "nobg": false,
+   "seed": 505,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": false,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/co_head.png",
+   "desc": "Extreme close view filling the whole picture edge to edge: part of the face of a colossal being made of wet slate, chalk, moss and turf. In the middle one gigantic open eye, calm, grave and kind, very old, as wide as the whole picture: the iris is a round deep lake of dark green and gold water with rings of ripples in it, and the pupil a perfectly round black pool. In the shine of the pupil is the tiny upside-down reflection of a lawn with five very small people standing in a row. The upper eyelid is a long heavy ledge of mossy rock with a row of small dark fir trees along its edge for lashes; the lower lid a wet shelf of stone with reeds. Above it a brow like a wooded cliff with waterfalls coming down on both sides, below it a cheek of cracked pale chalk with a thin stream running down it. A few tiny white birds flying across in front show how enormous it is. Low gold light from the left."
+  },
+  {
+   "id": "co_house",
+   "w": 384,
+   "h": 688,
+   "nobg": false,
+   "seed": 506,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": false,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/co_head.png",
+   "desc": "Looking up at the front of a great pale golden stone Georgian country house of three storeys from the lawn close by, steep dramatic low angle. Every tall window glows warm yellow, and inside them crystal chandeliers can be seen swinging far to one side. At one tall ground-floor window a calm small housekeeper in a black gown and white cap is quietly holding a vase to keep it from falling. The whole house and lawn are tilted, leaning about eight degrees to the right, urns sliding on the balustrade. Behind the roof and higher than the chimneys rise four gigantic fingertips of wet grey slate and moss, each as big as a church tower, bending politely over the far edge of the lawn, streaming with water. Behind them a huge evening sky of torn gold and blue-green cloud with hundreds of small black birds. Low gold light from the left."
+  },
+  {
+   "id": "co_lift",
+   "w": 384,
+   "h": 688,
+   "nobg": false,
+   "seed": 507,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": false,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/co_party.png",
+   "desc": "Dramatic low angle from the grass, looking up: a tall handsome young gentleman, seen from the waist up in three-quarter view and facing to the right, exactly the man in the reference picture, dark curling hair, white cravat, dark blue tail-coat. With great correctness he is just lifting his black top hat off his head with his right hand; the hat is a few inches above his hair, and drops of water and light fall from its brim. His expression is composed, anxious and tender. Wind blows his hair and coat. Behind him nothing but an immense evening sky of torn gold and blue-green cloud, very still, with one long beam of light. The whole hat, the whole hand and the whole head are in the picture. Low gold light from the left.",
+   "refs": [
+    "assets/raw/art/ref_DARCY.png"
+   ]
+  },
+  {
+   "id": "co_eliz",
+   "w": 384,
+   "h": 688,
+   "nobg": false,
+   "seed": 508,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": false,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/co_party.png",
+   "desc": "Close view, head and shoulders, facing us and looking UP past us at something enormous: a pretty young woman of twenty with dark curling hair and fine dark eyes, exactly the woman in the reference picture, in a straw bonnet with green ribbons and a sage-green pelisse. Her ribbons and curls are blown back by a great soft wind, a few leaves and water drops fly past. Her lips are a little parted; she is astonished, not frightened, and very nearly amused. Bright gold light falls on her face from the left and a deep blue-green shadow is creeping over her from the right. In both her eyes a tiny bright reflection of a hill. Behind her, out of focus, a dark green wood in evening light. The whole bonnet is in the picture.",
+   "refs": [
+    "assets/raw/art/ref_ELIZ.png"
+   ]
+  },
+  {
+   "id": "co_sky",
+   "w": 384,
+   "h": 688,
+   "nobg": false,
+   "seed": 509,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": false,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/co_head.png",
+   "desc": "Only sky, filling the whole picture edge to edge: an immense, towering evening sky over open country, after rain. At the top very deep blue-green, almost night, with the first small stars; in the middle vast torn mountains of cloud, slate-blue beneath and edged with burning gold and rose from a low sun at the left, with long slanting beams of light between them; near the bottom clear pale gold and a line of far low misty blue hills right at the bottom edge. Majestic, layered, deep. No birds, no trees, no buildings, no people."
+  },
+  {
+   "id": "co_birds",
+   "w": 64,
+   "h": 64,
+   "nobg": true,
+   "seed": 510,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": false,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/co_head.png",
+   "desc": "one single black rook in flight, side view facing left, wings in a different position of its wing-beat in each picture, whole, dark blue-black feathers with thin gold light on the upper edge"
+  }
+ ],
+ "edits": [
+  {
+   "id": "co_curtsey",
+   "src": "assets/raw/art/co_eliz_src.png",
+   "nobg": true,
+   "seed": 511,
+   "desc": "The same young lady seen from behind, same straw bonnet with green ribbons, same sage-green gown, same pixel size, same light, now sinking in a deep graceful formal curtsey: her knees bent, so that her head and shoulders are about a quarter lower, her head bowed forward, her skirt held out a little at each side with both hands and spreading in folds upon the grass. Her feet stay on the same spot at the bottom."
+  }
+ ]
+}

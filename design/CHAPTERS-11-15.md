@@ -146,3 +146,11 @@ Nothing is bought without saying the number first and being told yes.
 To be painted afresh, when the cost is agreed: i_music_r (Elizabeth at Rosings) and i_music (Georgiana at Pemberley), each her own picture and neither of them Mary's; i_sea, i_yellow, i_fishes, the street, wall and houses of the sea game, pem_hall, pem_door / pem_breakfast, i_bread, i_gallery (and pem_boy to match), i_smile, i_smile2, bridge, linen, fi_hat (and the keepsake), and a little dog for pem_water.
 Also: the horses of the inn yard (XVI), drawn moving: a trot, a gallop and a shy, a bay and a grey; and an inn yard with the carriage standing in it.
 Also: Immediately Below (XVII) rebuilt upon Longbourn seen in section, from Mrs. Bennet's room down; Elizabeth herself, with a candle, listening at floor and wall; the linen drawn whole, with clean edges. The front parlour of the yellow house (XVIII) and the garden of Lady Catherine's call (XX), each its own picture.
+
+## The film in Chapter XV (`game/js/film.js`)
+
+The line "The whole of the opposite shore moved." is told by moving pictures, a minute and three quarters of them. He takes off his hat, and the shore returns the courtesy: the hill with Pemberley upon it is the hat of something that has been standing in the lake up to its hat. Nothing is explained, and no word is added to the book's.
+
+1. The still water, with one reflection wanting. 2. Mr. Darcy lifts his hat. 3. The narrator says the line; the hill rises and the rooks go up. 4. Elizabeth sees it. 5. It goes on getting up. 6. The length of him, from the worn stairs on his neck to the house. 7. A hand. 8. Inside, the housekeeper steadies a vase. 9. He raises the hat; the night is kept under it. 10. He looks. 11. "Curtsey to the lake": one touch, or it is done for you after twelve seconds. 12. He puts it on again and sits down. 13. An ordinary afternoon, and "I hope that your father and mother are well."
+
+Paintings: `assets/art30_manifest.json` (384 x 688, finer than the rest of the game), prepared by `tools/make_film.py`. The low sounds are made in the page; all else is from the sounds we had. MENU and SKIP fade away and come back at a touch. Test: `tools/qa/film.js`.

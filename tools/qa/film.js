@@ -1,0 +1,12 @@
+// node tools/qa/film.js perf|tap|auto: the film in Chapter XV, from the line before it to the line after: page errors, how long it takes, the skip, and how long a drawing takes on a slower processor
+const { chromium } = require('playwright');
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+const go=async(name,o)=>{const p=await b.newPage({viewport:{width:390,height:760},deviceScaleFactor:o.dpr||1});p.on('pageerror',e=>console.log('ERR',name,e.stack.slice(0,400)));p.on('console',m=>m.type()==='error'&&console.log('CON',name,m.text()));
+await p.goto('http://localhost:8765/');await p.waitForFunction(()=>typeof MODE!=='undefined'&&MODE);await p.waitForTimeout(1500);await p.mouse.click(195,430);await p.waitForTimeout(2000);
+await p.evaluate(()=>{window.LN=[];window.CC=Cut('c15a',()=>LN.push('END'),{from:'c15a_23',onLine:l=>LN.push([l,performance.now()|0])});setMode(CC)});await p.waitForFunction(()=>CC.dbgFilm(),null,{timeout:9000});
+if(o.cpu){const c=await p.context().newCDPSession(p);await c.send('Emulation.setCPUThrottlingRate',{rate:o.cpu});
+ const R=await p.evaluate(async()=>{const f=CC.dbgFilm(),out=[];for(const [i,t] of [[0,2],[1,3],[2,3],[2,9],[4,5],[5,5],[6,3],[7,3],[8,6],[9,4],[10,1],[11,4]]){f.shot(i,t);let s=0,m=0,n=0;for(let k=0;k<14;k++){await new Promise(r=>setTimeout(r,25));const t0=performance.now();f.t+=.03;f.draw();const d=performance.now()-t0;if(k>3){s+=d;m=Math.max(m,d);n++;}}out.push(i+':'+(s/n).toFixed(1)+'/'+m.toFixed(0));}return out.join('  ')});console.log(name,'ms mean/worst with cpu/'+o.cpu,R);}
+else if(o.skip){await p.waitForTimeout(o.skip);await p.mouse.click(195,300);await p.waitForTimeout(400);await p.mouse.click(347,60);await p.waitForTimeout(500);console.log(name,JSON.stringify(await p.evaluate(()=>[LN,CUT_LINE,!!CC.dbgFilm()])));}
+else {const t0=Date.now();let seen=[];while(Date.now()-t0<150000){const q=await p.evaluate(()=>CC.dbgFilm()&&CC.dbgFilm().shot());if(!q)break;if(seen[seen.length-1]!==q.i)seen.push(q.i);if(o.tap&&q.ask)await p.mouse.click(195,400);await p.waitForTimeout(200);}console.log(name,((Date.now()-t0)/1000).toFixed(1)+'s',seen.join(),JSON.stringify(await p.evaluate(()=>[LN.map(l=>l[0]),CUT_LINE])));}
+await p.close();};
+const w=process.argv[2];if(w==='perf')await go('perf3x',{cpu:4,dpr:3});if(w==='tap')await Promise.all([go('tap',{tap:1}),go('skip',{skip:4000})]);if(w==='auto')await go('auto',{});await b.close();})();

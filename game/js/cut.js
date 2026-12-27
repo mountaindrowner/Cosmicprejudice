@@ -48,6 +48,7 @@ function Cut(id, onDone, at = {}) {
   let shown = {}; // side -> who
   let touch = null, asked = null, props = []; // the small thing to be touched on this line: { d, t: -1 while it waits, w: how long, miss }; the line it was last done for; what stays in the room
   const cam = { at: [W / 2, 140], z: 1, u: 0, d: null }; let still = null;
+  let film = null; // a line which is told by moving pictures instead (film.js)
   const S = { t: 0 }; let ownId = null, ask3 = null, asked3 = null, said = null, quick = false; // what Elizabeth is to say: the panel while it is up; the line it has been settled for; nobody to be asked (tests)
   AU.preload(cutAudioUrls(id)).then(() => { ready = true; });
   setTimeout(() => { ready = true; }, 5000);
@@ -66,6 +67,7 @@ function Cut(id, onDone, at = {}) {
     li++; touch = null; if (solo) { try { solo.stop(); } catch (e) { } solo = null; } // what was played for one line is not played over the next
     if (li >= p.lines.length) { if (pi + 1 < panels.length) startPanel(pi + 1); else finish(); return; }
     if (CHOOSE && CHOICES[p.lines[li][0]] && said !== p.lines[li][0] && !quick) { const q = p.lines[li]; AU.stopVoice(); if (at.onLine) at.onLine(q[0]); const l = li ? Says.line(p.lines[li - 1]) : null; ask3 = choicePanel(q[0], l && l[1] !== 'N' ? [NAMES[l[1]] || l[1], l[2]] : null, q[2]); asked3 = q[0]; if (l && l[1] !== 'N') shown[sideOf(l[1])] = l[1]; shown[sideOf(q[1])] = q[1]; setBg(room); glimpse = null; sounds = []; li--; inp.grace = Math.max(inp.grace, .3); return; }
+    if (typeof FILMS !== 'undefined' && FILMS[p.lines[li][0]] && !quick) { line = p.lines[li]; window.CUT_LINE = ownId = line[0]; if (at.onLine) at.onLine(line[0]); AU.stopVoice(); pic = null; bare = false; touch = null; glimpse = null; sounds = []; setBg(room); film = FILMS[line[0]](); return; }
     const L0 = p.lines[li]; line = CHOOSE && !quick ? Says.line(L0) : L0; window.CUT_LINE = ownId = L0[0]; if (at.onLine) at.onLine(L0[0]); lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
     const ex = line[4] || {};
     pic = ex.pic || null; bare = !!ex.bare; if (ex.bg) room = ex.bg; setBg(pic || room);
@@ -90,7 +92,7 @@ function Cut(id, onDone, at = {}) {
     }
     pi = -1; return false;
   }
-  function openMenu() { const h = AU.hold(); AU.sfx('page', .5); over(storyMenu({ step: at.step === undefined ? FLOW.findIndex(s => s.cut === id) : at.step, line: line && ownId, resume: () => AU.release(h) })); }
+  function openMenu() { if (film) film.hush(); const h = AU.hold(); AU.sfx('page', .5); over(storyMenu({ step: at.step === undefined ? FLOW.findIndex(s => s.cut === id) : at.step, line: line && ownId, resume: () => AU.release(h) })); }
   // when a word is spoken (seconds into the line); without timings, a second in
   function wordAt(id, word) {
     const v = DATA.vo[id], key = (word || '').toLowerCase();
@@ -148,6 +150,7 @@ function Cut(id, onDone, at = {}) {
     }
   };
   S.dbgTouch = go => { if (go === undefined) return touch && { id: line[0], t: touch.t, spot: touchSpot() }; if (go) { if (!touch) askTouch(); doTouch(); } else askTouch(); };
+  S.dbgFilm = () => film;
   S.dbgAsk = () => ask3 && ask3.dbg();
   S.dbgStill = () => still && still.t;
   S.dbgGlimpse = () => { if (glimpse) glimpse.t = .6; };
@@ -158,6 +161,7 @@ function Cut(id, onDone, at = {}) {
     if (pi < 0) { if (!at.from || !resumeAt(at.from)) startPanel(0); return; }
     if (exiting) return;
     if ((pi || li) && (SCN[room] || {}).low && S.t < 11.3) S.t += dt * 4; // tapped on before the lawn was down: it makes haste
+    if (film) { film.update(dt); for (const q of props) if (q.t >= 0) q.t += dt; if (film.done) { film = null; bgFade = 1; const m = panels[pi].mus; AU.music(m || 'none', 3); nextLine(); } return; }
     if (still) { still.t += dt; if (still.t > still.dur || still.t > 2.5 && tapped()) finish(); return; }
     cam.u = lerp(cam.u, cam.d ? 1 : 0, 1 - Math.exp(-dt * (cam.d ? 3.4 : 2.2))); for (const p of props) if (p.t >= 0) p.t += dt;
     if (ask3) { ask3.update(dt); if (ask3.done) { said = asked3; ask3 = null; nextLine(); } return; }
@@ -192,6 +196,7 @@ function Cut(id, onDone, at = {}) {
   }
   S.draw = () => {
     if (still) { drawStill(); return; }
+    if (film) { film.draw(); const a = film.buttons(); if (a > .02) { ctx.save(); ctx.globalAlpha = a; const go = smallButton(BTN_SKIP, 'SKIP', 10.5), menu = smallButton(BTN_MENU, 'MENU', 10.5); ctx.restore(); if (a > .5 && go) film.skip(); else if (a > .5 && menu || inp.hit.Escape) openMenu(); } else if (inp.hit.Escape) openMenu(); return; }
     const t = S.t, push = cam;
     if (prevBg && bgFade < 1) { drawScene(prevBg, t, { at: TIME }); ctx.save(); ctx.globalAlpha = ease(bgFade); drawScene(bg, t, { at: TIME, push }); drawTouched(); ctx.restore(); }
     else if (bg) { drawScene(bg, t, { lt, at: TIME, push }); drawTouched(); }

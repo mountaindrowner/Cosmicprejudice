@@ -23,6 +23,9 @@ def job(a):
         im = Image.open(st)
         body["style_image"] = {"image": pl.b64img(st), "size": {"width": im.width, "height": im.height}}
         body["style_options"] = a.get("style_options", {"color_palette": True, "outline": True, "detail": True, "shading": True})
+    if a.get("refs"):  # who or what is in it, from pictures we have
+        from PIL import Image
+        body["reference_images"] = [{"image": pl.b64img(os.path.join(ROOT, r)), "size": dict(zip(("width", "height"), Image.open(os.path.join(ROOT, r)).size))} for r in a["refs"]]
     if a.get("seed") is not None: body["seed"] = a["seed"]
     try:
         res = pl.run("/generate-image-v2", body)
