@@ -193,15 +193,41 @@ def relief(n):
     m = soft((1.12 - ((x - 64) / 29.) ** 2 - ((y - 70) / 40.) ** 2) * 2, 3); H = (L * .95 + np.sqrt((1 - ((x - 64) / 36.) ** 2 - ((y - 68) / 50.) ** 2).clip(0, 1)) * 74) * m
     q = np.round(((np.roll(H, 1, 1) - np.roll(H, -1, 1)) * .8 + (np.roll(H, 1, 0) - np.roll(H, -1, 0)) * .6).clip(-28, 28) / 28 * 8) / 8; o = np.zeros((128, 128, 4), "uint8"); o[..., :3] = np.where(q[..., None] < 0, (44, 40, 56), (246, 245, 244)); o[..., 3] = (np.abs(q) ** 1.15 * soft((1.1 - ((x - 64) / 33.) ** 2 - ((y - 70) / 45.) ** 2) * 2.4, 2.5) * 150).astype("uint8"); return Image.fromarray(o)
 save(relief("n_peep"), "n_relief")
+# ---------- Chapters XVI to XX: it has got indoors. All of it, again, out of pictures there are ----------
+# XVII. The back of the linen-press, where the light stops; and somebody in it, a good deal farther in than the press is deep
+ln = own("linen"); L = ln.load(); hd = op_n("n_peep").resize((52, 52), Image.LANCZOS); H_ = hd.load()
+for x0, y0, k in ((82, 122, .4),):
+    for y in range(52):
+        for x in range(52):
+            X, Y, c = x0 + x, y0 + y, H_[x, y]
+            if c[3] > 90 and sum(L[X, Y]) < 84 and 126 < Y < 180: L[X, Y] = tuple(int(max(L[X, Y][i], c[i] * k * (.95, .86, .8)[i])) for i in range(3))
+save(ln, "n_linen")
+# XVII. The Collector's book, near to: the book upon the table at Longbourn, with its writing taken out of it, and lines ruled for the rest
+import numpy as np
+from scipy import ndimage as nd
+bk = own("desk_top").crop((102, 128, 182, 226)); a = np.asarray(bk).astype(int); l = a.sum(2); page = l > 330; page = nd.binary_fill_holes(nd.binary_closing(page, iterations=2)); lab, n = nd.label(page); page = lab == (1 + int(np.argmax([(lab == i).sum() for i in range(1, n + 1)])))
+dk = page & (nd.binary_dilation(l < 470, iterations=1)); deep = nd.binary_erosion(page, iterations=3); dk &= deep; fl = a.copy()
+idx = nd.distance_transform_edt(dk, return_distances=False, return_indices=True); fl = fl[tuple(idx)]; sm = np.stack([nd.gaussian_filter(np.where(page, fl[..., i], fl[page][:, i].mean()), 3) for i in range(3)], -1); fl = np.where(deep[..., None], sm, fl)
+save(Image.fromarray(fl.astype("uint8")), "n_ledger")
+# the dining-room by itself: what stands in front of whoever is at the far side of the table (the table, the candles, the backs of the chairs)
+_p = Image.open(os.path.join(IMGS, 'g_place.png')).convert('RGBA'); _m = Image.new('L', _p.size, 0); _d = ImageDraw.Draw(_m)
+_d.polygon([(0, 186), (60, 186), (92, 184), (112, 193), (205, 240), (216, 246), (216, 384), (0, 384)], fill=255); _d.polygon([(26, 143), (36, 134), (46, 130), (58, 136), (63, 144), (66, 166), (84, 178), (84, 187), (26, 190)], fill=255)
+for _b in ((86, 157, 92, 206), (95, 160, 101, 210), (138, 174, 145, 236)): _d.rectangle(_b, fill=255)
+for _x0, _y0, _x1, _y1, _k in ((123, 171, 146, 212, 'wood'), (166, 189, 193, 236, 'wood'), (86, 122, 142, 186, 'light'), (138, 140, 176, 180, 'light')):
+    for _y in range(_y0, _y1):
+        for _x in range(_x0, _x1):
+            r, g, b, _ = _p.getpixel((_x, _y))
+            if (r > g * 1.22 and r > 34 or r < 22) if _k == 'wood' else (r > 118 and r > b * 1.1): _m.putpixel((_x, _y), 255)
+_p.putalpha(_m); save(_p, "n_supper")
 import nacht_flesh; nacht_flesh.make()   # the faces that have healed over, Mr. Collins's neck, the visiting card
 # the page
 p = open(os.path.join(R, "game/index.html")).read().replace('<script src="js/opinions.js"></script>\n', "").replace('<script src="js/after.js"></script>\n', "").replace('<script src="js/drawer.js"></script>\n', "").replace('<script src="js/choices.js"></script>\n', "").replace('<script src="js/dev.js"></script>\n', "").replace('<script src="js/film.js"></script>\n', "").replace('<script src="js/door.js"></script>\n', "")  # these belong to the present game only
-p = re.sub(r'<script src="js/(games/(pails|below|quarter|shoot|shadow|inattentive|room)|data3|chapters3)\.js"></script>\n', "", p)  # it has only the first fifteen chapters
-p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: the first fifteen chapters of a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
+p = re.sub(r'<script src="js/(games/(inattentive|room))\.js"></script>\n', "", p)  # it has only the first twenty chapters
+p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: the first twenty chapters of a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
 tag = lambda n: f'<script src="js/nacht/{n}.js"></script>\n'
 def after(s, mark, add): assert s.count(mark) == 1, mark; return s.replace(mark, mark + "\n" + add.rstrip("\n"))
 p = p.replace('<script src="js/stock.js"></script>\n', "")  # Nacht fetches everything before the first touch, and is dark from the first moment
 p = re.sub(r'<script>try \{ if \(!\(\+localStorage[^\n]*\n', "", re.sub(r'<div id="first">[^\n]*\n', "", re.sub(r'(?m)^#first[^\n]*\n', "", p))); assert "first\"" not in p and "stock.js" not in p
-p = after(p, '<script src="js/core.js"></script>', tag("pack") + tag("before")); p = after(p, '<script src="js/chapters2.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "farther", "names", "front"))))
+p = after(p, '<script src="js/core.js"></script>', tag("pack") + tag("before")); p = after(p, '<script src="js/chapters3.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "farther", "indoors", "names", "front"))))
 open(os.path.join(R, "game/nacht.html"), "w").write(p); subprocess.run([sys.executable, os.path.join(R, "tools/pack_nacht.py")], check=True)
 print(sum(os.path.getsize(os.path.join(O, f)) for f in os.listdir(O)) // 1024, "KB in", len(os.listdir(O)), "files")

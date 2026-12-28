@@ -2,10 +2,11 @@
 """Things made of people for Nacht, out of the portraits we have, in their own pixels and colours:
  n_ports   the row with no faces: not a flat of paint, but skin that has grown over what was there
  n_throat  Mr. Collins's neck: a length of it, with the folds, the cords, and rather too many Adam's apples
- n_card    a visiting card"""
+ n_card    a visiting card
+ n_plume_* what comes of the partridge"""
 import math, os, random
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); O = os.path.join(R, "game/assets/nacht")
 lum = lambda a: a[..., 0] * .3 + a[..., 1] * .59 + a[..., 2] * .11
 
@@ -73,5 +74,41 @@ def card(w=112, h=68):
     for y, x in ((0, 0), (0, w - 1), (h - 1, 0), (h - 1, w - 1)): a[y, x] = 0
     Image.fromarray(a).save(os.path.join(O, "n_card.png"), optimize=True)
 
-def make(): ports(); throat(); card()
+def plumage():
+    """XIX. Those who have had some of the partridge. Feathers, from the neck and the ears inwards, leaving the eyes and the mouth: three stages, one under another, of the
+    portrait and its five mouths, in a row. Every feather is laid whole, lowest first, in a partridge's own colours, and takes its light from the skin it is upon"""
+    from scipy import ndimage as nd
+    WHO = {"BINGLEY": ([(52, 48, 15, 6), (53, 62, 11, 12)], [(34, 30), (76, 30), (86, 46), (84, 62), (72, 74), (54, 84), (36, 70)]), "JANE": ([(50, 48, 15, 6), (50, 61, 9, 12)], [(34, 34), (60, 34), (82, 46), (100, 92), (96, 118), (36, 118), (38, 84), (30, 60)])}   # what is let alone: the eyes, and the nose and mouth; and within what lines there is skin
+    FACE, GREY, BACK = [(122, 60, 34), (176, 98, 52), (204, 128, 76), (228, 168, 116)], [(92, 88, 90), (130, 126, 126), (160, 156, 152), (198, 194, 186)], [(74, 50, 36), (118, 84, 56), (150, 112, 76), (204, 172, 128)]
+    for who, (keep, line) in WHO.items():
+        im = np.asarray(Image.open(os.path.join(R, "game/assets/port", who + ".png")).convert("RGBA")).astype(int); out = np.zeros((384, 768, 4), "uint8"); inside = Image.new("L", (128, 128), 0); ImageDraw.Draw(inside).polygon(line, fill=1); inside = np.asarray(inside).astype(bool); fx, fy = keep[1][0] + 4, keep[0][1] + 4
+        for fr in range(6):
+            a = im[:, fr * 128:fr * 128 + 128]; r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+            sk = inside & (al > 200) & (r > 118) & (r - b > 28) & (r - b < 118) & (g > 70) & (b > 56) & (r - g > 12) & (r - g < 80)
+            lab, n = nd.label(sk); big = np.zeros(n + 1, bool)
+            for i in range(1, n + 1): big[i] = (lab == i).sum() > 60
+            sk = nd.binary_closing(big[lab], iterations=2) & (al > 200); wide = nd.binary_dilation(sk, iterations=1); yy, xx = np.mgrid[0:128, 0:128]
+            near = np.min([np.hypot((xx - x) / w, (yy - y) / h) for x, y, w, h in keep], 0); L = lum(a.astype(float)); med = np.median(L[sk])
+            Lf = np.asarray(Image.fromarray(np.where(sk, L, med).astype("uint8")).filter(ImageFilter.GaussianBlur(3.5))).astype(float); lit = np.clip((Lf / np.percentile(L[sk], 75)) ** 1.25, .42, 1.05)
+            for st, lim in enumerate((2.5, 1.7, 1.12)):
+                ov = np.zeros((128, 128, 4), "uint8"); random.seed(19 + len(who)); every = []
+                for cy in range(20, 128, 5):
+                    for cx in range((cy // 5 % 2) * 2, 128, 5): every.append((cx + random.uniform(-1.4, 1.4), cy + random.uniform(-1.2, 1.2), random.random(), random.random()))
+                every.sort(key=lambda q: -math.hypot(q[0] - fx, (q[1] - fy) * .8))          # those farthest from the face are laid first, and each lies over the next
+                for cx, cy, u, v in every:
+                    X, Y = int(round(cx)), int(round(cy))
+                    if not (0 <= X < 128 and 0 <= Y < 128) or not sk[Y, X] or near[Y, X] < lim + (u - .5) * .5: continue
+                    t = math.atan2(cy - fy + 6, (cx - fx) * .8); t = t if cy > fy - 12 else math.atan2(-1, (cx - fx) * .12 + .3); t += (v - .5) * .5; ln, wd = 4.6 + u * 1.4, 2.7 + v * .5; ct, sn = math.cos(t), math.sin(t)
+                    low = cy + (u - .5) * 12; P = FACE if low < 76 and near[Y, X] < 2.7 else GREY if low < 90 else BACK
+                    for py in range(Y - 7, Y + 8):
+                        for px in range(X - 7, X + 8):
+                            if not (0 <= px < 128 and 0 <= py < 128) or not wide[py, px] or near[py, px] < 1: continue
+                            q, w = (px - cx) * ct + (py - cy) * sn, -(px - cx) * sn + (py - cy) * ct
+                            if q < -4 or (max(0, q) / ln) ** 2 + (w / wd) ** 2 > 1: continue
+                            e = (max(0, q) / ln) ** 2 + (w / wd) ** 2; c = P[0] if e > .74 and w * ct + q * sn > -.4 else P[3] if abs(w) < .5 and q < ln * .55 else P[1] if (abs(w) > wd * .45 and int(q + 40) % 2) or .3 < q / ln < .52 and P is BACK else P[2]
+                            ov[py, px] = tuple(int(z * lit[py, px]) for z in c) + (255,)
+                out[st * 128:st * 128 + 128, fr * 128:fr * 128 + 128] = ov
+        Image.fromarray(out).save(os.path.join(O, f"n_plume_{who}.png"), optimize=True)
+
+def make(): ports(); throat(); card(); plumage()
 if __name__ == "__main__": make()

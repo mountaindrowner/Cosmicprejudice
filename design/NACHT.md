@@ -1,6 +1,6 @@
 # Nacht: the plan
 
-The same chapters, told by something less well-disposed. **Chapters I to XV are built.** No PixelLab or ElevenLabs spending without a number agreed beforehand; XI to XV were made without any. It must not give away anything that happens after Chapter XV.
+The same chapters, told by something less well-disposed. **Chapters I to XX are built.** No PixelLab or ElevenLabs spending without a number agreed beforehand; XI to XX were made without any. It must not give away anything that happens after Chapter XX.
 
 ## The idea in one paragraph
 
@@ -89,7 +89,7 @@ These are the fixed moments. The pool of loose ones comes on top.
 
 - Seen for a moment, dealt with politely, never dwelt on: a tooth in the sugar, a finger-nail in the window-frame, Mr. Harrington's shoe with something still in it.
 - No torture, nothing done to children, and no blood for its own sake. The horror stays in good society.
-- The story and its secrets stay as written. The haunting must not give away anything that comes after Chapter XV.
+- The story and its secrets stay as written. The haunting must not give away anything that comes after Chapter XX.
 
 ## From Chapter IV: absurd, bodily, uncomfortable
 
@@ -214,6 +214,24 @@ These three chapters were made from pictures, sounds and recordings already owne
 **Loose ones** from here on: the salt goes by; "That was not said to Miss Bennet"; a star in your own glass; the face behind yours; water down the inside; a fly on the inside.
 
 Left alone, on purpose: Georgiana, the little boy of eight, and the small wet foot.
+
+## As built (Chapters XVI to XX)
+
+`game/js/nacht/indoors.js`. Nothing was bought. The new pictures are made out of the game's own: `n_linen`, `n_ledger` and `n_supper` by `tools/build_nacht.py`, the feathers `n_plume_*` by `tools/nacht_flesh.py`. The one idea underneath the five: **it was let in at the end of Chapter XV, and is very well-behaved, and wants what any visitor wants: to be waited for, to be fed, and to be asked to sit down.** It is what is under, behind and upon things in the house now, not outside them.
+
+| | In the story | In the game |
+|---|---|---|
+| **XVI** | Mr. Darcy is answered, and asks it again. *The pail.* The landlady puts a pail over a little puddle, and this is how it was in the puddle: her face looking down, then the pail. The horses are counted, overhead. Knock, and "Never mind that. It does it in wet weather." It is lifted once more, to see whether you have done, and it is not she. | *The Number of Horses.* Why they will not cross it while it boils: there are hands upon the edge. From the third horse somebody is walking about up stairs with Mr. Darcy. |
+| **XVII** | The laugh is under the glass. There is nothing in the press but linen, and somebody behind it. *The wet ink.* The player's name, and what o'clock it is, are written under Mr. Wickham's; rubbed out, they are put down again; the third time they fill the page. It does not come off the fingers: every touch after that leaves a print. The last two stars are a pair, and shut. | *Immediately Below.* What is knocked upon, knocks. At the back of the press somebody is holding the linen up. |
+| **XVIII** | *The dust.* She waits, and the player wipes the glass: it is later each time, then there is a candle, then a sitter, then an empty chair. If it is not wiped it is wiped from the other side. *The black glass.* The telephone is made as black as it can be, so that it is a looking-glass; somebody looks over one shoulder, and then over the other. | *A Quarter of an Hour.* One of the things she plays for is a visiting card with the player's name. |
+| **XIX** | *Some more partridge.* Feathers come down at dinner. Afterwards Jane and Mr. Bingley have them, more at every line, and it is not remarked upon; Elizabeth and Mr. Darcy were never helped, and have none. *The vacant place* is laid for the player: cover under cover under cover, and one feather, and then another, from above. | *Mr. Bingley Shoots.* Somebody else is in the stubble. Every miss, he is nearer. He does not mind being hit. |
+| **XX** | The sun is upon the wrong side: the player's finger throws the shadow of a hand, and a larger one comes down to take it. *The promise.* "And will you promise me?", and this time she is not looking at Elizabeth. Either answer will do, or none: she stays. She takes no leave: she gets into the carriage, and is also standing beside it. | *The Wrong Side of the Sun.* Elizabeth has a shadow. After a while there is another beside it, in a tall hat, and nobody beside her. |
+
+**The end** is now supper (`Supper`): the dining-room, some people beyond the table, more of them, and then some on this side of it. It would not be civil to sit down before you. The card says "Here." The lawn, which was the end of Chapter XV, keeps its place between XV and XVI, as the drawer does between X and XI.
+
+**Loose ones** from here on: they are counting again; it is walking about overhead, and there is dust coming down; there is dust upon you; a watch near your ear, which stops; a feather, which is yours; a hand goes over the picture.
+
+Left alone, on purpose: what Mr. Wickham had got in his hair, and everything Mr. Darcy did. It is not to be explained here.
 
 ## The pass over Chapters I to XV (28 December)
 

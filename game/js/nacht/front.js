@@ -2,12 +2,13 @@
 'use strict';
 // ---------- as much of it as is made ----------
 {
-  const only = ['teacoffee', 'yesmama', 'matchmaking', 'tableau', 'everybody', 'parlour', 'lucas', 'meadow', 'sash', 'devotions', 'soup', 'needle', 'ceremonies', 'reel', 'sitting', 'corner', 'lamp', 'manners', 'pane', 'plan', 'sea', 'fishing'], keep = (a, f) => { const k = a.filter(f); a.length = 0; a.push(...k); };
+  const only = ['teacoffee', 'yesmama', 'matchmaking', 'tableau', 'everybody', 'parlour', 'lucas', 'meadow', 'sash', 'devotions', 'soup', 'needle', 'ceremonies', 'reel', 'sitting', 'corner', 'lamp', 'manners', 'pane', 'plan', 'sea', 'fishing', 'pails', 'below', 'quarter', 'shoot', 'shadow'], keep = (a, f) => { const k = a.filter(f); a.length = 0; a.push(...k); };
   { const i = FLOW.findIndex(s => s.card === NACHT.last); if (i >= 0) FLOW.splice(i); if (!FLOW[FLOW.length - 1].end) FLOW.push({ end: true }); } CHAPTERS.length = NACHT.last;
   FLOW.splice(FLOW.findIndex(s => s.card === 10), 0, { left: true }); // Chapter X does not leave off with its last line: the drawer opens by itself (last.js)
-  { const s0 = stepMode; stepMode = (i, from) => { if (!FLOW[i].left) return s0(i, from); SAVE.put(i + 1); return Left(() => stepMode(i + 1)); }; }
+  FLOW.splice(FLOW.findIndex(s => s.card === 15), 0, { lawn: true }); // nor does Chapter XV: there is the window (farther.js)
+  { const s0 = stepMode; stepMode = (i, from) => { const s = FLOW[i], m = s.left ? Left : s.lawn ? Lawn : null; if (!m) return s0(i, from); SAVE.put(i + 1); return m(() => stepMode(i + 1)); }; }
   keep(GAME_LIST, g => g && only.includes(g[0])); for (const [id, r] of [['everybody', 'II'], ['lucas', 'III'], ['soup', 'V'], ['ceremonies', 'VI']]) GAME_LIST.find(g => g[0] === id)[1] = r; // each belongs to its chapter
-  GAME_LIST.sort((a, b) => only.indexOf(a[0]) - only.indexOf(b[0])); GAME_IDS.length = 0; GAME_IDS.push(...GAME_LIST.map(g => g[0])); GAMES_PER.length = 0; GAMES_PER.push(GAME_LIST.slice(0, 9), GAME_LIST.slice(9, 17), GAME_LIST.slice(17)); HA.never.push('MORE GAMES');
+  GAME_LIST.sort((a, b) => only.indexOf(a[0]) - only.indexOf(b[0])); GAME_IDS.length = 0; GAME_IDS.push(...GAME_LIST.map(g => g[0])); GAMES_PER.length = 0; GAMES_PER.push(GAME_LIST.slice(0, 9), GAME_LIST.slice(9, 17), GAME_LIST.slice(17, 22), GAME_LIST.slice(22)); HA.never.push('MORE GAMES');
   for (const k in KEEPS) if (k !== 'list' && !only.includes(k)) delete KEEPS[k]; keep(KEEP_IDS, k => KEEPS[k]); keep(KEEP_GAMES, k => KEEPS[k]);
   layKeeps();
   Object.assign(KEEPS.teacoffee, { 2: 'It is warm. Somebody has only just put it down.' }); KEEPS.yesmama[2] = 'There is less in it than when you opened the drawer.'; KEEPS.matchmaking[2] = 'It has been kept moving, in the dark, so as not to be missed.'; KEEPS.tableau[2] = 'There is still something under it.';
@@ -15,13 +16,14 @@
   KEEPS.needle[2] = 'It does not point north. It points at whoever opens the drawer.'; KEEPS.ceremonies[2] = 'Your name is on it. The ink is wet.'; KEEPS.reel[2] = 'It is still warm from the other hand.'; KEEPS.everybody[2] = 'Hold it up. No, not towards the room.'; KEEPS.lucas[2] = 'It is the one you were about to play.';
   KEEPS.sitting[2] = 'It has been lit since. Not by you.'; KEEPS.corner[2] = 'It is for you. Nobody was let in.'; KEEPS.lamp[2] = 'They are warm. Something has only just been put out.';
   KEEPS.manners[2] = 'It has been unfolded again. It is addressed to you.'; KEEPS.pane[2] = 'There is somebody in it. It is too small to see who.'; KEEPS.plan[2] = 'It is a little farther down the sheet than it was.'; KEEPS.sea[2] = 'It has been answered. They are on their way up.'; KEEPS.fishing[2] = 'Do not look inside. He is still using it.';
+  KEEPS.pails[2] = 'It is full again. Nobody has filled it.'; KEEPS.below[2] = 'Hold it to your ear. That is not Lydia.'; KEEPS.quarter[2] = 'It has been opened since. There is a finger-mark in the dust, and it is yours.'; KEEPS.shoot[2] = 'It did not come off the bird.'; KEEPS.shadow[2] = 'It is blank on both sides. It is the one she meant for you.';
   Object.defineProperty(KEEPS.list, 2, { get: () => KNOWN.name ? `The last thing upon it is ${KNOWN.name}.` : 'The last thing upon it is you.' });
-  esteem = n => n >= 56 ? 'Every candle is lit. It prefers them out.' : n >= 34 ? 'You are very much spoken of. Not up stairs.' : n >= 9 ? 'You have been noticed.' : n > 0 ? 'Not yet much spoken of.' : 'Win a game to light a candle.';
+  esteem = n => n >= GAME_IDS.length * 3 ? 'Every candle is lit. It prefers them out.' : n >= 42 ? 'You are very much spoken of. Not up stairs.' : n >= 9 ? 'You have been noticed.' : n > 0 ? 'Not yet much spoken of.' : 'Win a game to light a candle.';
 }
 // ---------- its pictures and sounds ----------
 HA.ready = false;
 HA.load = (async () => {
-  const P = ['title', 'title1', 'title2', 'ext1', 'drawing', 'drawing1', 'breakfast', 'assembly', 'carpet', 'party', 'lucas', 'rooms1', 'rooms2', 'under', 'face', 'face2', 'hole', 'grip_l', 'grip_r', 'spoon', 'edge', 'peep', 'maid', 'sugarbowl', 'creamjug', 'teapot', 'coffeepot', 'ports', 'nobody', 'mud', 'mudhand_l', 'mudhand_r', 'print_l', 'print_r', 'eye', 'pupil', 'longarm', 'neck', 'netherfield_drawing', 'longbourn_dining', 'meryton', 'phillips_party', 'nf_ball', 'win1', 'win2', 'win3', 'lit', 'fold1', 'fold2', 'fold3', 'fold4', 'rosings', 'gallery', 'yellow', 'plan', 'sash', 'garden', 'relief', 'throat', 'card'].map(n => 'n_' + n);
+  const P = ['title', 'title1', 'title2', 'ext1', 'drawing', 'drawing1', 'breakfast', 'assembly', 'carpet', 'party', 'lucas', 'rooms1', 'rooms2', 'under', 'face', 'face2', 'hole', 'grip_l', 'grip_r', 'spoon', 'edge', 'peep', 'maid', 'sugarbowl', 'creamjug', 'teapot', 'coffeepot', 'ports', 'nobody', 'mud', 'mudhand_l', 'mudhand_r', 'print_l', 'print_r', 'eye', 'pupil', 'longarm', 'neck', 'netherfield_drawing', 'longbourn_dining', 'meryton', 'phillips_party', 'nf_ball', 'win1', 'win2', 'win3', 'lit', 'fold1', 'fold2', 'fold3', 'fold4', 'rosings', 'gallery', 'yellow', 'plan', 'sash', 'garden', 'relief', 'throat', 'card', 'linen', 'ledger', 'supper', 'plume_BINGLEY', 'plume_JANE'].map(n => 'n_' + n);
   await Promise.all(P.map(n => loadImage(`assets/nacht/${n}.png`).then(im => { if (im) IMG[n] = im; })));
   if (IMG.n_ports) ['stare', 'blank'].forEach((k, r) => ['MRSB', 'JANE', 'KITTY', 'MRB', 'ELIZ', 'CHAR', 'DARCY', r ? 'LONG' : 'SIRW'].forEach((ch, i) => { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(IMG.n_ports, -i * 128, -r * 128); IMG[`port/${ch}_${k}`] = c; }));
   IMG['port/NOBODY_rest'] = IMG.n_nobody; HA.base.title = HA.base.title_now = 'n_title'; HA.ready = true;
@@ -65,7 +67,7 @@ function Announce() {
 // ---------- the title ----------
 {
   const only = w => HA.always.push({ whole: true, when: () => HA.mode === 'title' || HA.mode === '', ...w });
-  only({ from: 'Things Not Spoken Of', to: NACHT.name, o: { size: 28 } }); only({ from: 'and', to: '' }); only({ from: 'Things', to: NACHT.name, o: { size: 54 }, dy: 13 }); only({ from: 'Not Spoken Of', to: 'and Things Not Spoken Of', o: { size: 13.5, color: '#d8c8a8' }, dy: 3 }); only({ from: 'A Romance, notwithstanding', to: 'Chapters I to XV', o: {}, dy: 16 });
+  only({ from: 'Things Not Spoken Of', to: NACHT.name, o: { size: 28 } }); only({ from: 'and', to: '' }); only({ from: 'Things', to: NACHT.name, o: { size: 54 }, dy: 13 }); only({ from: 'Not Spoken Of', to: 'and Things Not Spoken Of', o: { size: 13.5, color: '#d8c8a8' }, dy: 3 }); only({ from: 'A Romance, notwithstanding', to: 'Chapters I to XX', o: {}, dy: 16 });
   // the other game's title is a spring morning that darkens as it is read. This one was never anything but night
   { const set0 = TitlePic.set, look0 = TitlePic.look, night = q => Object.assign(q, { flash: 0, figure: false, second: false, under: false, every: false }); TitlePic.set = () => night(set0(23)); TitlePic.look = () => night(look0(23)); }
   const title = Title; Title = open => {
@@ -80,22 +82,22 @@ function Announce() {
 }
 const card0 = Card; Card = (c, d) => { if (c === 1 && KNOWN.invited) HA.nextOver = () => txt('You said that it might come up.', W / 2, 338, { align: 'center', size: 13, italic: true, color: '#b8a888', a: clamp(Math.min(HA.modeT - 2.3, 1), 0, 1) }); return card0(c, d); };
 // told from the beginning, everything may happen again; what has not been met with comes first
-const step0 = stepMode; stepMode = (i, from) => { if (i === 0) { KNOWN.used = []; HA.D.shocks = {}; KNOWN.save(); } return step0(i, from); };
+const step0 = stepMode; stepMode = (i, from) => { if (i === 0) { KNOWN.used = []; KNOWN.stays = 0; HA.D.shocks = {}; KNOWN.save(); } return step0(i, from); };
 
 // in the games one is invited to, LOOK BACK has to know where in the story that was
 const lines0 = linesSoFar; linesSoFar = (step, upTo) => lines0(step >= 0 ? step : Math.max(0, FLOW.findIndex(s => window.__G && s.ask === __G.cfg.id)), upTo);
 
 // ---------- the end, so far ----------
 const TheEnd = () => {
-  let t = 0; HA.nextMode = 'end'; AU.music('none', 2); AU.ambience('wind', .7); KNOWN.ended = true; KNOWN.save(); HA.base.title = HA.base.title_now = 'n_title2'; const m = Math.max(1, Math.round(KNOWN.minutes)), L = [`You have been here ${wordy(m)} minute${m > 1 ? 's' : ''}.`, `You have touched the glass ${KNOWN.touches} times.`, KNOWN.sent ? `You sent ${wordy(KNOWN.sent)} away. ${KNOWN.sent > 1 ? 'They have' : 'He has'} not gone far.` : KNOWN.under ? 'You looked under the table.' : 'You sent nobody away.', KNOWN.name ? `It has been very pleasant, ${KNOWN.name}.` : 'It has been very pleasant.'];
+  let t = 0; HA.nextMode = 'end'; AU.music('none', 2); AU.ambience('wind', .7); KNOWN.ended = true; KNOWN.save(); HA.base.title = HA.base.title_now = 'n_title2'; const m = Math.max(1, Math.round(KNOWN.minutes)), L = [`You have been here ${wordy(m)} minute${m > 1 ? 's' : ''}.`, `You have touched the glass ${KNOWN.touches} times.`, KNOWN.stays ? 'Lady Catherine has not taken leave of you.' : KNOWN.sent ? `You sent ${wordy(KNOWN.sent)} away. ${KNOWN.sent > 1 ? 'They have' : 'He has'} not gone far.` : KNOWN.under ? 'You looked under the table.' : 'You sent nobody away.', KNOWN.name ? `It has been very pleasant, ${KNOWN.name}.` : 'It has been very pleasant.'];
   return { update(dt) { t += dt; }, draw() {
-    drawScene('title', t * .5, { at: t }); rect(0, 0, W, H, '#050403', .5); const a = clamp(t * .5, 0, 1); txt('End of the', W / 2, 60, { align: 'center', size: 15, italic: true, color: INK, a }); txt('Fifteenth Chapter', W / 2, 86, { align: 'center', size: 25, italic: true, color: INK, a }); rect(W / 2 - 26, 98, 52, .6, GOLD, a * .7);
+    drawScene('title', t * .5, { at: t }); rect(0, 0, W, H, '#050403', .5); const a = clamp(t * .5, 0, 1); txt('End of the', W / 2, 60, { align: 'center', size: 15, italic: true, color: INK, a }); txt('Twentieth Chapter', W / 2, 86, { align: 'center', size: 25, italic: true, color: INK, a }); rect(W / 2 - 26, 98, 52, .6, GOLD, a * .7);
     let y = 128; L.forEach((s, i) => { even(s, 184, { size: 14, italic: true }).forEach(l => { txt(l, W / 2, y, { align: 'center', size: 14, italic: true, color: i === 3 ? GOLD : '#e0d5bc', halo: true, a: clamp(t - 1.5 - i * 1.5, 0, 1) }); y += 17; }); y += 8; });
     ['After Jane Austen. Pixel art made with PixelLab.', 'Voices made with ElevenLabs. Type: IM Fell.'].forEach((l, i) => txt(l, W / 2, 364 + i * 13, { align: 'center', size: 11, italic: true, color: '#a89a7e', a })); drawPost(); if (t > 8.5 && button({ x: W / 2 - 70, y: 312, w: 140, h: 32 }, 'YOU MAY GO', { size: 14, pulse: true })) go(Title);
   } };
 };
 
-End = () => Lawn(TheEnd); // but first there is the window: see farther.js
+End = () => Supper(TheEnd); // but first there is supper: see indoors.js
 
 // ---------- the hidden list: every moment, to be looked at by itself ----------
 // in the copy for the public there is no list; only what it has been told, and may be told again
@@ -112,7 +114,7 @@ let momentsPage = 0;
 function showMoment(m) {
   const loose = LOOSE.includes(m), at = m.at || (m.where.includes('cut') ? { cut: 'c1a', line: 'c1a_05' } : { game: 'tableau' }); HA.trial = loose ? { m } : null; HA.D.pending = null; HA.D.wait = Math.max(HA.D.wait, 60); FREE = true; over(null);
   
-  go(() => { if (at.cut) return stepMode(FLOW.findIndex(s => s.cut === at.cut), at.line); if (at.left) return Left(() => Title()); if (at.lawn) return Lawn(() => Title()); if (at.card !== undefined) return stepMode(cardStep(at.card)); FREE = true; return GAMES[at.game](() => go(() => Title())); });
+  go(() => { if (at.cut) return stepMode(FLOW.findIndex(s => s.cut === at.cut), at.line); if (at.left) return Left(() => Title()); if (at.lawn) return Lawn(() => Title()); if (at.supper) return Supper(() => Title()); if (at.card !== undefined) return stepMode(cardStep(at.card)); FREE = true; return GAMES[at.game](() => go(() => Title())); });
 }
 function momentsPanel() {
   const ALL = FIXED.list.concat(LOOSE), N = 9, pages = Math.ceil(ALL.length / N), P = { draw() {

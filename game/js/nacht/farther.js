@@ -310,7 +310,7 @@ function Lawn(then) {
   };
 }
 fixed('drawer', 'X. The drawer has opened by itself', { left: true }, { tip: 'Turn the card over' });
-fixed('lawn', 'XV. The company has come out upon the lawn', { lawn: true }, { tip: 'The end, so far' });
+fixed('lawn', 'XV. The company has come out upon the lawn', { lawn: true }, { tip: 'Between the fifteenth chapter and the sixteenth' });
 
 // ================= the loose ones: it is on this side of the glass =================
 LOOSE.push(
