@@ -13,26 +13,28 @@ const theHour = () => { const d = new Date(), h = d.getHours(), m = d.getMinutes
 // ---------- people, as they are drawn ----------
 // Mr. Collins has a neck. One row of him is drawn out as far as is wanted, and his head goes up on the end of it. In Meryton everybody leans.
 {
+  const JAW = [[-12, 66], [36, 66], [38, 70], [42, 76], [46, 79.5], [55, 82], [63, 80.5], [70, 76.5], [76, 71.5], [81, 65], [84, 61], [93, 62], [140, 62]]; // where his face leaves off, and his collar begins
   const po1 = portrait; portrait = (ch, x, y, o = {}) => {
     const sz = 128 * (o.s || 1), lean = inStory('lean'), N = ch === 'COLLINS' ? inStory('neck') : 0; if (!lean && N < .5) return po1(ch, x, y, o);
     ctx.save(); if (lean) { ctx.translate(x + sz / 2, y + sz); ctx.rotate(lean); ctx.translate(-(x + sz / 2), -(y + sz)); }
     if (N < .5) { po1(ch, x, y, o); ctx.restore(); return; }
-    const s = sz / 128, y0 = y + 77 * s, c0 = o.flip ? 128 - 76 : 46, c1 = o.flip ? 128 - 46 : 76, px = x + (c0 + c1) / 2 * s;
-    ctx.save(); ctx.beginPath(); ctx.rect(x - 8, y0 - .4, sz + 16, sz); ctx.clip(); po1(ch, x, y, o); ctx.restore();                 // what is below the collar stays at table
-    ctx.translate(px, y0); ctx.rotate(inStory('sway')); ctx.translate(-px, -y0);
-    ctx.save(); ctx.beginPath(); ctx.rect(x + c0 * s, y0 - N - .5, (c1 - c0) * s, N + 1); ctx.clip(); ctx.translate(0, y0); ctx.scale(1, N / (2 * s)); ctx.translate(0, -y0); po1(ch, x, y, { ...o, talking: false }); ctx.restore();
-    { const x0 = x + c0 * s, w = (c1 - c0) * s, g = ctx.createLinearGradient(x0, 0, x0 + w, 0), d = o.dim ? .5 : 1; g.addColorStop(0, `rgba(30,14,10,${.5 * d})`); g.addColorStop(.22, 'rgba(30,14,10,0)'); g.addColorStop(.62, 'rgba(30,14,10,0)'); g.addColorStop(1, `rgba(30,14,10,${.6 * d})`); ctx.save(); ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = g; ctx.fillRect(x0, y0 - N, w, N); ctx.fillStyle = `rgba(60,30,22,${.3 * d})`; for (let yy = y0 - 5; yy > y0 - N + 3; yy -= 6) ctx.fillRect(x0 + w * .3, yy, w * .5, .7); ctx.restore(); } // round, and with the folds a neck has
-    ctx.save(); ctx.translate(0, -N); ctx.beginPath(); ctx.rect(x - 8, y - 12, sz + 16, y0 - y + 12); ctx.clip(); po1(ch, x, y, o); ctx.restore();   // and the head, at the top of it
-    ctx.restore();
+    const s = sz / 128, T = IMG.n_throat, n = Math.round(N / s), sw = inStory('sway'), wave = Math.min(1, n / 60) * 5, off = q => Math.round(sw * q * .8 + (Math.sin(q * .055 + HA.t * .6) - Math.sin(HA.t * .6)) * wave), lit = o.dim ? 'brightness(.55) saturate(.7)' : 'none';
+    ctx.translate(x, y); ctx.scale(s, s); if (o.flip) { ctx.translate(128, 0); ctx.scale(-1, 1); } if (o.a !== undefined) ctx.globalAlpha *= o.a;
+    const him = () => po1(ch, 0, 0, { ...o, s: 1, flip: false, a: undefined }), jaw = below => { ctx.beginPath(); JAW.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.lineTo(140, below ? 140 : -20); ctx.lineTo(-12, below ? 140 : -20); ctx.clip(); };
+    ctx.save(); ctx.beginPath(); ctx.moveTo(41, 72); ctx.lineTo(46, 80); ctx.lineTo(80, 76); ctx.lineTo(90, 63); ctx.lineTo(80, 62); ctx.fillStyle = '#0c0a10'; ctx.fill(); ctx.restore();   // the inside of his collar
+    if (T) { const smooth = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.filter = lit; for (let q = 0; q <= n + 14; q++) { const row = (T.height - 1 - q % T.height), o_ = off(Math.max(0, q - 8)); ctx.drawImage(T, 0, row, T.width, 1, 46 + o_, 81 - q, T.width, 1.06); } ctx.filter = 'none'; ctx.imageSmoothingEnabled = smooth; }
+    { const o_ = off(n), g = ctx.createLinearGradient(0, 78 - n, 0, 92 - n); g.addColorStop(0, 'rgba(40,14,14,.62)'); g.addColorStop(1, 'rgba(40,14,14,0)'); ctx.fillStyle = g; ctx.fillRect(47 + o_, 76 - n, 31, 16); }   // his chin's shadow on it
+    ctx.save(); jaw(true); him(); ctx.restore();                                            // what is below the collar stays at table
+    ctx.save(); ctx.translate(off(n), -n); jaw(false); him(); ctx.restore(); ctx.restore();  // and the head, at the top of it
   };
   const gd1 = Guests.draw; Guests.draw = (id, x, y, o = {}) => {
     if (inGame('turned') && id === 'eliz' && o.tall === 66) return gd1(id, 92, 194, { ...o, dir: 'S', walk: undefined, filter: 'brightness(.5) saturate(.45)' }); // in the glass she has stopped, and turned round
     const lean = inGame('leanG'), N = id === 'collins' ? inGame('neckG') : 0; if (!lean && N < .5) return gd1(id, x, y, o);
     ctx.save(); if (lean) { ctx.translate(x, y); ctx.transform(1, 0, -lean, 1, 0, 0); ctx.translate(-x, -y); }
     if (N >= .5) {
-      const tall = o.tall || 60, y0 = y - tall * .775, hw = tall * .085;
+      const tall = o.tall || 60, y0 = y - tall * .822;
       ctx.save(); ctx.beginPath(); ctx.rect(x - tall, y0, tall * 2, tall * 1.2); ctx.clip(); gd1(id, x, y, o); ctx.restore();
-      ctx.save(); ctx.beginPath(); ctx.rect(x - hw, y0 - N - .3, hw * 2, N + .6); ctx.clip(); ctx.translate(0, y0); ctx.scale(1, N / 1.2); ctx.translate(0, -y0); gd1(id, x, y, { ...o, shadow: false }); ctx.restore();
+      { const th = IMG.n_throat, nw = tall * .1; if (th) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.filter = (o.filter || '') + ' brightness(.68) saturate(1.15)'; ctx.globalAlpha *= o.a === undefined ? 1 : o.a; ctx.drawImage(th, 0, 8, th.width, Math.min(th.height - 8, (N + 3) * 3.4), x - nw / 2, y0 - N - 1, nw, N + 3.4); rect(x - nw / 2, y0 - N - 1.5, nw, 2.2, '#2a1512', .45); ctx.restore(); } } // the same neck, at the distance he is
       ctx.save(); ctx.translate(0, -N); ctx.beginPath(); ctx.rect(x - tall, y - tall * 1.4, tall * 2, y0 - (y - tall * 1.4)); ctx.clip(); gd1(id, x, y, { ...o, shadow: false }); ctx.restore();
     } else gd1(id, x, y, o);
     ctx.restore();
@@ -42,7 +44,11 @@ const theHour = () => { const d = new Date(), h = d.getHours(), m = d.getMinutes
   const night = n => { if (/^(title|n_)/.test(n) || /^n_/.test(HA.swap[n] || HA.base[n] || '')) return; ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#8e94b2'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; const g = ctx.createRadialGradient(W / 2, H * .42, 60, W / 2, H * .42, 250); g.addColorStop(0, 'rgba(4,5,12,0)'); g.addColorStop(1, 'rgba(4,5,12,.62)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); };
   const ds1 = drawScene; drawScene = (n, t, o) => {
     const a = inStory('leanS') + HA.tiltS; if (a && n !== 'title') { const z = Math.cos(a) + H / W * Math.sin(Math.abs(a)); ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(a); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2); ds1(n, t, o); ctx.restore(); } else ds1(n, t, o);
-    night(n);
+    if (HA.mode === 'cut' && HA.drawing) { HA.due = n; return; } night(n); sky(n);
+  };
+  // in a scene the night falls after the things that have been touched are put down, so that they are in the same light as the table
+  const post1 = drawPost; drawPost = (...a) => { if (HA.due) { const n = HA.due; HA.due = null; night(n); sky(n); } return post1(...a); };
+  const sky = n => {
     const eye = inStory('eye'); if (eye > .01 && n === 'meryton' && IMG.n_eye && !HA.swap[n]) {
       const z = CAM.z, w = 60 * z, h = 31 * z, x = CAM.x + 82 * z, y = CAM.y + 31 * z, cx = x + w * .5, cy = y + h * .585, dx = clamp((inp.x - cx) / 40, -1, 1), dy = clamp((inp.y - cy) / 90, -.5, 1), P = IMG.n_pupil;
       ctx.save(); ctx.globalAlpha *= .92 * eye; ctx.drawImage(IMG.n_eye, x, y, w, h); if (P) { ctx.beginPath(); ctx.ellipse(cx, cy - .5 * z, 17.5 * z, 6.6 * z, 0, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(P, cx + dx * 9 * z - 8.5 * z, cy + dy * 2.4 * z - 8.5 * z, 17 * z, 17 * z); } ctx.restore();
@@ -77,7 +83,7 @@ const at4 = ORDER('c4b'), at5 = ORDER('c5a'), at6a = ORDER('c6a'), at6b = ORDER(
 function story(dt) {
   const l = HA.line, c = HA.cutId; if (HA.mode !== 'cut') return; HA.sT = HA.t;
   // IV. Six inches deep when she arrived; and a little higher at every line
-  if (c === 'c4b') { const n = at4(l), last = at4('c4b_15b'); const to = n >= 0 && n <= last && HA.scene === 'netherfield_drawing' ? 7 + n * 2.7 : 0; if (to > mudTo + .5 && mudTo > 0) HA.sfx('squelch', { vol: .35, rate: .7, low: 1600 }); mudTo = to; } else mudTo = 0;
+  if (c === 'c4b') { const n = at4(l), last = at4('c4b_15b'); const to = n >= 0 && n <= last && HA.scene === 'netherfield_drawing' ? 15 + n * 3.6 : 0; if (to > mudTo + .5 && mudTo > 0) HA.sfx('squelch', { vol: .35, rate: .7, low: 1600 }); mudTo = to; } else mudTo = 0;
   mud = mudTo ? lerp(mud, mudTo, Math.min(1, dt * .8)) : 0;
   // V. He looks for the Patron's place; and, being asked a question, gives a very long answer
   if (c === 'c5a' && HA.scene === 'longbourn_dining') {
@@ -119,7 +125,7 @@ FIXED.game.meadow = cfg => {
   return {
     guard(dt, G) {
       HA.gT = HA.t;
-      if (G.state === 'win' && st === 2 && !told && G.st > 2.6) { told = true; HA.remark('Two sets of prints were afterwards found in the hall. The second were the cleaner.', 4, 44); }
+      if (G.state === 'win' && st === 2 && !told && G.st > 2.6) { told = true; HA.remark('Two sets of muddy footprints were found in the hall. Only one of them was Elizabeth\u2019s.', 4, 44); }
       if (G.state !== 'play') { HA.follow = false; return false; }
       if (G.paused) { if (!paused && HA.follow) { paused = true; for (const at of [.25, .8]) HA.sfx('run1', { at, vol: 1, rate: .64, low: 1000, pan: inp.x > W / 2 ? -.6 : .6 }); HA.sfx('nb_breath', { at: 1.5, vol: .7, to: 1.6, pan: inp.x > W / 2 ? -.6 : .6 }); } return false; } paused = false;
       const d = G.dbg(); if (st === 0 && d.dist / d.TOTAL > .34 && !d.lesson) { st = 1; t = 0; HA.held(60); HA.follow = true; }
@@ -138,7 +144,7 @@ FIXED.game.sash = cfg => {
       if (G.state !== 'play' || G.paused) return false; const lifting = G.dbg().phase === 'lift'; if (lifting) lt += dt;
       if (lifting && inp.tap && inp.y > 40 && inp.y < 300 && !taps.some(q => Math.hypot(q[0] - inp.x, q[1] - inp.y) < 14)) { taps.push([inp.x, inp.y]); if (taps.length > 5) taps.shift(); }
       if (st === 0 && lifting && lt > 5 && taps.length >= 4) { st = 1; t = 0; HA.held(60); HA.silence(4.4); for (let i = 0; i < taps.length; i++) HA.sfx('nb_scratch', { at: .3 + i * .42, vol: .5, from: .2, to: .75, rate: 1.5 }); if (!HA.soft()) HA.sfx('knock1', { at: 2.75, vol: 1, rate: .6 }); }
-      if (st === 1) { t += dt; inp.tap = false; if (t > 4.2) { st = 2; t = 0; HA.remark('They were on the other side of the glass.', 3, 40); } return true; }
+      if (st === 1) { t += dt; inp.tap = false; if (t > 4.2) { st = 2; t = 0; HA.remark('The marks were on the other side of the glass.', 3, 40); } return true; }
       if (st === 2) t += dt; return false;
     },
     over(dt, G) {
@@ -196,7 +202,7 @@ FIXED.game.soup = cfg => {
       if (G.state === 'win' && !told && G.st > 2.6) { told = true; HA.remark('One of the small bones had a ring on. Her ladyship counted it with the rest.', 4.2, 44); }
       if (G.state !== 'play' || G.paused) return false; const d = G.dbg();
       if (d.fish && d.bare && !d.pull && !d.drawn && breathed !== d.step) { breathed = d.step; b = { t: 0, f: d.fish }; HA.held(40); HA.silence(3.4); HA.sfx('nb_breath', { vol: 1, at: .2 }); }
-      if (b) { b.t += dt; inp.tap = false; inp.down = false; HA.breathe = { pic: b.f.pic, k: Math.sin(clamp(b.t / 3.3, 0, 1) * Math.PI * 2 - Math.PI / 2) * .5 + .5 }; if (b.t > 3.3) { b = null; HA.breathe = null; pop('It had only wanted air.', W / 2, 268, INK); } return true; }
+      if (b) { b.t += dt; inp.tap = false; inp.down = false; HA.breathe = { pic: b.f.pic, k: Math.sin(clamp(b.t / 3.3, 0, 1) * Math.PI * 2 - Math.PI / 2) * .5 + .5 }; if (b.t > 3.3) { b = null; HA.breathe = null; pop('It was only drawing breath. Pray go on.', W / 2, 268, INK); } return true; }
       return false;
     },
   };
@@ -216,14 +222,16 @@ FIXED.game.needle = cfg => {
       if (G.state !== 'play') { HA.leanG = 0; return false; } const d = G.dbg(); HA.leanG = lerp(HA.leanG, (Math.cos(d.dir || 0) >= 0 ? 1 : -1) * Math.min(.3, .06 + G.t * .004), Math.min(1, dt * 1.5));
       if (G.paused) return false;
       if (st === 0 && G.t > 27) { st = 1; t = 0; HA.held(60); HA.silence(4.6); HA.sfx('nb_heart', { vol: .9, at: .8 }); }
-      if (st === 1) { t += dt; inp.tap = false; if (t > 4.4) { st = 2; pop('It was put back in his pocket.', W / 2, 150, INK); } return true; }
+      if (st === 1) { t += dt; inp.tap = false; if (t > 4.4) { st = 2; pop('He said that it was often wrong.', W / 2, 150, INK); } return true; }
       return false;
     },
     over(dt, G) {
       if (st !== 1 || G.state !== 'play') return; const a = clamp(Math.min(t * 3, (4.4 - t) * 3), 0, 1), im = IMG.nd_compass; rect(0, 0, W, H, '#050403', .82 * a); if (!im) return;
-      const s = 2.1, cx = W / 2, cy = 176, k = clamp((t - 1) / 1.3, 0, 1), len = lerp(30, 0, easeOut(k)), ang = -1.1 + Math.sin(t * 9) * (1 - k) * .5; ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im, cx - 36.8 * s, cy - 76.4 * s, im.width * s, im.height * s);
-      ctx.lineCap = 'round'; ctx.strokeStyle = '#1a1612'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx - Math.cos(ang) * len, cy - Math.sin(ang) * len); ctx.lineTo(cx + Math.cos(ang) * len, cy + Math.sin(ang) * len); ctx.stroke(); ctx.strokeStyle = '#c8402e'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * len, cy + Math.sin(ang) * len); ctx.stroke();
-      if (k > .9) { ctx.fillStyle = '#c8402e'; ctx.beginPath(); ctx.arc(cx, cy, 4.2 + Math.sin(t * 7) * .5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffd8c8'; ctx.fillRect(cx - 1.6, cy - 1.8, 1.4, 1.4); } ctx.restore();
+      const s = Math.min(2, (W - 8) / im.width), x0 = Math.round((W - im.width * s) / 2), y0 = 24, k = clamp((t - 1) / 1.3, 0, 1), ang = -1.1 + Math.sin(t * 9) * (1 - k) * .5; ctx.save(); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, x0, y0, im.width * s, im.height * s);
+      // the needle, in the compass's own grain: it shortens as it comes round, and what is left is the point of it, nearer than the glass
+      const e = easeOut(k), L = lerp(21, 0, e), c = Math.cos(ang), n = Math.sin(ang), near = clamp((t - 2) / 1.6, 0, 1), px = (i, j, col) => { ctx.fillStyle = col; ctx.fillRect(x0 + (36 + i) * s, y0 + (83 + j) * s, s + .2, s + .2); };
+      for (let j = -24; j < 24; j++) for (let i = -24; i < 24; i++) { const u = i * c + j * n, v = -i * n + j * c, f = L > 2 ? 3.4 * (1 - Math.abs(u) / L) + e * 1.5 : 0; if (L > 2 && Math.abs(u) < L && Math.abs(v) < f) px(i, j, Math.abs(v) > f - 1 ? (u > 0 ? '#4a1410' : '#14161c') : u > 0 ? (v < 0 ? '#d8543c' : '#a83022') : v < 0 ? '#5a6474' : '#343c4a'); }
+      if (k > .6) { const r = lerp(2.5, 9 + Math.sin(t * 7) * .6, near); for (let j = -11; j <= 11; j++) for (let i = -11; i <= 11; i++) { const m = Math.abs(i) + Math.abs(j); if (m <= r) px(i, j, m > r - 1.2 ? '#3a0f0c' : m < r * .22 ? '#ffe0cc' : i < 0 ? (j < 0 ? '#ee6a4e' : '#b83626') : j < 0 ? '#cc4630' : '#84221a'); } } ctx.restore();
       if (t > 2.3) txt('It points at you.', W / 2, 318, { align: 'center', size: 15, italic: true, color: '#eee4cc', a: clamp((t - 2.3) * 2, 0, 1) * a });
     },
   };
@@ -236,7 +244,7 @@ FIXED.game.ceremonies = cfg => {
     guard(dt, G) {
       HA.gT = HA.t;
       if (G.state !== 'play') { HA.leanG = 0; return false; } HA.leanG = .16; if (G.paused) return false; const d = G.dbg();
-      if (st === 0 && d.idx === 4 && d.phase === 'stamp') { st = 1; mine = { name: KNOWN.name || 'Yourself', face: 'n_nothing', words: '\u00a0', vo: '', walk: 'nobody', no: 'It has gone round to the other door.', get kind() { return inp.x > W / 2 ? 'unlisted' : undefined; } }; d.line.splice(5, 0, mine); // whichever you do is right
+      if (st === 0 && d.idx === 4 && d.phase === 'stamp') { st = 1; mine = { name: KNOWN.name || 'Yourself', face: 'n_nothing', words: '\u00a0', vo: '', walk: 'nobody', no: 'It has gone round to the kitchen door.', get kind() { return inp.x > W / 2 ? 'unlisted' : undefined; } }; d.line.splice(5, 0, mine); // whichever you do is right
         HA.words.push({ from: 'Mrs. Long', to: mine.name, whole: true, when: () => st === 2 }, { from: 'The name was not on the list.', to: 'The ink was not dry.', when: () => st === 3 }); }
       const here = mine && d.line[d.idx] === mine;
       if (here && st === 1 && d.phase !== 'stamp' && d.phase !== 'news') { st = 2; HA.held(80); HA.silence(40); HA.sfx('nb_heart', { vol: .6, at: 1 }); }
@@ -280,8 +288,6 @@ fixed('glass', 'VII. The Northern Reel: she turns round; and the one long arm', 
 
 // ---------- Lady Lucas, again. She is nearer in every room; she is in a hurry; and there is somebody speaking under her ----------
 {
-  // the four games that were played by daylight in the other book are played here by what light there is
-  for (const id of ['matchmaking', 'tableau', 'everybody', 'soup']) { const f0 = FIXED.game[id]; FIXED.game[id] = cfg => { const x = f0 ? f0(cfg) || {} : {}, o0 = x.over; x.over = (dt, G) => { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = id === 'soup' ? '#a2a6bc' : '#9298b6'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; const g = ctx.createRadialGradient(W / 2, H * .45, 70, W / 2, H * .45, 250); g.addColorStop(0, 'rgba(4,5,12,0)'); g.addColorStop(1, 'rgba(4,5,12,.34)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); if (o0) o0(dt, G); }; return x; }; }
   const l0 = FIXED.game.lucas; FIXED.game.lucas = cfg => {
     const x = l0(cfg); let room = -1, wait = 0, dealt = -1, T = 0; const mix = a => a.map(v => [HA.rand(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
     return {
@@ -313,9 +319,9 @@ Object.assign(ALTERED, { c4b_05: ['nobody', 'somebody'], c6b_03: ['little,', 'gr
 const ring = (x, y, at = 0) => HA.act({ dur: at + .7, quiet: true, draw(a) { const u = (a.t - at) / .7; if (u < 0) return; if (!a.snd) { a.snd = 1; HA.sfx('ui_tap', { vol: .6, rate: .7, low: 1800 }); } ctx.globalAlpha = (1 - u) * .8; ctx.strokeStyle = '#cfe0d4'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, 4 + u * 16, 0, Math.PI * 2); ctx.stroke(); } });
 LOOSE.push(
   { id: 'taptoo', name: 'It taps too', level: 1, kind: 'tap', from: 4, where: ['play', 'cut', 'howto'], when: () => HA.touch && HA.t - HA.touch.t < 6, run() { const q = HA.touch; ring(W - q.x, q.y, .5); ring(W - q.x + 6, q.y - 3, 1.15); }, at: { game: 'meadow' } },
-  { id: 'handprint', name: 'Your touch leaves a hand', level: 2, kind: 'hand', from: 4, where: ['cut', 'howto', 'result', 'card'], when: () => HA.touch && HA.t - HA.touch.t < 5, run() { const q = HA.touch, im = IMG[q.x > W / 2 ? 'n_print_r' : 'n_print_l']; HA.sfx('nb_scratch', { vol: .4, from: .2, to: .8, rate: 1.4 }); HA.act({ dur: 7, name: 'print', draw(a) { if (!im) return; ctx.globalAlpha = .6 * clamp(Math.min(a.t * 1.5, (7 - a.t) / 2.5), 0, 1); ctx.drawImage(im, q.x - im.width / 2, q.y - im.height * .6); } }); }, at: { cut: 'c4a', line: 'c4a_02' } },
+  { id: 'handprint', name: 'Your touch leaves a hand', level: 2, kind: 'hand', from: 4, where: ['cut', 'howto', 'result', 'card'], when: () => HA.touch && HA.t - HA.touch.t < 5, run() { const t = HA.touch, q = { x: t.x, y: HA.mode === 'cut' ? Math.min(t.y, 244) : t.y }, im = IMG[q.x > W / 2 ? 'n_print_r' : 'n_print_l']; HA.sfx('nb_scratch', { vol: .4, from: .2, to: .8, rate: 1.4 }); HA.act({ dur: 7, name: 'print', draw(a) { if (!im) return; ctx.globalAlpha = .6 * clamp(Math.min(a.t * 1.5, (7 - a.t) / 2.5), 0, 1); ctx.drawImage(im, q.x - im.width / 2, q.y - im.height * .6); } }); }, at: { cut: 'c4a', line: 'c4a_02' } },
   { id: 'glove2', name: 'A second hand shews you', level: 2, kind: 'hand', from: 4, where: ['howto', 'play'], when: () => HA.t - HA.gloved < .3 && HA.gloveAt, run() { HA.act({ dur: 3.6, name: 'glove2', draw(a) { if (HA.t - HA.gloved > .3) return; const [x, y] = HA.gloveAt, g = HA.glove, was = HA.gloved; HA.glove = 1; glove(W - x, y + 4, clamp(Math.min(a.t * 2, (3.6 - a.t) * 2), 0, 1) * .9, false); HA.glove = g; HA.gloveAt = [x, y]; HA.gloved = was; } }); }, at: { game: 'sash' } },
-  { id: 'score', name: 'It has kept its own score', level: 1, kind: 'words', from: 4, where: ['result'], run() { HA.remark(HA.pick(['It kept a score of its own. It is not far behind.', 'Two were playing. One of them was you.']), 3.6, 44); }, at: { game: 'meadow' } },
+  { id: 'score', name: 'It has kept its own score', level: 1, kind: 'words', from: 4, where: ['result'], run() { HA.remark(HA.pick(['Somebody else has been playing. They are not far behind you.', 'There were two scores. The other was a little the better.']), 3.6, 44); }, at: { game: 'meadow' } },
   { id: 'mirror', name: 'The room, the wrong way round', level: 2, kind: 'room', from: 4, where: ['cut'], when: () => /^n_(netherfield|longbourn_dining|meryton|phillips|nf_)/.test(slipOf[HA.scene] || ''), run() { HA.slip(HA.scene, slipOf[HA.scene], 1.5, { stare: 'stare' }); }, at: { cut: 'c4b', line: 'c4b_09' } },
   { id: 'tilt', name: 'The floor is not level', level: 1, kind: 'room', from: 5, where: ['cut'], when: () => HA.cutId[1] !== '6', run() { const s = HA.rand() < .5 ? -1 : 1; HA.act({ dur: 7, quiet: true, update(dt, a) { HA.tiltS = s * .045 * clamp(Math.min(a.t / 2.5, (7 - a.t) / 1.5), 0, 1); }, undo() { HA.tiltS = 0; } }); HA.sfx('nb_drag', { vol: .5, rate: .7 }); }, at: { cut: 'c5b', line: 'c5b_03' } },
   { id: 'allowme', name: '\u201cAllow me.\u201d It takes a turn', level: 2, kind: 'tap', from: 6, where: ['play'], run() { const x = lerp(40, W - 40, HA.rand()), y = lerp(150, 300, HA.rand()); ring(x, y); ring(x, y, .22); HA.wait(.5, () => pop('Allow me.', clamp(x, 50, W - 50), y - 22, '#cfe0d4')); }, at: { game: 'needle' } },

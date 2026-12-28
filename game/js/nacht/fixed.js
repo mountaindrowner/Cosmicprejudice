@@ -18,7 +18,7 @@ HA.slip = (scene, pic, sec, o = {}) => HA.act({ dur: sec, name: 'slip', start() 
 // somebody at the edge of the screen: the edge your finger is not at
 HA.edge = (sec = .28, o = {}) => {
   const left = o.left !== undefined ? o.left : inp.x > W / 2, im = IMG.n_edge, h = o.h || 250, w = im ? h * im.width / im.height : 0, y = o.y || 92;
-  return HA.act({ dur: sec, name: 'edge', draw(a) { if (!im) return; ctx.globalAlpha = o.a || .96; ctx.filter = `brightness(${o.b || .62})`; ctx.drawImage(im, left ? -w * .42 : W - w * .58, y, w, h); } });
+  return HA.act({ dur: sec, name: 'edge', behind: 1, draw(a) { if (!im) return; ctx.globalAlpha = o.a || .96; ctx.filter = `brightness(${o.b || .62})`; ctx.drawImage(im, left ? -w * .42 : W - w * .58, y, w, h); } });
 };
 // a full page, at once. Not in the gentler setting; and never twice in a chapter from the pool
 HA.shock = (pic, sec = .5, o = {}) => HA.act({ dur: sec + (o.dark === undefined ? .9 : o.dark), name: 'shock', freeze: true, any: true,
@@ -29,14 +29,15 @@ HA.shock = (pic, sec = .5, o = {}) => HA.act({ dur: sec + (o.dark === undefined 
 HA.remark = (s, sec = 2.8, y = 60) => HA.act({ dur: sec, name: 'remark', any: true, draw(a) { const k = clamp(Math.min(a.t * 4, (sec - a.t) * 2), 0, 1), f = { size: 12.5, italic: true }, ls = even(s, 178, f); rect(12, y - 15, W - 24, ls.length * 16 + 9, '#0b0806', .84 * k); ls.forEach((l, i) => txt(l, W / 2, y + i * 16, { align: 'center', ...f, color: '#e8dcc0', a: k })); } });
 HA.black = (sec, o = {}) => HA.act({ dur: sec, name: 'black', freeze: o.freeze !== false, start() { HA.silence(sec); }, draw(a) { rect(-9, -9, W + 18, H + 18, '#000', o.slow ? clamp(a.t / o.slow, 0, 1) : 1); } });
 // a head comes up from under the bottom of the screen as far as the eyes, looks, and goes down again
-HA.peep = (sec = 2.6, o = {}) => HA.act({ dur: sec, name: 'peep', x: o.x || (inp.x > W / 2 ? 52 : W - 52), draw(a) {
-  const im = IMG[o.img || 'n_peep']; if (!im) return; const s = 1.15, eyes = 64 * s, up = eyes * (a.gone ? clamp(1 - (a.t - a.gone) * 7, 0, 1) : easeOut(clamp(a.t / (sec * .45), 0, 1))); if (!a.gone && (a.t > sec - .2 || inp.tap && a.t > .5)) { a.gone = a.t; HA.sfx('rustle', { vol: .5, rate: .7 }); }
-  ctx.filter = 'brightness(.8)'; ctx.drawImage(im, a.x - 64 * s, H - up, 128 * s, 128 * s); } });
-// fingers over the top of the box where the words are
+HA.peep = (sec = 2.6, o = {}) => HA.act({ dur: sec, name: 'peep', behind: 2, x: HA.mode === 'cut' ? W / 2 : o.x || (inp.x > W / 2 ? 52 : W - 52), draw(a) {
+  const im = IMG[o.img || 'n_peep']; if (!im) return; const cut = HA.mode === 'cut', s = cut ? .94 : 1.15, eyes = (cut ? 71 : 64) * s, foot = cut ? 280 : H, up = eyes * (a.gone ? clamp(1 - (a.t - a.gone) * 7, 0, 1) : easeOut(clamp(a.t / (sec * .45), 0, 1))); if (!a.gone && (a.t > sec - .2 || inp.tap && a.t > .5)) { a.gone = a.t; HA.sfx('rustle', { vol: .5, rate: .7 }); }
+  ctx.filter = 'brightness(.8)'; ctx.drawImage(im, a.x - 64 * s, foot - up, 128 * s, 128 * s); } });
+// fingers over the top of the box where the words are; and the words draw down out of their way
+HA.shy = 0; { const t0 = txt; txt = (s, x, y, o) => t0(s, x, HA.shy > .01 && HA.mode === 'cut' && y > 288 && y < H - 14 ? y + 20 * HA.shy : y, o); }
 HA.fingers = (x, sec = 3.2, top = 280) => HA.act({ dur: sec, name: 'fingers', x: clamp(x, 40, W - 40), start() { HA.sfx('rustle', { vol: .8, rate: .6, low: 2500 }); },
-  draw(a) { const up = Math.min(easeOut(clamp(a.t / .5, 0, 1)), clamp((sec - a.t) / .22, 0, 1)), L = IMG.n_grip_l, R = IMG.n_grip_r; if (!L) return; if (up < .1) return;
-    const over = up > .85 ? 1 : 0; ctx.save(); if (!over) { ctx.beginPath(); ctx.rect(0, 0, W, top + 1); ctx.clip(); } const y = top - 15 + (1 - up) * 34 + (over ? Math.sin(a.t * 14) * .35 : 0); [[L, -1], [R, 1]].forEach(([im, d]) => { if (d < 0 || a.t > .35) ctx.drawImage(im, a.x + (d < 0 ? -im.width - 3 : 3), y); }); ctx.restore(); },
-  after() { HA.sfx('rustle', { vol: .6, rate: .8 }); } });
+  draw(a) { const up = Math.min(easeOut(clamp(a.t / .5, 0, 1)), clamp((sec - a.t) / .22, 0, 1)), L = IMG.n_grip_l, R = IMG.n_grip_r; HA.shy = L && top === 280 ? up : 0; if (!L) return; if (up < .1) return;
+    const over = up > .85 ? 1 : 0; ctx.save(); if (!over) { ctx.beginPath(); ctx.rect(0, 0, W, top + 1); ctx.clip(); } const y = top - 22 + (1 - up) * 34 + (over ? Math.sin(a.t * 14) * .35 : 0); [[L, -1], [R, 1]].forEach(([im, d]) => { if (d < 0 || a.t > .35) ctx.drawImage(im, a.x + (d < 0 ? -im.width - 3 : 3), y); }); ctx.restore(); },
+  after() { HA.shy = 0; HA.sfx('rustle', { vol: .6, rate: .8 }); } });
 
 // ---------- Chapter I ----------
 { // she knocks; and it is answered, from within, and one more window is lit than there are daughters
@@ -182,7 +183,7 @@ FIXED.game.parlour = cfg => {
   let st = 0, t = 0, kind = 0, up = 0, won = false; const P1 = 198;
   return {
     guard(dt, G) {
-      if (G.paused) return false; if (G.state === 'win' && !won) { won = true; HA.silence(2.2); HA.sfx('knock3', { vol: 1, at: .7, wet: .15 }); HA.wait(1.9, () => HA.remark('That was on this side.', 2.6, 40)); }
+      if (G.paused) return false; if (G.state === 'win' && !won) { won = true; HA.silence(2.2); HA.sfx('knock3', { vol: 1, at: .7, wet: .15 }); HA.wait(1.9, () => HA.remark('The knocking was on this side of the door.', 2.6, 40)); }
       if (G.state !== 'play') return false; const d = G.dbg(); if (d.phase !== 'spot') return false;
       if (st === 0 && d.round === 1 && d.turning <= 0) { st = 1; t = 0; HA.held(90); kind = G.kind; d.KINDS.nacht = { r: { x: -120, y: 40, w: 40, h: 40 }, say: 'It was on your side.' }; d.diffs[2] = 'nacht'; }
       if (st === 1) {

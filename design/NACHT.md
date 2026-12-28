@@ -89,7 +89,7 @@ These are the fixed moments. The pool of loose ones comes on top.
 
 - Seen for a moment, dealt with politely, never dwelt on: a tooth in the sugar, a finger-nail in the window-frame, Mr. Harrington's shoe with something still in it.
 - No torture, nothing done to children, and no blood for its own sake. The horror stays in good society.
-- The story and its secrets stay as written. The haunting must not give away anything that comes after Chapter X.
+- The story and its secrets stay as written. The haunting must not give away anything that comes after Chapter XV.
 
 ## From Chapter IV: absurd, bodily, uncomfortable
 
@@ -214,6 +214,17 @@ These three chapters were made from pictures, sounds and recordings already owne
 **Loose ones** from here on: the salt goes by; "That was not said to Miss Bennet"; a star in your own glass; the face behind yours; water down the inside; a fly on the inside.
 
 Left alone, on purpose: Georgiana, the little boy of eight, and the small wet foot.
+
+## The pass over Chapters I to XV (28 December)
+
+Everything was looked at against the forty-four rules. What came of it, and is now the rule for new moments too:
+
+- **Nothing covers what is being said.** In a scene the box is in front. A figure at the edge stands behind the people talking (`behind: 1`); a head comes up between them, from behind the box (`behind: 2`); when fingers come over the box the words draw down out of their way (`HA.shy`), and they do not come if the line is a long one.
+- **Made of the same stuff.** `tools/nacht_flesh.py` paints Mr. Collins's neck (`n_throat`: folds, a cord, rather too many Adam's apples; it comes out of his collar and goes in under his jaw, at table and in the passages), the faces with skin grown over the features, in five flat tones like the rest of them, and a plain visiting card.
+- **Night falls on what is seen, not on what is read.** `DUSK` in `farther.js`: every game that was by daylight, once, just before the first words of the picture.
+- **Every mistake lets it come a step nearer** (`NEAR`, `farther.js`). In every game: the light draws in, a board goes on the side you are not touching, and the tall gentleman is there, further in each time, to the fourth. It stays dark till the game is over. If you lost, it starts from where it was. In the gentler setting there is the dark and the board, and not the gentleman.
+- One face had been used seven times. The woman now has the reflections; the peeping face keeps the glass, the drawer and the bottom of the stair.
+- Lines that could not be followed were put plainly.
 
 ## Names it can say
 

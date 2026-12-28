@@ -30,12 +30,15 @@ also('meadow', () => { let n = -1; return { guard(dt, G) { const s = G.dbg ? G.d
 
 // ---------- a ribbon. It is drawn small and made hard at the edges, so as to lie in the painting; in the colours of her own, by candle-light ----------
 const RIB = { cv: null, key: '' };
-function ribbon(key, path, tail) { // tail: [x, y], where it ends in two points, as a ribbon is cut
+function ribbon(key, path, tail, lit = 1) { // tail: [x, y], where it ends in two points, as a ribbon is cut
   if (!RIB.cv) { RIB.cv = document.createElement('canvas'); RIB.cv.width = W; RIB.cv.height = H; }
   if (RIB.key !== key) {
-    RIB.key = key; const g = RIB.cv.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, W, H); g.lineJoin = 'round';
-    for (const [w, c, dx] of [[10, '#12090d', 0], [8, '#544e4e', 0], [2.2, '#676062', -2.3], [2, '#3c3a3b', 2.7]]) { g.save(); g.translate(dx, 0); g.strokeStyle = c; g.lineWidth = w; g.beginPath(); path(g); g.stroke(); g.restore(); }
-    if (tail) { const [x, y] = tail; g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(x - 6, y + 1); g.lineTo(x, y - 6); g.lineTo(x + 6, y + 1); g.fill(); g.restore(); g.strokeStyle = '#12090d'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x - 4.6, y); g.lineTo(x, y - 6); g.lineTo(x + 4.6, y); g.stroke(); }
+    RIB.key = key; const g = RIB.cv.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, W, H); g.lineJoin = 'round'; const P = path, L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const at = i => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, c = Math.cos(L[i] * .052 + .35), w = 1.1 + 4.4 * Math.abs(c); return { x: P[i][0], y: P[i][1], nx: -(b[1] - a[1]) / l * w, ny: (b[0] - a[0]) / l * w, c }; }; // it is flat, and turns over as it hangs
+    const Q = P.map((_, i) => at(i)), shade = c => { const v = parseInt(c.slice(1), 16); return `rgb(${[v >> 16, v >> 8 & 255, v & 255].map((q, i) => Math.min(255, Math.round(q * (lit > 1 ? [1.7, 1.66, 1.4][i] : 1)))).join()})`; }, quad = (a, b, k0, k1, c_) => { const c = shade(c_); g.fillStyle = c; g.strokeStyle = c; g.lineWidth = .7; g.beginPath(); g.moveTo(a.x + a.nx * k0, a.y + a.ny * k0); g.lineTo(b.x + b.nx * k0, b.y + b.ny * k0); g.lineTo(b.x + b.nx * k1, b.y + b.ny * k1); g.lineTo(a.x + a.nx * k1, a.y + a.ny * k1); g.closePath(); g.fill(); g.stroke(); };
+    for (let i = 1; i < Q.length; i++) { const a = Q[i - 1], b = Q[i], w = Math.hypot(a.nx, a.ny), e = 1 + 1.2 / w; quad(a, b, -e, e, '#120a0e'); }
+    for (let i = 1; i < Q.length; i++) { const a = Q[i - 1], b = Q[i], f = a.c > 0, k = Math.abs(a.c); quad(a, b, -1, 1, f ? k > .55 ? '#5d575a' : '#4a4548' : k > .55 ? '#38343a' : '#2b282d'); if (f && k > .3) { quad(a, b, -.92, -.62, '#7b7478'); quad(a, b, .62, .86, '#474247'); } }
+    if (tail) { const [x, y] = tail; g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(x - 7, y + 2); g.lineTo(x, y - 6); g.lineTo(x + 7, y + 2); g.fill(); g.restore(); }
     const d = g.getImageData(0, 0, W, H), p = d.data; for (let i = 3; i < p.length; i += 4) p[i] = p[i] > 120 ? 255 : 0; g.putImageData(d, 0, 0);
   }
   return RIB.cv;
@@ -45,17 +48,19 @@ function doorBelow(a, t, three) {
   if (a <= 0) return; const y = H - 4, x0 = 30, w = W - 60, sx = Math.sin(t * .23) * 5; ctx.save();
   const g = ctx.createLinearGradient(0, y - 24, 0, y); g.addColorStop(0, 'rgba(255,190,100,0)'); g.addColorStop(1, `rgba(255,190,100,${.34 * a})`); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + w, y); ctx.lineTo(x0 + w + 16, y - 24); ctx.lineTo(x0 - 16, y - 24); ctx.fill();
   rect(0, y - 1, W, 5, '#060403', a); rect(x0, y, w, 4, '#ffcf7a', a); rect(x0, y, w, 1, '#fff0c0', a);
-  for (const [o, fw] of [[-21, 17], [8, 17]].concat(three ? [[-2, 8]] : [])) rect(W / 2 + sx + o, y - 1, fw, 6, '#0a0706', .96 * a); ctx.restore();
+  for (const [o, fw] of [[-25, 17], [9, 17]].concat(three ? [[-4, 9]] : [])) { // the soles of the shoes, and what they throw across the boards towards you
+    const fx = W / 2 + sx + o, sh = ctx.createLinearGradient(0, y - 24, 0, y); sh.addColorStop(0, 'rgba(6,4,4,0)'); sh.addColorStop(1, `rgba(6,4,4,${.8 * a})`); ctx.fillStyle = sh; ctx.beginPath(); ctx.moveTo(fx, y); ctx.lineTo(fx + fw, y); ctx.lineTo(fx + fw + (fx + fw - W / 2) * .16 + 2, y - 24); ctx.lineTo(fx + (fx - W / 2) * .16 - 2, y - 24); ctx.fill();
+    rect(fx, y - 1, fw, 6, '#0a0706', a); rect(fx - 1.5, y + 2, fw + 3, 3, '#0a0706', a); rect(fx + 1, y, 2, 1, '#6a4a20', .8 * a); } ctx.restore();
 }
 // somebody, folded: n creases made, from the feet upward; what is folded takes up very little room
 let foldCv = null;
 function folded(im, x, y, w, h, n, flip) {
-  const N = 14, sh = im.height / N, full = h / N, thin = 2.1; if (!foldCv) { foldCv = document.createElement('canvas'); foldCv.width = 128; foldCv.height = 128; } const g = foldCv.getContext('2d'); g.clearRect(0, 0, 128, 128); let yy = h;
+  const N = 14, sh = im.height / N; if (!foldCv) { foldCv = document.createElement('canvas'); foldCv.width = 152; foldCv.height = 128; } const g = foldCv.getContext('2d'); g.clearRect(0, 0, 152, 128); g.imageSmoothingEnabled = false; let yy = 128;
   for (let i = N - 1; i >= 0; i--) {
-    const j = N - 1 - i, k = ease(clamp(n - j, 0, 1)), dh = lerp(full, thin, k), dx = k * (j % 2 ? 2.5 : -2.5); yy -= dh; g.globalCompositeOperation = 'source-over'; g.drawImage(im, 0, i * sh, im.width, sh, 12 + dx, yy, w, dh + .35);
-    if (k > .02) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = j % 2 ? `rgba(8,5,6,${.5 * k})` : `rgba(255,240,220,${.1 * k})`; g.fillRect(0, yy, 128, dh + .35); g.fillStyle = `rgba(8,5,6,${.55 * k})`; g.fillRect(0, yy + dh - .5, 128, .6); } // every other leaf of her is in its own shadow
+    const j = N - 1 - i, k = ease(clamp(n - j, 0, 1)), dh = Math.round(128 / N * (i + 1)) - Math.round(128 / N * i), h1 = Math.max(4, Math.round(lerp(dh, 4, k))), dx = Math.round(k * (j % 2 ? 2 : -2)); yy -= h1; g.globalCompositeOperation = 'source-over'; g.drawImage(im, 0, Math.round(i * sh), im.width, Math.round(sh), 12 + dx, yy, 128, h1);
+    if (k > .02) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(255,240,220,${.16 * k})`; g.fillRect(0, yy, 152, 1); g.fillStyle = `rgba(8,5,6,${.28 * k})`; g.fillRect(0, yy + h1 - 2, 152, 1); g.fillStyle = `rgba(8,5,6,${.85 * k})`; g.fillRect(0, yy + h1 - 1, 152, 1); } // the light on the top of every pleat, and the dark under it
   }
-  ctx.save(); if (flip) { ctx.translate(x + w, 0); ctx.scale(-1, 1); x = 0; } ctx.drawImage(foldCv, 0, 0, w + 24, h, x - 12, y, w + 24, h); ctx.restore();
+  ctx.save(); if (flip) { ctx.translate(x + w, 0); ctx.scale(-1, 1); x = 0; } ctx.drawImage(foldCv, x - 12 * w / 128, y, w * 152 / 128, h); ctx.restore();
 }
 
 // ================= VIII =================
@@ -73,6 +78,7 @@ stepWhen('c8a_03', asking, {
     HA.sfx('quill', { vol: .6, rate: .8, at: .5 }); HA.remark(tap ? 'That was put down as a yes.' : 'Nothing was said. That was put down as a yes.', 2.9, 150); S.end = 3;
   },
 });
+for (const k in TOUCH) if (TOUCH[k].face && !TOUCH[k].tip) TOUCH[k].tip = [6, 34]; // the hand that shews where to touch is not to be held in front of anybody's mouth
 fixed('refusal', 'VIII. He is refused three times', { cut: 'c8a', line: 'c8a_03' }, { tip: 'Do as you are asked, three times' });
 
 // Charlotte's grey ribbon. There is always a little more of it; and it does not come from the bow
@@ -81,7 +87,7 @@ const RIBWORDS = ['Untie the ribbon', 'There is more of it', 'There is always a 
 REWORD.push({ from: RIBWORDS[0], to: () => RIBWORDS[Math.min(2, ribTo)], when: () => HA.line === 'c8a_18' && ribTo > 0 }, { from: RIBTIP[0], whole: true, to: () => RIBTIP[Math.min(2, ribTo)], when: () => HA.line === 'c8a_18' && ribTo > 0 });
 { const d1 = drawScene; drawScene = (n, t, o) => {
   d1(n, t, o); if (n !== 'i_ribbon' || HA.mode !== 'cut' || HA.cutId !== 'c8a' || HA.ribbon < .02) return;
-  const d = Math.round((10 + HA.ribbon * 19) * 2) / 2, sw = Math.round(Math.sin(HA.t * .8) * 3) / 2, cv = ribbon('loop' + d + '|' + sw, g => { g.moveTo(119, 204); g.bezierCurveTo(113 + sw, 208 + d * 1.33, 190 + sw, 226 + d * 1.33, 187, 226); });
+  const d = Math.round((10 + HA.ribbon * 19) * 2) / 2, sw = Math.round(Math.sin(HA.t * .8) * 3) / 2, cv = ribbon('loop' + d + '|' + sw, Array.from({ length: 41 }, (_, i) => { const u = i / 40, v = 1 - u, b = (p, q, r, s) => v * v * v * p + 3 * v * v * u * q + 3 * v * u * u * r + u * u * u * s; return [b(119, 113 + sw, 190 + sw, 187), b(204, 208 + d * 1.33, 226 + d * 1.33, 226)]; }), null, 2);
   ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.beginPath(); for (const [x, y] of [[0, 384], [0, 204], [103, 208], [127, 223], [153, 226], [172, 229], [174, 237], [205, 242], [216, 242], [216, 384]]) ctx.lineTo(x, y); ctx.clip(); ctx.drawImage(cv, 0, 0); ctx.restore(); // it comes from behind her hand, and goes in at her cuff
 }; }
 { const b1 = FIXED.begin; FIXED.begin = () => { if (b1) b1(); HA.ribbon = ribTo = 0; refused = 0; HA.crease = null; }; }
@@ -168,8 +174,7 @@ fixed('postscript', 'IX. Jane\u2019s postscript has the number right', { cut: 'c
     { from: 'Jane\u2026 Jane\u2026 Jane Bennet.', to: () => `${nm()}\u2026 ${nm()}\u2026 ${nm()} ${tail()}`, when: last },
     { from: 'She asked Jane to come again. Jane could not refuse her. She had been at the trouble of learning her name.', to: () => KNOWN.name ? 'She asked you to come again. You could not refuse her. She had been at the trouble of learning your name.' : 'She asked you to come again. You could not refuse her. She had not your name, and said she could manage very well without.', when: () => gameIs('corner') });
   SAYS['Jane... Jane... Jane Bennet.'] = () => { if (!gameIs('corner')) return sayLine.plain('Jane... Jane... Jane Bennet.'); HA.sfx('nb_breath', { vol: .75, to: 2.3 }); }; // a name that was typed is never spoken: she only draws breath for it
-  also('corner', () => { round = -1; return { guard(dt, G) { if (G.dbg) round = G.dbg().round; return false; },
-    over() { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#9298b6'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; const g = ctx.createRadialGradient(W / 2, H * .45, 70, W / 2, H * .45, 250); g.addColorStop(0, 'rgba(4,5,12,0)'); g.addColorStop(1, 'rgba(4,5,12,.34)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); } }; }); // and it is night there, as everywhere
+  also('corner', () => { round = -1; return { guard(dt, G) { if (G.dbg) round = G.dbg().round; return false; } }; }); 
 }
 fixed('yourname', 'IX. The last thing she says is your name', { game: 'corner' }, { tip: 'Her sixth remark' });
 
@@ -215,13 +220,12 @@ function Left(then) {
   return {
     update(dt) { t += dt; if (turn >= 0) turn += dt; if (t > .5 && t - dt <= .5) AU.sfx('drawer', .9); if (turn > .45 && !said) { said = true; HA.sfx('nb_presently', { vol: .9, pan: .3 }); } },
     draw() {
-      rect(0, 0, W, H, '#050403'); const a = clamp((t - .7) / 1.3, 0, 1), im = IMG.k_drawer, c = IMG.k_corner;
+      rect(0, 0, W, H, '#050403'); const a = clamp((t - .7) / 1.3, 0, 1), im = IMG.k_drawer, c = IMG.n_card;
       if (im) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im, 0, (1 - easeOut(a)) * 26, W, H); ctx.restore(); rect(0, 0, W, H, '#04050a', .5 * a); }
       txt('The drawer has opened by itself.', W / 2, 44, { align: 'center', size: 14, italic: true, color: INK, halo: true, a: clamp(t - 2, 0, 1) });
       if (c && t > 3.2) {
         const k = clamp((t - 3.2) / .8, 0, 1), f = turn < 0 ? 1 : Math.cos(clamp(turn / .7, 0, 1) * Math.PI), back = f < 0, ink = { align: 'center', italic: true, color: '#2a1c10', shadow: false };
-        ctx.save(); ctx.translate(C.x, C.y - (1 - easeOut(k)) * 8); ctx.globalAlpha = k; ctx.scale(Math.max(.03, Math.abs(f)) * (back ? -1 : 1), 1); ctx.drawImage(c, -52 * s, -52 * s, 104 * s, 104 * s);
-        if (back) ctx.scale(-1, 1); ctx.translate((back ? 10 : -10), 0); ctx.rotate(back ? .26 : -.26);
+        ctx.save(); ctx.translate(C.x, C.y - (1 - easeOut(k)) * 8); ctx.globalAlpha = k; ctx.scale(Math.max(.03, Math.abs(f)) * (back ? -1 : 1), 1); if (back) ctx.scale(-1, 1); ctx.rotate(back ? .05 : -.05); ctx.drawImage(c, -c.width / 2 * 1.35, -c.height / 2 * 1.35, c.width * 1.35, c.height * 1.35);
         if (!back) { txt('For', 0, -11, { ...ink, size: 10, italic: false, sc: true, a: k }); txt(nm, 0, 9, { ...ink, size: nm.length > 7 ? 17 : 21, a: k }); } else txt('Presently.', 0, 5, { ...ink, size: 18, a: clamp((turn - .4) * 3, 0, 1) });
         ctx.restore();
       }
@@ -247,12 +251,12 @@ const LIT_WINDOWS = [[112, 150, 5, 18], [166, 181, 9, 19], [98, 151, 6, 17], [12
 
 // ================= the loose ones: it knows you =================
 { // whoever is listening folds, a little, and is straight again
-  const p1 = portrait; portrait = (ch, x, y, o = {}) => { const c = HA.crease; if (!c || c.ch !== ch || HA.mode !== 'cut') return p1(ch, x, y, o); const im = IMG['port/' + ch + '_' + (o.vis || 'rest')] || IMG['port/' + ch + '_rest']; if (!im) return; const s = o.s || .75; ctx.save(); if (o.a !== undefined) ctx.globalAlpha *= o.a; if (o.dim) ctx.filter = 'brightness(.55) saturate(.7)'; folded(im, x, y - 5 * Math.min(1, c.n), im.width * s, im.height * s, c.n, o.flip); ctx.restore(); }; // lifted a little, so that the folds are not behind the words
+  const p1 = portrait; portrait = (ch, x, y, o = {}) => { const c = HA.crease; if (!c || c.ch !== ch || HA.mode !== 'cut') return p1(ch, x, y, o); const im = IMG['port/' + ch + '_' + (o.vis || 'rest')] || IMG['port/' + ch + '_rest']; if (!im) return; const s = o.s || .75; ctx.save(); if (o.a !== undefined) ctx.globalAlpha *= o.a; if (o.dim) ctx.filter = 'brightness(.55) saturate(.7)'; folded(im, x, y, im.width * s, im.height * s, c.n, o.flip); ctx.restore(); }; // lifted a little, so that the folds are not behind the words
 }
 LOOSE.push(
-  { id: 'ribbon', name: 'A little more of the ribbon', level: 1, kind: 'thing', from: 8, where: ['cut', 'play', 'howto', 'card'], run() { const x = Math.round(26 + HA.rand() * 164), len = 46 + HA.rand() * 60, D = 9; HA.sfx('rustle', { vol: .22, rate: .8 }); HA.act({ dur: D, quiet: true, draw(a) { const k = ease(clamp(Math.min(a.t / 3.6, (D - a.t) / 1.5), 0, 1)), L = Math.round(k * len), sw = Math.round(Math.sin(a.t * 1.2) * 4) / 2; if (L >= 2) ctx.drawImage(ribbon('end' + x + '|' + L + '|' + sw, g => { g.moveTo(x, -6); g.quadraticCurveTo(x + sw * .2, L * .5, x + sw, L); }, [x + sw, L]), 0, 0); } }); }, at: { cut: 'c8a', line: 'c8a_20' } },
+  { id: 'ribbon_', name: 'A little more of the ribbon', level: 1, kind: 'thing', from: 8, where: ['cut', 'play', 'howto', 'card'], run() { const x = Math.round(HA.mode === 'cut' ? 92 + HA.rand() * 10 : 26 + HA.rand() * 164), len = 46 + HA.rand() * 60, D = 9; HA.sfx('rustle', { vol: .22, rate: .8 }); HA.act({ dur: D, quiet: true, draw(a) { const k = ease(clamp(Math.min(a.t / 3.6, (D - a.t) / 1.5), 0, 1)), L = Math.round(k * len), sw = Math.round(Math.sin(a.t * 1.2) * 4) / 2; if (L >= 2) ctx.drawImage(ribbon('end' + x + '|' + L + '|' + sw, Array.from({ length: 31 }, (_, i) => { const u = i / 30; return [x + sw * u * u, -6 + (L + 6) * u]; }), [x + sw, L]), 0, 0); } }); }, at: { cut: 'c8a', line: 'c8a_20' } },
   { id: 'below', name: 'Somebody is standing below the screen', level: 2, kind: 'door', from: 8, where: ['cut', 'play', 'howto'], when: () => !gameIs('sitting'), run() { HA.sfx('bootstep', { vol: .5, rate: .8 }); HA.sfx('bootstep', { vol: .34, rate: .74, at: .55 }); HA.act({ dur: 8.5, quiet: true, draw(a) { doorBelow(clamp(Math.min(a.t / 1.3, (8.5 - a.t) / .3), 0, 1), a.t, false); } }); }, at: { cut: 'c8b', line: 'c8b_03' } },
-  { id: 'crease', name: 'Whoever is listening folds, a little', level: 2, kind: 'face', from: 9, where: ['cut'], when: () => { const d = HA.drawn.listener || HA.drawn.speaker; return !!d && HA.t - d.t < .1 && !fold; }, run() { const d = HA.drawn.listener && HA.t - HA.drawn.listener.t < .1 ? HA.drawn.listener : HA.drawn.speaker; if (!d) return; const c = HA.crease = { ch: d.ch, n: 0 }; let ticks = 0; HA.act({ dur: 5, quiet: true, update(dt, a) { c.n = 6 * clamp(Math.min(a.t / 2.4, (5 - a.t) / 1.2), 0, 1); const k = Math.floor(c.n + .02); if (a.t < 2.5 && k > ticks) { ticks = k; AU.sfx('ui_tap', .45, .5); } }, undo() { if (HA.crease === c) HA.crease = null; } }); }, at: { cut: 'c9b', line: 'c9b_05' } },
+  { id: 'crease', name: 'Whoever is listening folds, a little', level: 2, kind: 'face', from: 9, where: ['cut'], when: () => { const d = HA.drawn.listener || HA.drawn.speaker; return !!d && HA.t - d.t < .1 && !fold; }, run() { const d = HA.drawn.listener && HA.t - HA.drawn.listener.t < .1 ? HA.drawn.listener : HA.drawn.speaker; if (!d) return; const c = HA.crease = { ch: d.ch, n: 0 }; let ticks = 0; HA.act({ dur: 5, quiet: true, update(dt, a) { c.n = 5 * clamp(Math.min(a.t / 2.4, (5 - a.t) / 1.2), 0, 1); const k = Math.floor(c.n + .02); if (a.t < 2.5 && k > ticks) { ticks = k; AU.sfx('ui_tap', .45, .5); } }, undo() { if (HA.crease === c) HA.crease = null; } }); }, at: { cut: 'c9b', line: 'c9b_05' } },
   { id: 'tally', name: 'It has kept count of your losses', level: 1, kind: 'words', from: 9, where: ['lose', 'result'], run() { HA.remark(lostIn() ? `That makes ${times(lostIn())} you have lost. It is written down.` : 'You have not lost yet. That is written down, too.', 3.8, 44); HA.sfx('quill', { vol: .5, rate: .8 }); }, at: { game: 'corner' } },
   { id: 'step', name: 'Those you turned away are still on the step', level: 1, kind: 'words', from: 9, where: ['cut'], run() { const n = KNOWN.sent | 0; HA.remark(n === 1 ? 'The one you turned away is still upon the step.' : n ? `The ${inWords(n)} you turned away are still upon the step.` : 'You turned nobody away. They are all within.', 3.8); HA.sfx('knock1', { vol: .35, rate: .7, low: 1200, at: .7 }); }, at: { cut: 'c9b', line: 'c9b_04' } },
   { id: 'late', name: 'It knows how late it is', level: 1, kind: 'words', from: 10, where: ['cut', 'howto'], run() { const h = new Date().getHours(), s = theHour(); HA.remark(`It is ${s}${KNOWN.name ? ', ' + KNOWN.name : ''}. ${h >= 22 || h < 5 ? 'You ought to be asleep.' : h < 11 ? 'Nobody else is up.' : h < 17 ? 'It will be dark presently.' : 'It is dark already.'}`, 4); }, at: { cut: 'c10a', line: 'c10a_02' } },

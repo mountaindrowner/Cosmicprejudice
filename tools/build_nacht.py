@@ -37,14 +37,14 @@ def tint(im, rgb, k=1.0):
     r, g, b, a = im.split(); m = Image.merge("RGB", (r, g, b)); t = ImageChops.multiply(m, Image.new("RGB", im.size, rgb)); m = Image.blend(m, t, k); m.putalpha(a); return m
 # IV: the mud that has not done with her. A band to stand at the foot of the room, with a ragged top
 g = op("run_ground").crop((66, 0, 186, 96)); band = Image.new("RGBA", (240, 96))
-band.paste(g, (0, 0)); band.paste(ImageOps.mirror(g), (120, 0)); band = ImageEnhance.Brightness(band.crop((0, 0, 216, 96))).enhance(.62); band = tint(band, (150, 120, 96), .5)
+band.paste(g, (0, 0)); band.paste(ImageOps.mirror(g), (120, 0)); band = ImageEnhance.Brightness(band.crop((0, 0, 216, 96))).enhance(.95); band = tint(band, (150, 120, 96), .5)
 random.seed(7); px = band.load(); top = [0] * 216; h = 5.0
 for x in range(216):
     h += random.choice((-1, 0, 0, 0, 1)); h = max(1, min(9, h)); top[x] = int(h)
 for x in range(216):
     for y in range(96):
         if y < top[x]: px[x, y] = (0, 0, 0, 0)
-        elif y < top[x] + 1: px[x, y] = (112, 92, 70, 255)      # the wet edge of it
+        elif y < top[x] + 1: px[x, y] = (98, 80, 60, 255)      # the wet edge of it
         elif y < top[x] + 3: c = px[x, y]; px[x, y] = (int(c[0] * .6), int(c[1] * .6), int(c[2] * .6), 255)
 save(band, "n_mud")
 for s in "lr": save(tint(ImageEnhance.Brightness(op_n("n_grip_" + s)).enhance(.8), (150, 118, 92), .75), "n_mudhand_" + s)
@@ -193,6 +193,7 @@ def relief(n):
     m = soft((1.12 - ((x - 64) / 29.) ** 2 - ((y - 70) / 40.) ** 2) * 2, 3); H = (L * .95 + np.sqrt((1 - ((x - 64) / 36.) ** 2 - ((y - 68) / 50.) ** 2).clip(0, 1)) * 74) * m
     q = np.round(((np.roll(H, 1, 1) - np.roll(H, -1, 1)) * .8 + (np.roll(H, 1, 0) - np.roll(H, -1, 0)) * .6).clip(-28, 28) / 28 * 8) / 8; o = np.zeros((128, 128, 4), "uint8"); o[..., :3] = np.where(q[..., None] < 0, (44, 40, 56), (246, 245, 244)); o[..., 3] = (np.abs(q) ** 1.15 * soft((1.1 - ((x - 64) / 33.) ** 2 - ((y - 70) / 45.) ** 2) * 2.4, 2.5) * 150).astype("uint8"); return Image.fromarray(o)
 save(relief("n_peep"), "n_relief")
+import nacht_flesh; nacht_flesh.make()   # the faces that have healed over, Mr. Collins's neck, the visiting card
 # the page
 p = open(os.path.join(R, "game/index.html")).read().replace('<script src="js/opinions.js"></script>\n', "").replace('<script src="js/after.js"></script>\n', "").replace('<script src="js/drawer.js"></script>\n', "").replace('<script src="js/choices.js"></script>\n', "").replace('<script src="js/dev.js"></script>\n', "").replace('<script src="js/film.js"></script>\n', "").replace('<script src="js/door.js"></script>\n', "")  # these belong to the present game only
 p = re.sub(r'<script src="js/(games/(pails|below|quarter|shoot|shadow|inattentive|room)|data3|chapters3)\.js"></script>\n', "", p)  # it has only the first fifteen chapters

@@ -21,7 +21,7 @@
 // ---------- its pictures and sounds ----------
 HA.ready = false;
 HA.load = (async () => {
-  const P = ['title', 'title1', 'title2', 'ext1', 'drawing', 'drawing1', 'breakfast', 'assembly', 'carpet', 'party', 'lucas', 'rooms1', 'rooms2', 'under', 'face', 'face2', 'hole', 'grip_l', 'grip_r', 'spoon', 'edge', 'peep', 'maid', 'sugarbowl', 'creamjug', 'teapot', 'coffeepot', 'ports', 'nobody', 'mud', 'mudhand_l', 'mudhand_r', 'print_l', 'print_r', 'eye', 'pupil', 'longarm', 'neck', 'netherfield_drawing', 'longbourn_dining', 'meryton', 'phillips_party', 'nf_ball', 'win1', 'win2', 'win3', 'lit', 'fold1', 'fold2', 'fold3', 'fold4', 'rosings', 'gallery', 'yellow', 'plan', 'sash', 'garden', 'relief'].map(n => 'n_' + n);
+  const P = ['title', 'title1', 'title2', 'ext1', 'drawing', 'drawing1', 'breakfast', 'assembly', 'carpet', 'party', 'lucas', 'rooms1', 'rooms2', 'under', 'face', 'face2', 'hole', 'grip_l', 'grip_r', 'spoon', 'edge', 'peep', 'maid', 'sugarbowl', 'creamjug', 'teapot', 'coffeepot', 'ports', 'nobody', 'mud', 'mudhand_l', 'mudhand_r', 'print_l', 'print_r', 'eye', 'pupil', 'longarm', 'neck', 'netherfield_drawing', 'longbourn_dining', 'meryton', 'phillips_party', 'nf_ball', 'win1', 'win2', 'win3', 'lit', 'fold1', 'fold2', 'fold3', 'fold4', 'rosings', 'gallery', 'yellow', 'plan', 'sash', 'garden', 'relief', 'throat', 'card'].map(n => 'n_' + n);
   await Promise.all(P.map(n => loadImage(`assets/nacht/${n}.png`).then(im => { if (im) IMG[n] = im; })));
   if (IMG.n_ports) ['stare', 'blank'].forEach((k, r) => ['MRSB', 'JANE', 'KITTY', 'MRB', 'ELIZ', 'CHAR', 'DARCY', r ? 'LONG' : 'SIRW'].forEach((ch, i) => { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(IMG.n_ports, -i * 128, -r * 128); IMG[`port/${ch}_${k}`] = c; }));
   IMG['port/NOBODY_rest'] = IMG.n_nobody; HA.base.title = HA.base.title_now = 'n_title'; HA.ready = true;
@@ -65,7 +65,7 @@ function Announce() {
 // ---------- the title ----------
 {
   const only = w => HA.always.push({ whole: true, when: () => HA.mode === 'title' || HA.mode === '', ...w });
-  only({ from: 'Things Not Spoken Of', to: NACHT.name, o: { size: 34 } }); only({ from: 'and', to: '' }); only({ from: 'Things', to: NACHT.name, o: { size: 54 }, dy: 13 }); only({ from: 'Not Spoken Of', to: 'and Things Not Spoken Of', o: { size: 13.5, color: '#d8c8a8' }, dy: 3 }); only({ from: 'A Romance, notwithstanding', to: 'Chapters I to XV', o: {}, dy: 16 });
+  only({ from: 'Things Not Spoken Of', to: NACHT.name, o: { size: 28 } }); only({ from: 'and', to: '' }); only({ from: 'Things', to: NACHT.name, o: { size: 54 }, dy: 13 }); only({ from: 'Not Spoken Of', to: 'and Things Not Spoken Of', o: { size: 13.5, color: '#d8c8a8' }, dy: 3 }); only({ from: 'A Romance, notwithstanding', to: 'Chapters I to XV', o: {}, dy: 16 });
   // the other game's title is a spring morning that darkens as it is read. This one was never anything but night
   { const set0 = TitlePic.set, look0 = TitlePic.look, night = q => Object.assign(q, { flash: 0, figure: false, second: false, under: false, every: false }); TitlePic.set = () => night(set0(23)); TitlePic.look = () => night(look0(23)); }
   const title = Title; Title = open => {
@@ -91,7 +91,7 @@ const TheEnd = () => {
   return { update(dt) { t += dt; }, draw() {
     drawScene('title', t * .5, { at: t }); rect(0, 0, W, H, '#050403', .5); const a = clamp(t * .5, 0, 1); txt('End of the', W / 2, 60, { align: 'center', size: 15, italic: true, color: INK, a }); txt('Fifteenth Chapter', W / 2, 86, { align: 'center', size: 25, italic: true, color: INK, a }); rect(W / 2 - 26, 98, 52, .6, GOLD, a * .7);
     let y = 128; L.forEach((s, i) => { even(s, 184, { size: 14, italic: true }).forEach(l => { txt(l, W / 2, y, { align: 'center', size: 14, italic: true, color: i === 3 ? GOLD : '#e0d5bc', halo: true, a: clamp(t - 1.5 - i * 1.5, 0, 1) }); y += 17; }); y += 8; });
-    ['After Jane Austen. Pixel art made with PixelLab.', 'Voices made with ElevenLabs. Type: IM Fell.'].forEach((l, i) => txt(l, W / 2, 364 + i * 13, { align: 'center', size: 10, italic: true, color: DIM, a })); drawPost(); if (t > 8.5 && button({ x: W / 2 - 70, y: 312, w: 140, h: 32 }, 'YOU MAY GO', { size: 14, pulse: true })) go(Title);
+    ['After Jane Austen. Pixel art made with PixelLab.', 'Voices made with ElevenLabs. Type: IM Fell.'].forEach((l, i) => txt(l, W / 2, 364 + i * 13, { align: 'center', size: 11, italic: true, color: '#a89a7e', a })); drawPost(); if (t > 8.5 && button({ x: W / 2 - 70, y: 312, w: 140, h: 32 }, 'YOU MAY GO', { size: 14, pulse: true })) go(Title);
   } };
 };
 
@@ -117,7 +117,7 @@ function showMoment(m) {
 function momentsPanel() {
   const ALL = FIXED.list.concat(LOOSE), N = 9, pages = Math.ceil(ALL.length / N), P = { draw() {
     rect(0, 0, W, H, '#050403', .96); txt('Every Moment', W / 2, 20, { align: 'center', size: 15, sc: true, color: GOLD }); txt(momentsPage * N < FIXED.list.length ? 'Those with their own place in the story' : 'Those that come when they like', W / 2, 34, { align: 'center', size: 11, italic: true, color: '#d0c2a4' });
-    ALL.slice(momentsPage * N, momentsPage * N + N).forEach((m, i) => { const r = { x: 8, y: 41 + i * 28.5, w: W - 16, h: 26 }, f = { size: 12 }, s = m.name, has = KNOWN.ever.includes(m.id), hit = button(r, '', {}), z = Math.min(12, 12 * (W - 48) / measure(s, f)); txt(s, 15, r.y + (m.tip ? 12 : 17), { size: m.tip ? Math.min(11.5, z) : z, color: m.level === 3 ? '#ffb09a' : INK }); if (m.tip) txt(m.tip, 15, r.y + 22.5, { size: 9.5, italic: true, color: DIM }); if (has) txt('\u2713', W - 17, r.y + 17, { align: 'center', size: 11, color: GOLD }); if (hit) { AU.unlock(); showMoment(m); } });
+    ALL.slice(momentsPage * N, momentsPage * N + N).forEach((m, i) => { const r = { x: 8, y: 41 + i * 28.5, w: W - 16, h: 26 }, f = { size: 12 }, s = m.name, has = KNOWN.ever.includes(m.id), hit = button(r, '', {}), z = Math.min(12, 12 * (W - 48) / measure(s, f)); txt(s, 15, r.y + (m.tip ? 12 : 17), { size: m.tip ? Math.min(11.5, z) : z, color: m.level === 3 ? '#ffb09a' : INK }); if (m.tip) txt(m.tip, 15, r.y + 22.5, { size: 10.5, italic: true, color: '#b8aa8c' }); if (has) txt('\u2713', W - 17, r.y + 17, { align: 'center', size: 11, color: GOLD }); if (hit) { AU.unlock(); showMoment(m); } });
     const b = (x, w, y, s, o) => button({ x, y, w, h: 24 }, s, { size: 10.5, ...o });
     if (b(8, 64, 300, KNOWN.soft ? 'GENTLER' : 'SHOCKS')) { KNOWN.soft = !KNOWN.soft; KNOWN.save(); } if (b(76, 64, 300, HA.often ? 'OFTEN' : 'SELDOM')) { HA.often = !HA.often; HA.D.wait = HA.gap(); } if (b(144, 64, 300, 'NEW NAME', { size: 9.5 })) { over(null); go(Announce); }
     if (b(8, 200, 327, 'FORGET EVERYTHING ABOUT ME', { color: '#d0c2a4' })) { for (const k of ['known', 'tnso_save', 'tnso_max', 'tnso_best', 'tnso_drawer']) STORE.removeItem(k); KNOWN.save = () => { }; location.reload(); }

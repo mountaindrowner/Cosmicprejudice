@@ -73,7 +73,7 @@ const HA = (() => {
   HA.leaving = []; // told, as a scene is left, which kind it was
   const sm0 = setMode; setMode = m => {
     for (const f of [...HA.leaving]) f(HA.mode); HA.clear(); const was = m.update, dw = m.draw, w = Object.create(m); // the mode itself, with us before it and after it
-    w.update = dt => { if (HA.acts.some(a => a.freeze) && !OVER) { inp.tap = inp.rel = false; inp.pts = []; return; } /* a touch meant for what is upon the screen does not press what is under it */ if (HA.guard && HA.guard(dt)) return; was(dt); }; w.draw = dt => { dw(dt); if (HA.over) HA.over(dt); };
+    w.update = dt => { if (HA.acts.some(a => a.freeze) && !OVER) { inp.tap = inp.rel = false; inp.pts = []; return; } /* a touch meant for what is upon the screen does not press what is under it */ if (HA.guard && HA.guard(dt)) return; was(dt); }; w.draw = dt => { HA.drawing = true; dw(dt); HA.drawing = false; HA.due = null; if (HA.over) HA.over(dt); };
     HA.guard = HA.nextGuard || null; HA.over = HA.nextOver || null; HA.nextGuard = HA.nextOver = null; HA.mode = HA.nextMode || ''; HA.nextMode = ''; HA.modeT = 0; const f = HA.next; HA.next = null; sm0(w); if (f) f();
   };
   const cut0 = Cut; Cut = (id, done, at = {}) => {
@@ -88,6 +88,10 @@ const HA = (() => {
   const ti0 = Title; Title = o => { HA.nextMode = 'title'; HA.nextOver = HA.titleOver || null; HA.nextGuard = HA.titleGuard || null; return ti0(o); };
   const in0 = Invite; Invite = (a, b, c) => { HA.nextMode = 'invite'; return in0(a, b, c); };
 
+  // ---------- in a scene, some of it stands behind: 1, behind the people who are talking; 2, before them, but behind the box where the words are. Nothing covers what is being said ----------
+  const BOX = 280, stage = n => { if (HA.mode !== 'cut' || HA.staged >= n) return; HA.staged = Math.max(HA.staged, n); for (const a of HA.acts) if (a.behind && a.behind <= n && !a.shown && a.t < a.dur && a.draw) { a.shown = true; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, BOX); ctx.clip(); a.draw(a); ctx.restore(); } };
+  HA.textOf = () => { const c = DATA.script.cuts[HA.cutId], l = c && c.flatMap(p => p.lines).find(l => l[0] === HA.line); return l ? l[2] : ''; };
+  HA.staged = 0; const poS = portrait; portrait = (...a) => { stage(1); return poS(...a); }; const bxS = box; box = (x, y, w, h, o) => { if (y === BOX && x === 4) stage(2); return bxS(x, y, w, h, o); };
   // ---------- each frame: after everything has been drawn ----------
   let lastDown = false, saveT = 0;
   const fx0 = fxUpdate; fxUpdate = dt => {
@@ -99,8 +103,8 @@ const HA = (() => {
     HA.dim = lerp(HA.dim, HA.dimTo, Math.min(1, dt * 5));
     clipFrame(); if (HA.dim > .005) rect(0, 0, W, H, '#04050a', HA.dim);
     const still = OVER || HA.mode === 'game' && window.__G && window.__G.paused; // what is happening waits with the game, unless it belongs to the waiting
-    for (const a of [...HA.acts]) { if (still && !a.any) continue; a.t += dt; if (a.update) a.update(dt, a); if (a.draw && a.t < a.dur) { ctx.save(); a.draw(a); ctx.restore(); } if (a.t >= a.dur) { const i = HA.acts.indexOf(a); if (i >= 0) { HA.acts.splice(i, 1); if (a.undo) a.undo(a); if (a.after) a.after(a); } } }
-    ctx.restore(); HA.director(dt); fx0(dt);
+    for (const a of [...HA.acts]) { if (still && !a.any) continue; a.t += dt; if (a.update) a.update(dt, a); if (a.draw && a.t < a.dur && !(a.behind && HA.mode === 'cut')) { ctx.save(); a.draw(a); ctx.restore(); } if (a.t >= a.dur) { const i = HA.acts.indexOf(a); if (i >= 0) { HA.acts.splice(i, 1); if (a.undo) a.undo(a); if (a.after) a.after(a); } } }
+    ctx.restore(); HA.staged = 0; for (const a of HA.acts) a.shown = false; HA.director(dt); fx0(dt);
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { KNOWN.seen = Date.now(); KNOWN.save(); HA.left = Date.now(); } else if (HA.left) { const s = (Date.now() - HA.left) / 1000; HA.left = 0; if (s > 15) { KNOWN.away++; HA.back = s; } } });
 
