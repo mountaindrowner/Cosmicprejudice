@@ -45,7 +45,7 @@ GAMES.corner = onWin => {
       if (phase === 'wait' && T > (round ? .5 : .9)) { phase = 'show'; T = 0; i = 0; if (!slipped && round % 2 === 0) { const a = ASIDE[round + (Math.random() < .5 ? 1 : 0)]; aside = { who: a[0], s: a[1], t: 0 }; sayLine(a[1]); } }
       else if (phase === 'show') { if (T >= gapFor(round) * (slipped ? 1.35 : 1) * G.kind) { T = 0; if (i < seq.length) sound(seq[i++]); else { phase = 'answer'; got = 0; words = []; } } }
       else if (phase === 'answer' && tapped()) {
-        const k = THINGS.map((o, n) => [Math.hypot(inp.x - o.x, (inp.y - o.y + 4) * 1.1), n]).sort((a, b) => a[0] - b[0])[0]; if (k[0] > 36) return;
+        const k = THINGS.map((o, n) => { const h = IMG[o.k].height * o.w / IMG[o.k].width; return [Math.max(Math.abs(inp.x - o.x) / (o.w / 2), Math.abs(inp.y - o.y + h / 2) / (h / 2)), n]; }).sort((a, b) => a[0] - b[0])[0]; if (k[0] > 1.9) return; // as they are drawn: whatever is touched is what was meant
         const n = k[1]; sound(n);
         if (n === seq[got]) { words.push(TALK[round].w[got]); burst(THINGS[n].x, THINGS[n].y - 10, 6, THINGS[n].hue); got++; G.learned(); if (got >= seq.length) { if (!slipped) clean++; phase = 'said'; T = 0; G.after(.35, () => cheer(slipped ? 'Quite so.' : pick(['How civil!', 'Perfectly answered.', 'Such attention!']), W / 2, 226, round)); } }
         else { slipped = true; slips++; clock -= 1.7 / G.kind; phase = 'oops'; T = 0; oops('', THINGS[n].x, THINGS[n].y - 16); if (clock <= 0) return G.fail('The carriage was called. Miss Bingley said she had been so happy to see dear Jane, and nobody looked at the corner at all.'); }
@@ -71,9 +71,9 @@ GAMES.corner = onWin => {
       ctx.restore(); if (G.state === 'intro') return;
       // the company, at the other end of the room, going on just the same
       if (aside && G.state === 'play') bubble(aside.who, aside.s, 5, 24, { w: 164, size: 10.5, a: clamp(Math.min(aside.t * 4, (3.4 - aside.t) * 3), 0, 1) });
-      const f = { size: 14, italic: true }, all = TALK[Math.min(round, TALK.length - 1)].w; box(6, 340, W - 12, 36);
+      const all = TALK[Math.min(round, TALK.length - 1)].w, f = { size: Math.min(14, 14 * 170 / all.reduce((a, w) => a + measure(w, { size: 14, italic: true }), 0)), italic: true }; box(6, 340, W - 12, 36);
       if (phase === 'said' && spoke < 0) txt('\u201c' + TALK[round].a + '\u201d', W / 2, 363, { align: 'center', size: Math.min(14, 14 * 190 / measure(TALK[round].a + '  ', { size: 14, italic: true })), italic: true, color: INK });
-      else if (phase === 'said' && spoke > 0) txt('\u201c' + TALK[round].h.replace(/\.\.\./g, '\u2026') + '\u201d', W / 2, 363, { align: 'center', size: 14.5, italic: true, color: '#c8ffe8', a: .8 + .2 * Math.sin(t * 5) });
+      else if (phase === 'said' && spoke > 0) txt('\u201c' + TALK[round].h.replace(/\.\.\./g, '\u2026') + '\u201d', W / 2, 363, { align: 'center', size: Math.min(14.5, 14.5 * 190 / measure(TALK[round].h.replace(/\.\.\./g, '\u2026') + '  ', { size: 14.5, italic: true })), italic: true, color: '#c8ffe8', a: .8 + .2 * Math.sin(t * 5) });
       else { const gap = 5, ws = all.map((w, n) => n < words.length ? measure(w, f) : 13), L = ws.reduce((a, b) => a + b, 0) + gap * (all.length - 1); let x = W / 2 - L / 2; all.forEach((w, n) => { // a place for every word she has said, and the next one marked
         if (n < words.length) txt(w, x, 363, { ...f, color: '#c8ffe8' }); else { const nx = phase === 'answer' && n === words.length; ctx.save(); ctx.lineWidth = nx ? 2 : 1.2; ctx.strokeStyle = nx ? '#ffd27a' : '#8a8f78'; ctx.beginPath(); ctx.arc(x + 6.5, 358, nx ? 5.5 + Math.sin(t * 6) * .6 : 4.5, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } x += ws[n] + gap; }); }
       if (G.state !== 'play') return;

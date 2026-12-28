@@ -62,8 +62,8 @@ GAMES.tableau = onWin => {
         lookT += dt; quiet += dt; if (!tapped()) return;
         const keys = SPOTS.filter(s => s.key).every(s => found[s.id]);
         if (keys && inRect(inp.x, inp.y, grow(BTN_TELL, 4))) { phase = 'tell'; AU.sfx('page', .8); chips.sort(() => Math.random() - .5); clearPops(); return; }
-        // whoever is nearest under the finger
-        const hit = SPOTS.filter(s => inRect(inp.x, inp.y, grow(area(s), 4))).sort((a, b) => Math.hypot(inp.x - a.x, inp.y - mid(a)[1]) - Math.hypot(inp.x - b.x, inp.y - mid(b)[1]))[0];
+        // whoever is nearest under the finger; and before anybody who has been asked already, somebody who has not
+        const hit = SPOTS.filter(s => inRect(inp.x, inp.y, grow(area(s), 4))).sort((a, b) => !!found[a.id] - !!found[b.id] || Math.hypot(inp.x - a.x, inp.y - mid(a)[1]) - Math.hypot(inp.x - b.x, inp.y - mid(b)[1]))[0];
         if (hit && !found[hit.id]) {
           found[hit.id] = true; quiet = 0; const isNew = !chips.includes(hit.word); if (isNew) chips.push(hit.word); G.learned(); last = { s: hit, t: 0 };
           cheer('', mid(hit)[0], mid(hit)[1], hit.key ? SPOTS.filter(s => s.key && found[s.id]).length - 1 : 0); if (hit.id === 'hand') { AU.sfx('knock1', .6); shake(.6, .2); }

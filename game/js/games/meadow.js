@@ -79,7 +79,7 @@ GAMES.meadow = onWin => {
       if (safe !== was) for (let i = 0; i < 2; i++) put('puddle', at - 40 + i * 64, safe * LANE, { w: 22, len: 28 });
     } else if (kind === 'arm') {        // something in the reeds puts out an arm
       const s = was || pick([-1, 1]); safe = 0; put('arm', at, s * 94, { side: s });
-      trail(start, end, was, was === 0 ? 0 : was);
+      trail(start, end, was, 0); // and the way out is down the middle
     }
     scenery(a, at);
   }
@@ -239,7 +239,7 @@ GAMES.meadow = onWin => {
       [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#3a2a1e'); ctx.save(); ctx.fillStyle = '#8fa7ac'; ctx.beginPath(); ctx.ellipse(x, y + 4, 19, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#eef6f6'; ctx.lineWidth = 1; for (let i = 0; i < 3; i++) { const q = (t * .9 + i / 3) % 1; ctx.globalAlpha = 1 - q; ctx.beginPath(); ctx.ellipse(x - 8 + i * 8, y + 2 + (i % 2) * 5, 2 + q * 7, 1 + q * 3, 0, 0, Math.PI * 2); ctx.stroke(); } ctx.globalAlpha = .7; for (let i = 0; i < 7; i++) { const q = (t * 2 + i * .37) % 1; rect(x - 22 + i * 7, y - 22 + q * 40, 1, 5, '#d5e3e6'); } ctx.restore(); }, 'Splash through every PUDDLE. Mud keeps you safe.'],
       [(x, y) => { rect(x - 25, y - 22, 50, 44, '#3a2a1e'); if (IMG.dry1) ctx.drawImage(IMG.dry1, x - 23, y - 9, 24, 24); if (IMG.run_sheepdry) { const s = IMG.run_sheepdry, h = 24, w = h * s.width / s.height; ctx.drawImage(s, x + 24 - w, y - 8, w, h); } txt('\u2717', x, y + 11, { align: 'center', size: 32, color: '#e0603c' }); }, 'Keep off anything DRY. The rain will not touch it.'],
     ] },
-    hint: 'Follow the PUDDLES. They always lead the safe way.',
+    hint: 'Splash through the puddles that have RINGS. Where there are no rings, keep out.',
     winText: 'She reached Netherfield with weary ankles, dirty stockings, and a face glowing with the warmth of exercise.',
     playOn: 'Run on, past Netherfield, and do not stop',
     score: { hi: true, marks: [3.5, 5.5], how: 'take every puddle you can.',

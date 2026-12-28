@@ -117,7 +117,7 @@ fixed('ribbon', 'VIII. There is always a little more ribbon', { cut: 'c8a', line
     },
     over(dt, G) {
       if (said > 0 && G.state === 'play') txt('\u201c' + MARIA + '\u201d', 108 + Math.sin(HA.t * 2) * .8, 172, { align: 'center', size: 13.5, italic: true, color: '#cfe0d4', halo: true, a: clamp((HA.t - said) * 4, 0, 1) });
-      if (after > 1.2) doorBelow(clamp((after - 1.2) / 1.6, 0, 1), HA.t, true);
+      if (after > 1.2 && after < 7.4) doorBelow(clamp(Math.min((after - 1.2) / 1.6, (7.4 - after) / .5), 0, 1), HA.t, true); /* and they go, as the others did: nobody is to sit waiting for them */
     },
   }; });
 }

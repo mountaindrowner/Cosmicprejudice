@@ -107,6 +107,7 @@ GAMES.shoot = onWin => {
       const say = (s, o) => alarm(s, 352, o || { fill: '#33291a', color: '#ffe6b0' });
       if (done) return;
       if (!shots) { say('TAP where he is to aim.'); if (bird && bird.alive && G.teach && bird.t > 1.6) tapping(bird.x + 2, bird.y + 6, TIME); }
+      else if (shots && flown === roost(G) - 1 && T % 5 < 2.4) say('If ONE more flies off, they all go.', { fill: '#5a160c', color: '#ffe0d0' });
       else if (!n) { say(Math.floor(T / 3) % 2 ? `So TAP to the ${OTHER} of the bird.` : `He shoots to the ${SIDE} of your finger.`); if (bird && bird.alive && misses >= 2 && (G.teach || misses >= 4) && reload <= 0) { const [dx, dy] = off(); ring(bird.x - dx, bird.y - dy, .5 + .5 * Math.sin(TIME * 6), '#ffe6a8'); tapping(bird.x - dx + 2, bird.y - dy + 4, TIME); } }
       else if (!left) say('He has no more powder.', { fill: '#5a160c', color: '#ffe0d0' });
       else if (pleased > 0) say('He is pleased. He will miss by MORE.');
@@ -115,7 +116,8 @@ GAMES.shoot = onWin => {
       else say(`He misses to the ${SIDE}. TAP to the ${OTHER}.`);
     },
   };
-  function gone(G) { bird = null; flown++; next = 1.4; if (!C.busy()) once('cap', 'BINGLEY', 'Capital! Did you see him go?'); if (flown >= Math.round(4 * G.kind) && !done) G.fail(shots ? 'The birds went home to roost. Mr. Bingley thought it capital sport.' : 'Mr. Bingley did not like to fire without being told. The birds went home to roost.'); }
+  function roost(G) { return Math.round(4 * G.kind); } // so many may get away
+  function gone(G) { bird = null; flown++; next = 1.4; if (!C.busy()) once('cap', 'BINGLEY', 'Capital! Did you see him go?'); if (flown >= roost(G) && !done) G.fail(shots ? 'The birds went home to roost. Mr. Bingley thought it capital sport.' : 'Mr. Bingley did not like to fire without being told. The birds went home to roost.'); }
   // marks upon the air: where the finger was (a ring and a cross), a dotted line, and where the shot went
   function finger(x, y, a) { ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#1a120c'; ctx.lineWidth = 2.6; for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.moveTo(x - 9, y); ctx.lineTo(x - 3, y); ctx.moveTo(x + 3, y); ctx.lineTo(x + 9, y); ctx.moveTo(x, y - 9); ctx.lineTo(x, y - 3); ctx.moveTo(x, y + 3); ctx.lineTo(x, y + 9); ctx.stroke(); ctx.strokeStyle = '#fff4d8'; ctx.lineWidth = 1.1; } ctx.restore(); }
   function dots(x0, y0, x1, y1, a) { const l = Math.hypot(x1 - x0, y1 - y0), k = Math.floor(l / 5); for (let i = 1; i < k; i++) { const u = i / k; rect(lerp(x0, x1, u) - 1.1, lerp(y0, y1, u) - 1.1, 2.2, 2.2, '#1a120c', a * .8); rect(lerp(x0, x1, u) - .6, lerp(y0, y1, u) - .6, 1.2, 1.2, '#ffd27a', a); } }

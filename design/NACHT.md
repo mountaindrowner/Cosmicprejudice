@@ -73,7 +73,7 @@ Something has noticed the player. It is never named, shown whole, or explained. 
 | **Opening** | The same title page, later at night. "By what name shall you be announced?" If you decline: "Very well. We shall find it out." | |
 | **I** | Almost clean. One low knock beneath the narrator. At breakfast there is a chair too many. | **Tea or Coffee?** One request comes while nobody's mouth is moving. **Yes, Mama:** near the end you swipe NO; the card comes back, and answers YES. |
 | **II** | The hand under the carpet rises at the very place you last touched the screen. | **Matchmaking:** a gentleman you sent away is standing at the edge of the screen. **The accident retold:** one choice of word is the true one, and it is what gets read back. **Where Is Everybody?** You are asked to find yourself. The whole crowd turns to look. |
-| **III** | Something coming up the rooms, one door nearer each time you tap. | **The repeating rooms:** nothing in the room has changed. The pause button is on the wrong side. **Lady Lucas:** she plays to beat the card you were *about* to play. The way to win is to put your thumb over the spoon, so that she cannot see you. |
+| **III** | Something coming up the rooms, one door nearer each time you tap. | **The repeating rooms:** in the second room there is one more at table than there was, without a face, and nobody has dealt to him. **Lady Lucas:** she plays to beat the card you were *about* to play. The way to win is to put your thumb over the spoon, so that she cannot see you. |
 | **IV** | The false disaster: the title page, your place gone, only BEGIN. Press it, and you hear "Pray make haste." You are still at the window. | **Lower Meadows:** a second set of footsteps. Pause, and they go on for two more. **The Sash:** finger-marks appear on the outside of the glass, where *your* fingers have been. |
 | **V** | A place is laid for the Patron. A speech box opens for him, and stays open, empty. | **Original Readings:** in one flash, a line that is not in the book. **The soup and the fish:** the sole breathes when its skin comes off. Her ladyship counts the bones. One of them is wearing a ring. |
 | **VI** | The eye over the church follows your finger, for the rest of the chapter. "He asked her the time", and the clock shows the real time where you are. | **The compass:** it turns from the street and points out of the screen, at you. **The Master of Ceremonies:** a knock, an empty slot, and a card with your name. It is on the list. The ink is wet. |
@@ -253,6 +253,15 @@ Against the same forty-four rules, and the style guide. Bought: three attitudes 
 - **A remark is not a second nightfall.** Words laid over a game used to darken it again, instructions and all. Night falls once in a picture (`fallen` is reset by `beginFrame`).
 - **Remarks lie where nobody is speaking**: under the speaker's box or above the instruction, and never upon either.
 - The two old entries in the book at the inn are wholly upon the page.
+
+## What is asked for can be found by looking (28 December)
+
+A player could not finish the Repeating Rooms: the third difference was the pause button, which had changed corners, and nobody looks there. The test players had been told the answer. So:
+
+- **Anything a game asks for is in the picture, in that light, and where a finger can go.** Nacht may frighten, hide its reasons and change the furniture; it may not put the answer where nobody would look, or point to the wrong one (the second hand that shews you now points to the same thing).
+- **A test player that knows the answers proves only that the game can end.** `tools/qa/visible.js` finds the differences in the picture itself and touches those; touches the tea things anywhere upon them; and looks behind people. Run it upon both games (`on_nacht.js`).
+- Nothing of Nacht's is drawn while the game is paused, so the buttons are always to be seen.
+- Night does not fall at a word that belongs to the picture and moves with it.
 
 ## Names it can say
 

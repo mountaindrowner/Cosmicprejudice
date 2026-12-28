@@ -181,30 +181,29 @@ FIXED.over = () => {
 };
 fixed('rooms', 'III. One room nearer at each touch', { cut: 'c3b', line: 'c3b_02' }, { tip: 'Tap when it asks you not to' });
 
+// in the second room there is one more at table than there was, and he has not been given any cards. He is in the picture, like the other two: what is asked for can always be found by looking
 FIXED.game.parlour = cfg => {
-  let st = 0, t = 0, kind = 0, up = 0, won = false; const P1 = 198;
+  let st = 0, up = 0, won = false, here = 0; const P0 = 34, P1 = 198, at = { r: { x: 81, y: 33, w: 27, h: 62 }, say: 'One more at table. Nobody has dealt to him.' };
+  ONEMORE.draw = y => { const G = window.__G; if (st !== 1 || !gameIs('parlour') || !G.dbg || !G.dbg().diffs.includes('nacht')) return; if (y > 180) oneMore(P1, 1); else if (here > 0) oneMore(P0, clamp(here * 5, 0, 1)); };
   return {
     guard(dt, G) {
       if (G.paused) return false; if (G.state === 'win' && !won) { won = true; HA.silence(2.2); HA.sfx('knock3', { vol: 1, at: .7, wet: .15 }); HA.wait(1.9, () => HA.remark('The knocking was on this side of the door.', 2.6, 40)); }
       if (G.state !== 'play') return false; const d = G.dbg(); if (d.phase !== 'spot') return false;
-      if (st === 0 && d.round === 1 && d.turning <= 0) { st = 1; t = 0; HA.held(90); kind = G.kind; d.KINDS.nacht = { r: { x: -120, y: 40, w: 40, h: 40 }, say: 'It was on your side.' }; d.diffs[2] = 'nacht'; }
-      if (st === 1) {
-        t += dt; const left = !d.found[d.diffs[0]] || !d.found[d.diffs[1]]; if (left) t = Math.min(t, 1); G.kind = !left || d.near >= 3 ? kind * 6 : kind; // nothing is lost by it
-        if (tapIn({ x: 0, y: 0, w: 27, h: 28 })) { inp.x = -100; inp.y = P1 + 60; HA.sfx('nb_strike', { vol: .5 }); st = 2; G.kind = kind; }
-      } else if (st === 2 && d.round === 2 && d.turning <= 0) { up += dt; if (up > 7 && up - dt <= 7) HA.sfx('creakstep', { vol: .7, rate: .7, pan: .5 }); }
+      if (st === 0 && d.round === 1 && d.turning <= 0) { st = 1; HA.held(60); d.KINDS.nacht = at; d.diffs[2] = 'nacht'; }
+      here = Math.max(0, here - dt); if (st === 1 && d.found.nacht && !at.seen) { at.seen = true; here = 1.1; HA.sfx('nb_heart', { vol: .8 }); HA.sfx('nb_breath', { vol: .5, at: .2 }); } // and for a moment he is in this one
+      if (d.round === 2 && d.turning <= 0) { up += dt; if (up > 7 && up - dt <= 7) HA.sfx('creakstep', { vol: .7, rate: .7, pan: .5 }); }
       return false;
     },
     over(dt, G) {
       if (G.state !== 'play' || G.paused) return;
-      if (st === 1 && G.dbg().round === 1) { // the pause button is upon the wrong side
-        rect(0, 0, W, 21, '#0b0907'); rich('What is different in the LOWER room?', 27, 15, { size: 11.5 }); const p = t > 13 ? .5 + .5 * Math.sin(TIME * 5) : 0; rect(4, 4, 17, 17, p ? '#4a3418' : '#1a1511', .95); rect(8.75, 8, 2.5, 9, '#e8dabc', .9); rect(13.75, 8, 2.5, 9, '#e8dabc', .9); if (p) { ctx.save(); ctx.globalAlpha = p; ctx.strokeStyle = '#ffe6a8'; ctx.lineWidth = 1.6; ctx.strokeRect(2.5, 2.5, 20, 20); ctx.restore(); }
-        if (t > 5) rect(0, 358, W, 26, '#0b0907'), tag(t > 13 ? 'Look at the TOP corners of your screen' : 'The last one is not in the room', W / 2, 378, { size: 12.5, color: '#ffe8c0' });
-      }
       if (up > 7 && up < 8.1) { const im = IMG.pr_stoop; if (im) { const h = 82, w = h * im.width / im.height; ctx.save(); ctx.beginPath(); ctx.rect(136, 34, 33, 97); ctx.clip(); ctx.filter = 'brightness(.9)'; ctx.drawImage(im, 152 - w / 2, 131 - h, w, h); ctx.restore(); } }
     },
   };
 };
-fixed('pause', 'III. The rooms: the wrong side', { game: 'parlour' }, { tip: 'The second room' });
+// he stands behind the table, between the chair and the candle; and is drawn before the people in front of it
+const ONEMORE = { draw: null }, oneMore = (py, a) => { ctx.save(); ctx.beginPath(); [[80, 0], [130, 0], [130, 90], [110, 90], [103, 91], [96, 93], [90, 95], [85, 96], [80, 97]].forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, py + y)); ctx.closePath(); ctx.clip(); ctx.globalAlpha *= a; Guests.draw('nobody', 94.5, py + 114, { tall: 80, dir: 'S', filter: 'brightness(.85) saturate(.7)' }); ctx.restore(); };
+{ const i0 = img; img = (n, x, y, ...o) => { if (n === 'lady_lucas' && ONEMORE.draw) ONEMORE.draw(y); return i0(n, x, y, ...o); }; }
+fixed('pause', 'III. The rooms: one more at table', { game: 'parlour' }, { tip: 'The second room' });
 
 FIXED.game.lucas = cfg => {
   cfg.score.marks = [9, 12]; let st = 0, T = 0, cover = 0, told = 0; const SP = { x: 2, y: 162, w: 48, h: 62 };
@@ -224,7 +223,7 @@ FIXED.game.lucas = cfg => {
       return false;
     },
     over(dt, G) {
-      if (st !== 2 || G.state !== 'play' || G.paused) return; const d = G.dbg(); if (d.room !== 2 || d.phase === 'news' || d.phase === 'go') return; const im = IMG.n_spoon; if (im) ctx.drawImage(im, 5, 166, 41, 160); rect(3, 226, 48, 28, '#0b0907', .85); txt(cover > 0 ? 'She' : 'She can', 27, 238, { align: 'center', size: 11, italic: true, color: '#ffe8c0' }); txt(cover > 0 ? 'cannot see' : 'see you', 27, 250, { align: 'center', size: 11, italic: true, color: '#ffe8c0' });
+      if (st !== 2 || G.state !== 'play' || G.paused) return; const d = G.dbg(); if (d.room !== 2 || d.phase === 'news' || d.phase === 'go' || d.phase === 'again' || d.phase === 'done') return; const im = IMG.n_spoon; if (im) ctx.drawImage(im, 5, 166, 41, 160); rect(3, 226, 48, 28, '#0b0907', .85); txt(cover > 0 ? 'She' : 'She can', 27, 238, { align: 'center', size: 11, italic: true, color: '#ffe8c0' }); txt(cover > 0 ? 'cannot see' : 'see you', 27, 250, { align: 'center', size: 11, italic: true, color: '#ffe8c0' });
       if (cover > 0) { rect(3, 160, 46, 62, '#050403', .86 * clamp(cover * 2, 0, 1)); }
       if (d.phase === 'you') { rect(0, 278, W, 18, '#0b0907', .96); const s = cover > 0 ? 'Now, while she cannot see' : 'Put your thumb over the SPOON'; txt(s, W / 2, 291, { align: 'center', size: 12, color: cover > 0 ? '#c8dca8' : '#ffd27a' }); if (cover <= 0) coach('tap', 26, 196); }
     },

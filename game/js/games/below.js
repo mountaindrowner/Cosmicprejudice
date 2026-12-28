@@ -60,7 +60,7 @@ GAMES.below = onWin => {
       else if (fl < 2 && k === 'walk' || k === 'kneel') say('Hush. Listen.');
       else if (k === 'hear' && fl < 2 && t > .5) { const d = src - glassX(); say(Math.abs(d) > 95 ? `Very faint. She is to the ${d > 0 ? 'RIGHT' : 'LEFT'}.` : Math.abs(d) > 42 ? `She is farther to the ${d > 0 ? 'RIGHT' : 'LEFT'}.` : `Close. A little to the ${d > 0 ? 'RIGHT' : 'LEFT'}.`); }
       else if (fl === 2 && k === 'free') { say('It is in the LINEN-PRESS. TOUCH it.'); tapping(200 - camX, 470 - camY, TIME); }
-      else if (k === 'watch') say(round > 3 ? 'WATCH.' : 'WATCH. One of them will SHAKE.'); else if (k === 'pick') { say('Which one SHOOK? TOUCH it.'); if (G.teach && round === 0 && want && t > 1.2) tapping(want.b[0] + want.b[2] / 2, want.b[1] + want.b[3] / 2, TIME); }
+      else if (k === 'watch') say(ROUNDS[round].n > 1 ? 'WATCH. Where does it STOP?' : 'WATCH. One of them will SHAKE.'); else if (k === 'pick') { say(ROUNDS[round].n > 1 ? 'Which one shook LAST? TOUCH it.' : 'Which one SHOOK? TOUCH it.'); if (G.teach && round === 0 && want && t > 1.2) tapping(want.b[0] + want.b[2] / 2, want.b[1] + want.b[3] / 2, TIME); }
     },
   };
   // ---------- hearing her ----------

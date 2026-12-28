@@ -128,7 +128,7 @@ GAMES.soup = onWin => {
       } else {
         if (covered > 0) { covered += dt; if (covered > 1 && covered - dt <= 1) lady('g_lc_end'); if (covered > 3.4 && herT <= 0 && G.state === 'play') G.win(); return; }
         if (tapped()) { const d = b => Math.hypot(inp.x - b.x, inp.y - b.y) + (b.on ? 8 : 0); held = bits.filter(b => Math.hypot(inp.x - b.x, inp.y - b.y) < 20).sort((a, b) => d(a) - d(b))[0] || null; if (held) { held.on = false; AU.sfx('squelch', .3, 1.3); } }
-        if (held && inp.down) { held.x = clamp(inp.x, 14, W - 14); held.y = clamp(inp.y, 96, H - 92); }
+        if (held && inp.down) { held.x = clamp(inp.x, 14, W - 14); held.y = clamp(inp.y, 124, H - 92); }
         if (held && !inp.down) { held.on = Math.hypot(held.x - DISH.x, held.y - DISH.y) < DISH.r + 2; if (held.on) cheer('', held.x, held.y, bits.filter(b => b.on).length - 1); held = null; }
         // whatever it is, it does not care to stay on the dish
         for (const b of bits) if (b.on && b !== held) {

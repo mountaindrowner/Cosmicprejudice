@@ -96,7 +96,7 @@ GAMES.pails = onWin => {
       count(`Horses out: ${n} of 4`, 8); const y = 101; if (C.now) C.draw(8, 133, W - 16); if (done) return;
       const say = s => alarm(s, y, { fill: '#33291a', color: '#ffe6b0' }), w = k === 'ride' && wetAt(hx) >= 0;
       if (R().wild) { if (k === 'wild' || k === 'in') alarm(laps === 0 && hx < 300 ? 'He will NOT stop! TAP to jump!' : 'TAP to jump!', y); const q = nextPud(); if (k === 'wild' && q < 96 && q > 30 && jt <= 0 && (G.teach || G.kind > 1 || laps === 0)) glove(W / 2, 258, 1, q < 72 ? 1 : 0); return; }
-      if (k === 'shy') alarm('Too hot! He takes fright.', y);
+      if (k === 'shy') alarm(back === limit(G) - 1 ? 'ONE more fright, and they will not come.' : 'Too hot! He takes fright.', y);
       else if (mood === 'turn') alarm(w ? 'It is BOILING!' : 'BOILING. Stand still...', y);
       else if (mood === 'stop') alarm(w ? 'He has STOPPED! Get out of the water!' : 'He has STOPPED! Stay on the DRY.', y);
       else if (k === 'ride' && v < 4 && !C.now) { say(n ? 'He is walking. RIDE!' : 'HOLD to ride. LET GO to stand.'); if ((G.teach && !n || n < 1 && kt > 4)) glove(hx - camx + 30, 290, 1, .7); }

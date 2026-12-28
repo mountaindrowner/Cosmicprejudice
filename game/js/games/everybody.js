@@ -46,13 +46,13 @@ GAMES.everybody = onWin => {
   const starts = shuffle(N.map((_, i) => i));
   function roam(p, at, speed, o = {}) { Object.assign(p, { at, from: at, x: N[at][0] + rnd(-6, 6), y: N[at][1] + rnd(-5, 5), speed, wait: rnd(0, 1.5), roam: true, ...o }); aim(p); return p; }
   function aim(p) { const c = NEXT[p.at].filter(n => n !== p.from && (!p.keep || p.keep.includes(n))), n = c.length ? pick(c) : p.from; p.from = p.at; p.at = n; p.tx = N[n][0] + rnd(-9, 9); p.ty = N[n][1] + rnd(-7, 7); }
-  const CROWD = ['footman', 'footman', 'footman', 'lady2', LADIES.pop(), LADIES.pop(), GENTS.pop(), GENTS.pop(), 'mrslong', 'eliz', 'lady1d', 'lady3'];
-  CROWD.forEach((id, i) => roam(add(id), starts[i], id === 'footman' ? rnd(46, 54) : id.startsWith('lady3') || id === 'mrslong' ? rnd(17, 21) : rnd(25, 36), { rest: id === 'footman' ? .3 : 1.4 }));
+  const CROWD = ['footman', 'footman', 'footman', 'lady2', LADIES.pop(), LADIES.pop(), GENTS.pop(), GENTS.pop(), 'hurst', 'eliz', 'lady1d', 'lady3'];
+  CROWD.forEach((id, i) => roam(add(id), starts[i], id === 'footman' ? rnd(46, 54) : id.startsWith('lady3') || id === 'hurst' ? rnd(17, 21) : rnd(25, 36), { rest: id === 'footman' ? .3 : 1.4 }));
   const sirw = roam(add('sirw'), pick([14, 15, 16, 20]), 38, { rest: 1.1, bows: true }), darcy = roam(add('darcy'), pick([3, 0, 11]), 16, { rest: 5, keep: [2, 3, 4, 0, 1, 13, 12, 11] }), long = roam(add('lady3c'), pick([9, 10, 19]), 21, { rest: 1, keep: [8, 9, 10, 19, 11, 14], looks: true });
   // the one who did not come in: he does not dance, and he does not hurry
-  const LURK = shuffle([[222, 236], [334, 242], [378, 282], [94, 402], [330, 512], [228, 442], [300, 440], [160, 312]]);
-  const him = add('nobody', { x: LURK[0][0], y: LURK[0][1], extra: true, k: 0, gone: 0 });
   const EAR = pick([[116, 566], [250, 582], [330, 574], [126, 446], [356, 340]]), STOOL = pick([[206, 246], [262, 244], [372, 262]]);
+  const LURK = shuffle([[222, 236], [334, 242], [378, 282], [94, 402], [330, 512], [228, 442], [300, 440], [160, 312]].filter(([x, y]) => Math.abs(x - STOOL[0]) > 28 || y < STOOL[1] || y - STOOL[1] > 70)); // but never before the footstool, which could then not be seen
+  const him = add('nobody', { x: LURK[0][0], y: LURK[0][1], extra: true, k: 0, gone: 0 });
   const stool = { item: true, x: STOOL[0], y: STOOL[1] }, ear = { earring: true, x: EAR[0], y: EAR[1] };
   const FIND = [
     { id: 'jane', name: 'Jane', p: set[couple][0] }, { id: 'bingley', name: 'Mr. Bingley', p: set[couple][1] },

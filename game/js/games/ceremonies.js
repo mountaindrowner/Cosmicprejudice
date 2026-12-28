@@ -62,7 +62,7 @@ GAMES.ceremonies = onWin => {
   function late() {
     const small = shuffle(['It has been a delightful evening.', 'I could not find my carriage.', 'I have danced every dance.', 'Is it late? It feels late.', 'I had the lobster.', 'Good night! Good night!']);
     const of = (n, o) => { const g = GUESTS[n]; return { name: n, face: g[0], words: small.pop() || 'Good night.', vo: null, walk: g[5], ...o }; };
-    const all = shuffle(came.map(g => g.name)), not = shuffle(Object.keys(GUESTS).filter(n => !came.some(g => g.name === n)));
+    const all = shuffle(came.map(g => g.name)), not = shuffle(Object.keys(GUESTS).filter(n => !came.some(g => g.name === n) && !inside.some(g => g.name === n))); /* nobody whom the player did let in is to be told that they never came */
     const A = all[0], B = all[1], C = all[2], D = all[3], E = all[4] || all[2], F = all[5] || all[3];
     const never = n => of(n, { kind: 'never', words: 'I have been here all the evening.', bad: `${n} had never come in. Something went down the steps very quietly.`, no: 'It has gone back to look for another face.' });
     const turn = (n, wait) => of(n, { kind: 'turned', turn: wait, words: pick(['Do I look quite well?', 'There is something in my eye.', 'You are staring, I think.']), bad: 'It went round the corner. All of it did.', no: 'It went on turning, for some time, in the dark.' });
@@ -101,7 +101,7 @@ GAMES.ceremonies = onWin => {
     ctx.restore();
   }
   function judge(G, admit) {
-    const g = guest(), self = g.kind === 'self', right = self || admit === g.ok, did = night ? admit ? 'let out' : 'kept in' : admit ? 'let in' : 'turned away'; if (admit) inside.push(g);
+    const g = guest(), self = g.kind === 'self', right = self || admit === g.ok, did = night ? admit ? 'let out' : 'kept in' : admit ? 'let in' : 'turned away'; if (admit) { inside.push(g); if (night) home.add(g.name); }
     G.learned(); AU.stopVoice(); AU.sfx('stamp', .8);
     if (right) {
       cheer('', admit ? BTN_YES.x + 47 : BTN_NO.x + 47, 350, streak++); 
@@ -119,12 +119,12 @@ GAMES.ceremonies = onWin => {
   // ---------- the late door: only for those who ask for it ----------
   function begin2() {
     night = true; G0.learned(); frozen = { v: mistakes + G0.t / 10000, m: mistakes, n: LINE.length }; const seen = new Set(); came = inside.filter(g => !['twice', 'reversed'].includes(g.kind) && GUESTS[g.name] && !seen.has(g.name) && seen.add(g.name)); for (const n of shuffle(Object.keys(GUESTS))) if (came.length < 6 && !seen.has(n)) { seen.add(n); came.push({ name: n, face: GUESTS[n][0] }); } came = shuffle(came).slice(0, 6);
-    RULES = RULES2; START = [0, 3, 5]; LINE = late(); idx = 0; inside = []; mistakes = 0; streak = 0; phase = 'news'; T = 0; verdict = null; going = null; voicedGuest = -1; masked = true; looks = 2; peek = 0; LIVES = 3; shut = 1; open = false; cam = 0; AU.music('night', 2); AU.ambience('wind');
+    RULES = RULES2; START = [0, 3, 5]; LINE = late(); home = new Set(); idx = 0; inside = []; mistakes = 0; streak = 0; phase = 'news'; T = 0; verdict = null; going = null; voicedGuest = -1; masked = true; looks = 2; peek = 0; LIVES = 3; shut = 1; open = false; cam = 0; AU.music('night', 2); AU.ambience('wind');
   }
   function over2(G, good) { kept = good; if (good) STORE.setItem('tnso_late', '1'); G.win(good ? 'Everybody who came in had gone out. Nobody else had. It was still a quarter to four.' : 'By four o\u2019clock it was no longer certain who had gone home. Nobody has liked to ask.'); }
-  let kept = false, G0 = null; const roll = () => night ? came : inside;
+  let kept = false, G0 = null, home = new Set(); /* who has gone */ const roll = () => night ? came : inside;
   function grid(list, y, a) { // everybody, large enough to be remembered
-    const n = list.length, cols = n > 6 ? 4 : 3, cw = 180 / cols, sz = cols > 3 ? 36 : 42; list.forEach((p, i) => { const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols), x = W / 2 - inRow * cw / 2 + (i % cols) * cw + cw / 2, yy = y + r * (sz + 15); ctx.save(); ctx.globalAlpha = a; rect(x - sz / 2 - 1, yy - 1, sz + 2, sz + 2, '#3a2412'); rect(x - sz / 2, yy, sz, sz, '#4a3a2c'); ctx.beginPath(); ctx.rect(x - sz / 2, yy, sz, sz); ctx.clip(); face(p, x - sz * .75, yy - 4, sz * 1.5); ctx.restore(); const s = short(p.name); txt(s, x, yy + sz + 10, { align: 'center', size: Math.min(11, 11 * (cw - 3) / measure(s, { size: 11, italic: true })), italic: true, color: '#24160a', shadow: false, a }); });
+    const n = list.length, cols = n > 6 ? 4 : 3, cw = 180 / cols, sz = cols > 3 ? 36 : 42; list.forEach((p, i) => { const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols), x = W / 2 - inRow * cw / 2 + (i % cols) * cw + cw / 2, yy = y + r * (sz + 15); ctx.save(); ctx.globalAlpha = a; rect(x - sz / 2 - 1, yy - 1, sz + 2, sz + 2, '#3a2412'); rect(x - sz / 2, yy, sz, sz, '#4a3a2c'); ctx.beginPath(); ctx.rect(x - sz / 2, yy, sz, sz); ctx.clip(); face(p, x - sz * .75, yy - 4, sz * 1.5); if (night && home.has(p.name)) { rect(x - sz / 2, yy, sz, sz, '#1a120c', .62); } ctx.restore(); if (night && home.has(p.name)) txt('gone home', x, yy + sz / 2 + 3, { align: 'center', size: 9.5, italic: true, color: '#f0dcb0', a }); const s = short(p.name); txt(s, x, yy + sz + 10, { align: 'center', size: Math.min(11, 11 * (cw - 3) / measure(s, { size: 11, italic: true })), italic: true, color: '#24160a', shadow: false, a }); });
     return Math.ceil(n / cols) * (sz + 15);
   }
   function walker(g, x, y, dir, moving, t, tall = 78, a = 1) {
@@ -199,7 +199,7 @@ GAMES.ceremonies = onWin => {
       for (let i = 0; i < LIVES; i++) { const x = 147 + i * (LIVES > 4 ? 10 : 11.5); rect(x, 4, 9, 9, '#1c150f'); ctx.save(); ctx.strokeStyle = 'rgba(201,164,106,.5)'; ctx.lineWidth = .75; ctx.strokeRect(x + .5, 4.5, 8, 8); if (i < mistakes) { ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 1.75; ctx.beginPath(); ctx.moveTo(x + 2, 6); ctx.lineTo(x + 7, 11); ctx.moveTo(x + 7, 6); ctx.lineTo(x + 2, 11); ctx.stroke(); } ctx.restore(); }
       txt(night ? 'Came in' : 'Inside', 6, 29, { size: 10.5, sc: true, color: '#c8b896' }); const X0 = night ? 48 : 38, list = roll().slice(-12), hid = masked && !(peek > 0) && phase !== 'news';
       if (hid) { // gone in to supper: only how many
-        list.forEach((p, i) => { if (i > (night ? 7 : 7)) return; const x = X0 + i * 11; rect(x, 19, 9.5, 13, '#3a2412'); rect(x + .8, 19.8, 8, 11.4, '#6a4426'); rect(x + 4.4, 19.8, .8, 11.4, '#3a2412'); }); if (looks > 0 && G.state === 'play' && phase === 'wait') { const r = { x: 134, y: 16.5, w: 79, h: 17 }; if (button(r, `LOOK AGAIN (${looks})`, { size: 9.5, pad: 6 })) { looks--; peek = 3.4; AU.sfx('rustle', .6); inp.tap = false; } } else if (!looks) txt('gone in to supper', W - 6, 29, { align: 'right', size: 10, italic: true, color: '#a89a80' });
+        list.forEach((p, i) => { if (i > (night ? 7 : 7)) return; const x = X0 + i * 11; rect(x, 19, 9.5, 13, '#3a2412'); rect(x + .8, 19.8, 8, 11.4, '#6a4426'); rect(x + 4.4, 19.8, .8, 11.4, '#3a2412'); }); if (looks > 0 && G.state === 'play' && phase === 'wait') { const r = { x: 127, y: 16.5, w: 62, h: 17 }; if (button(r, `LOOK (${looks})`, { size: 9.5, pad: 6 })) { looks--; peek = 3.4; AU.sfx('rustle', .6); inp.tap = false; } } else if (!looks) txt('gone in to supper', W - 6, 29, { align: 'right', size: 10, italic: true, color: '#a89a80' });
       } else list.forEach((p, i) => { const x = X0 + i * 14.7; rect(x, 18, 14, 14.5, '#2a1d14'); ctx.save(); ctx.beginPath(); ctx.rect(x, 18, 14, 14.5); ctx.clip(); face(p, x - 3.5, 17, 21); ctx.restore(); });
       if (peek > 0 && !(phase === 'news')) { const a = clamp(Math.min(peek * 3, (3.4 - peek) * 6), 0, 1), h = Math.ceil(list.length / (list.length > 6 ? 4 : 3)) * (list.length > 6 ? 51 : 57) + 30; ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = '#000'; ctx.shadowBlur = 12; paper(10, 38, W - 20, h); ctx.restore(); txt(night ? 'These came in' : 'These are inside', W / 2, 54, { align: 'center', size: 13, sc: true, color: '#8a2a1a', shadow: false, a }); grid(list, 62, a); }
       // the card, put through over the ledge

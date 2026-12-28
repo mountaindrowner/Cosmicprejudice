@@ -73,7 +73,7 @@ const HA = (() => {
   HA.leaving = []; // told, as a scene is left, which kind it was
   const sm0 = setMode; setMode = m => {
     for (const f of [...HA.leaving]) f(HA.mode); HA.clear(); const was = m.update, dw = m.draw, w = Object.create(m); // the mode itself, with us before it and after it
-    w.update = dt => { if (HA.acts.some(a => a.freeze) && !OVER) { inp.tap = inp.rel = false; inp.pts = []; return; } /* a touch meant for what is upon the screen does not press what is under it */ if (HA.guard && HA.guard(dt)) return; was(dt); }; w.draw = dt => { HA.drawing = true; dw(dt); HA.drawing = false; HA.due = null; if (HA.over) HA.over(dt); };
+    w.update = dt => { if (HA.acts.some(a => a.freeze) && !OVER) { inp.tap = inp.rel = false; inp.pts = []; return; } /* a touch meant for what is upon the screen does not press what is under it */ if (HA.guard && HA.guard(dt)) return; was(dt); }; w.draw = dt => { HA.drawing = true; dw(dt); HA.drawing = false; HA.due = null; if (HA.over && !(HA.mode === 'game' && window.__G && window.__G.paused)) HA.over(dt); /* nothing is to stand before the buttons of the pause */ };
     HA.guard = HA.nextGuard || null; HA.over = HA.nextOver || null; HA.nextGuard = HA.nextOver = null; HA.mode = HA.nextMode || ''; HA.nextMode = ''; HA.modeT = 0; const f = HA.next; HA.next = null; sm0(w); if (f) f();
   };
   const cut0 = Cut; Cut = (id, done, at = {}) => {

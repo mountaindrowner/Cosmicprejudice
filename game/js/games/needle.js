@@ -57,8 +57,10 @@ GAMES.needle = onWin => {
     it = { g, t: 0 }; moved = 0; const T = w.T * G0.kind, id = WHO[who++ % WHO.length], R = reach(g), s = Object.keys(R.D).map(Number).filter(n => n < 20 && far(n, g) > 60).sort((a, b) => R.D[b] - R.D[a]); let from = s[0]; for (const n of s) if (R.D[n] / T <= 27) { from = n; break; }
     const path = route(from, g).slice(1); prey = { f: person(id[0], from, 0), name: id[1], path, d: R.D[from], T, t: 0 }; prey.f.v = prey.d / T; AU.sfx('drycrack', .4, .7);
   }
+  // only to a grating that he can still be brought to first, with three seconds in hand
+  function inTime(g, d) { const f = prey.f, at = f.b === null ? f.a : f.b, L = reach(g).D[at]; return L !== undefined && L / clamp(L / Math.max(9, prey.T - prey.t), 9, 30) > d / PACE + 3; }
   function shift() { // it has changed its mind
-    const here = wick.to === null ? wick.at : wick.to, D = reach(here).D, l = GR.filter(g => g !== it.g && g !== here && D[g] > 110 && D[g] < 340); if (!l.length) return; moved = 1; it.g = pick(l); const f = prey.f, at = f.b === null ? f.a : f.b, p = route(at, it.g); if (p) { prey.path = p.slice(1); const L = reach(it.g).D[at] || 100; f.v = clamp(L / Math.max(9, prey.T - prey.t), 9, 30); prey.t = prey.T - L / f.v; }
+    const here = wick.to === null ? wick.at : wick.to, D = reach(here).D, l = GR.filter(g => g !== it.g && g !== here && D[g] > 110 && D[g] < 340 && inTime(g, D[g])); if (!l.length) return; moved = 1; it.g = pick(l); const f = prey.f, at = f.b === null ? f.a : f.b, p = route(at, it.g); if (p) { prey.path = p.slice(1); const L = reach(it.g).D[at] || 100; f.v = clamp(L / Math.max(9, prey.T - prey.t), 9, 30); prey.t = prey.T - L / f.v; }
     AU.sfx('hush', .5, 1.4); pop('It has moved.', wick.x === undefined ? W / 2 : W / 2, 120, '#ffd27a', 1.4);
   }
   const at = () => wick.to === null && N[wick.at].iron ? wick.at : -1; // the grating he stands on

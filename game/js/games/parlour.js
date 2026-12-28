@@ -18,7 +18,7 @@ GAMES.parlour = onWin => {
     charlotte: { r: { x: 146, y: 86, w: 48, h: 72 }, say: 'Charlotte is not in this one.' },
     over: { r: { x: 142, y: 92, w: 54, h: 66 }, say: 'She left in some haste.' },
     lady: { r: { x: 10, y: 88, w: 58, h: 70 }, say: 'Lady Lucas deals with the other hand.' },
-    figure: { r: { x: 134, y: 10, w: 38, h: 72 }, say: 'It was not there before. Nor had it been asked.' },
+    figure: { r: { x: 134, y: 10, w: 38, h: 88 }, say: 'It was not there before. Nor had it been asked.' },
   };
   // a different set of rooms every time: something large, something small, and the last room is never quite empty
   const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
@@ -33,7 +33,7 @@ GAMES.parlour = onWin => {
   function startRound() { diffs = ROUNDS[round]; found = {}; near = 0; nearT = 0; quiet = 0; }
   function drawRoom(py, beyond, t) {
     const S = beyond ? Object.fromEntries(diffs.map(d => [d, true])) : {};
-    const dark = beyond ? .12 + round * .14 : 0;
+    const dark = beyond ? .12 + round * .07 : 0;
     ctx.save(); ctx.beginPath(); ctx.rect(0, py, W, PH); ctx.clip();
     if (IMG.cardroom) ctx.drawImage(Live.get('cardroom', t), 0, SY, W, PH, 0, py, W, PH); else rect(0, py, W, PH, '#2a2218');
     // the stooping thing, deep in the doorway of the room beyond (it comes nearer while you look)
@@ -41,7 +41,7 @@ GAMES.parlour = onWin => {
       const k = S.figure ? 1 : clamp(near / 4, 0, 1) * .8;
       if (k > .05) {
         const fx = 152, fy = py + 97, h = 30 + k * 56 + Math.sin(t * .8) * .5, im = IMG.pr_stoop;
-        ctx.save(); ctx.beginPath(); ctx.rect(136, py, 33, 97); ctx.clip(); ctx.globalAlpha = clamp(k * 3, 0, 1); ctx.filter = `brightness(${.6 + k * .5})`; if (im) ctx.drawImage(im, fx - h * im.width / im.height / 2, fy - h, h * im.width / im.height, h); ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.rect(136, py, 33, 97); ctx.clip(); ctx.globalAlpha = clamp(k * 3, 0, 1); ctx.filter = `brightness(${S.figure ? 1.7 : .6 + k * .5})`; /* when it is one of the three it must be there to be seen */ if (im) ctx.drawImage(im, fx - h * im.width / im.height / 2, fy - h, h * im.width / im.height, h); ctx.restore();
       }
     }
     for (const k in PATCH) if (S[k]) img('cr_' + k, PATCH[k][0], py + PATCH[k][1] - SY);
@@ -158,7 +158,7 @@ GAMES.parlour = onWin => {
           rich('What is different in the LOWER room?', 6, 15, { size: 11.5 });
           if (near) { for (let i = 0; i < 5; i++) rect(W - 50 + i * 9, PANE[0].y - 10, 7, 5, i < near ? '#e05a40' : 'rgba(239,228,204,.25)'); txt('It is nearer', W - 55, PANE[0].y - 4, { align: 'right', size: 10.5, sc: true, color: '#ffa088' }); }
           // for anybody who has looked a long while: a glow about the thing
-          const q = quiet > 17 / G.kind && diffs.find(d => !found[d]); if (q) { const r = KINDS[q].r, a = clamp((quiet - 17 / G.kind) / 3, 0, 1) * (.4 + .4 * Math.sin(t * 4)); ctx.save(); ctx.strokeStyle = '#ffe6a8'; ctx.globalAlpha = a; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(r.x + r.w / 2, PANE[1].y + r.y + r.h / 2, r.w / 2 + 6, r.h / 2 + 6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+          const q = quiet > 13 / G.kind && diffs.find(d => !found[d]); if (q) { const r = KINDS[q].r, a = clamp((quiet - 13 / G.kind) / 3, 0, 1) * (.4 + .4 * Math.sin(t * 4)); ctx.save(); ctx.strokeStyle = '#ffe6a8'; ctx.globalAlpha = a; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(r.x + r.w / 2, PANE[1].y + r.y + r.h / 2, r.w / 2 + 6, r.h / 2 + 6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
           if (turning > 0) rect(0, PANE[1].y, W, PH, '#05070a', clamp(1.2 - turning, 0, 1) * .9);
         }
       } else {
