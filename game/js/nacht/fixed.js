@@ -15,10 +15,12 @@ const fixed = (id, name, at, o = {}) => FIXED.list.push({ id, name, at, ...o });
 // ---------- the pictures it uses ----------
 // the room is another room, for a moment, and nobody in it has noticed
 HA.slip = (scene, pic, sec, o = {}) => HA.act({ dur: sec, name: 'slip', start() { HA.swap[scene] = pic; HA.silence(sec); HA.sfx('nb_dead', { vol: 1, to: sec, from: 1, fade: .02 }); if (o.stare) HA.faces.speaker = HA.faces.listener = o.stare; }, undo() { delete HA.swap[scene]; if (o.stare) delete HA.faces.speaker, delete HA.faces.listener; } });
+// the tall gentleman. how: '' upright, 'hat' with his hat before him, 'bow', 'hand' held out to show one to a chair. x, y: where he stands; h: how tall he is when he is upright
+const gent = (how, x, y, h, o = {}) => { const im = IMG[how ? 'n_edge_' + how : 'n_edge']; if (!im) return; const w = h * im.width / im.height; ctx.save(); if (o.a !== undefined) ctx.globalAlpha *= o.a; if (o.filter) ctx.filter = o.filter; ctx.translate(x, y); if (o.flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); };
 // somebody at the edge of the screen: the edge your finger is not at
 HA.edge = (sec = .28, o = {}) => {
   const left = o.left !== undefined ? o.left : inp.x > W / 2, im = IMG.n_edge, h = o.h || 250, w = im ? h * im.width / im.height : 0, y = o.y || 92;
-  return HA.act({ dur: sec, name: 'edge', behind: 1, draw(a) { if (!im) return; ctx.globalAlpha = o.a || .96; ctx.filter = `brightness(${o.b || .62})`; ctx.drawImage(im, left ? -w * .42 : W - w * .58, y, w, h); } });
+  return HA.act({ dur: sec, name: 'edge', behind: 1, draw(a) { if (!im) return; ctx.globalAlpha = o.a || .96; gent(HA.chapter() > 15 ? 'hat' : '', left ? w * .08 : W - w * .08, y + h, h, { flip: left, filter: `brightness(${o.b || .62})` }); } });
 };
 // a full page, at once. Not in the gentler setting; and never twice in a chapter from the pool
 HA.shock = (pic, sec = .5, o = {}) => HA.act({ dur: sec + (o.dark === undefined ? .9 : o.dark), name: 'shock', freeze: true, any: true,

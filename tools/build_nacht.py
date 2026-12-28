@@ -219,6 +219,7 @@ for _x0, _y0, _x1, _y1, _k in ((123, 171, 146, 212, 'wood'), (166, 189, 193, 236
             r, g, b, _ = _p.getpixel((_x, _y))
             if (r > g * 1.22 and r > 34 or r < 22) if _k == 'wood' else (r > 118 and r > b * 1.1): _m.putpixel((_x, _y), 255)
 _p.putalpha(_m); save(_p, "n_supper")
+import nacht_poses; nacht_poses.make(); nacht_poses.sitter(); nacht_poses.landlady()   # the tall gentleman, in three more attitudes; and two people out of the pictures they are in
 import nacht_flesh; nacht_flesh.make()   # the faces that have healed over, Mr. Collins's neck, the visiting card
 # the page
 p = open(os.path.join(R, "game/index.html")).read().replace('<script src="js/opinions.js"></script>\n', "").replace('<script src="js/after.js"></script>\n', "").replace('<script src="js/drawer.js"></script>\n', "").replace('<script src="js/choices.js"></script>\n', "").replace('<script src="js/dev.js"></script>\n', "").replace('<script src="js/film.js"></script>\n', "").replace('<script src="js/door.js"></script>\n', "")  # these belong to the present game only

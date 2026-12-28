@@ -221,9 +221,9 @@ Left alone, on purpose: Georgiana, the little boy of eight, and the small wet fo
 
 | | In the story | In the game |
 |---|---|---|
-| **XVI** | Mr. Darcy is answered, and asks it again. *The pail.* The landlady puts a pail over a little puddle, and this is how it was in the puddle: her face looking down, then the pail. The horses are counted, overhead. Knock, and "Never mind that. It does it in wet weather." It is lifted once more, to see whether you have done, and it is not she. | *The Number of Horses.* Why they will not cross it while it boils: there are hands upon the edge. From the third horse somebody is walking about up stairs with Mr. Darcy. |
+| **XVI** | Mr. Darcy is answered, and asks it again. *The pail.* The landlady puts a pail over a little puddle, and this is how it was in the puddle: her face looking down, then the pail. The horses are counted, overhead. Knock, and "Never mind that. It does it in wet weather." It is lifted once more, to see whether you have done, and she has no face. | *The Number of Horses.* Why they will not cross it while it boils: there are hands upon the edge. From the third horse somebody is walking about up stairs with Mr. Darcy. |
 | **XVII** | The laugh is under the glass. There is nothing in the press but linen, and somebody behind it. *The wet ink.* The player's name, and what o'clock it is, are written under Mr. Wickham's; rubbed out, they are put down again; the third time they fill the page. It does not come off the fingers: every touch after that leaves a print. The last two stars are a pair, and shut. | *Immediately Below.* What is knocked upon, knocks. At the back of the press somebody is holding the linen up. |
-| **XVIII** | *The dust.* She waits, and the player wipes the glass: it is later each time, then there is a candle, then a sitter, then an empty chair. If it is not wiped it is wiped from the other side. *The black glass.* The telephone is made as black as it can be, so that it is a looking-glass; somebody looks over one shoulder, and then over the other. | *A Quarter of an Hour.* One of the things she plays for is a visiting card with the player's name. |
+| **XVIII** | *The dust.* She waits, and the player wipes the glass: it is later each time, then there is a candle, then a sitter, and then he has got up and come to the glass. If it is not wiped it is wiped from the other side. *The black glass.* The telephone is made as black as it can be, so that it is a looking-glass; somebody looks over one shoulder, and then over the other. | *A Quarter of an Hour.* One of the things she plays for is a visiting card with the player's name. |
 | **XIX** | *Some more partridge.* Feathers come down at dinner. Afterwards Jane and Mr. Bingley have them, more at every line, and it is not remarked upon; Elizabeth and Mr. Darcy were never helped, and have none. *The vacant place* is laid for the player: cover under cover under cover, and one feather, and then another, from above. | *Mr. Bingley Shoots.* Somebody else is in the stubble. Every miss, he is nearer. He does not mind being hit. |
 | **XX** | The sun is upon the wrong side: the player's finger throws the shadow of a hand, and a larger one comes down to take it. *The promise.* "And will you promise me?", and this time she is not looking at Elizabeth. Either answer will do, or none: she stays. She takes no leave: she gets into the carriage, and is also standing beside it. | *The Wrong Side of the Sun.* Elizabeth has a shadow. After a while there is another beside it, in a tall hat, and nobody beside her. |
 
@@ -243,6 +243,16 @@ Everything was looked at against the forty-four rules. What came of it, and is n
 - **Every mistake lets it come a step nearer** (`NEAR`, `farther.js`). In every game: the light draws in, a board goes on the side you are not touching, and the tall gentleman is there, further in each time, to the fourth. It stays dark till the game is over. If you lost, it starts from where it was. In the gentler setting there is the dark and the board, and not the gentleman.
 - One face had been used seven times. The woman now has the reflections; the peeping face keeps the glass, the drawer and the bottom of the stair.
 - Lines that could not be followed were put plainly.
+
+## The pass over Chapters XVI to XX (28 December)
+
+Against the same forty-four rules, and the style guide. Bought: three attitudes of the tall gentleman (hat in his hands, a bow, a hand held out), 30 generations, `assets/art31_manifest.json`; made ready by `tools/nacht_poses.py`; drawn by `gent()` in `fixed.js`.
+
+- **He does what the words say he does.** In the stubble he bows when he is hit ("He bowed"), and has his hat in his hands when he is near enough to be asked. On the lawn, and at supper, no two of him stand alike; the nearest at supper shows you to the table. In a game, after the third and the fourth mistake, he holds out his hand.
+- **Two people out of their own pictures, and not the peeping face again.** The pail is lifted by the landlady with her face grown over (`n_landlady`). The gentleman who sat down in the front parlour has got up and come to the glass, and it is still the back of his head (`n_sitter`).
+- **A remark is not a second nightfall.** Words laid over a game used to darken it again, instructions and all. Night falls once in a picture (`fallen` is reset by `beginFrame`).
+- **Remarks lie where nobody is speaking**: under the speaker's box or above the instruction, and never upon either.
+- The two old entries in the book at the inn are wholly upon the page.
 
 ## Names it can say
 

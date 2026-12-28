@@ -1,0 +1,28 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "",
+ "items": [],
+ "edits": [
+  {
+   "id": "n_edge_hat",
+   "src": "assets/raw/src/n_edge_room.png",
+   "seed": 601,
+   "nobg": true,
+   "desc": "The same man standing upright, facing the viewer, but he has taken off his tall hat and holds it by the brim in both long hands before the lower part of his chest, elbows in, very politely, like a caller waiting to be asked in. His head is bare: thin dark wet hair combed flat across a long pale skull. His head is tilted over a good deal too far towards one shoulder. He is exactly the same man: the same very tall, very thin figure, the same face quite smooth and pale with no eyes, nose or mouth, the same old brown-black double-breasted long greatcoat with frayed skirts, the same dark breeches and long worn shoes, the same very long bony pale hands. Keep his height and his place upon the ground, the same small pixels, the same dark thin outlines, the same muted browns and the same soft light from above. The whole figure is inside the picture with clear empty space all round it; nothing is cut off. One man only, transparent background."
+  },
+  {
+   "id": "n_edge_bow",
+   "src": "assets/raw/src/n_edge_room.png",
+   "seed": 602,
+   "nobg": true,
+   "desc": "The same man making a deep formal bow to the viewer, seen from the front: his feet together where they are, his body bent forward from the waist so that his head is low in front of him and we see mostly the top of his bare head with thin dark wet hair combed flat, and only a little of the smooth blank face. His tall hat is in one long hand, swept out to the side. The other long hand is laid upon his chest. His long back is bent rather too far. He is exactly the same man: the same very tall, very thin figure, the same face quite smooth and pale with no eyes, nose or mouth, the same old brown-black double-breasted long greatcoat with frayed skirts, the same dark breeches and long worn shoes, the same very long bony pale hands. Keep his height and his place upon the ground, the same small pixels, the same dark thin outlines, the same muted browns and the same soft light from above. The whole figure is inside the picture with clear empty space all round it; nothing is cut off. One man only, transparent background."
+  },
+  {
+   "id": "n_edge_hand",
+   "src": "assets/raw/src/n_edge_wide.png",
+   "seed": 603,
+   "nobg": true,
+   "desc": "The same man standing upright, facing the viewer, his tall hat on his head, one arm hanging, and the other arm held out to the side, towards the right of the picture, at the height of his waist with the long hand open and the palm up, politely showing somebody to a chair. That arm is too long. His head is inclined a little towards the hand. He is exactly the same man: the same very tall, very thin figure, the same face quite smooth and pale with no eyes, nose or mouth, the same old brown-black double-breasted long greatcoat with frayed skirts, the same dark breeches and long worn shoes, the same very long bony pale hands. Keep his height and his place upon the ground, the same small pixels, the same dark thin outlines, the same muted browns and the same soft light from above. The whole figure is inside the picture with clear empty space all round it; nothing is cut off. One man only, transparent background."
+  }
+ ]
+}
