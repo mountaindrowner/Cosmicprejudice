@@ -18,6 +18,7 @@ Something has noticed the player. It is never named, shown whole, or explained. 
 - Three touches upon that window are three knocks. The title fades, all the daylight of the story goes in two seconds and a half, and the knocks are given back; at each of the three somebody is nearer (`n_title`, `n_title1`, `n_title2`). Then the door of the Master of Ceremonies, the shutter, and "Yes?" One may ask to come in, or say good night, and then it is spring again. Whoever has been in before is met sooner, with "You again."
 - It goes to `nacht.html#in`. Come in that way, the warning is given every time, and there is LET ME OUT on the warning and on the title. When Nacht has been seen to its end, somebody stays at that window.
 - The copy for the public (`tools/make_zip.py --public`) has it too, without its list of games and without the list of every moment; holding the word "Nacht" shows only what it was told.
+- Its pictures and sounds travel in two files (`tools/pack_nacht.py`), because the page's host takes no more than 512 files; `tools/build_nacht.py` makes them again.
 - Test: `tools/qa/door.js [pictures] [port]`.
 
 ## What we take from other games

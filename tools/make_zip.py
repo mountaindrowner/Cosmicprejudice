@@ -5,7 +5,7 @@ Nacht is inside, and nothing says so: one gets to it from the title page (game/j
 Left out: next.html, and the small pictures that already travel inside js/imgpack.js."""
 import os, sys, zipfile
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = os.path.join(R, "game"); PUB = "--public" in sys.argv; OUT = os.path.join(R, "dist", "things-not-spoken-of%s.zip" % ("-public" if PUB else ""))
-pack = open(os.path.join(G, "js/imgpack.js")).read(); n = 0
+pack = open(os.path.join(G, "js/imgpack.js")).read() + open(os.path.join(G, "js/nacht/pack.js")).read(); n = 0
 page = open(os.path.join(G, "index.html")).read(); nacht = open(os.path.join(G, "nacht.html")).read()
 if PUB:
     DEV = '<script src="js/dev.js"></script>\n'; FIRST = '<script src="js/core.js"></script>'; assert page.count(DEV) == 1 and page.count(FIRST) == 1 and nacht.count(FIRST) == 1
