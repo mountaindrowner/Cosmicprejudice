@@ -134,14 +134,73 @@ for (x0, y0, x1, y1) in LIT_WINDOWS:
         for x in range(x0, x1):
             if sum(T[x, y]) < 75: f = 1 - .3 * (y - y0) / (y1 - y0); Q[x, y] = (int(232 * f), int(190 * f), int(112 * f), 255)
 save(lw, "n_lit")
+# ---------- Chapters XI to XV: all of it out of pictures the project has already ----------
+IMGS = os.path.join(R, "game/assets/img"); own = lambda n: Image.open(os.path.join(IMGS, n + ".png")).convert("RGB")
+def mend(im, hole, src, p=4):
+    """What is in the hole is taken away, and filled piece by piece with what is like its edges (each piece is copied, never blurred). hole, src: boxes"""
+    import numpy as np
+    A = np.asarray(im).astype(np.int32).copy(); x0, y0, x1, y1 = hole; sx0, sy0, sx1, sy1 = src; F = np.zeros(A.shape[:2], bool); F[y0:y1, x0:x1] = True; C = (~F).astype(float); S = 2 * p + 1
+    cand = [(y, x) for y in range(sy0 + p, sy1 - p) for x in range(sx0 + p, sx1 - p) if not F[y - p:y + p + 1, x - p:x + p + 1].any()]; T = np.stack([A[y - p:y + p + 1, x - p:x + p + 1] for y, x in cand]).astype(np.int32); cy = np.array([c[0] for c in cand])
+    while F.any():
+        e = F & ~(np.roll(F, 1, 0) & np.roll(F, -1, 0) & np.roll(F, 1, 1) & np.roll(F, -1, 1)); best = None
+        for y, x in zip(*np.nonzero(e)):
+            c = C[y - p:y + p + 1, x - p:x + p + 1].sum() / S / S
+            if best is None or c > best[0]: best = (c, y, x)
+        c, y, x = best; box = np.s_[y - p:y + p + 1, x - p:x + p + 1]; k = ~F[box]; d = (((T - A[box]) ** 2).sum(3) * k).sum((1, 2)) + np.abs(cy - y) * 260.; q = T[int(d.argmin())]; A[box][~k] = q[~k]; C[box][~k] = c * .97; F[box] = False
+    return Image.fromarray(A.astype("uint8"))
+# the footmen, and what is under their hair: nothing
+rt = own("rosings_table"); Q = rt.load()
+for cx, cy, rx, ry in ((23, 126, 6, 8), (43, 101, 4.4, 6), (60, 121, 3.6, 5.4), (160, 112, 4.6, 6.4), (178, 119, 4, 6), (197, 129, 4.4, 5)):
+    for y in range(int(cy - ry - 2), int(cy + ry + 3)):
+        for x in range(int(cx - rx - 2), int(cx + rx + 3)):
+            u = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            if u <= 1: a, b = (x - cx) / rx, (y - cy) / ry; Q[x, y] = ((208, 172, 138), (190, 150, 116), (160, 120, 92), (112, 80, 64))[0 if a * .7 + b * .5 < -.1 and u < .7 else 1 if a * .7 + b * .5 < .34 and u < .86 else 2 if u < .8 or b < .1 else 3]
+save(rt, "n_rosings")
+# he has gone out of his picture
+save(mend(own("i_gallery"), (96, 114, 143, 239), (82, 103, 158, 240)), "n_gallery")
+# the yellow house, and the gentleman to whom Mr. Wickham is under the greatest obligations: at the door, and at every window of it
+y2 = own("i_yellow2"); Y = y2.load(); out = y2.copy(); O2 = out.load(); bar = lambda c: c[2] > 128
+gm = op_n("n_edge"); gm = gm.crop(gm.getbbox()); k = 20 / gm.width; gm = gm.resize((20, int(gm.height * k)), Image.BOX); M = gm.load()  # he is behind the bars of the window, and stands well up to it
+for bx, ox, oy in (((62, 57, 81, 103), 62, 62), ((62, 126, 81, 177), 62, 131), ((39, 212, 52, 262), 36, 215)):
+    for y in range(bx[1], bx[3]):
+        for x in range(bx[0], bx[2]):
+            u, v = x - ox, y - oy
+            if 0 <= u < 20 and 0 <= v < gm.height and M[u, v][3] > 120 and not bar(Y[x, y]): c = M[u, v]; O2[x, y] = (int(c[0] * .8 + 6), int(c[1] * .7), int(c[2] * .5))
+save(out, "n_yellow")
+# the hands which hold the last of the plans are nobody's we know
+pl = own("lt_plan"); Q = pl.load()
+for y in range(384):
+    for x in range(216):
+        r, g, b = Q[x, y]; hand = (x < 32 or x > 184) and 122 < y < 196 and r >= g + 6 and r < 205
+        if hand and r > 84: l = min(1, (r - 60) / 110); Q[x, y] = (int(66 + 128 * l), int(72 + 128 * l), int(64 + 112 * l))
+        elif r > g >= b - 2 and (y > 216 or x < 32 or x > 184) and r < 110: l = (r + g + b) / 3; Q[x, y] = (int(l * .5), int(l * .56), int(l * .6))
+        elif g > r and g > b: Q[x, y] = (int(r * .34), int(g * .36), int(b * .46))
+save(pl, "n_plan")
+# the window at Pemberley, by night: the same window. What is before the glass is one picture, and what is behind it another
+PANES = [(53, 56, 107, 118), (112, 56, 164, 118), (53, 124, 107, 185), (112, 124, 164, 185), (52, 197, 107, 258), (112, 197, 165, 258), (52, 265, 107, 326), (112, 265, 166, 326)]
+fl = own("i_fly"); near = Image.new("RGBA", (216, 384)); far = Image.new("RGB", (216, 384), (10, 14, 20)); L, Nr, Fr = fl.load(), near.load(), far.load(); inp = lambda x, y: any(a <= x < c and b <= y < d for a, b, c, d in PANES)
+for y in range(384):
+    for x in range(216):
+        r, g, b = L[x, y]
+        if inp(x, y): l = (r + g + b) / 765; l = l ** 1.5 * (.62 if y < 186 else .72); Fr[x, y] = (int(116 * l + 6), int(146 * l + 10), int(158 * l + 18))
+        else: Nr[x, y] = (int(r * .46), int(g * .45), int(b * .47), 255)
+save(near, "n_sash"); save(far, "n_garden")
+# a face, pressed up from under the back of the plan: nothing but the light and the shade of it
+def relief(n):
+    import numpy as np
+    from PIL import ImageFilter
+    h = op_n(n); L = np.asarray(h.convert("L").filter(ImageFilter.GaussianBlur(1.5))).astype(float).clip(92, 255); y, x = np.mgrid[0:128, 0:128]; soft = lambda a, r: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(r))).astype(float) / 255
+    m = soft((1.12 - ((x - 64) / 29.) ** 2 - ((y - 70) / 40.) ** 2) * 2, 3); H = (L * .95 + np.sqrt((1 - ((x - 64) / 36.) ** 2 - ((y - 68) / 50.) ** 2).clip(0, 1)) * 74) * m
+    q = np.round(((np.roll(H, 1, 1) - np.roll(H, -1, 1)) * .8 + (np.roll(H, 1, 0) - np.roll(H, -1, 0)) * .6).clip(-28, 28) / 28 * 8) / 8; o = np.zeros((128, 128, 4), "uint8"); o[..., :3] = np.where(q[..., None] < 0, (44, 40, 56), (246, 245, 244)); o[..., 3] = (np.abs(q) ** 1.15 * soft((1.1 - ((x - 64) / 33.) ** 2 - ((y - 70) / 45.) ** 2) * 2.4, 2.5) * 150).astype("uint8"); return Image.fromarray(o)
+save(relief("n_peep"), "n_relief")
 # the page
 p = open(os.path.join(R, "game/index.html")).read().replace('<script src="js/opinions.js"></script>\n', "").replace('<script src="js/after.js"></script>\n', "").replace('<script src="js/drawer.js"></script>\n', "").replace('<script src="js/choices.js"></script>\n', "").replace('<script src="js/dev.js"></script>\n', "").replace('<script src="js/film.js"></script>\n', "").replace('<script src="js/door.js"></script>\n', "")  # these belong to the present game only
-p = re.sub(r'<script src="js/(games/(manners|pane|plan|sea|fishing|pails|below|quarter|shoot|shadow|inattentive|room)|data2|chapters2|data3|chapters3)\.js"></script>\n', "", p)  # it has only the first chapters
-p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: the first ten chapters of a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
+p = re.sub(r'<script src="js/(games/(pails|below|quarter|shoot|shadow|inattentive|room)|data3|chapters3)\.js"></script>\n', "", p)  # it has only the first fifteen chapters
+p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: the first fifteen chapters of a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
 tag = lambda n: f'<script src="js/nacht/{n}.js"></script>\n'
 def after(s, mark, add): assert s.count(mark) == 1, mark; return s.replace(mark, mark + "\n" + add.rstrip("\n"))
 p = p.replace('<script src="js/stock.js"></script>\n', "")  # Nacht fetches everything before the first touch, and is dark from the first moment
 p = re.sub(r'<script>try \{ if \(!\(\+localStorage[^\n]*\n', "", re.sub(r'<div id="first">[^\n]*\n', "", re.sub(r'(?m)^#first[^\n]*\n', "", p))); assert "first\"" not in p and "stock.js" not in p
-p = after(p, '<script src="js/core.js"></script>', tag("pack") + tag("before")); p = after(p, '<script src="js/flow.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "names", "front"))))
+p = after(p, '<script src="js/core.js"></script>', tag("pack") + tag("before")); p = after(p, '<script src="js/chapters2.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "farther", "names", "front"))))
 open(os.path.join(R, "game/nacht.html"), "w").write(p); subprocess.run([sys.executable, os.path.join(R, "tools/pack_nacht.py")], check=True)
 print(sum(os.path.getsize(os.path.join(O, f)) for f in os.listdir(O)) // 1024, "KB in", len(os.listdir(O)), "files")

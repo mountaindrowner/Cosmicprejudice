@@ -68,4 +68,4 @@ function swim(name, x, y, o = {}) {
 }
 const face128 = (ch, name) => { if (!IMG['port/' + ch] && IMG[name]) IMG['port/' + ch] = IMG[name]; }; // a new person, till there is a mouth that moves
 const softly = (x, y, w, h, c, a) => { ctx.save(); ctx.translate(x, y); ctx.scale(w, h); const q = ctx.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(1, `rgba(${c},0)`); ctx.fillStyle = q; ctx.fillRect(-1, -1, 2, 2); ctx.restore(); };
-const easeIn = t => t * t * t, shuffled = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+const easeIn = t => t * t * t; let shuffled = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);

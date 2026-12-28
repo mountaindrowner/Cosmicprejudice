@@ -1,6 +1,6 @@
 # Nacht: the plan
 
-The same ten chapters, told by something less well-disposed. **Chapters I to III are built. The rest is on pause, at the user's wish.** When it is taken up again: no PixelLab spending without a number agreed beforehand; IV to VII were to be tried first with no new pictures, beginning with Mr. Collins's neck.
+The same chapters, told by something less well-disposed. **Chapters I to XV are built.** No PixelLab or ElevenLabs spending without a number agreed beforehand; XI to XV were made without any. It must not give away anything that happens after Chapter XV.
 
 ## The idea in one paragraph
 
@@ -196,6 +196,24 @@ These three chapters were made from pictures, sounds and recordings already owne
 - Six more loose moments: a little more of the ribbon comes down from the top of the screen; somebody stands below the screen; whoever is listening folds a little; it has kept count of your losses; those you turned away are still on the step; it knows the hour. From Chapter VIII the director would sooner use these than the older ones.
 - MENU and SKIP answer at once in the middle of any of these.
 - **Bought afterwards, on the user's word.** Two things: "Charlotte? It is only Maria.", in the same voice as the one that is only Mama (one take, 28 ElevenLabs credits; `nb_maria`), and Miss Bingley at four stages of folding, put together from her own portrait by `tools/fold_src.py` and repainted (one PixelLab request, `assets/art25_manifest.json`). Between the four she settles a little at every minute, and at the thirteenth there is only the strip with her eyes in it.
+
+## As built (Chapters XI to XV)
+
+`game/js/nacht/farther.js`. Nothing was bought: the seven new pictures (`n_rosings`, `n_gallery`, `n_yellow`, `n_plan`, `n_sash`, `n_garden`, `n_relief`) are made out of the game's own by `tools/build_nacht.py`, and every sound is one we had. The one idea underneath the five: **it has been a long way off, and what it is coming to is the glass between it and the player.** So the table is long, the plan is deep, the sea comes up inside the screen, and at the end the company is at the window and then is not.
+
+| | In the story | In the game |
+|---|---|---|
+| **XI** | *The salt.* The player passes it down the table; each hand that takes it is a little less of one, then there are no hands; an arm sends it back, with the slip of paper, and the slip has their name. The footmen lose their faces while Lady Catherine is talking. | *Manners.* While nothing is to be touched, an arm comes down the table to see whether you will. The slip of paper is always dealt, and says "You are there already" of the player's bed. |
+| **XII** | *The crack.* From the proposal on, every touch leaves a star in the player's own glass. Then the crack in the window goes on, and can be read. "Will you come away from the glass?" is Mr. Darcy's own line; he was not speaking to Elizabeth. | *The Pane.* From the third speech there are three of them in the glass. |
+| **XIII** | *The stair.* Where the room should have been the plan goes down; at the bottom is somebody reading a plan; and so on; the last has other hands; and somebody is at the top, looking down. *Feel for the stairs:* the steps are pressed from the other side, coming up. | *The Third Sheet.* One of the rooms is the player's, and occupied. |
+| **XIV** | *Kitty had not been there. You were.* The sea comes up inside the screen: hold it, and do not breathe. The gentleman is at every window of the yellow house. | *The Sea Stood Up.* A second stone beside Lydia's. When the sea begins to come down, everybody looks at the player before they run. |
+| **XV** | *Very little trouble.* The door is a little way open, three times, and is to be shut. Mr. Darcy goes out of his picture; they meet him by the river; it is not he who is in the water. | *Fishing.* Somebody else is fishing too, and the bait is a button that says GO ON. |
+
+**The end** is now the lawn (`Lawn`): the company comes out, comes nearer, is at every pane, and is not there. The drawer that opens by itself, which was the end of Chapter X, keeps its place between X and XI. Its card says one thing and the last card says the next.
+
+**Loose ones** from here on: the salt goes by; "That was not said to Miss Bennet"; a star in your own glass; the face behind yours; water down the inside; a fly on the inside.
+
+Left alone, on purpose: Georgiana, the little boy of eight, and the small wet foot.
 
 ## Names it can say
 

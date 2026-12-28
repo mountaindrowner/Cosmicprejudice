@@ -1,12 +1,12 @@
 // names.js: it knows how to say some names. It never says one where it ought to be said: there the name is only written, and nobody speaks it.
 // A good while afterwards, when there is nothing about names upon the screen, somebody says it, somewhere else in the house.
 'use strict';
-const SAID = {'189d0b8': '189d0b8', '1sr1k9w': '189d0b8', '16vur74': '189d0b8', 'ouqho7': '189d0b8', '137nv8n': '189d0b8', '12ioi9b': '12ioi9b', 'e4n7r': '12ioi9b', '1opn2j1': '1opn2j1', '14k2x3r': '1opn2j1', '3dbge7': '3dbge7', '1w5oe45': '3dbge7', '18o8396': '18o8396', '12gsr6q': '18o8396', 'kcvgi2': '18o8396', 'uqbk22': 'uqbk22', 'z6575m': 'uqbk22', '12b8nwd': 'uqbk22', '1ftyvcq': 'uqbk22', '1be5896': 'uqbk22', '1uhbycn': '1uhbycn', '1je3u2r': '1uhbycn', '1jdp0h3': '1uhbycn'}; // the names, not in clear: tools/nacht_names.py
+const SPOKEN = {'189d0b8': '189d0b8', '1sr1k9w': '189d0b8', '16vur74': '189d0b8', 'ouqho7': '189d0b8', '137nv8n': '189d0b8', '12ioi9b': '12ioi9b', 'e4n7r': '12ioi9b', '1opn2j1': '1opn2j1', '14k2x3r': '1opn2j1', '3dbge7': '3dbge7', '1w5oe45': '3dbge7', '18o8396': '18o8396', '12gsr6q': '18o8396', 'kcvgi2': '18o8396', 'uqbk22': 'uqbk22', 'z6575m': 'uqbk22', '12b8nwd': 'uqbk22', '1ftyvcq': 'uqbk22', '1be5896': 'uqbk22', '1uhbycn': '1uhbycn', '1je3u2r': '1uhbycn', '1jdp0h3': '1uhbycn'}; // the names, not in clear: tools/nacht_names.py
 const NAMED = (() => {
   const num = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h.toString(36); }; // the same sum is in nacht_names.py
   const N = { id: '', seen: -99, wait: 0, owed: false, last: '', log: [], num, on: true };
   let of = null, word = null;
-  const know = () => { of = KNOWN.name; const s = of.toLowerCase().trim(); N.id = SAID[num(s)] || ''; word = N.id ? new RegExp('\\b' + of + '\\b') : null; N.owed = false; N.wait = lerp(100, 190, HA.rand()); if (N.id) for (const k of 'abc') AU.load(HA.url(N.url(k))); };
+  const know = () => { of = KNOWN.name; const s = of.toLowerCase().trim(); N.id = SPOKEN[num(s)] || ''; word = N.id ? new RegExp('\\b' + of + '\\b') : null; N.owed = false; N.wait = lerp(100, 190, HA.rand()); if (N.id) for (const k of 'abc') AU.load(HA.url(N.url(k))); };
   N.url = k => `nb_n${N.id}_${k}`;
   // wherever the name is written, by whatever way it came there, that is noticed
   const f0 = ctx.fillText; ctx.fillText = function (s) { if (word && word.test(s)) N.seen = HA.t; return f0.apply(ctx, arguments); };

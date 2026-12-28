@@ -5,7 +5,7 @@ const { chromium } = require('playwright'), fs = require('fs'), sleep = ms => ne
   const open = async (name, known = true) => { const p = await (await b.newContext({ viewport: { width: 432, height: 768 } })).newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => m.type() === 'error' && p.errs.push(m.text())); p.asked = [];
     await p.route('**/nb_ntest_*.mp3', r => { p.asked.push(r.request().url()); r.fulfill({ body: snd, contentType: 'audio/mpeg' }); });
     await p.addInitScript(n => { localStorage.nacht_known = localStorage.nacht_known || JSON.stringify({ warned: true, asked: true, name: '' }); }, name); await p.goto('http://localhost:8765/nacht.html?step=0'); await p.waitForFunction(() => typeof HA !== 'undefined' && HA.ready && MODE && HA.mode && Object.keys(IMG).length > 250, null, { timeout: 60000 });
-    await p.evaluate(([n, k]) => { HA.D.on = false; if (k) SAID[NAMED.num(n.toLowerCase())] = 'test'; KNOWN.name = n; }, [name, known]); await sleep(300); return p; };
+    await p.evaluate(([n, k]) => { HA.D.on = false; if (k) SPOKEN[NAMED.num(n.toLowerCase())] = 'test'; KNOWN.name = n; }, [name, known]); await sleep(300); return p; };
   const place = (p, w) => p.evaluate(w => { HA.clear(); if (w === 'cut') { const i = FLOW.findIndex(s => s.cut === 'c3a'); AUTO = true; go(() => stepMode(i)); } else if (w === 'title') go(() => Title()); else { const i = FLOW.findIndex(s => s.game === 'corner'); go(() => stepMode(i)); } }, w);
   await Promise.all([
     (async () => { const p = await open('Clara'); ok(p.asked.length === 3, 'a name it knows is fetched, three ways'); 

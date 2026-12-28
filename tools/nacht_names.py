@@ -28,4 +28,4 @@ for n, v in N.items():
         dst = os.path.join(O, f"nb_n{num(n)}_{k}.mp3")
         if not os.path.exists(dst): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-map_metadata", "-1", "-af", f"volume={-23 - loud(f):.1f}dB,alimiter=limit=0.9:level=false,silenceremove=start_periods=1:start_threshold=-45dB", "-ar", "44100", "-ac", "1", "-b:a", "64k", dst], check=True)
     for s in [n] + v["also"]: table[num(s)] = num(n)
-p = os.path.join(R, "game/js/nacht/names.js"); s = open(p).read(); s = re.sub(r"const SAID = \{.*?\};", lambda m: "const SAID = " + json.dumps(table).replace('"', "'") + ";", s, count=1); open(p, "w").write(s); print(len(set(table.values())), "names")
+p = os.path.join(R, "game/js/nacht/names.js"); s = open(p).read(); s = re.sub(r"const SPOKEN = \{.*?\};", lambda m: "const SPOKEN = " + json.dumps(table).replace('"', "'") + ";", s, count=1); open(p, "w").write(s); print(len(set(table.values())), "names")
