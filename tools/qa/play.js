@@ -79,6 +79,13 @@ const BOTS = {
     if (!q) { if (p.held) { await p.up(); p.held = false; } return sleep(60); }
     if (!p.held) { await p.down(...q); p.held = true; } else await p.move(...q); await sleep(SLOW ? 140 : 40);
   },
+  async manners(p, d) { // Rosings: does what the band says; when careless, now and then the opposite
+    if (d.id !== 'look' && p.held) { await p.up(); p.held = false; } if (d.k !== 'do' || d.z.done || d.z.got || d.z.end || d.z.p) return sleep(50); if (d.id === 'look') { if (!p.held) { await think(); await p.down(108, 250); p.held = true; } return sleep(60); }
+    if (d.id === 'wait') { if (slipUp(.02)) await p.tap(108, 324); return sleep(80); } if (d.ot < .1) { await think(); if ((await p.dbg()).k !== 'do') return; }
+    const wrong = slipUp(.15), to = { lake: [158, 190, 158, 262], salt: [d.z.x, d.z.y, 60, 172], up: [108, 290, 108, 200], chair: [108, 306, 108, 215] }[d.id];
+    if (to) { const [a, b, x, y] = wrong && d.id !== 'salt' ? [60, 250, 160, 252] : to; await p.drag([0, .25, .5, .75, 1].map(u => [a + (x - a) * u, b + (y - b) * u]), 25); return sleep(120); }
+    if (d.id === 'win') await p.tap(27 + (wrong ? 3 : d.z.w) * 54, 236); else if (d.id === 'age') await p.tap(170, 268 + (/rather/.test(d.z.b[0]) !== wrong ? 0 : 46)); else if (d.id === 'slip') await p.tap(118, 210); else if (d.id === 'fish') { if (d.z.look === wrong) await p.tap(120, 226); } else if (d.id === 'arm' && d.z.r > .95) await p.tap(wrong ? 104 : 156, 240); return sleep(90);
+  },
   async everybody(p, d) {
     const f = d.FIND.find(f => !d.found[f.id] && (!f.last || d.unlocked)); if (!f) return sleep(200);
     await think(); if (SLOW) await sleep(4000); const look = q => { const f = q.FIND.find(g => g.id === (q0 || {}).id) || q.FIND[0]; return [f.x, f.id === 'earring' ? f.y : f.y - f.h * .6]; }, q0 = f;
