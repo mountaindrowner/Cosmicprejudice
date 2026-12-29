@@ -215,7 +215,7 @@ Object.assign(TOUCH, {
   c16b_01: { say: 'Hold out your hand', face: 'DARCY', vis: 'rest', dur: 1.6, fx: [['rustle', 0, .4]] },
   c17a_04: { say: 'Take the key', at: [172, 232], r: 55, dur: 1.2, fx: [['clink', 0, .6, 1.6], ['clink', .2, .4, 1.9]] },
   c17b_01: { say: 'Shut the press', at: [108, 190], r: 80, dur: 1.4, fx: [['doorshut', 0, .7]], dark: .3 },
-  c17b_09: { say: 'Touch the ink', pic: 'i_book', at: [120, 150], r: 70, dur: 1.3, fx: [['plop', 0, .4, 1.6]] },
+  c17b_09: { say: 'Touch the ink', pic: 'i_book', at: [80, 100], r: 70, dur: 1.3, fx: [['plop', 0, .4, 1.6]] },
   c17b_18: { say: 'Bring Mary\u2019s chair round', at: [26, 186], r: 60, dur: 1.5, fx: [['chairscrape', 0, .7], ['chairscrape', .5, .5, 1.1]] },
   c17b_21: { say: 'Look up', at: [108, 70], r: 80, dur: 2.2, push: 1.5, fx: [['wind', 0, .4]], dark: .2 },
   c18b_06: { say: 'Listen to his watch', face: 'WICK', vis: 'rest', dur: 2.6, fx: [0, .5, 1, 1.5, 2].map(t => ['clock', t, .5]) },

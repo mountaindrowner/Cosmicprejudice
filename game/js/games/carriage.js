@@ -60,7 +60,8 @@ GAMES.carriage = onWin => {
     stoop: 'Very likely he had only wished to know the time.', crawl: 'Very likely he had dropped something.', all: 'No doubt there would be other carriages.' };
   // ---------- the three places. y0, h0: where the path begins, and how tall anybody is there ----------
   const PLACES = [{ pic: 'cg_steps', y0: 188, h0: 24, light: [.8, .7, .66], say: 'Netherfield, at a quarter to two.' }, { pic: 'cg_avenue', y0: 163, h0: 17, light: [.6, .68, .86], say: 'The avenue. Some of them had walked on.' }, { pic: 'cg_lane', y0: 185, h0: 18, light: [.55, .64, .86], say: 'Longbourn lane. It was not much farther.' }];
-  const SILL = 331, DOOR = { x: 56, y: 37, w: 105, h: 295 }, BTN = { x: 22, y: 343, w: 164, h: 36 }, REPLAY = !!BEST.get('carriage');
+  const SILL = 331, DROP = 70, // the floor of the carriage; and how far below it the road is: up to the knee of anybody who stands there
+     DOOR = { x: 56, y: 37, w: 105, h: 295 }, BTN = { x: 22, y: 343, w: 164, h: 36 }, REPLAY = !!BEST.get('carriage');
   const easeIn = q => q * q, cv = Folk.cv, shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rint(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function plan() {
     if (!REPLAY) return [[{ who: 'jane' }, { bad: 2 }, { who: 'sirw' }, { who: 'mary' }, { bad: 3 }],
@@ -83,14 +84,14 @@ GAMES.carriage = onWin => {
   let leg = 0, n = -1, stop = null, phase = 'come', t = 0, F = [], door = 0, view = 0, vv = 0, dip = 0, dv = 0, said = null, idle = 0, wait = false, sats = 0, G0 = null, gone = [], clock = 0, side = 1, order = [], sat = null, place = 0, pressed = 0, hoof = 0, open = 0, after = null;
   const inside = () => TWELVE.filter(k => seat[k] === 'in'), name = k => WHO[k][0], leaves = Array.from({ length: 7 }, (_, i) => ({ x: rnd(50, 170), y: rnd(0, 330), v: rnd(9, 20), p: i }));
   const tell = (s, sec) => { const loud = s[0] === '\u201c', v = loud ? sayLine(s.slice(1, -1)) : null; after = null; said = { s, loud, t: Math.max(sec || 0, v ? v.dur + .5 : 1.4 + s.length * .052), of: 0 }; };
-  const height = (u, P) => { const a = P.h0 * Math.pow(TALL / P.h0, u), b = 1 / lerp(1 / P.h0, 1 / TALL, u); return lerp(a, b, .35); }, feet = (h, P) => P.y0 + (SILL - P.y0) * (h - P.h0) / (TALL - P.h0);
+  const height = (u, P) => { const a = P.h0 * Math.pow(TALL / P.h0, u), b = 1 / lerp(1 / P.h0, 1 / TALL, u); return lerp(a, b, .35); }, feet = (h, P) => P.y0 + (SILL + DROP - P.y0) * (h - P.h0) / (TALL - P.h0);
   const add = (o, T, delay = 0, u = 0) => { const f = { T, d: delay, u, u0: u, ph: rnd(0, 7), x: 0, off: 0, hold: 0, ...o }; F.push(f); return f; };
 
   const STOOD = [[0, 0, 0, 1, 0], [0, 1, 0, 0, 1, 1, 2], [1, 0, 2, 2, 3]]; let stood = []; // how many are standing by the road, on the way to each stop
   function next() { // on to the next place where somebody is waiting
     if (leg < 3 && ++n >= PLAN[leg].length) { leg++; n = 0; } F = []; gone = []; open = 0; idle = 0; wait = false;
     if (leg > 2) { phase = 'home'; t = 0; AU.sfx('hoof', .3); return; }
-    stop = { ...PLAN[leg][n] }; phase = 'come'; t = 0; place = leg; { const c = REPLAY ? rint(0, leg + 1) : (STOOD[leg] || [])[n] || 0, k = shuffled(['x1', 'x2', 'x3', 'x4']); stood = Array.from({ length: c }, (_, i) => [k[i], 206 + i * 31, 122 - i * 9]); } if (!n) tell(PLACES[leg].say, 2.8); if (leg === 2 && !n) AU.music('dread', 2);
+    stop = { ...PLAN[leg][n] }; phase = 'come'; t = 0; place = leg; { const c = REPLAY ? rint(0, leg + 1) : (STOOD[leg] || [])[n] || 0, k = shuffled(['x1', 'x2', 'x3', 'x4']); stood = Array.from({ length: c }, (_, i) => [k[i], 206 + i * 25, 92 - i * 8]); } if (!n) tell(PLACES[leg].say, 2.8); if (leg === 2 && !n) AU.music('dread', 2);
     if (stop.again) { // somebody who is in the carriage already. If he is not (he was left behind), it is only himself, who has caught them up
       const has = inside(), k = stop.again === true ? (has.length ? pick(has.filter(q => q !== 'jane' || has.length < 2)) : null) : stop.again;
       if (!k) stop = { bad: rint(1, 4) }; else stop = seat[k] === 'in' ? { twin: k } : { who: k }; }
@@ -113,7 +114,8 @@ GAMES.carriage = onWin => {
     phase = 'shut'; t = 0; wait = false; AU.sfx('doorshut', .9); dv -= 14; pressed = .3; // whoever is speaking goes on with it, on the road
     if (one || (stop.who && !order.includes('in ' + stop.who))) { const k = stop.who; seat[k] = 'left'; stop.lost = k; }
     else if (F.some(f => f.kind !== 'one')) { stop.kept = true; G0.learned(); }
-    gone = F.filter(f => !f.done && f.u > .02); (G0.log = G0.log || []).push(order[order.length - 1] + (stop.lost ? ' LEFT' : ' shut') + ' ' + F.filter(f => !f.done).map(f => f.u.toFixed(2)).join());
+    gone = F.filter(f => !f.done && f.u > .02); gone.forEach(f => { f.b = 0; }); // whoever had a foot upon the step has it upon the road again
+     (G0.log = G0.log || []).push(order[order.length - 1] + (stop.lost ? ' LEFT' : ' shut') + ' ' + F.filter(f => !f.done).map(f => f.u.toFixed(2)).join());
   }
   function aboard(f) { // up the step, past her, and into a seat
     f.done = true; if (f.kind === 'one') { seat[f.who] = 'in'; order.push('in ' + f.who); idle = 0; AU.sfx('good', .3, .8 + inside().length * .03); tell(WHO[f.who][2]); if (wait) shut(); return; }
@@ -128,7 +130,7 @@ GAMES.carriage = onWin => {
     if (moving || Math.abs(view) > 40) { const r = place === 2 ? [IMG.cg_lane, 170, 46] : [IMG.cg_avenue, 0, 60], p = r[2] * 2; // the side of the road: trees, and trees
       for (let x = ((view % p) + p) % p - p; x < W; x += p) { const X = Math.round(x); ctx.drawImage(r[0], r[1], 0, r[2], H, X, up, r[2], H); ctx.save(); ctx.translate(X + p, up); ctx.scale(-1, 1); ctx.drawImage(r[0], r[1], 0, r[2], H, 0, 0, r[2], H); ctx.restore(); } }
     if (Math.abs(view) < W) { ctx.drawImage(im, 0, 0, W, H, Math.round(view), up, W, H); if (moving) for (const x of [view, view + W]) softly(x, 120 + up, 13, 130, '5,8,16', .85); } // the one house, or lane, that we have come to
-    if (phase === 'come') for (const [key, off, h] of stood) Folk.figure(key, 0, h, view + off, 100 + h + up, .5, 1, { light: PLACES[place].light }); // nobody mentions them
+    if (phase === 'come') for (const [key, off, h] of stood) Folk.figure(key, 0, h, view + off, feet(h, P) + up, .38, 1, { light: PLACES[place].light }); // nobody mentions them
     if (moving) rect(DOOR.x - 2, 0, DOOR.w + 6, 340, '#05070f', clamp(Math.abs(vv) / 260, 0, .5));
     if (place === 2 || moving) for (let i = 0; i < 4; i++) softly(((i * 71 + clock * (7 + i * 2)) % 240) - 12, 196 + i * 22 + up, 62, 11, '150,170,205', .085); // the mist on the lane
     if (place === 1) for (const l of leaves) { const y = (l.y + clock * l.v) % 340; rect(Math.round(l.x + Math.sin(clock * 1.1 + l.p) * 9), Math.round(y), 2, 1, l.p % 2 ? '#6c6a3a' : '#7d5a34', .75); }
@@ -138,8 +140,14 @@ GAMES.carriage = onWin => {
   function people() { // the farther off, the sooner drawn
     const P = PLACES[place], x0 = view;
     for (const f of F.concat(phase === 'wait' ? [] : gone.filter(g => !F.includes(g))).filter(f => !f.done && f.d <= 0 && !(f.b > 0)).sort((a, b) => a.u - b.u)) {
-      const h = height(f.u, P), y = feet(h, P) - dip - (f.up || 0) * 54, x = 108 + x0 + f.x * (h / TALL) + (f.lane || 0) * h * .42 * (1 - .44 * (f.close || 0)) - (f.key === 'stoop' ? 50 * f.u * f.u * h / TALL : 0), dark = clamp(.78 - f.u * .95, 0, .78) * (f.kind === 'after' ? 1.05 : 1);
+      const h = height(f.u, P), y = feet(h, P) - dip - (f.up || 0) * (f.key === 'crawl' ? 120 : 64), x = 108 + x0 + f.x * (h / TALL) + (f.lane || 0) * h * .42 * (1 - .44 * (f.close || 0)) - (f.key === 'stoop' ? 50 * f.u * f.u * h / TALL : 0), dark = clamp(.78 - f.u * .95, 0, .78) * (f.kind === 'after' ? 1.05 : 1);
       if (!f.up) softly(x, y, h * .17, h * .03, '4,5,12', .5); figure(...pose(f), h, x, y, dark, clamp((f.u - f.u0) / .035, 0, 1), { light: lit(f.u) }); }
+  }
+  const HEAVY = { sirw: 1.7, collins: 1.4, mrsb: 1.5, long: 1.3, mrb: 1.1, lydia: .8, kitty: .8 }, UPTO = .58; // how the carriage takes them; and how much of getting in is the climb
+  function climb(f) { // first a foot upon the step, then the other over the sill; then they are in, and go by her to a seat
+    const q = clamp(f.b / UPTO, 0, 1), one = ease(clamp(q / .42, 0, 1)), two = ease(clamp((q - .52) / .48, 0, 1)), m = ease(clamp((f.b - UPTO) / (1 - UPTO), 0, 1)), low = DROP * (1 - .46 * one - .54 * two);
+    const lean = (Math.sin(clamp(q / .5, 0, 1) * Math.PI) - Math.sin(clamp((q - .5) / .5, 0, 1) * Math.PI)) * 5; // the weight goes over one foot, and then the other
+    figure(...pose(f), TALL, 108 + lean * f.side + f.side * 172 * m, SILL + low - (f.b < UPTO ? dip : 0) + 3 * Math.sin(f.b * 19) * m + 84 * m, .8 * Math.sqrt(m), 1, { light: LAMP, big: 1 + .05 * two + .29 * m });
   }
   function pose(f) { // which row, and which step of it
     if (f.kind !== 'bad') return [f.key, f.still ? 0 : f.ph]; const A = .46, B = .76;
@@ -193,19 +201,21 @@ GAMES.carriage = onWin => {
       else if (phase === 'wait') {
         open += dt;
         for (const f of F) { if (f.done) continue; if ((f.d -= dt) > 0) continue;
-          if (f.b > 0) { f.b += dt / .85; f.ph += dt * 9; if (f.b >= 1 || f.kind !== 'one' && f.b > .45) aboard(f); if (phase !== 'wait') return; continue; } // getting in
+          if (f.b > 0) { const b0 = f.b, w = HEAVY[f.key] || 1; f.b += dt / (f.run ? 1.05 : f.who === 'mrb' ? 1.7 : 1.35); f.ph += dt * (f.b < UPTO ? 5 : 9);
+            if (b0 < UPTO * .5 && f.b >= UPTO * .5) { AU.sfx('creakstep', .55, .74); dv += 46 * w; } else if (b0 < UPTO && f.b >= UPTO) { AU.sfx('bootstep', .5, .8); dv += 30 * w; } // the second foot; and the floor
+            if (f.b >= 1 || f.kind !== 'one' && f.b > UPTO + .1) aboard(f); if (phase !== 'wait') return; continue; } // getting in
           const was = f.ph; f.u = Math.min(1, f.u + dt * (1 - f.u0) / f.T); if (f.off) f.x = f.off * 330 * Math.pow(1 - clamp((f.u - f.u0) / .34, 0, 1), 1.4);
           f.still = f.u >= 1; if (!f.still) f.ph += dt * (f.run ? 13 : f.who === 'mrb' ? 6 : 8);
           if (Math.floor(was / 4) !== Math.floor(f.ph / 4) && f.kind !== 'twin') { const near = height(f.u, PLACES[leg]) / TALL, v = .05 + .5 * near; AU.sfx(f.key === 'crawl' ? 'drycrack' : 'bootstep', (f.all ? .4 : 1) * v * (f.key === 'crawl' ? .6 : 1), f.key === 'stoop' ? .62 : f.key === 'crawl' ? rnd(1.1, 1.5) : WHO[f.key] && WHO[f.key][1] === 'her' ? 1.2 : .95); } // the second Mr. Collins makes no noise upon the gravel
           if (f.still) { f.hold += dt; const stay = f.kind === 'one' ? .05 : G.teach ? 4 : .55 * G.kind; // he stands at the step a moment, to be asked in
-            if (f.hold > stay && !F.some(q => q.b > 0 && !q.done)) { f.b = .001; f.side = side = -side; AU.sfx('creakstep', .6, .62); dv += 60; } }
+            if (f.hold > stay && !F.some(q => q.b > 0 && !q.done)) { f.b = .001; f.side = side = -side; AU.sfx('creakstep', .6, .62); dv += 60 * (HEAVY[f.key] || 1); } }
         }
         if (stop.late && !stop.heard && open > 1.5) { stop.heard = true; tell('There was nobody. Somebody was running, a little way off.', 3); }
         if (stop.late && open > 1.2 && F[0] && F[0].d > 0 && Math.floor(open / .32) !== Math.floor((open - dt) / .32)) AU.sfx('run1', .1 + .05 * open, 1.1);
         if (!F.some(f => !f.done)) { idle += dt; if (idle > (G.teach ? 9 : 3.6 * G.kind)) { idle = 0; const k = pick(['stoop', 'crawl']); add({ kind: 'after', key: k, run: true }, 3.6 * G.kind, 0); } } // a door left open at that hour is an invitation
         if (inp.hit.Space || inp.hit.Enter || tapIn({ x: BTN.x - 8, y: BTN.y - 4, w: BTN.w + 12, h: H - BTN.y + 4 }) || tapIn({ x: 164, y: 205, w: 40, h: 40 })) { inp.tap = false; inp.hit = {}; shut(); }
       } else if (phase === 'shut') { door = easeIn(clamp(t / .3, 0, 1));
-        for (const f of gone) { const near = f.u > .5; f.d = 0; if (near || f.kind === 'one') f.u = Math.min(1, f.u + dt * (f.run ? .55 : .4)); f.still = f.u >= 1; if (f.all) f.close = Math.min(1, (f.close || 0) + dt * 2.5); if (!f.still) f.ph += dt * 9; else if (f.key === 'crawl') { f.up = Math.min(1, (f.up || 0) + dt * 1.7); if (f.up < 1) { f.still = false; f.ph += dt * 11; } } } // he comes up the door, to look in at the window
+        for (const f of gone) { const near = f.u > .5; f.d = 0; if (near || f.kind === 'one') f.u = Math.min(1, f.u + dt * (f.run ? .55 : .4)); f.still = f.u >= 1; if (f.all) f.close = Math.min(1, (f.close || 0) + dt * 2.5); if (!f.still) f.ph += dt * 9; else if (f.key === 'crawl' || f.key === 'stoop') { f.up = Math.min(1, (f.up || 0) + dt * 1.7); if (f.up < 1) { f.still = false; f.ph += dt * 11; } } } // he comes up the door, to look in at the window
         if (t > .34 && !stop.told) { stop.told = true; const k = stop.lost, lead = gone.slice().sort((a, b) => b.u - a.u)[0];
           if (k) { oops(`${name(k)} was left to walk.`, W / 2, 312); } else if (stop.kept) { cheer('', W / 2, 200, Math.min(7, home() >> 1)); const s = stop.twin ? stop.twin === 'collins' ? '\u201cWhat a very respectable-looking man.\u201d' : `There were two of ${WHO[stop.twin][1]}. They had kept the first.` : lead ? OUT[lead.all ? 'all' : lead.kind === 'after' ? lead.key : 'g' + lead.g] : 'Nobody came.'; if (said && said.loud) after = s; else tell(s); } }
         const look = gone.some(f => f.u > .5); if (look && t > 1 && !stop.knock) { stop.knock = true; AU.sfx('knock1', .5, .9); }
@@ -218,8 +228,8 @@ GAMES.carriage = onWin => {
       if (phase === 'sat') { const im = IMG.cg_sat, z = 1 + .05 * clamp(t / 5, 0, 1); if (im) { ctx.save(); ctx.translate(W / 2, 120); ctx.scale(z, z); ctx.drawImage(im, -W / 2, -120, W, H); ctx.restore(); }
         const f = { size: 13.5, italic: true }, A = even(sat.line, 188, f), B = even(sat.two, 188, f), h = (A.length + B.length) * 16 + 18, y = 352 - h; rect(0, y, W, h, '#07060a', .86 * clamp(t * 2 - .8, 0, 1));
         A.forEach((l, i) => txt(l, W / 2, y + 17 + i * 16, { align: 'center', ...f, color: '#f0d0b0', a: clamp(t * 2 - 1, 0, 1) })); B.forEach((l, i) => txt(l, W / 2, y + 23 + (A.length + i) * 16, { align: 'center', ...f, color: INK, a: clamp(t * 2 - 3, 0, 1) })); company(); return; }
-      outside(); ctx.save(); ctx.beginPath(); ctx.rect(DOOR.x - 2, DOOR.y - 6, DOOR.w + 5, SILL - DOOR.y + 7); ctx.clip(); people(); ctx.restore(); coach_();
-      for (const f of F) if (f.b > 0 && !f.done) { const q = f.b, m = ease(clamp((q - .25) / .75, 0, 1)); figure(...pose(f), TALL, 108 + f.side * 172 * m, SILL - 7 * Math.sin(clamp(q * 3, 0, 1) * 1.57) + 3 * Math.sin(q * 19) * m + 84 * m, .8 * Math.sqrt(m), 1, { light: LAMP, big: 1 + .34 * m }); } // up, and nearer, and out of the light // in, and past her
+      outside(); ctx.save(); ctx.beginPath(); ctx.rect(DOOR.x - 2, DOOR.y - 6, DOOR.w + 5, SILL - DOOR.y + 7); ctx.clip(); people(); for (const f of F) if (f.b > 0 && f.b < UPTO && !f.done) climb(f); ctx.restore(); coach_(); // whoever is upon the road, or the step, is behind the sill
+      for (const f of F) if (f.b >= UPTO && !f.done) climb(f); // in, and past her
       company(); words();
       const live = phase === 'wait' && G.state === 'play', need = live && (idle > .4 || G.teach && F.some(f => f.kind !== 'one' && f.u > .76)); button(BTN, 'SHUT THE DOOR', { size: 16, pulse: need, a: live ? 1 : pressed > 0 ? .9 : .5, fill: need ? 'rgba(88,34,20,.95)' : undefined });
       if (live && G.teach) { const bad = F.find(f => f.kind !== 'one' && f.u > .8); if (idle > .5 || bad) coach('tap', BTN.x + BTN.w / 2 + 34, BTN.y + 20); }

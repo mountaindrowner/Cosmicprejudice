@@ -120,21 +120,21 @@ GAMES.lucas = onWin => {
       if (lim) ctx.drawImage(lim, W / 2 - 56, 30 + (talk ? Math.sin(t * 9) * .5 : Math.sin(t * 1.2) * .4), 112, 112); else img('lucas_bust', W / 2 - 51, 30, { s: .8 }); ctx.restore();
       if (IMG.baize_plain) ctx.drawImage(Live.get('baize_plain', t), 0, TY - 8, W, H); else rect(0, TY, W, H, '#1e3a24');
       rect(0, 0, W, H, '#050403', .06 + room * .09);
-      if (talk) speakRings(W / 2 + 20, 92, 14);
+      if (talk) speakRings(W / 2, 72, 30);
       drawCandle(W - 42, 106, candles >= 2, t); drawCandle(W - 22, 106, candles >= 1, t); smoke.forEach(s => rect(s.x - 1, s.y, 2, 2, '#bbb', .5 * (1 - s.t / 2)));
       rect(0, 0, W, 35, '#0b0907', .88); txt(`Room ${room + 1} of 4`, 8, 13, { size: 10.5, sc: true, color: GOLD }); img('lu_counter', 122, 2, { w: 19, h: 13 }); txt(counters + ' won', 145, 13, { size: 10.5, sc: true, color: '#ffe0a0' });
       txt(r.rule, 8, 29, { size: Math.min(13, 13 * 202 / measure(r.rule, { size: 13, italic: true })), italic: true, color: '#fff0d0' });
       if (G.state === 'intro') return;
-      // the last thing she said
-      const line = AU.voice && /^g_ll/.test(AU.voice.id || '') ? ((DATA.script.game_lines || {})[AU.voice.id] || [])[1] : ''; if (line) { const ls = even('\u201c' + line + '\u201d', 194, { size: 11, italic: true }); rect(6, 124, W - 12, ls.length * 13 + 6, '#0b0907', .78); ls.forEach((l, i) => txt(l, W / 2, 136 + i * 13, { align: 'center', size: 11, italic: true, color: '#ffeccc' })); }
       // best of three, and who has had them
       const lab = (s, x) => txt(s, x, 172, { align: 'center', size: 11, sc: true, color: '#e8dcc0', halo: true }); lab('Hers', HERS.x + CW / 2); lab('Yours', YOURS.x + CW / 2);
       for (const p of [HERS, YOURS]) { ctx.save(); ctx.strokeStyle = 'rgba(240,226,190,.28)'; ctx.setLineDash([3, 3]); ctx.lineWidth = .8; ctx.strokeRect(p.x + .5, p.y + .5, CW - 1, CH - 1); ctx.restore(); }
       txt('First to win two', W / 2 + 30, 253, { align: 'center', size: 10.5, sc: true, color: '#e8dcc0', halo: true });
-      for (let i = 0; i < 3; i++) { const x = W / 2 + 10 + i * 18, y = 265, v = results[i]; ctx.save(); ctx.fillStyle = v === undefined ? 'rgba(10,8,6,.5)' : v ? '#d8a840' : '#7a3a2c'; ctx.strokeStyle = 'rgba(240,226,190,.6)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); if (v !== undefined) txt(v ? '\u2713' : '\u2717', x, y + 3.4, { align: 'center', size: 9, color: '#fff4dc', shadow: false }); }
+      for (let i = 0; i < 3; i++) { const x = W / 2 + 12 + i * 18, y = 265, v = results[i]; ctx.save(); ctx.fillStyle = v === undefined ? 'rgba(10,8,6,.5)' : v ? '#d8a840' : '#7a3a2c'; ctx.strokeStyle = 'rgba(240,226,190,.6)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); if (v !== undefined) txt(v ? '\u2713' : '\u2717', x, y + 3.4, { align: 'center', size: 9, color: '#fff4dc', shadow: false }); }
       const after = phase === 'after' && verdict;
       if (shown) { const k = phase === 'you' ? clamp(T / .3, 0, 1) : 1; drawCard(shown, lerp(W / 2 - CW / 2, HERS.x, easeOut(k)), lerp(100, HERS.y, easeOut(k)), { flip: k, dim: after && verdict.won, glow: after && !verdict.won ? '#ff9a80' : 0 }); }
       if (played) { const k = phase === 'judge' ? easeOut(clamp(T / .22, 0, 1)) : 1, f = played.from; drawCard(played, lerp(f.x, YOURS.x, k), lerp(f.y, YOURS.y, k), { rot: (1 - k) * .3, dim: after && !verdict.won, glow: after && verdict.won ? '#ffe080' : 0 }); }
+      // the last thing she said
+      const line = AU.voice && /^g_ll/.test(AU.voice.id || '') ? ((DATA.script.game_lines || {})[AU.voice.id] || [])[1] : ''; if (line) { const ls = even('\u201c' + line + '\u201d', 194, { size: 11, italic: true }); rect(6, 124, W - 12, ls.length * 13 + 6, '#0b0907', .78); ls.forEach((l, i) => txt(l, W / 2, 136 + i * 13, { align: 'center', size: 11, italic: true, color: '#ffeccc' })); }
       if (shown && !played && phase === 'you') txt('?', YOURS.x + CW / 2, YOURS.y + 42, { align: 'center', size: 26, italic: true, color: '#ffe8b0', a: .4 + .3 * Math.sin(t * 5) });
       // the spoon, and what is in it
       if (phase !== 'news' && phase !== 'done' && phase !== 'go') { const k = trick + (phase === 'you' || phase === 'judge' ? 1 : 0), nx = phase === 'again' ? null : hers[k]; drawSpoon(k < 3 && nx, t); if (k < 3 && nx) { rect(3, 226, 48, 28, '#0b0907', .85); txt('Her next', 27, 238, { align: 'center', size: 11, italic: true, color: '#ffe8c0' }); txt('card', 27, 250, { align: 'center', size: 11, italic: true, color: '#ffe8c0' }); } }

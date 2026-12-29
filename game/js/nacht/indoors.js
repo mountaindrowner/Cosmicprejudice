@@ -265,7 +265,7 @@ fixed('twoshadows', 'XX. The Wrong Side of the Sun: her shadow, and the other', 
     then: sayAgain('c20b_03'),
   });
   // she takes no leave: she is seen to have gone, and has not
-  FIXED.line.c20b_04 = () => { HA.act({ dur: 90, quiet: true, behind: 1, update(dt, a) { if (!lineIs('c20b_04')) a.t = 99; }, draw(a) { const k = clamp((a.t - 2.2) / 2.4, 0, 1); if (k) { softly(187, 271, 22, 5, '6,8,10', .55 * k); ctx.globalAlpha = k; Guests.draw('ladyc', 186, 272, { tall: 96, dir: 'S', shadow: false, filter: 'brightness(.72) saturate(.7)' }); } } }); after_('c20b_04', Math.max(4, wordTime('c20b_04', 'London') + .5), () => HA.remark('She had got into it. She had not gone.', 3.4)); };
+  FIXED.line.c20b_04 = () => { HA.act({ dur: 90, quiet: true, behind: 1, update(dt, a) { if (!lineIs('c20b_04')) a.t = 99; }, draw(a) { const k = clamp((a.t - 2.2) / 2.4, 0, 1); if (k) { ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); softly(184, 267, 21, 5, '6,8,10', .55 * k); ctx.globalAlpha = k; Guests.draw('ladyc', 183, 268, { tall: 92, dir: 'S', shadow: false, filter: 'brightness(.72) saturate(.7)' }); } } }); after_('c20b_04', Math.max(4, wordTime('c20b_04', 'London') + .5), () => HA.remark('She had got into it. She had not gone.', 3.4)); };
 }
 fixed('promise', 'XX. And will you promise me?', { cut: 'c20b', line: 'c20b_03' }, { tip: 'Answer her, or do not' });
 fixed('noleave', 'XX. She takes no leave', { cut: 'c20b', line: 'c20b_04' }, { tip: 'Wait a little, and look to the right' });

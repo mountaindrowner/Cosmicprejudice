@@ -71,9 +71,9 @@ GAMES.tableau = onWin => {
         } else if (hit) last = { s: hit, t: 0 };
         else if (inp.y > 50 && inp.y < 330) pop(pick(['Only the floor.', 'She does not recall that.', 'Nothing there worth telling.']), inp.x, inp.y - 6, INK);
       } else if (cur >= blanks.length) { doneT += dt; if (doneT > 1 && G.state === 'play') { AU.sfx('laugh', .5); G.win(); } }
-      else if (tapped() && wrongT <= 0) chips.forEach((c, i) => {
+      else if (tapped() && wrongT <= 0 && TIME - moved > .3) chips.forEach((c, i) => {
         if (c === null || !inRect(inp.x, inp.y, chipRect(i)) || cur >= blanks.length || wrongT > 0) return;
-        const b = blanks[cur]; if (c === b.word) { b.filled = true; b.t = TIME; chips[i] = null; cheer('', b.x + b.w / 2, TY + b.line * LH - 3, cur++); }
+        const b = blanks[cur]; if (c === b.word) { b.filled = true; b.t = TIME; chips[i] = null; moved = TIME; cheer('', b.x + b.w / 2, TY + b.line * LH - 3, cur++); }
         else { wrongT = 1.3; wrongChip = i; const h = HECKLES[wrongs++ % HECKLES.length]; heckle = { who: h[0], text: h[1], t: 0 }; oops('', inp.x, inp.y); sayLine(h[1]); }
       });
     },
@@ -118,7 +118,8 @@ GAMES.tableau = onWin => {
       if (heckle) bubble(heckle.who, heckle.text, 6, 344, { w: 168, size: 11, a: clamp(Math.min(heckle.t * 5, (3.4 - heckle.t) * 3), 0, 1) });
     }
   };
-  const TY = 48, LH = 17, CY = 250, BTN_TELL = { x: W / 2 - 72, y: 338, w: 144, h: 32 };
-  function chipRect(i) { const col = i % 3, row = Math.floor(i / 3); return { x: 6 + col * 68.5, y: CY + row * 31, w: 66, h: 28 }; }
+  let moved = -9; // when the words last closed up: a second tap at once would be upon another word
+  const TY = 58, LH = 17, CY = 250, BTN_TELL = { x: W / 2 - 72, y: 338, w: 144, h: 32 };
+  function chipRect(i) { const row = Math.floor(i / 3), at = [0, 1, 2].map(k => row * 3 + k).filter(k => k < chips.length && chips[k] !== null), n = Math.max(0, at.indexOf(i)); return { x: W / 2 + (n - (at.length - 1) / 2) * 68.5 - 33, y: CY + row * 31, w: 66, h: 28 }; } // the words that are left close up to the middle
   return MiniGame(cfg, onWin);
 };

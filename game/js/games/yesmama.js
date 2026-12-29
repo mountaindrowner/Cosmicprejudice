@@ -133,7 +133,8 @@ GAMES.yesmama = onWin => {
         txt('\u2766', CARD.w / 2, 80, { align: 'center', size: 40, color: '#6a4a2a', shadow: false });
       }
       const lines = even(card[1], CARD.w - 22, { size: 11.5, italic: true });
-      lines.forEach((l, i) => txt(l, CARD.w / 2, (who === 'N' ? 118 : 127) + i * 14, { align: 'center', size: 11.5, italic: true, color: '#24160a', shadow: false }));
+      const y0 = who === 'N' ? 98 : 113, yt = (y0 + CARD.h - 9) / 2 + 4 - (lines.length - 1) * 7; // in the middle of what is left of the card
+      lines.forEach((l, i) => txt(l, CARD.w / 2, yt + i * 14, { align: 'center', size: 11.5, italic: true, color: '#24160a', shadow: false }));
       // the answer showing as it tilts
       const a = clamp(Math.abs(off) / 40, 0, 1);
       if (a > .05 && fly === 0) {

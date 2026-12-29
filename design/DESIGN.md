@@ -52,6 +52,13 @@ out. It waits politely at the edge of the frame.
    by the next line's politeness as the bathos. Part One has five: the spoon, the hand, the rooms, the garden-seat, the
    Patron's place.
 4. **Check by looking.** After placing anything new, take a screenshot at phone size and look for both of the above.
+5. **Things are upon the thing they belong to.** A picture drawn by `drawScene` is enlarged a little and drifts, so
+   whatever is laid over it (a light in a window, a figure, a place to touch) has to be drawn, and touched, through
+   `CAM`: `ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z)`. A touch is aimed at the middle of the very thing the words name.
+   `node tools/qa/play.js --zones --shots DIR` outlines every place that can be tapped, over the picture; `tools/qa/touches.js DIR`
+   shows the glove upon every touch in the story. Buttons that are left when others have gone close up to the middle.
+6. **It could happen.** Before a scene is called finished: where is the floor, and are they standing on it? How do they
+   get in, over what, and holding what? What does each thing stand upon? Is anybody walking through a bed of flowers?
 
 ## Structure: 3 volumes, 19 chapters, 13 mini-games
 
@@ -193,6 +200,7 @@ After *The Last Elevator* (Hirako, 2026): a door that opens by itself, one butto
 - **Mistakes.** One of ours shut out is left to walk. One of theirs let in sits down opposite, and the last person in has to get down and walk: "There was not room for both." A third ends the drive. Nothing is ever begun again for one mistake.
 - **Order.** The first time is always the same, and teaches one thing at a stop. After it has been won the company comes in another order, a little faster, with more of those who are in already.
 - **Light.** Everybody is lit by the place they are standing in (warm at Netherfield, cold in the avenue and the lane) till they come into the light of the carriage lamp; and goes out of it again, getting in past her.
+- **Getting in.** The floor of the coach is 70 above the road (`DROP`), so whoever comes up to it is knee-deep behind the sill, at the step. Then one foot on the step, the other over the sill, and the coach dips and creaks at each, more for Mr. Bennet than for Lydia (`climb`, `HEAVY`). The one that crawls and the one that stoops draw themselves up to the window and look in.
 - **By the road.** From the end of the first stretch somebody is standing among the trees as the carriage goes by, then two, then three. Nobody mentions them.
 - **The first who is in already** has his face at the top ringed, once. After that the player looks for himself.
 - **Result.** How many of the twelve were brought home: nine for two candles, twelve for three.

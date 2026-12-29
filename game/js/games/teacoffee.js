@@ -19,7 +19,7 @@ GAMES.teacoffee = onWin => {
     return id;
   }
   const KNOCKS = [8, 20, 32], LEN = 42;
-  const UNDER = { x: 36, y: 282, w: 80, h: 34 }; // stops short of the tray, so a careless reach for the teapot is not a look
+  const under = () => ({ x: CAM.x + 48 * CAM.z, y: CAM.y + 281 * CAM.z, w: 76 * CAM.z, h: 31 * CAM.z }); // the dark beneath the near chair, wherever the picture has drifted to; // stops short of the tray, so a careless reach for the teapot is not a look
   const slots = [{ y: 32 }, { y: 70 }], SAID = 212; // what is said of it: clear of the next request, and of the knocking and its question
   let asks = [], nextAsk = 1.5, knock = null, ki = 0, served = 0, streak = 0, tilt = 0, dark = 0, last = null, warned = false;
   // where each thing stands on the tray; after the second knock, somebody rearranges it
@@ -60,7 +60,7 @@ GAMES.teacoffee = onWin => {
             knock.answered = true; knock.t = 0; AU.say('g_teacoffee');
             cheer('', W / 2, 200, 3); G.after(1.4, () => pop('Mr. Bennet is delighted.', W / 2, 200, GOLD));
             if (ki >= 2) G.after(2.5, rearrange);
-          } else if (tapIn(UNDER)) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; }
+          } else if (tapIn(under())) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; }
         } else {
           dark = Math.max(0, dark - dt * .8); tilt = Math.max(0, tilt - dt * .8);
           if (knock.t > 2.4) { knock = null; AU.music('longbourn', 1); }
@@ -92,7 +92,7 @@ GAMES.teacoffee = onWin => {
           else { G.composure -= .08 / G.kind; streak = 0; AU.sfx('wrong', .5); pop('Not that, Lizzy!', W / 2, 160, '#d08a70'); }
         }
       });
-      if (tapIn(UNDER)) { if (warned) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; } warned = true; streak = 0; G.composure -= .1 / G.kind; AU.sfx('creakstep', .6); pop('Eyes on the table, Lizzy!', W / 2, 262, '#ffb09a'); }
+      if (tapIn(under())) { if (warned) { G.fail('She looked under the table. Something there looked back, and Mrs. Bennet said it was very ill-bred of her.'); return; } warned = true; streak = 0; G.composure -= .1 / G.kind; AU.sfx('creakstep', .6); pop('Eyes on the table, Lizzy!', W / 2, 262, '#ffb09a'); }
       if (t >= LEN && !knock) G.win();
     },
     draw(G) {
@@ -101,7 +101,7 @@ GAMES.teacoffee = onWin => {
       drawScene('longbourn_breakfast', t, { z: tilt * .08 });
       // something under Jane's chair
       if (dark > 0) {
-        const cx = UNDER.x + UNDER.w / 2, cy = UNDER.y + UNDER.h / 2;
+        const U = under(), cx = U.x + U.w / 2, cy = U.y + U.h / 2;
         const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 46 + dark * 20); g.addColorStop(0, `rgba(0,0,0,${.75 * dark})`); g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g; ctx.fillRect(cx - 80, cy - 80, 160, 160);
       }

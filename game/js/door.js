@@ -3,7 +3,8 @@
 // To take it out: remove its line from index.html. flow.js asks whether it is there, and nothing else knows about it.
 'use strict';
 const Door = (() => {
-  const GLASS = [192, 149, 199, 167], HIT = { x: 182, y: 140, w: 34, h: 36 }, PICS = ['n_title', 'n_title1', 'n_title2', 'n_peep'];
+  const GLASS = [192, 149, 199, 167], hit = () => { const x = CAM.x + 196 * CAM.z, y = CAM.y + 158.5 * CAM.z; return { x: x - 19, y: y - 20, w: 38, h: 40 }; }, // the window as it is painted; and where that is upon the page, for the picture is never quite still
+    onPic = f => { ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); f(); ctx.restore(); }, PICS = ['n_title', 'n_title1', 'n_title2', 'n_peep'];
   const HOLE = { x: 61, y: 107, w: 95, h: 62 }, UP = 40; // the hole in the door, and how far down the page the door is
   let idle, calls, call, knocks, since, u, step, said, from, face, been, stays, no;
   const known = () => { try { return JSON.parse(STORE.getItem('nacht_known') || '{}') || {}; } catch (e) { return {}; } };
@@ -19,15 +20,15 @@ const Door = (() => {
     // the window, over the picture and under everything else
     pane(t, plain) {
       if (u >= 0) return; const a = stays ? 1 : Math.max(call < 6 ? clamp(Math.min(call * 4, (6 - call) * .8), 0, 1) : 0, knocks ? 1 : 0), w = GLASS[2] - GLASS[0] + 1, h = GLASS[3] - GLASS[1] + 1;
-      if (a > 0 && IMG.title) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(IMG.title, GLASS[0], GLASS[1], w, h, GLASS[0], GLASS[1], w, h); ctx.beginPath(); ctx.rect(GLASS[0], GLASS[1], w, h); ctx.clip(); ctx.globalAlpha = a * (knocks > 1 ? .85 : .6); img('tt_fig', GLASS[0] + 1, GLASS[1] + 4); ctx.restore(); }
-      if (t > 1.3 && plain && !OVER && !FX.fadeCb && tapIn(HIT)) { AU.unlock(); if (!knocks) D.fetch(); knocks++; since = 0; idle = 0; inp.tap = false; AU.sfx('knock1', .8, .94 + knocks * .03); if (knocks === 3) { u = 0; from = TitlePic.now ? TitlePic.now.s : 0; step = 0; } }
+      if (a > 0 && IMG.title) onPic(() => { ctx.globalAlpha = a; ctx.drawImage(IMG.title, GLASS[0], GLASS[1], w, h, GLASS[0], GLASS[1], w, h); ctx.beginPath(); ctx.rect(GLASS[0], GLASS[1], w, h); ctx.clip(); ctx.globalAlpha = a * (knocks > 1 ? .85 : .6); img('tt_fig', GLASS[0] + (w - 6) / 2, GLASS[1] + 5); });
+      if (t > 1.3 && plain && !OVER && !FX.fadeCb && tapIn(hit())) { AU.unlock(); if (!knocks) D.fetch(); knocks++; since = 0; idle = 0; inp.tap = false; AU.sfx('knock1', .8, .94 + knocks * .03); if (knocks === 3) { u = 0; from = TitlePic.now ? TitlePic.now.s : 0; step = 0; } }
     },
     // when it has been knocked at three times, there is no title page any more. True: it has drawn the whole of the screen
     draw(t, words) {
       if (u < 0) return false; const dark = 3.4, near = been ? dark + .9 : dark + 5.2;
       if (u < near) {
         const k = been || !IMG.n_title2 ? -1 : u < dark + .4 ? -1 : u < dark + 1.8 ? 0 : u < dark + 3.4 ? 1 : 2, b = TitlePic.now ? TitlePic.now.b : 0;
-        if (k < 0) { drawScene('title_now', t); rect(0, 0, W, H, '#0b0907', .25 * (1 - b)); } else ctx.drawImage(IMG[['n_title', 'n_title1', 'n_title2'][k]], 0, 0, W, H);
+        drawScene('title_now', t); if (k < 0) rect(0, 0, W, H, '#0b0907', .25 * (1 - b)); else onPic(() => ctx.drawImage(IMG[['n_title', 'n_title1', 'n_title2'][k]], 0, 0, W, H));
         if (u < .7) { ctx.save(); ctx.globalAlpha = 1 - u / .7; words(); ctx.restore(); } drawPost({ vig: clamp(u / dark, 0, 1) }); return true;
       }
       const v = u - near, a = clamp(v * 1.3 - .5, 0, 1), open = ease(clamp((v - 1.7) / .5, 0, 1)) * (1 - ease(clamp((no - 1.5) * 2.4, 0, 1))); rect(0, 0, W, H, '#050403'); if (!a) return true;
@@ -43,7 +44,7 @@ const Door = (() => {
       } else drawPost();
       return true;
     },
-    dbg: () => ({ u, knocks, call, been, stays, v: u - (been ? 4.3 : 8.6) }),
+    dbg: () => ({ at: [CAM.x + 196 * CAM.z, CAM.y + 158.5 * CAM.z], u, knocks, call, been, stays, v: u - (been ? 4.3 : 8.6) }),
   };
   // what happens, in its order
   function tell() {

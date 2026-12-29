@@ -155,7 +155,7 @@ GAMES.parlour = onWin => {
         if (G.state === 'play') {
           const n = diffs.filter(d => found[d]).length;
           txt(`${n} of 3`, W - 6, PANE[1].y + PH + 15, { align: 'right', size: 12, sc: true, color: GOLD });
-          rich('What is different in the LOWER room?', 6, 15, { size: 11.5 });
+          rich('What is different in the LOWER room?', 6, 15, { size: 10.6 });
           if (near) { for (let i = 0; i < 5; i++) rect(W - 50 + i * 9, PANE[0].y - 10, 7, 5, i < near ? '#e05a40' : 'rgba(239,228,204,.25)'); txt('It is nearer', W - 55, PANE[0].y - 4, { align: 'right', size: 10.5, sc: true, color: '#ffa088' }); }
           // for anybody who has looked a long while: a glow about the thing
           const q = quiet > 13 / G.kind && diffs.find(d => !found[d]); if (q) { const r = KINDS[q].r, a = clamp((quiet - 13 / G.kind) / 3, 0, 1) * (.4 + .4 * Math.sin(t * 4)); ctx.save(); ctx.strokeStyle = '#ffe6a8'; ctx.globalAlpha = a; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(r.x + r.w / 2, PANE[1].y + r.y + r.h / 2, r.w / 2 + 6, r.h / 2 + 6, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }

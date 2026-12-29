@@ -10,7 +10,7 @@ const { chromium, devices } = require('playwright'); const sleep = ms => new Pro
     p.at = (x, y) => p.waitForFunction(() => inp.grace <= 0).then(() => p.evaluate(([x, y]) => [(x * K + OX) / DPR, (y * K + OY) / DPR], [x, y])).then(q => p.touchscreen.tap(...q));
     p.labels = () => p.evaluate(() => BT.map(q => q[0]).filter(Boolean)); p.press = async l => { await p.waitForFunction(l => BT.some(q => q[0].startsWith(l)) && !FX.fadeCb, l, { timeout: 15000 }); const r = await p.evaluate(l => BT.filter(q => q[0].startsWith(l)).at(-1)[1], l); await p.at(r.x + r.w / 2, r.y + r.h / 2); await sleep(200); };
     p.title = async () => { await p.waitForFunction(() => IMG.title_now || typeof HA !== 'undefined'); for (let k = 0; k < 30 && !(await p.evaluate(() => BT.some(q => q[0].startsWith('BEGIN')))); k++) { await p.at(6, 190); await sleep(300); } await sleep(1300); };
-    p.shot = n => OUT && p.screenshot({ path: `${OUT}/${n}.png` }); p.knock = async (n = 3, gap = 350) => { for (let i = 0; i < n; i++) { await p.at(196, 158); await sleep(gap); } }; await p.goto(`http://localhost:${PORT}/`); await p.ready(); return p;
+    p.shot = n => OUT && p.screenshot({ path: `${OUT}/${n}.png` }); p.knock = async (n = 3, gap = 350) => { for (let i = 0; i < n; i++) { await p.at(...(await p.evaluate(() => Door.dbg().at))); await sleep(gap); } }; await p.goto(`http://localhost:${PORT}/`); await p.ready(); return p;
   };
   const jobs = [
     async () => { // the whole visit, the first time

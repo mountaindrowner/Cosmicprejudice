@@ -13,7 +13,7 @@ GAMES.shadow = done => {
     14: [['head', 'hand', 1.9]], 17: [['never', 1], ['uneasiness', 2]], 19: [['meaning', 2], ['brought', 1], ['due', 2], ['never', 1], ['answered', 3]],
   };
   const STILL = 10, IDLE = { 2: 1, 5: 1, 8: 1, 12: 1, 17: 1, 19: 1 };   // while she speaks of her mother it stands still; where it will not wait to be given a word
-  const LX = c => 24 + c * 42, HALF = 18, EY = 250, V = 190, WARN = 1.15, HOLD = .55, INKC = '#0a1020';
+  const X0 = 40, DX = 34, LX = c => X0 + c * DX, HALF = 15, EY = 250, V = 165, WARN = 1.15, HOLD = .55, INKC = '#0a1020';
   const sc = document.createElement('canvas'); sc.width = W; sc.height = H; const g = sc.getContext('2d'); g.imageSmoothingEnabled = false;
   let i = 0, st = 0, dur = 3, vh = null, vAt = -1, saveAt = 0, todo = [], pos = 0, idle = 0, ex = 108, tx = 108, lx = 78, E = 84, k = 'talk', t = 0, lost = 0, cold = 0, safe = 0, scroll = 0, step = 0, cut = null, moved = 0, dodged = 0, ev = 0, word = null, told = 0, sun = 0, laughD = 2.4, lastX = 108;
   let cols = [0, 1, 2, 3, 4].map(() => ({ k: 'none', t: 0 }));
@@ -24,7 +24,7 @@ GAMES.shadow = done => {
   function spoken() { // how many letters of it have been said: by the recording, if there is one
     const s = TALK[i].text, v = DATA.vo[TALK[i].id], ws = s.split(' '); if (!v || !v.w || v.w.length !== ws.length) return s.length * clamp(st / (dur - .45), 0, 1);
     let c = 0; for (let q = 0; q < ws.length; q++) { if (v.w[q][1] > st) break; c += ws[q].length + 1; } return Math.min(c, s.length); }
-  const lane = () => clamp(Math.round((ex - 24) / 42), 0, 4), In = c => c >= 0 && c <= 4;
+  const lane = () => clamp(Math.round((ex - X0) / DX), 0, 4), In = c => c >= 0 && c <= 4;
   // somewhere to go: a strip within two of her that is light, and nothing older coming down between her and it
   const light = c => In(c) && cols[c].k !== 'warn' && cols[c].k !== 'down';
   function fire(G, n, wt) { // the grass darkens where they are coming. Not if it would leave her nowhere to stand: then it waits
@@ -59,7 +59,7 @@ GAMES.shadow = done => {
     update(G, dt) {
       t += dt; if (word && (word.t += dt) > 1.2) word = null; safe = Math.max(0, safe - dt); sun = Math.max(0, sun - dt);
       // where she is told to go: wherever the finger is, or was
-      if ((inp.down || tapped()) && inp.grace <= 0 && inp.y > 24 && k !== 'laugh' && k !== 'back') { tx = clamp(inp.x, 14, W - 14); if (Math.abs(tx - ex) > 12) moved += dt + (tapped() ? .3 : 0); }
+      if ((inp.down || tapped()) && inp.grace <= 0 && inp.y > 24 && k !== 'laugh' && k !== 'back') { tx = clamp(inp.x, X0 - 4, W - X0 + 4); if (Math.abs(tx - ex) > 12) moved += dt + (tapped() ? .3 : 0); }
       if (inp.hit.ArrowLeft) tx = LX(clamp(lane() - 1, 0, 4)); if (inp.hit.ArrowRight) tx = LX(clamp(lane() + 1, 0, 4)); if (inp.hit.ArrowLeft || inp.hit.ArrowRight) moved += .4;
       if (k === 'cold') { if (t > 1.15) { k = 'talk'; AU.release(cut); cut = null; } }
       else { lastX = ex; ex += clamp(tx - ex, -V * dt, V * dt); if (k !== 'back') { scroll += 22 * dt; step += dt * (Math.abs(ex - lastX) > .2 ? 2.4 : 1.5); } }
@@ -78,12 +78,12 @@ GAMES.shadow = done => {
       for (let c = 0; c < 5; c++) { const q = cols[c]; if (q.k === 'none') continue; q.t += dt;
         if (q.k === 'warn' && q.t > q.w) { q.k = 'down'; q.t = 0; AU.sfx('deep', .4, 1.25 + c * .05); shake(.8, .15); }
         else if (q.k === 'down') { q.tip = clamp(q.t / .16, 0, 1); if (q.t > .16 + HOLD) { q.k = 'back'; q.t = 0; if (q.ev !== dodged && k === 'talk') { dodged = q.ev; sun = .7; AU.sfx('good', .3, 1 + (ev % 6) * .07); if (G.teach && moved > .2) G.learned(); } }
-          else if (q.tip > .55 && Math.abs(ex - LX(c)) < (q.hand ? 14 : HALF - 1) && safe <= 0 && k === 'talk') caught(G); }
+          else if (q.tip > .55 && Math.abs(ex - LX(c)) < (q.hand ? 12 : HALF - 1) && safe <= 0 && k === 'talk') caught(G); }
         else if (q.k === 'back') { q.tip = Math.max(0, (q.tip || 0) - dt / .3); if (q.tip <= 0) cols[c] = { k: 'none', t: 0 }; }
       }
     },
     draw(G) {
-      const T = G.t + (G.state === 'intro' ? G.st : 0), im = IMG.sd_lawn, still = i + 1 === STILL && k === 'talk';
+      const T = G.t + (G.state === 'intro' ? G.st : 0), im = lawn(), still = i + 1 === STILL && k === 'talk';
       if (im) { for (let o = -(scroll % im.height); o < H; o += im.height) ctx.drawImage(im, 0, Math.round(o)); } else rect(0, 0, W, H, '#6f9a44');
       const e = E + (still || k !== 'talk' ? 0 : Math.sin(T * .9) * 1.5);
       for (let c = 0; c < 5; c++) { const q = cols[c]; if (q.k === 'warn') { const u = q.t / q.w; rect(LX(c) - HALF, e, HALF * 2, H - e, INKC, Math.min(.16, u * 1.6) + .2 * u + (u > .6 ? .05 * Math.sin(TIME * 30) : 0)); } } // the grass darkens a moment before it comes: enough to be seen at once, and more
@@ -112,6 +112,12 @@ GAMES.shadow = done => {
     },
   };
   const LAUGH = { x: 43, y: 318, w: 130, h: 40 };
+  // the lawn, one pair of mowing stripes wider than it was painted, so that all five of the places she can stand in are grass and not flower-bed
+  let wide = null;
+  function lawn() {
+    const im = IMG.sd_lawn; if (!im || wide) return wide; wide = document.createElement('canvas'); wide.width = W; wide.height = im.height; const c = wide.getContext('2d');
+    for (const [s, w, d] of [[14, 94, 0], [79, 29, 94], [108, 93, 123]]) c.drawImage(im, s, 0, w, im.height, d, 0, w, im.height); return wide;
+  }
   function lawnIcon(x, y) { const im = IMG.sd_lawn; if (im) ctx.drawImage(im, 12, 60, 50, 44, x - 25, y - 22, 50, 44); else rect(x - 25, y - 22, 50, 44, '#6f9a44'); }
   // what is being said, at the foot of the lawn: each word lit as it is said
   function said(who, id, s, at, a) {
@@ -126,10 +132,10 @@ GAMES.shadow = done => {
     for (let c = 0; c < 5; c++) { const x = LX(c), q = cols[c], warn = q.k === 'warn' ? q.t / q.w : 0, tw = warn > .5 ? Math.sin(TIME * 34) * 1 : 0, stub = 9 + warn * 12 + tw;
       const y0 = c === 2 ? e + 7 : e; g.fillRect(x - 8, e, 16, stub + y0 - e); g.fillRect(x - 10, y0 + stub - 3, 20, 3); for (const o of [-7, -1.5, 4]) g.fillRect(x + o, y0 + stub, 3, 4); // a stack, and its pots
       if ((q.k === 'down' || q.k === 'back') && q.tip > 0) { const bot = lerp(e + stub, q.hand ? EY + 30 : H + 8, q.tip);
-        if (q.hand) { const h = IMG['sd_hand' + c % 3]; g.fillRect(x - 10, e, 20, Math.max(0, bot - 40 - e)); if (h) { g.save(); g.translate(x, bot - 42); if (c % 2) g.scale(-1, 1); g.drawImage(h, -27, 0, 54, 41); g.restore(); } }
+        if (q.hand) { const h = IMG['sd_hand' + c % 3]; g.fillRect(x - 10, e, 20, Math.max(0, bot - 40 - e)); if (h) { g.save(); g.translate(x, bot - 42); if (c % 2) g.scale(-1, 1); g.drawImage(h, -23, 4, 46, 35); g.restore(); } }
         else { g.fillRect(x - HALF, e, HALF * 2, bot - e); } }
     }
-    if (k === 'laugh') for (let c = 0; c < 5; c++) { const h = IMG['sd_hand' + c % 3], x = LX(c), d = clamp(t / 4, 0, 1) * 30 + Math.sin(T * 2 + c) * 2; if (h) { g.save(); g.translate(x, e + d - 30); if (c % 2) g.scale(-1, 1); g.drawImage(h, -30, 0, 60, 45); g.restore(); } }
+    if (k === 'laugh') for (let c = 0; c < 5; c++) { const h = IMG['sd_hand' + c % 3], x = LX(c), d = clamp(t / 4, 0, 1) * 30 + Math.sin(T * 2 + c) * 2; if (h) { g.save(); g.translate(x, e + d - 30); if (c % 2) g.scale(-1, 1); g.drawImage(h, -26, 4, 52, 39); g.restore(); } }
   }
   return MiniGame(cfg, onWin);
 }; }

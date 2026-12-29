@@ -1,4 +1,5 @@
 // Test players for the mini-games. Each plays with a real pointer, from the instructions card to the result.
+//   --zones, with --shots: outlines whatever may be touched
 //   (cd game && python3 -m http.server 8765 &) ; node tools/qa/play.js [--slow] [--runs N] [--shots dir] [game ids...]
 // --slow plays like somebody who has never held a game before: a second or so of thought before every move, and some mistakes.
 // --from N begins at that room (or course) of the game, and stops at the end of it.
@@ -6,7 +7,7 @@
 // --rough makes stray swipes, taps, key presses, second fingers and pauses for the first twenty seconds. Whatever they do, the game must still come to an end.
 const { chromium } = require('playwright');
 const args = process.argv.slice(2), opt = f => { const i = args.indexOf(f); return i < 0 ? null : args.splice(i, 2)[1]; }, flag = f => { const i = args.indexOf(f); return i >= 0 && !!args.splice(i, 1); };
-const FROM = opt('--from'), SHOTS = opt('--shots'), RUNS = +(opt('--runs') || 1), SLOW = flag('--slow'), ROUGH = flag('--rough'), PHONE = flag('--phone'), Z = PHONE ? 360 / 216 : 2;
+const FROM = opt('--from'), SHOTS = opt('--shots'), RUNS = +(opt('--runs') || 1), SLOW = flag('--slow'), ROUGH = flag('--rough'), PHONE = flag('--phone'), ZONES = flag('--zones'), Z = PHONE ? 360 / 216 : 2;
 const sleep = ms => new Promise(r => setTimeout(r, ms)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const think = () => sleep(SLOW ? 700 + Math.random() * 900 : 220 + Math.random() * 160), slipUp = p => SLOW && Math.random() < p;
 const BOTS = {
@@ -194,9 +195,9 @@ const BOTS = {
   },
   async shadow(p, d) { // out of whatever darkens, to the nearest strip that is light
     if (d.k === 'laugh') { await think(); return p.tap(...d.laugh); }
-    const at = clamp(Math.round((d.ex - 24) / 42), 0, 4), bad = c => d.cols[c] === 'warn' || d.cols[c] === 'down'; if (d.k !== 'talk' || !bad(at)) return sleep(50);
+    const at = clamp(Math.round((d.ex - 40) / 34), 0, 4), bad = c => d.cols[c] === 'warn' || d.cols[c] === 'down'; if (d.k !== 'talk' || !bad(at)) return sleep(50);
     if (SLOW) await sleep(280 + Math.random() * 250); const to = [0, 1, 2, 3, 4].filter(c => !bad(c)).sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0]; if (to === undefined) return sleep(50);
-    await p.drag([[24 + at * 42, 300], [24 + to * 42, 300]]); await sleep(120);
+    await p.drag([[40 + at * 34, 300], [40 + to * 34, 300]]); await sleep(120);
   },
   async inattentive(p, d) {
     if (d.kit === 'ask') { await think(); return p.tap(d.kx, d.ky); } const e = d.ents[0]; if (!e || e.self || e.r > (SLOW ? 500 : 800)) return sleep(70);
@@ -230,6 +231,10 @@ const BOTS = {
     p.down = async (x, y) => { await p.mouse.move(x * Z, y * Z); await p.mouse.down(); await sleep(30); return [x, y]; }; p.move = (x, y) => p.mouse.move(x * Z, y * Z); p.up = async () => { await p.mouse.up(); await sleep(30); };
     p.drag = async (pts, ms = 20) => { await p.down(...pts[0]); for (const q of pts.slice(1)) { await p.move(...q); await sleep(ms); } await p.up(); };
     await p.goto('http://localhost:8765/?game=' + id); await p.waitForFunction(() => window.__G, null, { timeout: 60000 }); await sleep(700);
+    if (ZONES) await p.evaluate(() => { // what may be touched, outlined over the picture of it: to see whether the one is upon the other
+      let Z = [], last = []; const t0 = tapIn, r0 = inRect, raf = window.requestAnimationFrame.bind(window); tapIn = r => { Z.push([r.x, r.y, r.w, r.h, '#0ff']); return t0(r); }; inRect = (x, y, r) => { Z.push([r.x, r.y, r.w, r.h, '#f0f']); return r0(x, y, r); };
+      const over = () => { ctx.save(); ctx.setTransform(K, 0, 0, K, OX, OY); ctx.lineWidth = .7; for (const [x, y, w, h, c] of Z.length ? (last = Z) : last) { ctx.strokeStyle = c; ctx.strokeRect(x, y, w, h); ctx.beginPath(); ctx.moveTo(x + w / 2 - 3, y + h / 2); ctx.lineTo(x + w / 2 + 3, y + h / 2); ctx.moveTo(x + w / 2, y + h / 2 - 3); ctx.lineTo(x + w / 2, y + h / 2 + 3); ctx.stroke(); } Z = []; ctx.restore(); };
+      window.requestAnimationFrame = f => raf(t => { f(t); over(); }); });
     const by = await p.evaluate(() => __G.beginAt[1]);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_00.png` }); await p.tap(108, by); await sleep(100); if (await p.evaluate(() => __G.state === 'intro')) { await sleep(900); await p.tap(108, by); await sleep(100); } if (FROM !== null) await p.evaluate(n => __G.dbg(+n), FROM); let k = 0, st, shot = 0, shots = 0; const t0 = Date.now();
     while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < (id === 'needle' ? 420000 : 240000)) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; if (ROUGH && Date.now() - t0 < 20000 && Math.random() < .5) await rough(p); if (ROUGH && p.held && !await p.evaluate(() => inp.down)) { await p.mouse.up(); p.held = false; } const d = await p.dbg(), at = d.room ?? d.step ?? d.idx; if (FROM !== null && at !== undefined && at !== +FROM) break; await BOTS[id](p, d); }

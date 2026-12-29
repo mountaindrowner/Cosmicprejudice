@@ -24,7 +24,7 @@ const TOUCH = {
       const c = cutout('win' + i, 'longbourn_ext', [x, 181, w, 18], (r, g, b) => { const l = r * .3 + g * .59 + b * .11; return l < 150 ? [Math.min(255, 150 + l), Math.min(225, 95 + l * .85), 40 + l * .4] : null; });
       if (c) img(c, x, 181, { a: a * .9 }); glowAt(x + w / 2, 190, 13, .22 * a); }); },
   },
-  c1a_09: { say: 'Put a log on the fire', at: [197, 192], tip: [-1, 3], r: 40, dur: 1.8, fx: [['fire', 0, 1], ['fire', .1, .8, .7]], draw(t) { flare('longbourn_drawing', [196, 176, 18, 24], t); } },
+  c1a_09: { say: 'Put a log on the fire', at: [205, 190], tip: [-1, 3], r: 40, dur: 1.8, fx: [['fire', 0, 1], ['fire', .1, .8, .7]], draw(t) { flare('longbourn_drawing', [196, 176, 18, 24], t); } },
   c2a_07: { say: 'Look under the carpet', at: [128, 266], r: 46, dur: 1.5, push: 1.9, hold: ['c2a_08'], fx: [['rustle', 0, .9, .8]] },
   c3a_05r: { // the silk spots with the least drop of water
     say: 'Let fall one drop of water', pic: 'i_silk', at: [126, 152], r: 46, dur: 2, fx: [['plop', 0, .9, 1.3]],
@@ -46,7 +46,7 @@ const TOUCH = {
   c6a_05: { say: 'Look up', at: [138, 62], r: 60, dur: 1.5, push: 1.7, dark: .45, hold: ['c6a_06'], fx: [['rumble', 0, .6]] },
   c6b_09: { say: 'Ask Mr. Wickham about Mr. Darcy', face: 'WICK', vis: 'smile', dur: 1.4, fx: [['clink', 0, .5, 1.2]] },
   c6b_23: { // it is wound, and it goes, and it stops
-    say: 'Wind the watch', at: [111, 128], r: 60, dur: 2.7, hush: 1.45, fx: [0, .13, .26, .39, .6, .73, .86].map(t => ['cardturn', t, .5, 2.2]).concat([['clink', 1.4, .5, .6]]),
+    say: 'Wind the watch', at: [111, 117], r: 60, dur: 2.7, hush: 1.45, fx: [0, .13, .26, .39, .6, .73, .86].map(t => ['cardturn', t, .5, 2.2]).concat([['clink', 1.4, .5, .6]]),
     draw(t) { if (t < 0 || t > 1.05) return; const c = cutout('crown', 'i_watch', [102, 114, 18, 11], () => true); if (c) img(c, 102 + (Math.floor(t * 15) % 2 ? 1 : 0), 114); },
   },
   c7a_06: { say: 'Say something about the dance', face: 'DARCY', vis: 'smile', dur: 1.5, fx: [['curtsey', 0, .6]] },
@@ -67,7 +67,7 @@ const TOUCH = {
   c9a_05: { say: 'Look at the clock', at: [195, 118], r: 40, dur: 2, push: 2.6, fx: [['clock', 0, 1]] },
   c9b_03: { say: 'Lay down the letter', at: [112, 150], tip: [8, 14], r: 70, dur: .35, fx: [['page', 0, .9]] },
   c10a_07: { say: 'Look across the lane', at: [34, 118], r: 50, dur: 1.7, push: 2.4, fx: [['creakstep', 0, .5]] },
-  c10a_15: { say: 'Open the parcel', at: [108, 120], r: 60, dur: .35, fx: [['rustle', 0, 1]] },
+  c10a_15: { say: 'Open the parcel', at: [113, 149], r: 60, dur: .35, fx: [['rustle', 0, 1]] },
 };
 // a picture held after the last word, with nothing said about it
 const STILL = { c10b_02: { pic: 'x_hens', then: 'x_hens_b', turn: 4.2, dur: 7 } };
