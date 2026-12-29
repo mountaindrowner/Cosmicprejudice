@@ -244,7 +244,7 @@ Object.assign(TOUCH, {
     list,
   });
   const ids = ['pails', 'below', 'quarter', 'shoot', 'shadow', 'inattentive', 'room']; KEEP_IDS.splice(KEEP_IDS.indexOf('list'), 0, ...ids); KEEP_GAMES.push(...ids);
-  KEEP_AT.length = 0; KEEP_IDS.forEach((k, i) => KEEP_AT.push({ k, x: 38 + i % 5 * 35, y: 82 + Math.floor(i / 5) * 43, s: 31, w: 35 })); // thirty things, five to a row
+  KEEP_AT.length = 0; KEEP_IDS.forEach((k, i) => KEEP_AT.push({ k, x: 34.5 + i % 6 * 29.4, y: 84 + Math.floor(i / 6) * 42, s: 27, w: 29 })); // one-and-thirty things, six to a row
 }
 
 // ---------- the order of it ----------

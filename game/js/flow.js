@@ -29,7 +29,7 @@ const FLOW = [
   { card: 3 }, { cut: 'c4a' }, { game: 'meadow' }, { cut: 'c4b' }, { game: 'sash' }, { cut: 'c4c' },
   { card: 4 }, { cut: 'c5a' }, { game: 'devotions' }, { cut: 'c5b' }, { ask: 'soup' },
   { card: 5 }, { cut: 'c6a' }, { game: 'needle' }, { cut: 'c6b' }, { ask: 'ceremonies' },
-  { card: 6 }, { cut: 'c7a' }, { game: 'reel' }, { cut: 'c7b' },
+  { card: 6 }, { cut: 'c7a' }, { game: 'reel' }, { cut: 'c7b' }, { cut: 'c7c' }, { game: 'carriage' },
   { card: 7 }, { cut: 'c8a' }, { game: 'sitting' }, { cut: 'c8b' },
   { card: 8 }, { cut: 'c9a' }, { game: 'corner' }, { cut: 'c9b' },
   { card: 9 }, { cut: 'c10a' }, { game: 'lamp' }, { cut: 'c10b' },
@@ -102,7 +102,7 @@ const GAME_LIST = [
   ['matchmaking', 'II', 'Matchmaking'], ['tableau', 'II', "Elizabeth's Account"],
   ['parlour', 'III', 'The Repeating Rooms'], ['meadow', 'IV', 'The Lower Meadows'],
   ['sash', 'IV', 'The Sash'], ['devotions', 'V', 'Original Readings'],
-  ['needle', 'VI', 'The Needle'], ['reel', 'VII', 'The Northern Reel'], ['sitting', 'VIII', 'Sitting Up'],
+  ['needle', 'VI', 'The Needle'], ['reel', 'VII', 'The Northern Reel'], ['carriage', 'VII', 'The Last Carriage'], ['sitting', 'VIII', 'Sitting Up'],
   ['corner', 'IX', 'The Person in the Corner'], ['lamp', 'X', 'A Lamp for Miss de Bourgh'],
   null, // bonus games, not in the story
   ['everybody', '\u2766', 'Where Is Everybody?'], ['lucas', '\u2766', 'Lady Lucas Deals'],

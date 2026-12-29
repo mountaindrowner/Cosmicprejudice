@@ -12,6 +12,7 @@ const KEEPS = {
   devotions: ['Mary\u2019s Pen', 'She copied out four pages with it, and made no remark.', 'It has gone on a little since, without her.'],
   needle: ['A Paper of Pins', 'Bought at Meryton. They all lie one way.', 'They did not, when they were put in the drawer.'],
   reel: ['A Shoe-Rose', 'For the Netherfield ball; got by proxy, on account of the rain.', 'It was only silk. By morning it had opened.'],
+  carriage: ['A Dance Card', 'Elizabeth\u2019s, from the Netherfield ball. Every line of it is filled.', 'It is all in the one hand. She danced four.'],
   sitting: ['A Candle-End', 'What was left of it at daylight.', 'It was put away unlit. The drawer is sometimes warm.'],
   corner: ['A Visiting-Card', 'Left for Jane. The name is on the back.', 'It is on the back whichever way it is turned.'],
   lamp: ['The Snuffers', 'For trimming a candle. Lady Catherine advises this pair in particular.', 'She advised it before the parcel was opened.'],

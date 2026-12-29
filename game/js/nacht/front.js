@@ -3,6 +3,7 @@
 // ---------- as much of it as is made ----------
 {
   const only = ['teacoffee', 'yesmama', 'matchmaking', 'tableau', 'everybody', 'parlour', 'lucas', 'meadow', 'sash', 'devotions', 'soup', 'needle', 'ceremonies', 'reel', 'sitting', 'corner', 'lamp', 'manners', 'pane', 'plan', 'sea', 'fishing', 'pails', 'below', 'quarter', 'shoot', 'shutup', 'shadow', 'inattentive', 'room'], keep = (a, f) => { const k = a.filter(f); a.length = 0; a.push(...k); };
+  { const i = FLOW.findIndex(s => s.cut === 'c7c'); if (i >= 0) FLOW.splice(i, 2); } // nobody is taken home from Netherfield in this one
   { const i = FLOW.findIndex(s => s.card === NACHT.last); if (i >= 0) FLOW.splice(i); if (!FLOW[FLOW.length - 1].end) FLOW.push({ end: true }); } CHAPTERS.length = NACHT.last;
   FLOW.splice(FLOW.findIndex(s => s.card === 10), 0, { left: true }); // Chapter X does not leave off with its last line: the drawer opens by itself (last.js)
   FLOW.splice(FLOW.findIndex(s => s.card === 15), 0, { lawn: true }); // nor does Chapter XV: there is the window (farther.js)

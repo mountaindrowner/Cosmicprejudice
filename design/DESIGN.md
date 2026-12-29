@@ -182,3 +182,15 @@ Rules that follow for the games and pictures:
 - **Manners at Rosings**: nine orders, not twelve. The clock waits while an order is read, longer the first time a kind is met; and an order not understood the first time is given once more and not counted.
 - **The four games offered at the ends of chapters** are listed under their chapters (II, III, V, VI), and each is offered as what else happened that evening, with its place and time.
 - The thirteen lines of talk in the Northern Reel are recorded (`g_rl_t01` to `g_rl_t13`, one take each, 376 ElevenLabs credits), Elizabeth and Mr. Darcy in their own voices; eight of the quieter ones are raised in `assets/vo_lift.json`.
+
+## The Last Carriage (Chapter VII, after the ball)
+
+After *The Last Elevator* (Hirako, 2026): a door that opens by itself, one button that shuts it, and somebody coming who may not be what they were at the far end of the path. What we took is the loop and where the fear lies: one has to wait, to be sure, and waiting brings them nearer.
+
+- **Why here.** In the Reel, some gentlemen "came forward to make up any deficiency in the sets". The ball is over, the Longbourn party are the last to go (Mrs. Bennet contrived it), and the gentlemen wish to be taken home as well. Elizabeth is at the carriage door. Lead-in: the scene `c7c`.
+- **A stop.** The coach draws up; the door opens; somebody walks up the path (4 to 9 seconds). Your own party must be let in, and then the door shut behind them. A stranger changes on the way, between about half and three quarters of the distance, and is plain in the last quarter: a head that turns over, a smile, a body that turns round without its face, arms that go on. Nothing is hidden that cannot be seen by looking.
+- **What complicates it.** False alarms (Mr. Harrington, with the floorboard still on his leg; Mr. Denny); somebody behind the person you are waiting for; nobody at all, and then Kitty, late, from the side; and somebody who is in the carriage *already*, which only the twelve faces along the ceiling will tell you (he makes no sound upon the gravel). A door left standing open brings something up the path by itself.
+- **Mistakes.** One of ours shut out is left to walk. One of theirs let in sits down opposite, and the last person in has to get down and walk: "There was not room for both." A third ends the drive. Nothing is ever begun again for one mistake.
+- **Order.** The first time is always the same, and teaches one thing at a stop. After it has been won the company comes in another order, a little faster, with more of those who are in already.
+- **Result.** How many of the twelve were brought home: nine for two candles, twelve for three.
+- **Made by** `tools/make_carriage.py` (pictures), `game/js/games/carriage.js`. `?game=carriage&leg=2&stop=3` begins at one place, for looking at it. It is not in NACHT.

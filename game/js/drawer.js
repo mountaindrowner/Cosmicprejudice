@@ -17,6 +17,7 @@ const BACKS = {
   needle: 'Twelve rows of twelve. Elizabeth hemmed with one of them for a week, and everything she made has leaned ever since towards the churchyard.',
   ceremonies: 'Kid, and of the best. It has been let out at the seam to take one finger more.',
   reel: 'It is sewn with a stitch to which nobody in Meryton will own. When the Reel is played in another house, it keeps the time.',
+  carriage: 'There were twelve lines upon it when it was printed. The thirteenth has been ruled in by hand, very neatly, and engages her for the drive home.',
   sitting: 'It was eleven inches when she took it upstairs, and two when it was light. The letter she wrote by it had four lines.',
   corner: 'One corner has been turned down, as is proper when one has called in person. It was not done with the fingers.',
   lamp: 'Her ladyship has a pair to every candle, and a candle to every window. She does not object to being asked why. She objects to its being said aloud.',

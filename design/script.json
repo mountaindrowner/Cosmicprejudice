@@ -2775,6 +2775,28 @@
      ]
     ]
    }
+  ],
+  "c7c": [
+   {
+    "bg": "cg_steps",
+    "mus": "none",
+    "amb": "night",
+    "cast": [],
+    "lines": [
+     [
+      "c7c_01",
+      "N",
+      "The Longbourn party were the last of all to go. Mrs. Bennet had contrived it.",
+      "[dry, composed] The Longbourn party were the last of all to go. Mrs. Bennet had contrived it."
+     ],
+     [
+      "c7c_02",
+      "N",
+      "The gentlemen who had made up the sets wished to be taken home as well. Nobody could say where that was.",
+      "[dry, composed] The gentlemen who had made up the sets wished to be taken home as well. Nobody could say where that was."
+     ]
+    ]
+   }
   ]
  },
  "game_lines": {
@@ -3727,6 +3749,46 @@
    "CHAR",
    "They never have, in this part of the kingdom. One leaves off remarking it.",
    "[low, perfectly matter-of-fact] They never have, in this part of the kingdom. One leaves off remarking it."
+  ],
+  "g_cg_sirw": [
+   "SIRW",
+   "Capital! Room for one more, Miss Eliza. There is always room for one more.",
+   "[jolly] Capital! Room for one more, Miss Eliza. There is always room for one more."
+  ],
+  "g_cg_coll": [
+   "COLLINS",
+   "Pray do not move. I am accustomed to the smaller sort of carriage.",
+   "[pompous] Pray do not move. I am accustomed to the smaller sort of carriage."
+  ],
+  "g_cg_coll2": [
+   "COLLINS",
+   "What a very respectable-looking man.",
+   "[approving] What a very respectable-looking man."
+  ],
+  "g_cg_kitty": [
+   "KITTY",
+   "Somebody had hold of my shawl. I thought it was you.",
+   "[fretful] Somebody had hold of my shawl. I thought it was you."
+  ],
+  "g_cg_char": [
+   "CHAR",
+   "Shut it, Eliza, if you please. I had rather not look round.",
+   "[low, composed] Shut it, Eliza, if you please. I had rather not look round."
+  ],
+  "g_cg_mrb": [
+   "MRB",
+   "I saw no occasion to run. We have not been introduced.",
+   "[dry, amused] I saw no occasion to run. We have not been introduced."
+  ],
+  "g_cg_mrsb": [
+   "MRSB",
+   "Shut the door, Lizzy, do! We shall all catch our deaths.",
+   "[flustered] Shut the door, Lizzy, do! We shall all catch our deaths."
+  ],
+  "g_cg_lydia": [
+   "LYDIA",
+   "Lord, how he ran! I do not think it was Denny at all.",
+   "[breathless, laughing] Lord, how he ran! I do not think it was Denny at all."
   ]
  },
  "extra_voices": {

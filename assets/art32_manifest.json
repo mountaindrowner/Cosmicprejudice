@@ -1,0 +1,210 @@
+{
+ "style_image": "assets/raw/style_anchor.png",
+ "prefix": "finely detailed pixel art, Regency England 1810s, dark thin outlines, rich shading, one coherent light source, everything whole and in proportion,",
+ "items": [
+  {
+   "id": "lc_frame",
+   "w": 216,
+   "h": 384,
+   "seed": 701,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, perfectly straight on and symmetrical. From inside a dark old family travelling coach in 1811, sitting on the seat and looking straight out through its one open side doorway at night. The doorway is a tall opening in the middle of the picture, wide, with a gently arched top, reaching from near the top almost to the bottom, and everything seen through the opening is ONE FLAT PURE BRIGHT GREEN colour, completely empty, no landscape at all. Around it the inside wall of the coach: buttoned and quilted dark green cloth, worn, brass tacks, varnished dark wood round the doorway, a leather hand strap hanging on the right, a small brass reading lamp with a little candle flame on the wall at the left throwing warm light, and at the bottom the wooden sill, a strip of worn carpet floor and the edges of the two facing leather seats at the lower left and lower right. The door itself is not to be seen. No people, no writing."
+  },
+  {
+   "id": "lc_steps",
+   "w": 216,
+   "h": 384,
+   "seed": 702,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "desc": "tall portrait view, perfectly straight on, eye level, deep perspective. Night, moonlight. The front of a large handsome pale stone Georgian country house after a ball, seen from the carriage sweep: in the far centre broad shallow stone steps lead up to the open front door, bright candlelight pouring out of it and down the steps, tall lit windows on either side, the house filling the upper half of the picture under a dark blue night sky. A wide straight empty gravel approach runs from the foot of the steps directly towards us, growing wider, and fills the whole lower half of the picture to its bottom edge, with clipped lawns, low box hedges and two stone urns at the sides, and long light from the door lying down the middle of the gravel. Completely empty, no people, no carriages, no horses."
+  },
+  {
+   "id": "lc_peo1",
+   "w": 384,
+   "h": 288,
+   "seed": 703,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "refs": [
+    "/tmp/claude-0/s/090768325080/scratchpad/lc/p/JANE.png",
+    "/tmp/claude-0/s/090768325080/scratchpad/lc/p/SIRW.png",
+    "/tmp/claude-0/s/090768325080/scratchpad/lc/p/MARY.png",
+    "/tmp/claude-0/s/090768325080/scratchpad/lc/p/COLLINS.png"
+   ],
+   "desc": "Character sheet: exactly four separate people standing side by side in one row with clear empty gaps between them, none touching or overlapping, every one whole from the top of the head to the shoes with margin above and below, all the same scale, all seen straight on from the front, at eye level, walking towards the viewer in mid step, looking at the viewer. Realistic slim adult proportions, small heads, about eight heads tall. Lit softly from the front by warm yellow carriage lamplight with cool dark blue night shadow at their edges. Evening dress for a country ball in 1811, high-waisted narrow gowns falling straight to the ankle, no crinolines. Plain transparent background. From left to right, each with the face, hair and colours of the matching portrait: FIRST a beautiful young lady with golden curls pinned up, white muslin gown, long white gloves, a pale blue shawl, happy; SECOND a stout elderly knight, bald with white side hair, plum red tailcoat with a medal, cream breeches, white stockings, beaming; THIRD a plain young lady with dark smooth hair and small spectacles, high-necked grey-blue gown, holding a big book of music against her chest; FOURTH a tall heavy young clergyman with flat black hair, black coat, white bands at his neck, black breeches and stockings, self-satisfied smile."
+  },
+  {
+   "id": "lc_avenue",
+   "w": 216,
+   "h": 384,
+   "seed": 712,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/lc_steps.png",
+   "desc": "tall portrait view, perfectly straight on, eye level, deep perspective, the very same drawing, moonlight and dark blue night sky as the picture of the great house. Night. A long straight avenue of tall old lime trees, seen from the middle of the drive: a wide straight empty pale gravel drive runs from far away directly towards us, growing wider, and fills the whole lower half of the picture to its bottom edge, its far end in the exact centre of the picture at a little less than half way down, where the great house stands very small and far off with three or four lit windows. Great dark trunks in two even rows on both sides, grass verges, branches meeting overhead, dim blue moonlight falling in bars across the gravel. Completely empty, no people, no carriages, no animals."
+  },
+  {
+   "id": "lc_lane",
+   "w": 216,
+   "h": 384,
+   "seed": 713,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/lc_steps.png",
+   "desc": "tall portrait view, perfectly straight on, eye level, deep perspective, the very same drawing, moonlight and dark blue night sky as the picture of the great house. Night, darker, thin ground mist. A lonely English country lane between high black hedges with two bare crooked oaks: a wide straight empty muddy lane with two wheel ruts and a puddle or two shining in the moonlight runs from far away directly towards us, growing wider, and fills the whole lower half of the picture to its bottom edge, its far end in the exact centre of the picture at a little less than half way down, where it is lost in mist. A white field gate on the left side standing open, a crooked milestone on the right. No house, no light. Completely empty, no people, no carriages, no animals."
+  },
+  {
+   "id": "lc_peo2",
+   "w": 384,
+   "h": 288,
+   "seed": 714,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/lc_peo1.png",
+   "refs": [
+    "/tmp/claude-0/s/090768325080/scratchpad/lc/p/KITTY.png",
+    "/tmp/claude-0/s/090768325080/scratchpad/lc/p/MRB.png",
+    "/tmp/claude-0/s/090768325080/scratchpad/lc/p/CHAR.png",
+    "/tmp/claude-0/s/090768325080/scratchpad/lc/p/LONG.png"
+   ],
+   "desc": "Character sheet: exactly four separate people standing side by side in one row with clear empty gaps between them, none touching or overlapping, every one whole from the top of the head to the shoes with margin above and below, all the same scale, all seen straight on from the front, at eye level, walking towards the viewer in mid step, looking at the viewer. Realistic slim adult proportions, small heads, about eight heads tall. Lit softly from the front by warm yellow carriage lamplight with cool dark blue night shadow at their edges. Evening dress for a country ball in 1811, high-waisted narrow gowns falling straight to the ankle, no crinolines. Plain transparent background. From left to right, each with the face, hair and colours of the matching portrait: FIRST a fretful girl of seventeen, light brown curls with a pink ribbon, pink muslin gown, white gloves, a white shawl slipping from one shoulder, a handkerchief in her hand; SECOND a dry amused gentleman of fifty-five, untidy grey hair with spectacles pushed up on his forehead, brown tailcoat, black breeches, white stockings, strolling with his hands behind his back; THIRD a plain sensible young woman of twenty-seven, smooth dark hair parted in the middle, dove grey silk gown, white gloves, a folded fan; FOURTH a stern old lady in an enormous frilled white cap, dark purple silk gown to the ground, a black lace shawl, holding a fan of playing cards."
+  },
+  {
+   "id": "lc_peo3",
+   "w": 384,
+   "h": 288,
+   "seed": 715,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/lc_peo1.png",
+   "refs": [
+    "/tmp/claude-0/s/090768325080/scratchpad/lc/p/LYDIA.png",
+    "/tmp/claude-0/s/090768325080/scratchpad/lc/p/MRSB.png",
+    "assets/raw/cast/harrington/r_south.png"
+   ],
+   "desc": "Character sheet: exactly four separate people standing side by side in one row with clear empty gaps between them, none touching or overlapping, every one whole from the top of the head to the shoes with margin above and below, all the same scale, all seen straight on from the front, at eye level, walking towards the viewer in mid step, looking at the viewer. Realistic slim adult proportions, small heads, about eight heads tall. Lit softly from the front by warm yellow carriage lamplight with cool dark blue night shadow at their edges. Evening dress for a country ball in 1811, high-waisted narrow gowns falling straight to the ankle, no crinolines. Plain transparent background. From left to right, each with the face, hair and colours of the matching reference: FIRST a laughing girl of sixteen with long dark curls and a yellow bow, cream muslin gown, RUNNING towards us, skirts caught up in both hands, looking merry; SECOND a stout flustered lady of forty-five in a frilled lilac cap, lilac gown and a brown patterned shawl, talking, one hand raised; THIRD an apologetic young man with chestnut brown hair, plum purple tailcoat, buff breeches and white stockings, who has put his foot through a floor: a splintered piece of brown floorboards is stuck round one of his shins like a collar and he limps, embarrassed smile; FOURTH a cheerful young militia officer with short brown hair, scarlet coat with gold epaulettes, white breeches, black boots."
+  },
+  {
+   "id": "lc_gents",
+   "w": 384,
+   "h": 288,
+   "seed": 716,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/lc_peo1.png",
+   "desc": "Character sheet: exactly four separate people standing side by side in one row with clear empty gaps between them, none touching or overlapping, every one whole from the top of the head to the shoes with margin above and below, all the same scale, all seen straight on from the front, at eye level, walking towards the viewer in mid step, looking at the viewer. Realistic slim adult proportions, small heads, about eight heads tall. Lit softly from the front by warm yellow carriage lamplight with cool dark blue night shadow at their edges. Evening dress for a country ball in 1811, high-waisted narrow gowns falling straight to the ankle, no crinolines. Plain transparent background. Four strangers, all polite and quite ordinary, all with a faint fixed smile and arms hanging straight down: FIRST a tall thin gentleman with sleek black hair, black tailcoat, white cravat, grey breeches, white stockings; SECOND a gentleman with neat fair hair, bottle green tailcoat, cream waistcoat, cream breeches, white stockings; THIRD a gentleman with grey powdered hair, dark brown tailcoat, black breeches, white stockings; FOURTH an elegant lady with red hair and two white feathers, dark blue satin gown to the ground, long white gloves above the elbow."
+  },
+  {
+   "id": "lc_after",
+   "w": 384,
+   "h": 288,
+   "seed": 731,
+   "nobg": true,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/lc_gents.png",
+   "desc": "Character sheet: exactly two separate horrid figures side by side with a wide empty gap between them, not touching, each whole with margin all round, both seen straight on from the front, hurrying towards the viewer. Eerie Regency ghost story, no blood, no gore. ON THE LEFT, tall, the whole height of the picture: an impossibly tall thin gentleman in worn black evening dress of 1811, bent over and stooping as if under a low doorway, his head hanging forward level with his chest, long black hair falling over a pale smooth face with no features, very long thin arms reaching down below his knees, large pale long-fingered hands, thin legs in black stockings, running. ON THE RIGHT, low and wide, half the height: another gentleman in black tailcoat and white cravat running on all fours towards us like a spider, elbows and knees bent up higher than his back, long pale fingers spread on the ground, his pale face held perfectly upright and smiling politely at us. Lit softly from the front by warm yellow lamplight with dark blue night shadow at the edges. Plain transparent background."
+  },
+  {
+   "id": "lc_sat",
+   "w": 216,
+   "h": 384,
+   "seed": 732,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   },
+   "style_image": "assets/raw/art/lc_frame.png",
+   "desc": "tall portrait view. Inside the same dark old travelling coach at night in 1811, one small candle lamp on the wall at the upper left the only light, worn buttoned dark green cloth. A gentleman has just got in and sits on the seat directly opposite, facing us, very close, knee to knee, filling the picture. He is far too tall for the coach: his head is bent sideways flat against the ceiling, his knees come up as high as his chin, his long pale hands with too many joints in the fingers are folded politely on top of them. Neat black evening tailcoat, high white cravat, sleek black hair. His face is smooth and pale and pleasant, with a smile a little too wide and small dark eyes looking straight at us. Eerie, quiet, polite. No blood."
+  },
+  {
+   "id": "k_step",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "an old brass carriage-door handle, the kind that turns, on its small oval brass plate with two screws, and hanging from it by one finger-tip a long empty white evening glove, limp",
+   "seed": 751,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  },
+  {
+   "id": "k_dance",
+   "w": 96,
+   "h": 96,
+   "nobg": true,
+   "pre": "finely detailed pixel art, isolated single object, centred, whole object with a clear margin all round, soft light from the upper left, muted antique colours, England about 1810,",
+   "desc": "a lady's small folding dance card of 1811, a little ivory-white card booklet standing half open, both pages ruled and every single line filled in with the same tiny black handwriting, a thin twisted blue silk cord with a tassel and a tiny pencil hanging from it, whole object small and well inside the picture with a wide empty margin on every side",
+   "seed": 761,
+   "style_options": {
+    "color_palette": false,
+    "outline": true,
+    "detail": true,
+    "shading": true
+   }
+  }
+ ],
+ "edits": [
+  {
+   "id": "lc_shut",
+   "src": "assets/raw/art/lc_frame.png",
+   "seed": 721,
+   "desc": "Keep exactly the same coach wall, green quilted cloth, lamp, wood frame, seats, sill and carpet, unchanged and in the same places. Change only the opening: the coach door is now SHUT and fills the whole opening. The inside of an old coach door: varnished dark wood frame, the lower half a padded panel of the same worn buttoned green cloth with a leather map pocket, a brass lever handle at the right edge at the middle, and in the upper half one large square window of clear glass with a thin wooden rim, through which everything is still ONE FLAT PURE BRIGHT GREEN colour. No people, no landscape."
+  },
+  {
+   "id": "lc_wrong",
+   "src": "assets/raw/art/lc_gents.png",
+   "nobg": true,
+   "seed": 741,
+   "desc": "Keep all four people in exactly the same places, the same size, clothes, legs, colours, light and pixel art style. Eerie Regency ghost story, no blood. Change only this: the FIRST man's head is on upside down: his whole face is turned the other way up, chin at the top and black hair hanging down over his cravat, still smiling. The SECOND man's smile goes much too wide, right across his face from ear to ear, a long thin open mouth full of a great many small even teeth, eyes wide open. The THIRD man's body is turned round with its back to us: we see the back of his brown tailcoat, two buttons at the waist, coat tails, the backs of his breeches and heels, but his face still looks straight at us over the back of his collar. The FOURTH, the lady: her two arms in white gloves are far too long, hanging right down to the ground, the long gloved fingers trailing beside her hem."
+  }
+ ]
+}

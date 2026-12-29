@@ -186,6 +186,12 @@ const BOTS = {
     if (q.turn) { for (let k = 0; k <= 12; k++) { const a = .7 - k / 12 * 1.9; pts.push([q.turn[0] + 62 * Math.cos(a), q.turn[1] + 62 * Math.sin(a)]); } return p.drag(pts, SLOW ? 60 : 35); }
     const n = SLOW ? 16 : 10, m = slipUp(.2) ? .5 : 1; for (let k = 0; k <= n; k++) pts.push([q.a[0] + (q.b[0] - q.a[0]) * k / n * m, q.a[1] + (q.b[1] - q.a[1]) * k / n * m]); await p.drag(pts, d.id === 'bolts' ? 60 : 40);
   },
+  async carriage(p, d) { // lets in whoever ought to be let in, and shuts it upon whoever is plainly wrong, or is in already
+    if (d.phase === 'sat') { await sleep(SLOW ? 3500 : 2300); return p.tap(108, 200); } if (d.phase !== 'wait') return sleep(60);
+    const one = d.F.find(f => f.kind === 'one'), wrong = d.F.find(f => f.kind !== 'one' && f.u > (f.kind === 'twin' ? .55 : .72)); if (one) { if (slipUp(.004)) await p.tap(...d.btn); return sleep(60); }
+    if (d.stop.who && d.seat[d.stop.who] === 'out') return sleep(60); if (d.F.length && !wrong && !d.stop.who) return sleep(60);
+    if (slipUp(.12)) return sleep(1500); await sleep(SLOW ? 900 + Math.random() * 500 : 350); return p.tap(...d.btn);
+  },
   async shadow(p, d) { // out of whatever darkens, to the nearest strip that is light
     if (d.k === 'laugh') { await think(); return p.tap(...d.laugh); }
     const at = clamp(Math.round((d.ex - 24) / 42), 0, 4), bad = c => d.cols[c] === 'warn' || d.cols[c] === 'down'; if (d.k !== 'talk' || !bad(at)) return sleep(50);
