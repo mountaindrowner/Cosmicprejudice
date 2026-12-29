@@ -3,9 +3,46 @@
 // Who comes, in what order: `plan`. Everybody is a row of eight steps in cg_people0 to 3 (tools/make_carriage.py), and is as tall as they are near.
 'use strict';
 DATA.scenes.push('cg_people0', 'cg_people1', 'cg_people2', 'cg_people3', 'cg_after', 'cg_coach', 'cg_steps', 'cg_avenue', 'cg_lane', 'cg_sat'); DATA.sprites.push('k_carriage');
+// ---------- somebody, at any distance, in whatever light there is ----------
+const Folk = (() => {
+  const TALL = 250, TWELVE = ['jane', 'sirw', 'mary', 'collins', 'harr', 'lydia', 'denny', 'long', 'kitty', 'char', 'mrb', 'mrsb'], cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const ROW = { stoop: ['cg_after', 0, 8, 192], crawl: ['cg_after', 1, 8, 192] };
+  TWELVE.forEach((k, i) => { ROW[k] = [i < 6 ? 'cg_people0' : 'cg_people1', i % 6, 8, 120]; });
+  [1, 2, 3, 4].forEach(i => { ROW['g' + i] = ['cg_people2', i * 2 - 2, 8, 120]; ROW['x' + i] = ['cg_people2', i * 2 - 1, 8, 120]; ROW['t' + i] = ['cg_people3', i - 1, 13, 120]; });
+  const small = {}, sc = cv(192, 256), sg = sc.getContext('2d', { willReadFrequently: true }), mc = cv(192, 256), mg = mc.getContext('2d', { willReadFrequently: true });
+  function half(name, n) { // the sheet at a half, a quarter, an eighth: made once, and properly
+    if (!n) return IMG[name]; const k = name + n; if (small[k]) return small[k]; const s = half(name, n - 1); if (!s) return null;
+    const c = small[k] = cv(s.width / 2, s.height / 2), g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(s, 0, 0, c.width, c.height); return c;
+  }
+  // light: [r, g, b], what the light of the place leaves of each colour. big: nearer than the door is. sink: a breath let out, one pixel at the shoulders
+  function figure(key, ph, h, x, feet, dark = 0, a = 1, { light = null, big = 1, sink = 0 } = {}) {
+    const [sheet, row, n, cw] = ROW[key], s = Math.min(1, h / TALL), f = ((Math.floor(ph) % n) + n) % n; let l = 0; while (l < 4 && s * (2 << l) <= 1) l++;
+    const im = half(sheet, l), k = 1 << l, w = Math.max(3, Math.round(cw * s)), hh = Math.max(6, Math.round(256 * s)); if (!im) return;
+    sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, 192, 256); sg.imageSmoothingEnabled = s * k < 1; sg.drawImage(im, f * cw / k, row * 256 / k, cw / k, 256 / k, 0, 0, w, hh);
+    if (s < 1) { const d = sg.getImageData(0, 0, w, hh), q = d.data; for (let i = 3; i < q.length; i += 4) q[i] = q[i] > 110 ? 255 : 0; sg.putImageData(d, 0, 0); } // whole pixels, whatever the distance
+    if (light) { mg.globalCompositeOperation = 'copy'; mg.drawImage(sc, 0, 0); sg.globalCompositeOperation = 'multiply'; sg.fillStyle = `rgb(${light.map(v => Math.round(v * 255)).join()})`; sg.fillRect(0, 0, w, hh); sg.globalCompositeOperation = 'destination-in'; sg.drawImage(mc, 0, 0); }
+    if (dark > .01) { sg.globalCompositeOperation = 'source-atop'; sg.fillStyle = `rgba(9,12,28,${dark})`; sg.fillRect(0, 0, w, hh); }
+    const X = Math.round(x - w * big / 2), Y = Math.round(feet - 254 * s * big), c = Math.round(hh * .42);
+    ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingEnabled = false; if (sink) { ctx.drawImage(sc, 0, c, w, hh - c, X, Y + c, w, hh - c); ctx.drawImage(sc, 0, 0, w, c, X, Y + 1, w, c); } else ctx.drawImage(sc, 0, 0, w, hh, X, Y, Math.round(w * big), Math.round(hh * big)); ctx.restore();
+  }
+  return { TALL, TWELVE, ROW, cv, figure };
+})();
+
+// ---------- before it: they wait for the carriage, and somebody else comes out ----------
+LIVE.cg_steps = [{ fx: 'glow', at: [[108, 136, 22], [84, 134, 12], [132, 134, 12], [29, 134, 12], [55, 134, 12], [160, 134, 12], [186, 134, 12], [108, 86, 12], [160, 87, 11]], a: .3 }];
+{ const L = DATA.script.cuts.c7c; if (L) L[0].lines[1][4] = { fx: [{ s: 'bootstep', at: 'gentlemen', v: .14, r: .9 }, { s: 'bootstep', at: 'made', v: .16, r: .86 }, { s: 'bootstep', at: 'sets', v: .18, r: .92 }, { s: 'bootstep', at: 'taken', v: .18, r: .84 }], linger: .8 }; }
+{ const scene = drawScene, OURS = [['jane', 68, 226], ['kitty', 149, 227], ['mary', 47, 234], ['lydia', 168, 236], ['mrb', 25, 243], ['mrsb', 187, 245]], THEIRS = [['g2', 102, 176, .2], ['g1', 116, 177, 1.2], ['g3', 90, 186, 2.1], ['g4', 128, 186, 3]]; let line = null, from = 0, was = 0, blown = false;
+  drawScene = (name, t, o = {}) => {
+    scene(name, t, o); const l = window.CUT_LINE || ''; if (name !== 'cg_steps' || !l.startsWith('c7c')) return;
+    const at = o.at === undefined ? t : o.at; if (l !== line || at < was || at - was > .6) { line = l; from = at; blown = false; } was = at; if (!blown && at - from > 1.1) { blown = true; AU.ambVol(6); } const u = at - from, second = l === 'c7c_02';
+    ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z);
+    if (second) for (const [k, x, y, d] of THEIRS) { const q = clamp((u - d) / 2.6, 0, 1); if (u < d) continue; const X = lerp(108, x, q), Y = lerp(153, y, q), h = lerp(23, 24 + (y - 164) * .72, q); softly(X, Y, h * .2, h * .04, '4,5,12', .5); Folk.figure(k, q < 1 ? u * 8 : 0, h, X, Y, .16, clamp((u - d) * 3, 0, 1), { light: [.84, .7, .58] }); } // out of the light, one after another; and then they stand
+    OURS.forEach(([k, x, y], i) => { const h = 24 + (y - 188) * 1.52; softly(x, y, h * .2, h * .035, '4,5,12', .55); Folk.figure(k, 0, h, x, y, .1, 1, { light: [.62, .57, .6], sink: Math.sin(at * 1.7 + i * 1.9) > .35 ? 1 : 0 }); }); // nobody looks round
+    ctx.restore(); }; }
+
 GAMES.carriage = onWin => {
   // ---------- the company ----------
-  const TWELVE = ['jane', 'sirw', 'mary', 'collins', 'harr', 'lydia', 'denny', 'long', 'kitty', 'char', 'mrb', 'mrsb'];
+  const { TWELVE, ROW, TALL, figure } = Folk;
   const WHO = { // what they are called; what is said when they are in (aloud, if it is in quotation marks); how long they take to walk up
     jane: ['Jane', 'her', 'Jane hoped that nobody was being left behind.', 6.4],
     sirw: ['Sir William', 'him', '\u201cCapital! Room for one more, Miss Eliza. There is always room for one more.\u201d', 6.6],
@@ -21,13 +58,10 @@ GAMES.carriage = onWin => {
     mrsb: ['Mrs. Bennet', 'her', '\u201cShut the door, Lizzy, do! We shall all catch our deaths.\u201d', 8] };
   const OUT = { g1: 'He begged their pardon, and put on his hat.', g2: 'He was not at all offended. He went on smiling.', g3: 'He walked away, with his face to them.', g4: 'She waved to them, from where she stood.',
     stoop: 'Very likely he had only wished to know the time.', crawl: 'Very likely he had dropped something.', all: 'No doubt there would be other carriages.' };
-  const ROW = { stoop: ['cg_after', 0, 8, 192], crawl: ['cg_after', 1, 8, 192] };
-  TWELVE.forEach((k, i) => { ROW[k] = [i < 6 ? 'cg_people0' : 'cg_people1', i % 6, 8, 120]; });
-  [1, 2, 3, 4].forEach(i => { ROW['g' + i] = ['cg_people2', i * 2 - 2, 8, 120]; ROW['x' + i] = ['cg_people2', i * 2 - 1, 8, 120]; ROW['t' + i] = ['cg_people3', i - 1, 13, 120]; });
   // ---------- the three places. y0, h0: where the path begins, and how tall anybody is there ----------
-  const PLACES = [{ pic: 'cg_steps', y0: 188, h0: 24, say: 'Netherfield, at a quarter to two.' }, { pic: 'cg_avenue', y0: 163, h0: 17, say: 'The avenue. Some of them had walked on.' }, { pic: 'cg_lane', y0: 185, h0: 18, say: 'Longbourn lane. It was not much farther.' }];
-  const TALL = 250, SILL = 331, DOOR = { x: 56, y: 37, w: 105, h: 295 }, BTN = { x: 22, y: 343, w: 164, h: 36 }, REPLAY = !!BEST.get('carriage');
-  const easeIn = q => q * q, cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rint(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const PLACES = [{ pic: 'cg_steps', y0: 188, h0: 24, light: [.8, .7, .66], say: 'Netherfield, at a quarter to two.' }, { pic: 'cg_avenue', y0: 163, h0: 17, light: [.6, .68, .86], say: 'The avenue. Some of them had walked on.' }, { pic: 'cg_lane', y0: 185, h0: 18, light: [.55, .64, .86], say: 'Longbourn lane. It was not much farther.' }];
+  const SILL = 331, DOOR = { x: 56, y: 37, w: 105, h: 295 }, BTN = { x: 22, y: 343, w: 164, h: 36 }, REPLAY = !!BEST.get('carriage');
+  const easeIn = q => q * q, cv = Folk.cv, shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rint(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function plan() {
     if (!REPLAY) return [[{ who: 'jane' }, { bad: 2 }, { who: 'sirw' }, { who: 'mary' }, { bad: 3 }],
       [{ who: 'collins' }, { who: 'harr' }, { bad: 1 }, { who: 'lydia', after: 'stoop' }, { who: 'denny' }, { who: 'long' }, { who: 'kitty', late: true }],
@@ -37,20 +71,6 @@ GAMES.carriage = onWin => {
     pick(B).after = chase[0]; pick(B.filter(s => !s.after)).late = true; pick(C).after = chase[1]; const into = (L, s, from) => L.splice(rint(from, L.length), 0, s);
     into(A, { bad: g[0] }, 1); into(A, { again: true }, 2); into(B, { bad: g[1] }, 0); into(B, { again: true }, 1); into(B, { bad: g[2] }, 2); into(C, { again: true }, 0); into(C, { bad: g[3] }, 1);
     return [A, B, C.concat({ who: 'mrsb', after: 'all' })];
-  }
-  // ---------- drawing somebody, at any distance ----------
-  const small = {}, sc = cv(192, 256), sg = sc.getContext('2d', { willReadFrequently: true });
-  function half(name, n) { // the sheet at a half, a quarter, an eighth: made once, and properly
-    if (!n) return IMG[name]; const k = name + n; if (small[k]) return small[k]; const s = half(name, n - 1); if (!s) return null;
-    const c = small[k] = cv(s.width / 2, s.height / 2), g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.drawImage(s, 0, 0, c.width, c.height); return c;
-  }
-  function figure(key, ph, h, x, feet, dark = 0, a = 1) {
-    const [sheet, row, n, cw] = ROW[key], s = Math.min(1, h / TALL), f = ((Math.floor(ph) % n) + n) % n; let l = 0; while (l < 4 && s * (2 << l) <= 1) l++;
-    const im = half(sheet, l), k = 1 << l, w = Math.max(3, Math.round(cw * s)), hh = Math.max(6, Math.round(256 * s)); if (!im) return;
-    sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, 192, 256); sg.imageSmoothingEnabled = s * k < 1; sg.drawImage(im, f * cw / k, row * 256 / k, cw / k, 256 / k, 0, 0, w, hh);
-    if (s < 1) { const d = sg.getImageData(0, 0, w, hh), q = d.data; for (let i = 3; i < q.length; i += 4) q[i] = q[i] > 110 ? 255 : 0; sg.putImageData(d, 0, 0); } // whole pixels, whatever the distance
-    if (dark > .01) { sg.globalCompositeOperation = 'source-atop'; sg.fillStyle = `rgba(9,12,28,${dark})`; sg.fillRect(0, 0, w, hh); }
-    ctx.save(); ctx.globalAlpha *= a; ctx.imageSmoothingEnabled = false; ctx.drawImage(sc, 0, 0, w, hh, Math.round(x - w / 2), Math.round(feet - 254 * s), w, hh); ctx.restore();
   }
   const heads = {}; // a face for the row along the ceiling
   function head(key) {
@@ -66,10 +86,11 @@ GAMES.carriage = onWin => {
   const height = (u, P) => { const a = P.h0 * Math.pow(TALL / P.h0, u), b = 1 / lerp(1 / P.h0, 1 / TALL, u); return lerp(a, b, .35); }, feet = (h, P) => P.y0 + (SILL - P.y0) * (h - P.h0) / (TALL - P.h0);
   const add = (o, T, delay = 0, u = 0) => { const f = { T, d: delay, u, u0: u, ph: rnd(0, 7), x: 0, off: 0, hold: 0, ...o }; F.push(f); return f; };
 
+  const STOOD = [[0, 0, 0, 1, 0], [0, 1, 0, 0, 1, 1, 2], [1, 0, 2, 2, 3]]; let stood = []; // how many are standing by the road, on the way to each stop
   function next() { // on to the next place where somebody is waiting
     if (leg < 3 && ++n >= PLAN[leg].length) { leg++; n = 0; } F = []; gone = []; open = 0; idle = 0; wait = false;
     if (leg > 2) { phase = 'home'; t = 0; AU.sfx('hoof', .3); return; }
-    stop = { ...PLAN[leg][n] }; phase = 'come'; t = 0; place = leg; if (!n) tell(PLACES[leg].say, 2.8); if (leg === 2 && !n) AU.music('dread', 2);
+    stop = { ...PLAN[leg][n] }; phase = 'come'; t = 0; place = leg; { const c = REPLAY ? rint(0, leg + 1) : (STOOD[leg] || [])[n] || 0, k = shuffled(['x1', 'x2', 'x3', 'x4']); stood = Array.from({ length: c }, (_, i) => [k[i], 206 + i * 31, 122 - i * 9]); } if (!n) tell(PLACES[leg].say, 2.8); if (leg === 2 && !n) AU.music('dread', 2);
     if (stop.again) { // somebody who is in the carriage already. If he is not (he was left behind), it is only himself, who has caught them up
       const has = inside(), k = stop.again === true ? (has.length ? pick(has.filter(q => q !== 'jane' || has.length < 2)) : null) : stop.again;
       if (!k) stop = { bad: rint(1, 4) }; else stop = seat[k] === 'in' ? { twin: k } : { who: k }; }
@@ -103,18 +124,22 @@ GAMES.carriage = onWin => {
 
   // ---------- drawing the carriage ----------
   function outside() { // what is to be seen through the doorway, the coach standing or going
-    const P = PLACES[place], im = IMG[P.pic], moving = Math.abs(vv) > 4, x0 = ((view % 432) + 432) % 432, up = -dip; rect(DOOR.x - 2, 0, DOOR.w + 6, 340, '#070912'); if (!im) return;
-    for (const [dx, flip] of [[-432, 0], [-216, 1], [0, 0], [216, 1]]) { const x = Math.round(x0 + dx); if (x > W || x < -W) continue; ctx.save(); if (flip) { ctx.translate(x + W, up); ctx.scale(-1, 1); } else ctx.translate(x, up); ctx.drawImage(im, 0, 0, W, H); ctx.restore(); }
+    const P = PLACES[place], im = IMG[P.pic], moving = Math.abs(vv) > 4, x0 = Math.round(view), up = -Math.round(dip); rect(DOOR.x - 2, 0, DOOR.w + 6, 340, '#070912'); if (!im) return;
+    if (moving || Math.abs(view) > 40) { const r = place === 2 ? [IMG.cg_lane, 170, 46] : [IMG.cg_avenue, 0, 60], p = r[2] * 2; // the side of the road: trees, and trees
+      for (let x = ((view % p) + p) % p - p; x < W; x += p) { const X = Math.round(x); ctx.drawImage(r[0], r[1], 0, r[2], H, X, up, r[2], H); ctx.save(); ctx.translate(X + p, up); ctx.scale(-1, 1); ctx.drawImage(r[0], r[1], 0, r[2], H, 0, 0, r[2], H); ctx.restore(); } }
+    if (Math.abs(view) < W) { ctx.drawImage(im, 0, 0, W, H, Math.round(view), up, W, H); if (moving) for (const x of [view, view + W]) softly(x, 120 + up, 13, 130, '5,8,16', .85); } // the one house, or lane, that we have come to
+    if (phase === 'come') for (const [key, off, h] of stood) Folk.figure(key, 0, h, view + off, 100 + h + up, .5, 1, { light: PLACES[place].light }); // nobody mentions them
     if (moving) rect(DOOR.x - 2, 0, DOOR.w + 6, 340, '#05070f', clamp(Math.abs(vv) / 260, 0, .5));
     if (place === 2 || moving) for (let i = 0; i < 4; i++) softly(((i * 71 + clock * (7 + i * 2)) % 240) - 12, 196 + i * 22 + up, 62, 11, '150,170,205', .085); // the mist on the lane
     if (place === 1) for (const l of leaves) { const y = (l.y + clock * l.v) % 340; rect(Math.round(l.x + Math.sin(clock * 1.1 + l.p) * 9), Math.round(y), 2, 1, l.p % 2 ? '#6c6a3a' : '#7d5a34', .75); }
     if (!place) for (const [x, y] of [[94, 90], [116, 90], [94, 122], [122, 122]]) softly(x + x0, y + up, 9, 9, '255,190,100', .05 + .03 * Math.sin(clock * 5 + x));
   }
+  const LAMP = [.98, .88, .74], lit = u => { const k = ease(clamp((u - .6) / .4, 0, 1)) * .8; return PLACES[place].light.map((v, i) => lerp(v, LAMP[i], k)); }; // the light of the place, till they come into the light of the carriage lamp
   function people() { // the farther off, the sooner drawn
-    const P = PLACES[place], x0 = ((view + 216) % 432 + 432) % 432 - 216;
+    const P = PLACES[place], x0 = view;
     for (const f of F.concat(phase === 'wait' ? [] : gone.filter(g => !F.includes(g))).filter(f => !f.done && f.d <= 0 && !(f.b > 0)).sort((a, b) => a.u - b.u)) {
-      const h = height(f.u, P), y = feet(h, P) - dip - (f.up || 0) * 70, x = 108 + x0 + f.x * (h / TALL) + (f.lane || 0) * h * .42 * (1 - .44 * (f.close || 0)) - (f.key === 'stoop' ? 50 * f.u * f.u * h / TALL : 0), dark = clamp(.78 - f.u * .95, 0, .78) * (f.kind === 'after' ? 1.05 : 1);
-      if (!f.up) softly(x, y, h * .17, h * .03, '4,5,12', .5); figure(...pose(f), h, x, y, dark, clamp((f.u - f.u0) / .035, 0, 1)); }
+      const h = height(f.u, P), y = feet(h, P) - dip - (f.up || 0) * 54, x = 108 + x0 + f.x * (h / TALL) + (f.lane || 0) * h * .42 * (1 - .44 * (f.close || 0)) - (f.key === 'stoop' ? 50 * f.u * f.u * h / TALL : 0), dark = clamp(.78 - f.u * .95, 0, .78) * (f.kind === 'after' ? 1.05 : 1);
+      if (!f.up) softly(x, y, h * .17, h * .03, '4,5,12', .5); figure(...pose(f), h, x, y, dark, clamp((f.u - f.u0) / .035, 0, 1), { light: lit(f.u) }); }
   }
   function pose(f) { // which row, and which step of it
     if (f.kind !== 'bad') return [f.key, f.still ? 0 : f.ph]; const A = .46, B = .76;
@@ -125,13 +150,13 @@ GAMES.carriage = onWin => {
     if (door > .02) { const w = Math.max(3, Math.round(DOOR.w * door)); ctx.drawImage(im, W + DOOR.x - 1, 34, DOOR.w + 3, 300, DOOR.x - 1, 34, w + 3, 300); // hung upon its left side
       if (door < .99) rect(DOOR.x, DOOR.y, w, DOOR.h, '#05060a', .5 * (1 - door)); }
     ctx.drawImage(im, 0, 0, W, H, 0, 0, W, H); ctx.restore();
-    const fl = .13 + .02 * Math.sin(clock * 9) + .015 * Math.sin(clock * 23); ctx.save(); ctx.globalCompositeOperation = 'lighter'; softly(37, 108, 44, 52, '255,170,80', fl); ctx.restore();
+    const by = F.find(f => f.b > .25 && !f.done), fl = (by ? .55 : 1) * (.13 + .02 * Math.sin(clock * 9) + .015 * Math.sin(clock * 23)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; softly(37, 108, 44, 52, '255,170,80', fl); ctx.restore();
   }
   function company() { // the twelve, along the ceiling: dark till they are in
     rect(0, 0, W, 27, '#0b0806', .8);
     TWELVE.forEach((k, i) => { const x = 3 + i * 17.6, s = seat[k], im = head(s === 'taken' ? 'x2' : k); if (!im) return; const here = s === 'out' && stop && stop.who === k && phase === 'wait';
       if (s === 'in') rect(x - .5, 2, 17.5, 20, '#4a3418', .9); ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha *= s === 'in' || s === 'taken' ? 1 : s === 'left' ? .16 : here ? .62 : .42; ctx.drawImage(im, x, 3, 17, 19); ctx.restore();
-      if (s === 'in') rect(x - .5, 22, 17.5, 1.5, '#ffd27a'); if (s === 'taken') rect(x - .5, 22, 17.5, 1.5, '#c0503c'); });
+      if (s === 'in') rect(x - .5, 22, 17.5, 1.5, '#ffd27a'); if (!REPLAY && phase === 'wait' && stop.twin === k && F[0] && F[0].u > .5) { ctx.save(); ctx.globalAlpha *= .8 + .2 * Math.sin(clock * 7); ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2; ctx.strokeRect(x - 1, 1.5, 18.5, 22.5); softly(x + 8, 12, 22, 20, '255,214,130', .3 + .14 * Math.sin(clock * 7)); ctx.restore(); } if (s === 'taken') rect(x - .5, 22, 17.5, 1.5, '#c0503c'); });
   }
   function words() {
     if (!said) return; const f = { size: 13, italic: true }, l = even(said.s, 186, f), h = l.length * 15 + 9, a = clamp(Math.min(said.of * 5, said.t * 4), 0, 1), y = 338 - h;
@@ -145,7 +170,7 @@ GAMES.carriage = onWin => {
     how: { goal: 'Everybody is going home in one carriage, and you are Elizabeth, at the door of it. The door opens by itself.', rows: [
       [(x, y, q) => mini(x, y, ['jane', q * 8]), 'Let your own party IN. Then SHUT THE DOOR.'],
       [(x, y, q) => { const p = q % 3.4; mini(x, y, p < 1 ? ['g2', q * 8] : p < 2 ? ['t2', (p - 1) * 13] : ['x2', q * 8]); }, 'If anybody is NOT QUITE RIGHT, shut it before they reach you.'],
-      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#1a120c'); ['jane', 'sirw'].forEach((k, i) => { const im = head(k); if (!im) return; ctx.save(); ctx.globalAlpha *= i ? .45 : 1; ctx.drawImage(im, x - 20 + i * 21, y - 10, 19, 21); ctx.restore(); }); rect(x - 20, y + 12, 19, 2, '#ffd27a'); }, 'The TWELVE FACES at the top are yours. Lit: already in.'],
+      [(x, y, q) => { rect(x - 25, y - 22, 50, 44, '#1a120c'); ['jane', 'sirw'].forEach((k, i) => { const im = head(k); if (!im) return; ctx.save(); ctx.globalAlpha *= i ? .45 : 1; ctx.drawImage(im, x - 20 + i * 21, y - 10, 19, 21); ctx.restore(); }); rect(x - 20, y + 12, 19, 2, '#ffd27a'); }, 'The TWELVE FACES above are yours. A LIT one is ALREADY IN.'],
     ] },
     hint: 'Watch them as they come into the LIGHT. If a face is wrong, or is IN already, SHUT THE DOOR.',
     winText: 'One more got down at Longbourn than had got in. Nobody could be brought to say which.',
@@ -157,6 +182,7 @@ GAMES.carriage = onWin => {
     },
     start() { t = 0; },
     update(G, dt) {
+      if (Math.floor(clock / 2) !== Math.floor((clock + dt) / 2)) AU.ambVol(phase === 'wait' ? 6 : 3); // the wind comes in at the door
       clock += dt; t += dt; pressed = Math.max(0, pressed - dt); if (said) { said.of += dt; if ((said.t -= dt) <= 0) { said = null; if (after) tell(after, 2.2); } }
       dv += (-dip * 90 - dv * 7) * dt; dip += dv * dt; // the springs
       const target = phase === 'go' ? 300 : phase === 'home' ? 320 : 0;
@@ -193,7 +219,7 @@ GAMES.carriage = onWin => {
         const f = { size: 13.5, italic: true }, A = even(sat.line, 188, f), B = even(sat.two, 188, f), h = (A.length + B.length) * 16 + 18, y = 352 - h; rect(0, y, W, h, '#07060a', .86 * clamp(t * 2 - .8, 0, 1));
         A.forEach((l, i) => txt(l, W / 2, y + 17 + i * 16, { align: 'center', ...f, color: '#f0d0b0', a: clamp(t * 2 - 1, 0, 1) })); B.forEach((l, i) => txt(l, W / 2, y + 23 + (A.length + i) * 16, { align: 'center', ...f, color: INK, a: clamp(t * 2 - 3, 0, 1) })); company(); return; }
       outside(); ctx.save(); ctx.beginPath(); ctx.rect(DOOR.x - 2, DOOR.y - 6, DOOR.w + 5, SILL - DOOR.y + 7); ctx.clip(); people(); ctx.restore(); coach_();
-      for (const f of F) if (f.b > 0 && !f.done) { const q = f.b, m = ease(clamp((q - .25) / .75, 0, 1)); figure(...pose(f), TALL, 108 + f.side * 165 * m, SILL - 5 * Math.sin(clamp(q * 3, 0, 1) * 1.57) + 26 * m, .1 + .5 * m); } // in, and past her
+      for (const f of F) if (f.b > 0 && !f.done) { const q = f.b, m = ease(clamp((q - .25) / .75, 0, 1)); figure(...pose(f), TALL, 108 + f.side * 172 * m, SILL - 7 * Math.sin(clamp(q * 3, 0, 1) * 1.57) + 3 * Math.sin(q * 19) * m + 84 * m, .8 * Math.sqrt(m), 1, { light: LAMP, big: 1 + .34 * m }); } // up, and nearer, and out of the light // in, and past her
       company(); words();
       const live = phase === 'wait' && G.state === 'play', need = live && (idle > .4 || G.teach && F.some(f => f.kind !== 'one' && f.u > .76)); button(BTN, 'SHUT THE DOOR', { size: 16, pulse: need, a: live ? 1 : pressed > 0 ? .9 : .5, fill: need ? 'rgba(88,34,20,.95)' : undefined });
       if (live && G.teach) { const bad = F.find(f => f.kind !== 'one' && f.u > .8); if (idle > .5 || bad) coach('tap', BTN.x + BTN.w / 2 + 34, BTN.y + 20); }

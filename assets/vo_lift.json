@@ -303,6 +303,11 @@
  "g_ym_4": 10.0,
  "c19a_02B": 4,
  "c20a_02B": 1.5,
- "g_cg_lydia": 4,
- "g_cg_mrsb": -3
+ "g_cg_lydia": 6,
+ "g_cg_mrsb": -3,
+ "g_cg_coll": 4,
+ "g_cg_coll2": 3.5,
+ "g_cg_char": 4,
+ "g_cg_kitty": 1.5,
+ "g_cg_mrb": 2
 }

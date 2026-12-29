@@ -192,5 +192,8 @@ After *The Last Elevator* (Hirako, 2026): a door that opens by itself, one butto
 - **What complicates it.** False alarms (Mr. Harrington, with the floorboard still on his leg; Mr. Denny); somebody behind the person you are waiting for; nobody at all, and then Kitty, late, from the side; and somebody who is in the carriage *already*, which only the twelve faces along the ceiling will tell you (he makes no sound upon the gravel). A door left standing open brings something up the path by itself.
 - **Mistakes.** One of ours shut out is left to walk. One of theirs let in sits down opposite, and the last person in has to get down and walk: "There was not room for both." A third ends the drive. Nothing is ever begun again for one mistake.
 - **Order.** The first time is always the same, and teaches one thing at a stop. After it has been won the company comes in another order, a little faster, with more of those who are in already.
+- **Light.** Everybody is lit by the place they are standing in (warm at Netherfield, cold in the avenue and the lane) till they come into the light of the carriage lamp; and goes out of it again, getting in past her.
+- **By the road.** From the end of the first stretch somebody is standing among the trees as the carriage goes by, then two, then three. Nobody mentions them.
+- **The first who is in already** has his face at the top ringed, once. After that the player looks for himself.
 - **Result.** How many of the twelve were brought home: nine for two candles, twelve for three.
 - **Made by** `tools/make_carriage.py` (pictures), `game/js/games/carriage.js`. `?game=carriage&leg=2&stop=3` begins at one place, for looking at it. It is not in NACHT.
