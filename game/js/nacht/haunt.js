@@ -67,7 +67,7 @@ const HA = (() => {
   // ---------- touch ----------
   const bu0 = button; button = (r, label, o) => {
     if (HA.hide.includes(label) || HA.never.includes(label)) return false;
-    if (HA.dead > 0 && (!HA.deadOn || HA.deadOn.includes(label)) && tapIn(o && o.pad ? grow(r, o.pad) : r)) { HA.dead--; const f = HA.onDead; inp.tap = false; bu0(r, label, o); if (f) f(r, label); return false; }
+    if (HA.dead > 0 && !OVER && HA.where() !== 'pause' && (!HA.deadOn || HA.deadOn.includes(label)) && tapIn(o && o.pad ? grow(r, o.pad) : r)) { HA.dead--; const f = HA.onDead; inp.tap = false; bu0(r, label, o); if (f) f(r, label); return false; }
     const hit = bu0(r, label, o); if (hit) HA.pressed = label; return hit;
   };
 
@@ -75,7 +75,7 @@ const HA = (() => {
   HA.leaving = []; // told, as a scene is left, which kind it was
   const sm0 = setMode; setMode = m => {
     for (const f of [...HA.leaving]) f(HA.mode); HA.clear(); const was = m.update, dw = m.draw, w = Object.create(m); // the mode itself, with us before it and after it
-    w.update = dt => { if (HA.acts.some(a => a.freeze) && !OVER) { if (inp.tap) HA.struck = { x: inp.x, y: inp.y }; inp.tap = inp.rel = false; inp.pts = []; return; } /* a touch meant for what is upon the screen does not press what is under it */ if (inp.tap && HA.trap && !OVER && HA.trap(inp.x, inp.y)) { inp.tap = false; for (const q of inp.pts) q.tap = false; } if (HA.guard && HA.guard(dt)) return; was(dt); if (HA.escape) { HA.escape = false; inp.hit.Escape = true; } }; w.draw = dt => { HA.drawing = true; dw(dt); HA.drawing = false; HA.due = null; if (HA.over && !(HA.mode === 'game' && window.__G && window.__G.paused)) HA.over(dt); /* nothing is to stand before the buttons of the pause */ };
+    w.update = dt => { const waits = OVER || HA.mode === 'game' && window.__G && window.__G.paused; /* GO ON and RESUME are always answered */ if (HA.acts.some(a => a.freeze) && !waits) { if (inp.tap) HA.struck = { x: inp.x, y: inp.y }; inp.tap = inp.rel = false; inp.pts = []; return; } /* a touch meant for what is upon the screen does not press what is under it */ if (inp.tap && HA.trap && !waits && HA.trap(inp.x, inp.y)) { inp.tap = false; for (const q of inp.pts) q.tap = false; } if (HA.guard && HA.guard(dt)) return; was(dt); if (HA.escape) { HA.escape = false; inp.hit.Escape = true; } }; w.draw = dt => { HA.drawing = true; dw(dt); HA.drawing = false; HA.due = null; if (HA.over && !(HA.mode === 'game' && window.__G && window.__G.paused)) HA.over(dt); /* nothing is to stand before the buttons of the pause */ };
     HA.guard = HA.nextGuard || null; HA.over = HA.nextOver || null; HA.nextGuard = HA.nextOver = null; HA.mode = HA.nextMode || ''; HA.nextMode = ''; HA.modeT = 0; const f = HA.next; HA.next = null; sm0(w); if (f) f();
   };
   const cut0 = Cut; Cut = (id, done, at = {}) => {
