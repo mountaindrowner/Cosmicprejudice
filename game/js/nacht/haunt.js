@@ -25,6 +25,8 @@ const HA = (() => {
   }
   const url = HA.url = n => n.startsWith('nb_') ? `assets/nacht/${n}.mp3` : AU.sfxUrl(n);
   HA.sfx = (n, o) => { const h = { stop: () => { h.off = true; if (h.p) h.p.stop(); } }; AU.load(url(n)).then(b => { if (!h.off) h.p = play(b, o); }); return h; };
+  // a plain note, such as a telephone makes. o: f (how high), dur, vol, at, type, low; or noise
+  HA.tone = o => { if (AU.muted) return; const t = AC.currentTime + (o.at || 0) + .01, g = AC.createGain(); let n; if (o.noise) { const b = AC.createBuffer(1, Math.ceil(AC.sampleRate * o.dur), AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n = AC.createBufferSource(); n.buffer = b; } else { n = AC.createOscillator(); n.type = o.type || 'sine'; n.frequency.value = o.f; } let q = n; if (o.low) { q = AC.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = o.low; n.connect(q); } q.connect(g); g.connect(bus); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.vol || .2, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + o.dur); n.start(t); n.stop(t + o.dur + .02); };
   // a person's own words, out of their place. from and to count words
   HA.voice = (id, o = {}) => AU.load(AU.voUrl(id)).then(b => { if (!b) return null; const w = (DATA.vo[id] || {}).w || [], a = o.first === undefined ? null : w[o.first < 0 ? w.length + o.first : o.first], z = o.last === undefined ? null : w[o.last < 0 ? w.length + o.last : o.last]; return play(b, { ...o, from: a ? Math.max(0, a[1] - .04) : 0, to: z ? Math.min(b.duration, z[2] + .06) : b.duration }); });
   // it has no voice of its own: it uses theirs. A sentence made of other people's words: [line, first word, last word (the same if left out)], or [line, {from, to}] in seconds, where the words have not been timed
@@ -39,7 +41,7 @@ const HA = (() => {
   // ---------- what is happening just now. An act: { dur, update(dt, a), draw(a), after(a) }; a.t runs from 0 ----------
   HA.act = a => { a.t = 0; HA.acts.push(a); if (a.start) a.start(a); return a; };
   HA.wait = (sec, fn) => HA.act({ dur: sec, after: fn, quiet: true });
-  HA.clear = () => { for (const a of HA.acts.splice(0)) if (a.undo) a.undo(a); HA.words = []; HA.swap = {}; HA.slow = {}; HA.armed = []; HA.hide = []; HA.dead = 0; HA.deadOn = HA.onDead = null; HA.faces = {}; HA.stare = false; HA.dimTo = 0; HA.hush = 0; HA.drag(1); };
+  HA.clear = () => { HA.clearing = true; for (const a of HA.acts.splice(0)) if (a.undo) a.undo(a); HA.clearing = false; HA.words = []; HA.swap = {}; HA.slow = {}; HA.armed = []; HA.hide = []; HA.dead = 0; HA.deadOn = HA.onDead = HA.trap = HA.struck = HA.escape = null; HA.faces = {}; HA.stare = false; HA.dimTo = 0; HA.hush = 0; HA.drag(1); };
   HA.busy = () => HA.acts.some(a => !a.quiet);
   // full stop: the room goes quite silent
   HA.silence = sec => { HA.hush = Math.max(HA.hush, sec); };
@@ -73,7 +75,7 @@ const HA = (() => {
   HA.leaving = []; // told, as a scene is left, which kind it was
   const sm0 = setMode; setMode = m => {
     for (const f of [...HA.leaving]) f(HA.mode); HA.clear(); const was = m.update, dw = m.draw, w = Object.create(m); // the mode itself, with us before it and after it
-    w.update = dt => { if (HA.acts.some(a => a.freeze) && !OVER) { inp.tap = inp.rel = false; inp.pts = []; return; } /* a touch meant for what is upon the screen does not press what is under it */ if (HA.guard && HA.guard(dt)) return; was(dt); }; w.draw = dt => { HA.drawing = true; dw(dt); HA.drawing = false; HA.due = null; if (HA.over && !(HA.mode === 'game' && window.__G && window.__G.paused)) HA.over(dt); /* nothing is to stand before the buttons of the pause */ };
+    w.update = dt => { if (HA.acts.some(a => a.freeze) && !OVER) { if (inp.tap) HA.struck = { x: inp.x, y: inp.y }; inp.tap = inp.rel = false; inp.pts = []; return; } /* a touch meant for what is upon the screen does not press what is under it */ if (inp.tap && HA.trap && !OVER && HA.trap(inp.x, inp.y)) { inp.tap = false; for (const q of inp.pts) q.tap = false; } if (HA.guard && HA.guard(dt)) return; was(dt); if (HA.escape) { HA.escape = false; inp.hit.Escape = true; } }; w.draw = dt => { HA.drawing = true; dw(dt); HA.drawing = false; HA.due = null; if (HA.over && !(HA.mode === 'game' && window.__G && window.__G.paused)) HA.over(dt); /* nothing is to stand before the buttons of the pause */ };
     HA.guard = HA.nextGuard || null; HA.over = HA.nextOver || null; HA.nextGuard = HA.nextOver = null; HA.mode = HA.nextMode || ''; HA.nextMode = ''; HA.modeT = 0; const f = HA.next; HA.next = null; sm0(w); if (f) f();
   };
   const cut0 = Cut; Cut = (id, done, at = {}) => {
@@ -104,7 +106,7 @@ const HA = (() => {
     clipFrame(); if (HA.dim > .005) rect(0, 0, W, H, '#04050a', HA.dim);
     const still = OVER || HA.mode === 'game' && window.__G && window.__G.paused; // what is happening waits with the game, unless it belongs to the waiting
     for (const a of [...HA.acts]) { if (still && !a.any) continue; a.t += dt; if (a.update) a.update(dt, a); if (a.draw && a.t < a.dur && !(a.behind && HA.mode === 'cut')) { ctx.save(); a.draw(a); ctx.restore(); } if (a.t >= a.dur) { const i = HA.acts.indexOf(a); if (i >= 0) { HA.acts.splice(i, 1); if (a.undo) a.undo(a); if (a.after) a.after(a); } } }
-    ctx.restore(); HA.staged = 0; for (const a of HA.acts) a.shown = false; HA.director(dt); fx0(dt);
+    ctx.restore(); HA.struck = null; HA.staged = 0; for (const a of HA.acts) a.shown = false; HA.director(dt); fx0(dt);
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { KNOWN.seen = Date.now(); KNOWN.save(); HA.left = Date.now(); } else if (HA.left) { const s = (Date.now() - HA.left) / 1000; HA.left = 0; if (s > 15) { KNOWN.away++; HA.back = s; } } });
 
@@ -116,14 +118,17 @@ const HA = (() => {
   D.wait = lerp(55, 130, HA.rand());
   HA.held = (sec = 45) => { D.wait = HA.rand() < .2 ? D.wait : Math.max(D.wait, sec); D.pending = null; HA.dimTo = 0; }; // a fixed moment is near: leave it room
   HA.can = m => { const c = HA.where(), ch = Math.max(1, HA.chapter()); return m.where.includes(c) && (HA.trial || ch >= (m.from || 1) && !(m.level === 3 && D.shocks[ch])) && !(m.level === 3 && HA.soft()) && (!m.when || m.when()); };
+  // the telephone is played upon once in every other chapter, at the most: nobody is taken in who is expecting it
+  HA.phoneless = () => { const ch = Math.max(1, HA.chapter()); return !KNOWN.phone || ch < KNOWN.phone || ch - KNOWN.phone >= 2; };
   HA.choose = () => {
-    const all = LOOSE.filter(m => !m.event && !KNOWN.used.includes(m.id) && (!D.last || D.last.kind !== m.kind) && HA.can(m)); if (!all.length) return null;
+    const ph = HA.phoneless() && HA.chapter() > 1 ? LOOSE.filter(m => m.kind === 'phone' && !m.event && !KNOWN.used.includes(m.id) && HA.can(m)) : []; if (ph.length && HA.rand() < .5) { const new_ = ph.filter(m => !KNOWN.ever.includes(m.id)); return HA.pick(new_.length ? new_ : ph); }
+    const all = LOOSE.filter(m => m.kind !== 'phone' && !m.event && !KNOWN.used.includes(m.id) && (!D.last || D.last.kind !== m.kind) && HA.can(m)); if (!all.length) return null;
     const r = HA.rand(), ch = Math.max(1, HA.chapter()), [a, b] = [[.6, .94], [.45, .88], [.32, .82], [.3, .8], [.3, .8], [.26, .76], [.26, .76], [.24, .74], [.24, .72], [.22, .7]][Math.min(ch, 10) - 1], lv = r < a ? 1 : r < b ? 2 : 3, at = all.filter(m => m.level === lv), some = at.length ? at : all.filter(m => m.level < 3); if (!some.length) return null;
     const button = all.filter(m => m.kind === 'button'); if (button.length && ch > 1 && HA.rand() < .3) return HA.pick(button); // there are few places for these, and they are the best of them
     const own = ch >= 8 ? all.filter(m => (m.from || 1) >= 8 && m.level < 3) : []; if (own.length && HA.rand() < .6) return HA.pick(own); // by now it knows you, and would sooner say so than knock
     const fresh = some.filter(m => !KNOWN.ever.includes(m.id)); return HA.pick(fresh.length ? fresh : some); // on a second telling, what was not met with in the first
   };
-  HA.fire = m => { D.last = m; D.log.push({ id: m.id, t: HA.t, where: HA.where(), ch: HA.chapter() }); KNOWN.used.push(m.id); if (!KNOWN.ever.includes(m.id)) KNOWN.ever.push(m.id); if (m.level === 3) D.shocks[Math.max(1, HA.chapter())] = true; KNOWN.save(); m.run(); D.wait = HA.gap(m.level); };
+  HA.fire = m => { D.last = m; D.log.push({ id: m.id, t: HA.t, where: HA.where(), ch: HA.chapter() }); KNOWN.used.push(m.id); if (!KNOWN.ever.includes(m.id)) KNOWN.ever.push(m.id); if (m.level === 3) D.shocks[Math.max(1, HA.chapter())] = true; if (m.kind === 'phone') KNOWN.phone = Math.max(1, HA.chapter()); KNOWN.save(); m.run(); D.wait = Math.max(HA.gap(m.level), m.kind === 'phone' ? 28 : 0); };
   // from the hidden panel: one moment, wanted now
   HA.trial = null;
   HA.director = dt => {

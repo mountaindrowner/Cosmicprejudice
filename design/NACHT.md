@@ -126,7 +126,7 @@ Two earlier ideas were put aside: foot-prints that fit (IV), and a key-hole in t
 1. **It never makes you lose.** If a button will not answer, the clock stops too.
 2. **It never looks like a broken game for long.** Something must happen within about three seconds.
 3. **Leaving always works.** Pause and the way out are never truly taken away.
-4. **It only pretends about itself.** No imitation phone alerts or messages. It never asks for the camera, microphone, contacts or location.
+4. **It may pretend about the telephone, but not for long, and never to any harm.** A false message, a false call, a false low battery (see "The telephone"). Nobody's app, name or mark is copied; the sender is always "Unknown"; no real number, link, code or payment is ever shown; nothing is asked for; it is all taken back within seconds, and the house takes the blame. It never asks for the camera, microphone, contacts or location.
 5. **What it knows stays on the phone.**
 6. **No strobing.** Never more than three flashes in a second, which is the accepted safety limit. There is a plain warning before the title page.
 7. **A gentler setting** without sudden pictures or loud noises.
@@ -288,3 +288,23 @@ A player could not finish the Repeating Rooms: the third difference was the paus
 ## Notes kept for when Nacht is taken up again
 
 - **Lady Lucas Deals** (the old lady at the card-table; the phrases she says were liked as they are in the main game). In Nacht this one "can definitely be more difficult and more scary. More menacing too." Built on the 25th of December with Chapters IV to VII: see above.
+
+## The telephone (js/nacht/telephone.js)
+
+Asked for after Chapter XXIII: tricks upon the player's own telephone, so that for a moment what is wrong does not seem to be the game. They are drawn plainly, in the telephone's own letters, because there ought to be no such thing in this house. All are loose moments of the kind `phone`. At most one in every other chapter, or nobody would be taken in twice; and none in a game that is being played.
+
+| Trick | From | What happens | If it is touched, and if it is not |
+|---|---|---|---|
+| Touches not taken | II | Up to three touches do nothing, for 2.6 seconds at most | They come back as knocks, in the same time, with a mark on the other side of the glass wherever they fell |
+| How many are reading | II | "2 people are reading this" | It becomes 3 |
+| It goes dim | II | As a telephone does when it is left alone. Only after a time without a touch, never the same time | Each touch wakes it, and he is nearer. Untouched, it wakes by itself with him before you |
+| Are you still there? | III | Only when it has been left longer | "Yes": "So are we." "No": "Then who touched it?" Nothing: "We can wait." |
+| The loudness goes | III | The bar goes down by itself to nothing | In the quiet, something listens. Then it goes up, farther than it goes |
+| A message | III | "Are you still up?" (or "Are you on your own?", by the hour) | Opened, it can see the light on your face; you may ask who it is; then the face. Left alone: "You read that." |
+| A picture is taken | IV | A flash, and the small picture in the corner | There is somebody in it who was not in the room |
+| Turned on its side | IV | The picture turns as if the telephone had been | He was standing behind it, and has not been turned |
+| Very little left | V | "Battery low", 2, 1, 0, and black | In the black glass, somebody is looking over your shoulder |
+| Your finger is not lifted | V | The mark of your last touch stays, and wanders, and presses MENU | It stands over TO THE TITLE, and does not press it. Your own finger puts it off at once |
+| Somebody is calling | VI | He rings. One may decline it | It is answered for you |
+
+Whoever is speaking stops for the long ones and goes on from the same word. In the gentler setting there is no face at the end of the message, no flash, and he is dimmer. The story goes on by itself unless AUTO is off, so nothing here may depend upon a touch coming.
