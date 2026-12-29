@@ -139,7 +139,7 @@ GAMES.shutup = onWin => {
   }
   // the two lights of the farm: they are put out as he goes by
   function outside(dx = 0, dy = 0, o = {}) {
-    if (dy > 0) rect(0, 0, W, dy + 1, '#29304a'); img('n_stubble', dx, dy); const t = TIME, lit = i === 0 ? 2 : i === 1 ? 1 : 0;
+    if (dy > 0) rect(0, 0, W, dy + 1, '#29304a'); img('n_stubble', dx, dy); if (dx < 0) img('n_stubble', dx + W, dy, { flip: true }); const t = TIME, lit = i === 0 ? 2 : i === 1 ? 1 : 0;
     if (lit > 0) rect(181 + dx, 219 + dy, 2, 3, '#e8b45c', .85 + .1 * Math.sin(t * 5)); if (lit > 1) rect(191 + dx, 219 + dy, 2, 3, '#d8a04c', .8);
     if (o.none) return;
     for (let k = 0; k < 4; k++) softly(((t * (3 + k) + k * 73) % 300) - 40 + dx, 238 + k * 4 + dy, 46, 5, '150,170,200', .10);
@@ -243,7 +243,7 @@ GAMES.shutup = onWin => {
     if (phase === 'shut') { if (i === 4) { if (!S.eye) { if (u > 1.8 && G.state === 'play' && button({ x: 12, y: 316, w: 192, h: 36 }, 'LOOK THROUGH THE KEYHOLE', { size: 10.8, pulse: true })) { S.eye = .01; AU.sfx('clink', .5, 1.2); HA.silence(3); } if (u > 1.1) tag('It was tried, once. Then it was quiet.', W / 2, 60, { size: 12.5 }); } else if (S.eye > 1.7) tag('He had had the same idea.', W / 2, 60, { size: 12.5 }); } else if (u > .25) tag(['It was shut. He stopped where he was.', 'He stopped. He had lost his way.', 'He could be heard to go away.', 'It was shut. He was not at all offended.'][i], W / 2, 60, { size: 12.5 }); return; }
     for (let k = 0; k < 5; k++) drawPip(12 + k * 11, 12, k < i);
     if (phase !== 'work') return; const w = want(); if (said) even(said.s, 172, { size: 12.5, italic: true }).forEach((l, k) => tag(l, W / 2, 36 + k * 16.5, { size: 12.5, a: clamp(Math.min(said.t * 3, (said.of - said.t) * 5), 0, 1) }));
-    if (!w) return; const low = room().id === 'lights' ? 374 : room().id === 'key' ? 372 : S.k === 'pull' ? 376 : 372; tag(w.s, W / 2 - 6, low, { size: 14.5, color: '#ffe6b4' });
+    if (!w) return; const low = w.k === 'tap' ? 339 : room().id === 'lights' ? 374 : room().id === 'key' ? 372 : S.k === 'pull' ? 376 : 372; tag(w.s, W / 2 - 6, low, { size: 14.5, color: '#ffe6b4' });
     if (G.state !== 'play' || !(G.teach && idle > .15 || idle > 1.6 || u < 2.2)) return;
     if (w.k === 'tap') coach('tap', w.at[0], w.at[1]); else if (w.k === 'hold') { if (!inp.down) glove(w.at[0], w.at[1] + 2, .95, .7); } else if (w.k === 'circle') coach('circle', w.at[0], w.at[1], w.r); else if (S.cam === undefined || S.k === 'pull' || S.cam > .8) coach('drag', w.a[0], w.a[1], w.b[0], w.b[1]);
   }
