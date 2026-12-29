@@ -3,7 +3,7 @@
    python3 tools/make_carriage.py walk ID SEED "words" ["who"]   eight steps from one drawing (a few generations; never asked for twice)
    python3 tools/make_carriage.py turn ID FROM TO N SEED "words"  one drawing into another
    python3 tools/make_carriage.py pack           game/assets/img/cg_*.png, k_carriage.png"""
-import sys, os, json; sys.path.insert(0, os.path.dirname(__file__)); import pl
+import sys, os, json; sys.path.insert(0, os.path.dirname(__file__)); import pl, breeches
 import numpy as np; from PIL import Image; from scipy import ndimage as nd
 A, D, G = 'assets/raw/art/', 'assets/raw/lcar/', 'game/assets/img/'; W, H, FOOT = 128, 256, 254
 SHEETS = {'lc_peo1': ['jane', 'sirw', 'mary', 'collins'], 'lc_peo2': ['kitty', 'mrb', 'char', 'long'], 'lc_peo3': ['lydia', 'mrsb', 'harr', 'denny'], 'lc_gents': ['g1', 'g2', 'g3', 'g4']}
@@ -48,7 +48,7 @@ def pack():
     def put(im, name, n=128):
         q = im.convert('RGBA'); al = q.getchannel('A'); p = q.convert('RGB').quantize(n - 1, method=Image.MEDIANCUT, dither=Image.NONE); a = np.array(p) + 1; a[np.array(al) == 0] = 0; o = Image.fromarray(a.astype(np.uint8), 'P'); o.putpalette([0, 0, 0] + p.getpalette()[:3 * (n - 1)]); o.save(G + name + '.png', transparency=0, optimize=True); print(name, im.size, os.path.getsize(G + name + '.png'))
     for s, rows in enumerate(ROWS):
-        F = [[tidy(a) for a in fr(*r)] for r in rows]; CW, CH = 120, 256; S = np.zeros((CH * len(F), CW * max(map(len, F)), 4), np.uint8)
+        F = [[tidy(a) for a in fr(*r)] for r in rows]; F = [breeches.walk(L) if r[0] in breeches.WHO else L for r, L in zip(rows, F)]; CW, CH = 120, 256; S = np.zeros((CH * len(F), CW * max(map(len, F)), 4), np.uint8)
         for r, L in enumerate(F):
             for k, a in enumerate(L):
                 xs = np.nonzero(a[..., 3])[1]; assert xs.min() >= 4 and xs.max() < 124, (rows[r], k, xs.min(), xs.max()); S[r * CH:(r + 1) * CH, k * CW:(k + 1) * CW] = a[:, 4:124]

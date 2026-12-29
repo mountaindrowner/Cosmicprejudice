@@ -61,6 +61,7 @@ out. It waits politely at the edge of the frame.
    the box and of the edge of the screen. Words sit evenly in their box at five lines as at one. Buttons that are left when others have gone close up to the middle.
 6. **It could happen.** Before a scene is called finished: where is the floor, and are they standing on it? How do they
    get in, over what, and holding what? What does each thing stand upon? Is anybody walking through a bed of flowers?
+   And whoever comes near is looked at near: enlarge them. Breeches have a plain front (`tools/breeches.py`).
 
 ## Structure: 3 volumes, 19 chapters, 13 mini-games
 
