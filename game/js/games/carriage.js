@@ -30,8 +30,8 @@ const Folk = (() => {
 
 // ---------- before it: they wait for the carriage, and somebody else comes out ----------
 LIVE.cg_steps = [{ fx: 'glow', at: [[108, 136, 22], [84, 134, 12], [132, 134, 12], [29, 134, 12], [55, 134, 12], [160, 134, 12], [186, 134, 12], [108, 86, 12], [160, 87, 11]], a: .3 }];
-{ const L = DATA.script.cuts.c7c; if (L) L[0].lines[1][4] = { fx: [{ s: 'bootstep', at: 'gentlemen', v: .14, r: .9 }, { s: 'bootstep', at: 'made', v: .16, r: .86 }, { s: 'bootstep', at: 'sets', v: .18, r: .92 }, { s: 'bootstep', at: 'taken', v: .18, r: .84 }], linger: .8 }; }
-{ const scene = drawScene, OURS = [['jane', 68, 226], ['kitty', 149, 227], ['mary', 47, 234], ['lydia', 168, 236], ['mrb', 25, 243], ['mrsb', 187, 245]], THEIRS = [['g2', 102, 176, .2], ['g1', 116, 177, 1.2], ['g3', 90, 186, 2.1], ['g4', 128, 186, 3]]; let line = null, from = 0, was = 0, blown = false;
+{ const L = DATA.script.cuts.c7c; if (L) L[0].lines[1][4] = { fx: [{ s: 'bootstep', at: 'gentlemen', v: .14, r: .9 }, { s: 'bootstep', at: 'made', v: .16, r: .86 }, { s: 'bootstep', at: 'taken', v: .18, r: .84 }], linger: .8 }; }
+{ const scene = drawScene, OURS = [['jane', 68, 226], ['kitty', 149, 227], ['mary', 47, 234], ['lydia', 168, 236], ['mrb', 25, 243], ['mrsb', 187, 245]], THEIRS = [['g2', 108, 176, .2], ['g1', 124, 185, 1.4], ['g3', 92, 185, 2.6]]; let line = null, from = 0, was = 0, blown = false;
   drawScene = (name, t, o = {}) => {
     scene(name, t, o); const l = window.CUT_LINE || ''; if (name !== 'cg_steps' || !l.startsWith('c7c')) return;
     const at = o.at === undefined ? t : o.at; if (l !== line || at < was || at - was > .6) { line = l; from = at; blown = false; } was = at; if (!blown && at - from > 1.1) { blown = true; AU.ambVol(6); } const u = at - from, second = l === 'c7c_02';
