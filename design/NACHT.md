@@ -308,3 +308,16 @@ Asked for after Chapter XXIII: tricks upon the player's own telephone, so that f
 | Somebody is calling | VI | He rings. One may decline it | It is answered for you |
 
 Whoever is speaking stops for the long ones and goes on from the same word. In the gentler setting there is no face at the end of the message, no flash, and he is dimmer. The story goes on by itself unless AUTO is off, so nothing here may depend upon a touch coming.
+
+## As built (the house shut up)
+
+`js/nacht/shutting.js`; the user's own idea: "a small little black figure in the distance, slowly gets closer. You need to complete some kind of tasks, and the longer you take, the faster it runs, and the closer it gets." A whole game of Nacht's own, the only one the other version has not. It comes at the end of Chapter XIX, after `c19b`, and is the thirtieth game (`shutup`).
+
+- **Why it is there.** All that week a place has been laid at dinner next Mr. Bingley, for nobody. Somebody has seen it. Elizabeth is the last down stairs. It looks forward to the supper at the end of XX, when they have let themselves in.
+- **Five things to shut, one finger:** pull down the drawing-room window and turn the catch; hold each flame in the dining-room till it is out (some are lit again); slide three bolts across the kitchen door and shut the slot; the drawing-room window, which is open again, and has fingers under it while he is still only half way; put the key in the garden door and turn it twice, during which he cannot be seen.
+- **How he comes.** `p` is how far over the field he is. His height goes as one over the distance, so half way across he is still thirty pixels high and the last of it is very quick. His pace grows with the square of the time spent on this one thing: a walk, a quick walk, a run. His arms hang still in all three. The next thing begins with him the nearer for his having been let come near to the last.
+- **If he gets there** he stands at the glass a moment and looks in; there is one shock (none in the gentler setting, or after the fourth time), a civil remark, and that one is begun again with him sent back and slower. After three times at one thing it has been shut for her. It cannot be lost.
+- **For the curious:** when the key is turned there is a button to look through the keyhole. And at the end there are two of them to go home, which is whose the fingers were.
+- Nothing was bought. `tools/nacht_shutting.py` makes the field by night, the twelve steps of his walk and run, the whole kitchen door, the long bolt, the brass and the key, out of pictures we have.
+- Tests: `node tools/qa/play.js [--slow|--rough] shutup` with `NODE_OPTIONS="--require ./tools/qa/on_nacht.js"`; it prints how near he was at each. A quick player is never reached; a slow one twice or so.
+- Nacht's drawer has one-and-thirty things in it, six to a row; before this they had run off the bottom of it.

@@ -178,6 +178,14 @@ const BOTS = {
     if (SLOW) await sleep(500); d = await p.dbg(); if (!d.bird || !d.bird.alive || d.bird.mode === 'off') return; const q = d.bird, wild = !d.shots || slipUp(.2);
     await p.tap(clamp(q.x + q.vx * .22 - (wild ? 0 : d.off[0]), 6, 210), clamp(q.y - (wild ? 0 : d.off[1]), 26, 258)); await sleep(SLOW ? 1500 : 300);
   },
+  async shutup(p, d) { // does whatever the hand would shew him to do
+    const w = d.want; if (!w) return sleep(60); await think(); if (SLOW) await sleep(400); d = await p.dbg(); const q = d.want; if (!q || q.k !== w.k) return;
+    if (q.k === 'tap') return p.tap(...q.at);
+    if (q.k === 'hold') return p.drag([q.at, [q.at[0] + 1, q.at[1]], ...Array(slipUp(.25) ? 2 : 6).fill(q.at)], 70);
+    const pts = []; if (q.k === 'circle') { const n = slipUp(.4) ? 10 : 22; for (let k = 0; k <= n; k++) pts.push([q.at[0] + q.r * Math.cos(k / 14 * 6.283), q.at[1] + q.r * Math.sin(k / 14 * 6.283)]); return p.drag(pts, SLOW ? 75 : 45); }
+    if (q.turn) { for (let k = 0; k <= 12; k++) { const a = .7 - k / 12 * 1.9; pts.push([q.turn[0] + 62 * Math.cos(a), q.turn[1] + 62 * Math.sin(a)]); } return p.drag(pts, SLOW ? 60 : 35); }
+    const n = SLOW ? 16 : 10, m = slipUp(.2) ? .5 : 1; for (let k = 0; k <= n; k++) pts.push([q.a[0] + (q.b[0] - q.a[0]) * k / n * m, q.a[1] + (q.b[1] - q.a[1]) * k / n * m]); await p.drag(pts, d.id === 'bolts' ? 60 : 40);
+  },
   async shadow(p, d) { // out of whatever darkens, to the nearest strip that is light
     if (d.k === 'laugh') { await think(); return p.tap(...d.laugh); }
     const at = clamp(Math.round((d.ex - 24) / 42), 0, 4), bad = c => d.cols[c] === 'warn' || d.cols[c] === 'down'; if (d.k !== 'talk' || !bad(at)) return sleep(50);
@@ -220,8 +228,8 @@ const BOTS = {
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_00.png` }); await p.tap(108, by); await sleep(100); if (await p.evaluate(() => __G.state === 'intro')) { await sleep(900); await p.tap(108, by); await sleep(100); } if (FROM !== null) await p.evaluate(n => __G.dbg(+n), FROM); let k = 0, st, shot = 0, shots = 0; const t0 = Date.now();
     while ((st = await p.evaluate(() => __G.state)) === 'play' && Date.now() - t0 < (id === 'needle' ? 420000 : 240000)) { if (SHOTS && Date.now() - shot > (id === 'meadow' ? 3200 : 2500) && ++shots < 24 && (shot = Date.now())) await p.screenshot({ path: `${SHOTS}/${id}_${n}_${String(shots).padStart(2, '0')}.png` }); k++; if (ROUGH && Date.now() - t0 < 20000 && Math.random() < .5) await rough(p); if (ROUGH && p.held && !await p.evaluate(() => inp.down)) { await p.mouse.up(); p.held = false; } const d = await p.dbg(), at = d.room ?? d.step ?? d.idx; if (FROM !== null && at !== undefined && at !== +FROM) break; await BOTS[id](p, d); }
     await sleep(3000); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${id}_${n}_end.png` });
-    const r = await p.evaluate(() => ({ s: __G.state, t: __G.t, r: __G.result, m: __G.msg })); if (r.s === 'intro') err('never began'); if (r.s === 'play' && FROM === null) err('never came to an end');
-    console.log(`${id.padEnd(12)} ${r.s.padEnd(5)} ${r.t.toFixed(0).padStart(4)}s  ${r.r ? r.r.n + ' candles: ' + r.r.text : r.m}${errs.length ? '  ERRORS ' + errs.length + ': ' + [...new Set(errs)].join(' | ') : ''}`); await p.close();
+    const r = await p.evaluate(() => ({ s: __G.state, t: __G.t, r: __G.result, m: __G.msg, log: __G.log })); if (r.s === 'intro') err('never began'); if (r.s === 'play' && FROM === null) err('never came to an end');
+    if (r.log) console.log('  ' + r.log.join(' | ')); console.log(`${id.padEnd(12)} ${r.s.padEnd(5)} ${r.t.toFixed(0).padStart(4)}s  ${r.r ? r.r.n + ' candles: ' + r.r.text : r.m}${errs.length ? '  ERRORS ' + errs.length + ': ' + [...new Set(errs)].join(' | ') : ''}`); await p.close();
   };
   const jobs = []; for (const id of args.length ? args : Object.keys(BOTS)) for (let n = 0; n < RUNS; n++) jobs.push([id, n]);
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await play(...jobs.shift()); }));
