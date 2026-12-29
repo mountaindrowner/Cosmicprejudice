@@ -56,7 +56,9 @@ out. It waits politely at the edge of the frame.
    whatever is laid over it (a light in a window, a figure, a place to touch) has to be drawn, and touched, through
    `CAM`: `ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z)`. A touch is aimed at the middle of the very thing the words name.
    `node tools/qa/play.js --zones --shots DIR` outlines every place that can be tapped, over the picture; `tools/qa/touches.js DIR`
-   shows the glove upon every touch in the story. Buttons that are left when others have gone close up to the middle.
+   shows the glove upon every touch in the story. Read the words
+   and then look at what the ring is upon ("Play the bar again" once enlarged a gentleman's breeches); the ring stays clear of
+   the box and of the edge of the screen. Words sit evenly in their box at five lines as at one. Buttons that are left when others have gone close up to the middle.
 6. **It could happen.** Before a scene is called finished: where is the floor, and are they standing on it? How do they
    get in, over what, and holding what? What does each thing stand upon? Is anybody walking through a bed of flowers?
 

@@ -24,8 +24,8 @@ const TOUCH = {
       const c = cutout('win' + i, 'longbourn_ext', [x, 181, w, 18], (r, g, b) => { const l = r * .3 + g * .59 + b * .11; return l < 150 ? [Math.min(255, 150 + l), Math.min(225, 95 + l * .85), 40 + l * .4] : null; });
       if (c) img(c, x, 181, { a: a * .9 }); glowAt(x + w / 2, 190, 13, .22 * a); }); },
   },
-  c1a_09: { say: 'Put a log on the fire', at: [205, 190], tip: [-1, 3], r: 40, dur: 1.8, fx: [['fire', 0, 1], ['fire', .1, .8, .7]], draw(t) { flare('longbourn_drawing', [196, 176, 18, 24], t); } },
-  c2a_07: { say: 'Look under the carpet', at: [128, 266], r: 46, dur: 1.5, push: 1.9, hold: ['c2a_08'], fx: [['rustle', 0, .9, .8]] },
+  c1a_09: { say: 'Put a log on the fire', at: [198, 190], tip: [-1, 3], r: 40, dur: 1.8, fx: [['fire', 0, 1], ['fire', .1, .8, .7]], draw(t) { flare('longbourn_drawing', [196, 176, 18, 24], t); } },
+  c2a_07: { say: 'Look under the carpet', at: [126, 252], r: 52, dur: 1.5, push: 1.9, hold: ['c2a_08'], fx: [['rustle', 0, .9, .8]] },
   c3a_05r: { // the silk spots with the least drop of water
     say: 'Let fall one drop of water', pic: 'i_silk', at: [126, 152], r: 46, dur: 2, fx: [['plop', 0, .9, 1.3]],
     draw(t) { if (t < 0) return; const c = SPOT(); if (!c) return; const R = 3 + 10 * easeOut(clamp(t / 1.3, 0, 1)), [cx, cy] = TOUCH.c3a_05r.at;

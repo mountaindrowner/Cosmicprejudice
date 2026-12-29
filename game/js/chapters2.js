@@ -120,9 +120,9 @@ let SHORE = -1, LAKE = -1; // seconds since he took off his hat; since she curts
 
 // ---------- the small things to be touched ----------
 Object.assign(TOUCH, {
-  c11a_04: { say: 'Curtsey to the lake', pic: 'i_lake', at: [108, 262], r: 80, dur: 3, fx: [['curtsey', 0, .8], ['hush', 1, .5, .8], ['plop', 1.7, .5, .7]], // it was brought up properly
+  c11a_04: { say: 'Curtsey to the lake', pic: 'i_lake', at: [108, 236], r: 80, dur: 3, fx: [['curtsey', 0, .8], ['hush', 1, .5, .8], ['plop', 1.7, .5, .7]], // it was brought up properly
     draw(t) { if (t < .9) return; const c = cutout('lake', 'i_lake', [53, 197, 112, 130], (r, g, b, x, y) => y > 220 && (y < 259 || y > 264) && Math.abs(x - 108) > 3); if (!c) return; const u = clamp((t - .9) / 1.7, 0, 1), d = Math.sin(u * Math.PI) * 6; ctx.save(); ctx.beginPath(); for (const [x, y, w, h] of [[53, 220, 52, 38], [111, 220, 52, 38], [53, 266, 52, 58], [111, 266, 52, 58]]) ctx.rect(x, y, w, h); ctx.clip(); rect(50, 218, 118, d + 2, '#66705c'); ctx.drawImage(c, 53, 197 + d); ctx.restore(); } },
-  c11b_08: { say: 'Play the bar again', at: [72, 214], r: 54, dur: 3, push: 1.5, fx: [['piano_ill2', 0, 1.25]] },
+  c11b_08: { say: 'Play the bar again', at: [174, 236], r: 54, dur: 3, push: 1.5, fx: [['piano_ill2', 0, 1.25]] },
   c12a_05: { say: 'Touch the star', at: [134, 82], r: 44, dur: 1.4, push: 1.8, fx: [['drycrack', .1, .8, 1.2]], draw(t) { if (t < .1) return; const n = Math.min(1, (t - .1) * 7); ctx.save(); ctx.strokeStyle = '#ecf6fa'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(134, 82); [[131, 88], [134, 94], [130, 101]].forEach(([x, y], i) => { if (n > i / 3) ctx.lineTo(x, y); }); ctx.stroke(); ctx.restore(); } },
   c13a_07: { say: 'Turn the page', pic: 'lt_darcy', at: [142, 150], tip: [10, 16], r: 80, dur: 1, fx: [['page', 0, .9]], draw: leafOver },
   c13a_16: { say: 'Unfold it', at: [108, 150], tip: [10, 16], r: 80, dur: 1.5, fx: [['rustle', 0, .8], ['rustle', .4, .6, .8]], draw(t) { if (t < 0) return; ctx.save(); ctx.globalAlpha = ease(clamp(t / .8, 0, 1)); ctx.drawImage(IMG.lt_plan, 0, 0); ctx.restore(); } }, // she has sat down to it

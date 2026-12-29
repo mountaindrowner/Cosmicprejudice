@@ -234,12 +234,13 @@ function Cut(id, onDone, at = {}) {
     box(4, BY, W - 8, H - BY - 6, { fill: 'rgba(12,9,7,.9)', a: touch && touch.t >= 0 && !touch.d.face ? clamp(1 - touch.t * 3, clamp((touch.t - touch.d.dur + .25) * 4, 0, 1), 1) : 1 }); // out of the way while the thing is seen
     if (touch) { drawAsk(BY); topButtons(); return; }
     const words = line[2].split(' '), style = narr ? SUB.N : SUB.say, shownTo = revealedWords(words), pg = pageAt(shownTo);
-    let n = shownTo - pg.from, y = BY + (narr ? 17 : 29);
-    if (!narr) txt(NAMES[who] || who, 13, BY + 14, { size: 11, sc: true, color: GOLD });
+    const full = !narr && pg.lines.length === SUB_LINES; // five lines and a name: closed up a little, to stand clear of the edge
+    let n = shownTo - pg.from, y = BY + (narr ? 17 : full ? 27.5 : 29);
+    if (!narr) txt(NAMES[who] || who, 13, BY + (full ? 12.5 : 14), { size: 11, sc: true, color: GOLD });
     for (const l of pg.lines) {
       const lw = l.split(' ');
       txt(lw.slice(0, Math.max(0, n)).join(' '), 13, y, { color: narr ? '#eee4cc' : INK, ...style });
-      n -= lw.length; y += SUB_LH; if (n <= 0) break;
+      n -= lw.length; y += full ? 15 : SUB_LH; if (n <= 0) break;
     }
     const fully = shownTo >= words.length;
     if (fully && (!voice || voice.done())) txt('\u25B8', W - 15, H - 11, { size: 13, color: GOLD, a: .5 + .5 * Math.sin(TIME * 5) });
