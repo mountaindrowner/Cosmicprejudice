@@ -29,7 +29,7 @@ const FLOW = [
   { card: 3 }, { cut: 'c4a' }, { game: 'meadow' }, { cut: 'c4b' }, { game: 'sash' }, { cut: 'c4c' },
   { card: 4 }, { cut: 'c5a' }, { game: 'devotions' }, { cut: 'c5b' }, { ask: 'soup' },
   { card: 5 }, { cut: 'c6a' }, { game: 'needle' }, { cut: 'c6b' }, { ask: 'ceremonies' },
-  { card: 6 }, { cut: 'c7a' }, { game: 'reel' }, { cut: 'c7b' }, { cut: 'c7c' }, { game: 'carriage' },
+  { card: 6 }, { cut: 'c7a' }, { game: 'reel' }, { cut: 'c7b' }, { cut: 'c7c', since: 1 }, { game: 'carriage', since: 1 },
   { card: 7 }, { cut: 'c8a' }, { game: 'sitting' }, { cut: 'c8b' },
   { card: 8 }, { cut: 'c9a' }, { game: 'corner' }, { cut: 'c9b' },
   { card: 9 }, { cut: 'c10a' }, { game: 'lamp' }, { cut: 'c10b' },
@@ -41,7 +41,7 @@ const SAVE = {
   // Older saves hold the number of a chapter card.
   read() {
     const s = STORE.getItem('tnso_save') || '', [k, line] = s.split(' ');
-    if (/^\d+$/.test(s)) { const f = FLOW.filter(q => !q.ask)[+s]; return { step: f && f.card !== undefined ? FLOW.indexOf(f) : -1 }; } // counted before there were invitations
+    if (/^\d+$/.test(s)) { const f = FLOW.filter(q => !q.ask && !q.since)[+s]; return { step: f && f.card !== undefined ? FLOW.indexOf(f) : -1 }; } // counted before there were invitations, or a last carriage
     return { step: k ? FLOW.findIndex(f => stepKey(f) === k) : -1, line };
   },
   get step() { return SAVE.read().step; },
