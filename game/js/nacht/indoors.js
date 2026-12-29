@@ -270,7 +270,7 @@ fixed('twoshadows', 'XX. The Wrong Side of the Sun: her shadow, and the other', 
 fixed('promise', 'XX. And will you promise me?', { cut: 'c20b', line: 'c20b_03' }, { tip: 'Answer her, or do not' });
 fixed('noleave', 'XX. She takes no leave', { cut: 'c20b', line: 'c20b_04' }, { tip: 'Wait a little, and look to the right' });
 
-// ================= the end, so far: they have let themselves in =================
+// ================= after Chapter XX: they have let themselves in =================
 function Supper(then) {
   let t = 0, n = 0, u = 0, blink = 0, turn = -1; HA.nextMode = 'supper'; AU.music('none', 1.5); AU.ambience('clock', .4);
   const SAY = ['Supper had been laid in the dining-room. Nobody had ordered it.', 'There were some people in the room already.', 'They had let themselves in. They were all standing.', 'It would not have been civil to sit down before you.', 'Everybody sat down.'];
@@ -291,7 +291,7 @@ function Supper(then) {
     },
   };
 }
-fixed('supper', 'XX. They have let themselves in', { supper: true }, { tip: 'The end, so far. Sit down' });
+fixed('supper', 'XX. They have let themselves in', { supper: true }, { tip: 'Between the twentieth chapter and the twenty-first. Sit down' });
 
 // ================= the loose ones: it is in the house =================
 LOOSE.push(

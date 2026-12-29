@@ -221,14 +221,14 @@ for _x0, _y0, _x1, _y1, _k in ((123, 171, 146, 212, 'wood'), (166, 189, 193, 236
 _p.putalpha(_m); save(_p, "n_supper")
 import nacht_poses; nacht_poses.make(); nacht_poses.sitter(); nacht_poses.landlady()   # the tall gentleman, in three more attitudes; and two people out of the pictures they are in
 import nacht_flesh; nacht_flesh.make()   # the faces that have healed over, Mr. Collins's neck, the visiting card
+import nacht_below; nacht_below.make()   # Chapters XXI to XXIII: Mr. Darcy's smile, a floor from underneath, and who has come with the lady
 # the page
 p = open(os.path.join(R, "game/index.html")).read().replace('<script src="js/opinions.js"></script>\n', "").replace('<script src="js/after.js"></script>\n', "").replace('<script src="js/drawer.js"></script>\n', "").replace('<script src="js/choices.js"></script>\n', "").replace('<script src="js/dev.js"></script>\n', "").replace('<script src="js/film.js"></script>\n', "").replace('<script src="js/door.js"></script>\n', "")  # these belong to the present game only
-p = re.sub(r'<script src="js/(games/(inattentive|room))\.js"></script>\n', "", p)  # it has only the first twenty chapters
-p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: the first twenty chapters of a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
+p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
 tag = lambda n: f'<script src="js/nacht/{n}.js"></script>\n'
 def after(s, mark, add): assert s.count(mark) == 1, mark; return s.replace(mark, mark + "\n" + add.rstrip("\n"))
 p = p.replace('<script src="js/stock.js"></script>\n', "")  # Nacht fetches everything before the first touch, and is dark from the first moment
 p = re.sub(r'<script>try \{ if \(!\(\+localStorage[^\n]*\n', "", re.sub(r'<div id="first">[^\n]*\n', "", re.sub(r'(?m)^#first[^\n]*\n', "", p))); assert "first\"" not in p and "stock.js" not in p
-p = after(p, '<script src="js/core.js"></script>', tag("pack") + tag("before")); p = after(p, '<script src="js/chapters3.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "farther", "indoors", "names", "front"))))
+p = after(p, '<script src="js/core.js"></script>', tag("pack") + tag("before")); p = after(p, '<script src="js/chapters3.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "farther", "indoors", "asked", "names", "front"))))
 open(os.path.join(R, "game/nacht.html"), "w").write(p); subprocess.run([sys.executable, os.path.join(R, "tools/pack_nacht.py")], check=True)
 print(sum(os.path.getsize(os.path.join(O, f)) for f in os.listdir(O)) // 1024, "KB in", len(os.listdir(O)), "files")

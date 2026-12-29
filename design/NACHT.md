@@ -1,6 +1,6 @@
 # Nacht: the plan
 
-The same chapters, told by something less well-disposed. **Chapters I to XX are built.** No PixelLab or ElevenLabs spending without a number agreed beforehand; XI to XX were made without any. It must not give away anything that happens after Chapter XX.
+The same chapters, told by something less well-disposed. **Chapters I to XXIII are built: the whole of it.** No PixelLab or ElevenLabs spending without a number agreed beforehand; XI to XXIII were made without any. It must not give away anything that happens after Chapter XX.
 
 ## The idea in one paragraph
 
@@ -89,7 +89,7 @@ These are the fixed moments. The pool of loose ones comes on top.
 
 - Seen for a moment, dealt with politely, never dwelt on: a tooth in the sugar, a finger-nail in the window-frame, Mr. Harrington's shoe with something still in it.
 - No torture, nothing done to children, and no blood for its own sake. The horror stays in good society.
-- The story and its secrets stay as written. The haunting must not give away anything that comes after Chapter XX.
+- The story and its secrets stay as written. Nothing before Chapter XXI may give away who is under the floor.
 
 ## From Chapter IV: absurd, bodily, uncomfortable
 
@@ -232,6 +232,22 @@ Left alone, on purpose: Georgiana, the little boy of eight, and the small wet fo
 **Loose ones** from here on: they are counting again; it is walking about overhead, and there is dust coming down; there is dust upon you; a watch near your ear, which stops; a feather, which is yours; a hand goes over the picture.
 
 Left alone, on purpose: what Mr. Wickham had got in his hair, and everything Mr. Darcy did. It is not to be explained here.
+
+## As built (Chapters XXI to XXIII)
+
+`game/js/nacht/asked.js`. Nothing was bought. The pictures are made out of the game's own by `tools/nacht_below.py`: Mr. Darcy's smile (`n_smile`), a floor from underneath and the light that comes through it (`n_boards`, `n_gaps`), those who have come with the lady (`n_company`), and the view from under the breakfast table (`n_below`). The one idea underneath the three: **the book's own rule is that no stranger from below may sit down till a guest has introduced him and a Darcy has asked him to stay. The stranger from below is you.** It is not said until Mr. Darcy goes down upon his knees, on the last page. Nothing earlier may give it away.
+
+| Chapter | What happens |
+|---|---|
+| **XXI** | Before "At last she was gone", Kitty asks whether she may go. She is told that she may, and comes back to ask it again, nearer. *The bridge.* It is first seen from underneath, with two pairs of feet stopping the light; one knocks, with an arm longer than one had supposed; somebody who is there already moves up to make room; at the third knock Mr. Darcy looks down, as the book says. *The smile.* It goes on a little farther at each of his lines, as far as the ear, and is put away again. *Wholly Inattentive*: there are three of them walking. When they come to the bridge, he goes under it |
+| **XXII** | "You had sat down already." *The window.* The lady has not come by herself: one or two more at each line, in the water behind her. *The hand.* It searches amongst the company, comes to the end of them, and there is nobody left but you: PRESENT HER, or SAY NOTHING. It is the same arm that is in the room already, and the room has not got it meanwhile. *The civility.* Ladies sink in curtseys, and go on sinking, to the waist and then to the shoulders. *Room for Two*: they have made room by going down; whoever is asked to dance gets up; and there is a gentleman dancing by himself, who is keeping the next for you |
+| **XXIII** | *Miss Mary's index.* Under Removals one is referred to one's own name, and from there to Guest, to Floor, to Chair, and back again; the last entry has been altered since one looked. *The leg of your chair.* "He has got hold of yours", and keeps it till the end |
+
+**The end** (`Below`): the picture goes down through the floor. Mr. Harrington says that he knows you, which is an introduction; Mr. Darcy asks you to stay where you are. Then it is a long time, and there are other people overhead, at breakfast. One knocks three times, and the narrator says the sentence from the first chapter. Elizabeth stoops, and is upside down, and asks what nobody has asked before: tea or coffee? Afterwards (`KNOWN.below`), the first chapter knows whose the three strokes were.
+
+`Supper`, which was the end of Chapter XX, keeps its place between XX and XXI, as the lawn and the drawer do.
+
+**Left alone, on purpose:** Georgiana and the little boy do not sink with the others, nor does anything happen to them. Mr. Darcy and Elizabeth are never frightened. What Mr. Darcy did is still not said.
 
 ## The pass over Chapters I to XV (28 December)
 
