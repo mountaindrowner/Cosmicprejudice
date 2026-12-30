@@ -178,23 +178,25 @@ FIXED.game.meadow = cfg => {
 };
 fixed('steps', 'IV. Lower Meadows: a second pair of feet', { game: 'meadow' }, { tip: 'A third of the way. Pause, and listen' });
 
+const img0_ = img; let sashOut = null; img = (n, ...a) => { if (n === 'sash_upper' && sashOut && gameIs('sash')) sashOut(); return img0_(n, ...a); };
 FIXED.game.sash = cfg => {
   let st = 0, t = 0, lt = 0; const taps = [];
-  return {
+  const M = {
     guard(dt, G) {
       HA.gT = HA.t;
       if (G.state !== 'play' || G.paused) return false; const lifting = G.dbg().phase === 'lift'; if (lifting) lt += dt;
       if (lifting && inp.tap && inp.y > 40 && inp.y < 300 && !taps.some(q => Math.hypot(q[0] - inp.x, q[1] - inp.y) < 14)) { taps.push([inp.x, inp.y]); if (taps.length > 5) taps.shift(); }
       if (st === 0 && lifting && lt > 5 && taps.length >= 4) { st = 1; t = 0; HA.held(60); HA.silence(4.4); for (let i = 0; i < taps.length; i++) HA.sfx('nb_scratch', { at: .3 + i * .42, vol: .5, from: .2, to: .75, rate: 1.5 }); if (!HA.soft()) HA.sfx('knock1', { at: 2.75, vol: 1, rate: .6 }); }
-      if (st === 1) { t += dt; inp.tap = false; if (t > 4.2) { st = 2; t = 0; HA.remark('The marks were on the other side of the glass.', 3, 40); } return true; }
+      if (st === 1) { t += dt; inp.tap = false; if (t > 4.2) { st = 2; t = 0; HA.remark('The marks were on the other side of the glass.', 3, 296); } return true; }
       if (st === 2) t += dt; return false;
     },
-    over(dt, G) {
-      if (!st || G.state !== 'play') return; const a = st === 1 ? 1 : clamp(1 - (t - 3) / 4, 0, 1); if (a <= 0) return;
-      taps.forEach(([x, y], i) => { const im = IMG[i % 2 ? 'n_print_r' : 'n_print_l'], k = st > 1 ? 1 : clamp((t - .3 - i * .42) * 3, 0, 1); if (!im || !k) return; ctx.save(); ctx.globalAlpha = .9 * k * a; ctx.filter = 'brightness(1.5)'; ctx.translate(x, y); ctx.scale(-1, 1); ctx.rotate((i % 3 - 1) * .22); ctx.drawImage(im, -im.width / 2, -im.height * .6); ctx.restore(); }); // seen from behind: they are on the outside
-      if (st === 1 && t > 2.75 && t < 3.3 && !HA.soft() && IMG.n_peep) { ctx.save(); ctx.beginPath(); ctx.rect(111, 44, 62, 106); ctx.clip(); ctx.globalAlpha = .92; ctx.filter = 'brightness(.72) saturate(.6) hue-rotate(160deg)'; ctx.drawImage(IMG.n_peep, 84, 50, 116, 116); ctx.restore(); } // somebody is at the upper pane, for as long as it takes to be sure
+    // outside the glass: behind both sashes and the frame, and behind whoever is in the room
+    outside() {
+      const a = st === 1 ? 1 : clamp(1 - (t - 3) / 4, 0, 1); if (!st || a <= 0) return;
+      if (st === 1 && t > 2.7 && t < 3.5 && !HA.soft() && IMG.n_peep) { const u = Math.min(1, (t - 2.7) * 9, (3.5 - t) * 5), y = 58 + 16 * (1 - ease(u)); ctx.save(); ctx.globalAlpha *= u; ctx.filter = 'brightness(.62) saturate(.55) hue-rotate(175deg)'; ctx.drawImage(IMG.n_peep, 94, y, 96, 96); ctx.restore(); } // somebody is at the pane, for as long as it takes to be sure
+      taps.forEach(([x, y], i) => { const im = IMG[i % 2 ? 'n_print_r' : 'n_print_l'], k = st > 1 ? 1 : clamp((t - .3 - i * .42) * 3, 0, 1); if (!im || !k) return; ctx.save(); ctx.globalAlpha = .9 * k * a; ctx.filter = 'brightness(1.5)'; ctx.translate(x < 108 ? clamp(x, 72, 92) : clamp(x, 124, 152), y > 150 ? 128 + (y + i * 29) % 74 : y); ctx.scale(-1, 1); ctx.rotate((i % 3 - 1) * .22); ctx.drawImage(im, -im.width / 2, -im.height * .6); ctx.restore(); }); // upon the panes above where they were; and seen from behind: they are on the outside
     },
-  };
+  }; sashOut = () => { if (window.__G && window.__G.state === 'play') M.outside(); }; return M;
 };
 fixed('prints', 'IV. The Sash: where your fingers have been', { game: 'sash' }, { tip: 'When the window is going up, after four touches' });
 

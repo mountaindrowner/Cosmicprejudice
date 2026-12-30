@@ -1,6 +1,7 @@
 // Chapter 3: The Repeating Rooms. Spot the difference between this room and the room beyond,
 // three rooms deep. Then help Sir William shut the door: gently.
 'use strict';
+let parlourDoor = null; // lost at the door: whoever has found all nine need not find them again
 GAMES.parlour = onWin => {
   const PANE = [{ y: 34, label: 'This room' }, { y: 198, label: 'The room beyond' }];
   const PH = 158, SY = 9; // pane height, source crop offset in the cardroom image
@@ -26,7 +27,7 @@ GAMES.parlour = onWin => {
     const big = shuffle([pick(['charlotte', 'over']), 'lady']), small = shuffle(Object.keys(PATCH));
     return [[big[0], small[0], small[1]], [big[1], small[2], small[3]], [pick(['figure', 'figure', 'window']), small[4], pick(big)]];
   })();
-  let round = 0, diffs = [], found = {}, near = 0, nearT = 0, flashT = 0, flashR = null, phase = 'spot', misses = 0, turning = 0, quiet = 0;
+  let round = 0, diffs = [], found = {}, near = 0, nearT = 0, flashT = 0, flashR = null, phase = 'spot', misses = 0, turning = 0, quiet = 0, before = 0;
   // door phase
   let door = 0, lastX = 0, still = 0, bangT = 0, shape = 0, holding = false, speed = 0, hung = .0, gutter = 0, creak = 0;
 
@@ -109,17 +110,18 @@ GAMES.parlour = onWin => {
       [(x, y, t) => { const im = IMG.cardroom; if (im) ctx.drawImage(im, 95, 60, 50, 44, x - 25, y - 22, 50, 44); tapping(x + 1, y + 4, t); }, 'TAP each one. Then on to the next room. There are three.'],
       [(x, y, t) => { rect(x - 25, y - 22, 50, 44, '#0c0a0a'); const im = IMG.pr_stoop, h = 26 + 14 * ((t * .3) % 1); if (im) { ctx.save(); ctx.filter = 'brightness(.9)'; ctx.drawImage(im, x - h * im.width / im.height / 2, y + 20 - h, h * im.width / im.height, h); ctx.restore(); } }, 'Be QUICK. Something in the doorway is coming nearer.'],
     ] },
-    hint: 'Look at one corner at a time, first ABOVE and then BELOW. Do not guess.',
+    get hint() { return phase === 'door' ? 'DRAG the door to the right. Go SLOWLY, but do not stop, and do not let go.' : 'Look at one corner at a time, first ABOVE and then BELOW. Do not guess.'; },
     winText: 'Sir William, with many apologies to the company on the other side, shut it.',
     composureBar: false, pauseAt: [W - 16, 6],
     score: { hi: false, marks: [80, 48], how: 'be quicker, and do not guess.',
-      get: G => { const v = Math.round(G.t + misses * 4); return { v, text: `${Math.round(G.t)} seconds${misses ? `, ${misses} wrong` : ', and never once mistaken'}` }; } },
-    near: () => phase === 'door' ? 'The door was very nearly shut.' : `She was in room ${round + 1} of 3.`,
-    init(G) { startRound(); G.dbg = () => ({ round, diffs, found, phase, KINDS, near, turning, door, speed, bangT, shape, knob: knob(door), at: (d, s) => { phase = 'door'; round = 3; turning = 0; door = hung = d; shape = s; still = 0; } }); },
+      get: G => { const v = Math.round(G.t + before + misses * 4); return { v, text: `${Math.round(G.t + before)} seconds${misses ? `, ${misses} wrong` : ', and never once mistaken'}` }; } },
+    near: () => phase === 'door' ? door > .7 ? 'The door was very nearly shut.' : door > .3 ? 'The door was about half shut.' : 'The door was still open.' : `She was in room ${round + 1} of 3.`,
+    init(G) { startRound(); if (parlourDoor && TIME - parlourDoor.at < 60) { phase = 'door'; round = 3; door = hung = 0; still = -2; before = parlourDoor.t; misses = parlourDoor.misses; G.state = 'play'; } parlourDoor = null;
+      G.dbg = () => ({ round, diffs, found, phase, KINDS, near, turning, door, speed, bangT, shape, knob: knob(door), at: (d, s) => { phase = 'door'; round = 3; turning = 0; door = hung = d; shape = s; still = 0; } }); },
     update(G, dt) {
       flashT = Math.max(0, flashT - dt);
       if (phase === 'spot') {
-        if (turning > 0) { turning -= dt; if (turning <= 0) { if (round >= ROUNDS.length) { phase = 'door'; door = hung = 0; still = 0; AU.sfx('page', .5); } else startRound(); } return; }
+        if (turning > 0) { turning -= dt; if (turning <= 0) { if (round >= ROUNDS.length) { phase = 'door'; door = hung = 0; still = -1.6; AU.sfx('page', .5); } else startRound(); } return; }
         nearT += dt; quiet += dt;
         if (nearT > 9 * G.kind) {
           nearT = 0; near++; AU.sfx('creakstep', .5 + near * .1, .9);
@@ -154,7 +156,7 @@ GAMES.parlour = onWin => {
         } else { still += dt; speed = 0; }
         if (door < .99) { shape += dt * (still > 1.4 ? .16 / G.kind : .022); if (shape < door * .5) shape += dt * .3; } // he comes on in any case; a good deal faster if you stop
         if (was < .56 && shape >= .56) { gutter = .75; AU.sfx('whisper', .7); AU.sfx('creakstep', .6, .5); } else if (was < .2 && shape >= .2) AU.sfx('creakstep', .3, .7);
-        if (shape >= 1) { G.fail('It came to the door before it was shut. Sir William, never at a loss, introduced it to Charlotte.'); return; }
+        if (shape >= 1) { G.fail('It came to the door before it was shut. Sir William, never at a loss, introduced it to Charlotte.'); parlourDoor = { at: TIME, t: before + G.t, misses }; return; }
         if (door >= .985) { door = hung = 1; AU.sfx('doorshut', .45, .8); AU.sfx('candle', .5); G.win(); }
       }
     },
