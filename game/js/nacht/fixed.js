@@ -18,14 +18,15 @@ HA.slip = (scene, pic, sec, o = {}) => HA.act({ dur: sec, name: 'slip', start() 
 // the tall gentleman. how: '' upright, 'hat' with his hat before him, 'bow', 'hand' held out to show one to a chair. x, y: where he stands; h: how tall he is when he is upright
 const gent = (how, x, y, h, o = {}) => { const im = IMG[how ? 'n_edge_' + how : 'n_edge']; if (!im) return; const w = h * im.width / im.height; ctx.save(); if (o.a !== undefined) ctx.globalAlpha *= o.a; if (o.filter) ctx.filter = o.filter; ctx.translate(x, y); if (o.flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); };
 // somebody at the edge of the screen: the edge your finger is not at
+// (he leans in as far as his face and one hand, stands long enough to be seen, and draws back; at once, if the screen is touched)
 HA.edge = (sec = .28, o = {}) => {
-  const left = o.left !== undefined ? o.left : inp.x > W / 2, im = IMG.n_edge, h = o.h || 250, w = im ? h * im.width / im.height : 0, y = o.y || 92;
-  return HA.act({ dur: sec, name: 'edge', behind: 1, draw(a) { if (!im) return; ctx.globalAlpha = o.a || .96; gent(HA.chapter() > 15 ? 'hat' : '', left ? w * .08 : W - w * .08, y + h, h, { flip: left, filter: `brightness(${o.b || .62})` }); } });
+  const left = o.left !== undefined ? o.left : inp.x > W / 2, im = IMG.n_edge, h = o.h || 268, w = im ? h * im.width / im.height : 0, y = o.y || 88; sec = Math.max(sec, .7);
+  return HA.act({ dur: sec + .3, name: 'edge', behind: 1, draw(a) { if (!im) return; if (a.t > .35 && HA.struck && !a.gone) a.gone = Math.min(a.t, sec); const u = Math.min(easeOut(clamp(a.t / .16, 0, 1)), a.gone || a.t > sec ? clamp(1 - (a.t - (a.gone || sec)) / .22, 0, 1) : 1), x = lerp(-w * .55, w * .4, u); ctx.globalAlpha = o.a || 1; gent(HA.chapter() > 15 ? 'hat' : '', left ? x : W - x, y + h, h, { flip: left, filter: `brightness(${o.b || .95})` }); } });
 };
 // a full page, at once. Not in the gentler setting; and never twice in a chapter from the pool
 HA.shock = (pic, sec = .5, o = {}) => HA.act({ dur: sec + (o.dark === undefined ? .9 : o.dark), name: 'shock', freeze: true, any: true,
-  start() { HA.D.shocks[Math.max(1, HA.chapter())] = true; HA.silence(sec + 1.2); HA.sfx('nb_shock', { vol: 1 }); shake(3, .4); },
-  draw(a) { rect(-9, -9, W + 18, H + 18, '#000'); const im = IMG[pic]; if (a.t < sec && im) { const z = 1.04 + a.t * .22, j = a.t < .3 ? Math.sin(a.t * 60) * 2 : 0; ctx.drawImage(im, (W - W * z) / 2 + j, (H - H * z) / 2, W * z, H * z); } },
+  start() { HA.D.shocks[Math.max(1, HA.chapter())] = true; HA.silence(sec + 1.2); HA.D.bigT = HA.t; HA.sfx('nb_shock', { vol: 1 }); shake(4, .45); if (HA.buzz) HA.buzz([170, 40, 90]); },
+  draw(a) { rect(-9, -9, W + 18, H + 18, '#000'); const im = IMG[pic]; if (a.t < sec && im) { const z = 1.04 + a.t * .3, j = a.t < .3 ? Math.sin(a.t * 60) * 2 : 0; ctx.drawImage(im, (W - W * z) / 2 + j, (H - H * z) / 2, W * z, H * z); } },
   after() { if (o.say) HA.remark(o.say); } });
 // and nobody remarks upon it: which is to say, somebody does
 HA.remark = (s, sec = 2.8, y = 60) => HA.act({ dur: sec, name: 'remark', any: true, draw(a) { const k = clamp(Math.min(a.t * 4, (sec - a.t) * 2), 0, 1), f = { size: 12.5, italic: true }, ls = even(s, 178, f); rect(12, y - 15, W - 24, ls.length * 16 + 9, '#0b0806', .84 * k); ls.forEach((l, i) => txt(l, W / 2, y + i * 16, { align: 'center', ...f, color: '#e8dcc0', a: k })); } });

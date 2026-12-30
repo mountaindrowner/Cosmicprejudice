@@ -45,14 +45,18 @@ Something has noticed the player. It is never named, shown whole, or explained. 
 
 **Two kinds of moment.** About three in each chapter are fixed, because they belong to the story. The rest are drawn from a larger pool, so two people playing side by side do not get the same evening.
 
-**How they are spaced**
-- The quiet between them runs from under a minute to a whole scene and a whole game. It is never regular.
-- After a big moment it usually goes quiet. About one time in five, it does not.
-- No trick is used twice in one playing, and never two of the same sort running.
-- Whole games go by with nothing in them at all. Waiting for it is half the fright.
-- Roughly six in ten can be put down to imagination, three in ten cannot, and one in ten is a real shock.
+**What every chapter owes.** (Changed on 30 December, after the first full playing: "I barely saw any horror". It had been spaced for somebody who sits still and listens. Anybody who tapped through it met with one real shock, or none, in fifteen chapters.)
+- Every chapter owes one real shock, and about half of them two. From Chapter II every chapter owes something wrong with the player's own telephone, though now and then one is let off; never two running.
+- Each falls due at some place in the chapter's story which is different every time, and comes as soon as it can after that. The player may be sure that there will be something. They cannot be sure of when, or of what.
+- Between them the smaller things come by lot: some within ten seconds, most within half a minute to a minute, a few after two.
+- It is counted in story and not in seconds. What is left of a line that is tapped past counts as if it had been heard.
+- **Nothing is lost to a quick finger.** Whatever was to come later in a line comes at once if the player would go on (`HA.hasten`).
+- A shock is not used again until five others have been; a trick upon the telephone, until six have; and each time it is a different one of its kind. The smaller things are not used again until thirty-six others have been.
+- On paper, a brisk player who has come to the end of Chapter XV has now met with about twenty shocks, eleven tricks upon the telephone, and thirty-seven things that were plainly *seen*. It was one, three and four.
 
-**A pattern, taught and then broken.** In Chapters I to III a candle dips just before something happens. The player learns it without being told. In IV the candle dips and nothing comes. In VI something comes and the candle never moved. After that they cannot trust the quiet either.
+**The great frights (js/nacht/dread.js).** The two full faces were all there were. Now also: the lights go out, and he is nearer each time there is light (a touch strikes one); he stands at the far end of the room, and runs; hands strike the glass, nearer and nearer to where yours was, and then the face; whoever is speaking leaves off, has no face, and then has one; "Do not look down". And, not so loud: a head behind whoever is listening (touch it); a room full of them; eyes that open in the dark; "Look at me. Not at the words." He has a place on the floor of twenty-seven rooms, far, half way and near, and is the right height in each.
+
+**A pattern, taught and then broken.** In Chapters I and II a candle dips just before most things. The player learns it without being told. From III something may come and the candle never have moved. From IV it dips, and nothing comes. After that they cannot trust the quiet either.
 
 **No proof.** Go back to check a strange line in Look Back, and it reads quite normally. Later, Look Back holds a line that was never said.
 
@@ -291,7 +295,7 @@ A player could not finish the Repeating Rooms: the third difference was the paus
 
 ## The telephone (js/nacht/telephone.js)
 
-Asked for after Chapter XXIII: tricks upon the player's own telephone, so that for a moment what is wrong does not seem to be the game. They are drawn plainly, in the telephone's own letters, because there ought to be no such thing in this house. All are loose moments of the kind `phone`. At most one in every other chapter, or nobody would be taken in twice; and none in a game that is being played.
+Asked for after Chapter XXIII: tricks upon the player's own telephone, so that for a moment what is wrong does not seem to be the game. They are drawn plainly, in the telephone's own letters, because there ought to be no such thing in this house. All are loose moments of the kind `phone`. From Chapter II every chapter owes one, as a rule, and the strongest come first (a message, a picture taken, the battery, a call, touches not taken). None in a game that is being played. **They remember.** The second message has the first still above it, and knows which hand you are holding the telephone in; the third sends you a picture of the room you are in, with somebody in it; after that, he has come in. The second picture has two people in it. If a message is left alone twice, a finger that is not yours comes in from the side and opens it.
 
 | Trick | From | What happens | If it is touched, and if it is not |
 |---|---|---|---|
@@ -300,12 +304,12 @@ Asked for after Chapter XXIII: tricks upon the player's own telephone, so that f
 | It goes dim | II | As a telephone does when it is left alone. Only after a time without a touch, never the same time | Each touch wakes it, and he is nearer. Untouched, it wakes by itself with him before you |
 | Are you still there? | III | Only when it has been left longer | "Yes": "So are we." "No": "Then who touched it?" Nothing: "We can wait." |
 | The loudness goes | III | The bar goes down by itself to nothing | In the quiet, something listens. Then it goes up, farther than it goes |
-| A message | III | "Are you still up?" (or "Are you on your own?", by the hour) | Opened, it can see the light on your face; you may ask who it is; then the face. Left alone: "You read that." |
-| A picture is taken | IV | A flash, and the small picture in the corner | There is somebody in it who was not in the room |
+| A message | II | "Are you still up?" (or "Are you on your own?", by the hour) | Opened, it can see the light on your face; you may ask who it is; then the face. Left alone: "You read that." |
+| A picture is taken | III | A flash, and the small picture in the corner | There is somebody in it who was not in the room |
 | Turned on its side | IV | The picture turns as if the telephone had been | He was standing behind it, and has not been turned |
-| Very little left | V | "Battery low", 2, 1, 0, and black | In the black glass, somebody is looking over your shoulder |
-| Your finger is not lifted | V | The mark of your last touch stays, and wanders, and presses MENU | It stands over TO THE TITLE, and does not press it. Your own finger puts it off at once |
-| Somebody is calling | VI | He rings. One may decline it | It is answered for you |
+| Very little left | III | "Battery low", 2, 1, 0, and black | In the black glass, somebody is looking over your shoulder |
+| Your finger is not lifted | IV | The mark of your last touch stays, and wanders, and presses MENU | It stands over TO THE TITLE, and does not press it. Your own finger puts it off at once |
+| Somebody is calling | IV | He rings. One may decline it | It is answered for you |
 
 Whoever is speaking stops for the long ones and goes on from the same word. In the gentler setting there is no face at the end of the message, no flash, and he is dimmer. The story goes on by itself unless AUTO is off, so nothing here may depend upon a touch coming.
 

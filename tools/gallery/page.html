@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every fright in Nacht</title>
+<meta name="claude:search" content="A gallery of every horror moment in the game Nacht: jump scares, telephone tricks, figures, story scenes and what happens inside the mini-games. Each has a short moving picture and can be played by itself with sound. The person can mark the weak ones and copy the list. Dark, candle-lit pixel art; a contact sheet of scares.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Fell;src:url(assets/fonts/fell.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fell;font-style:italic;src:url(assets/fonts/fell-italic.woff2) format("woff2");font-display:swap}
+:root,body{color-scheme:dark;--bg:#0b0a0d;--wall:#17151b;--ink:#eee5d0;--dim:#b5aa95;--wax:#e7bd6a;--blood:#a3352b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Fell,Georgia,serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--wax);outline-offset:2px}
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);min-height:min(620px,92vh);background:#000}
+header div{padding:clamp(24px,5vw,72px);align-self:center}
+header video{width:100%;height:100%;max-height:92vh;object-fit:cover;object-position:50% 22%;image-rendering:pixelated;display:block}
+h1{font-size:clamp(34px,5.4vw,54px);line-height:1.05;font-weight:400;margin:0 0 16px;text-wrap:balance}
+header p{margin:0 0 14px;max-width:44ch;color:#d9cfb8}
+label{display:block;font-size:16px;color:var(--dim)}
+input{display:block;width:min(260px,100%);height:44px;margin-top:4px;padding:0 12px;background:var(--wall);border:1px solid #4b4350;border-radius:4px;font-size:18px}
+nav{position:sticky;top:0;z-index:3;display:flex;gap:4px;overflow-x:auto;background:var(--bg);padding:8px max(16px,4vw);border-bottom:1px solid #2b2730}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:9px 14px;border-radius:4px}nav a:hover{background:var(--wall)}
+section{padding:clamp(28px,4vw,56px) max(16px,4vw);scroll-margin-top:60px}section:nth-of-type(even){background:var(--wall)}
+h2{font-size:clamp(27px,3.4vw,38px);line-height:1.1;font-weight:400;margin:0 0 6px}
+section>p{margin:0 0 22px;max-width:62ch;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:26px 16px;max-width:1240px}
+article{display:flex;flex-direction:column}
+.film{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;border-radius:5px;overflow:hidden;background:#000 no-repeat;cursor:pointer}
+.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film span{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 9px;background:linear-gradient(transparent,#000d);text-align:left;font-size:16px;color:var(--wax)}
+h3{font-size:19px;line-height:1.2;font-weight:400;margin:10px 0 3px}
+article p{margin:0 0 8px;font-size:15.5px;line-height:1.35;color:var(--dim)}
+.weak{margin-top:auto;align-self:start;min-height:44px;padding:0 12px;background:none;border:1px solid #544a58;border-radius:4px;font-size:16px;cursor:pointer}
+.weak[aria-pressed=true]{background:var(--blood);border-color:var(--blood);color:#fff}
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:flex;gap:14px;align-items:center;background:var(--blood);color:#fff;padding:8px 8px 8px 18px;border-radius:6px;width:max-content;max-width:calc(100vw - 24px)}
+#bar button{min-height:44px;padding:0 16px;border:0;border-radius:4px;background:#fff;color:#35100c;cursor:pointer}
+#play{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column}
+#play iframe{flex:1;width:100%;border:0}
+#play footer{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--wall)}
+#play p{flex:1;margin:0;font-size:15.5px;line-height:1.25;max-height:3.8em;overflow:auto}
+#play button{min-height:44px;padding:0 14px;border:1px solid #6a5f6e;border-radius:4px;background:none;cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:640px){header{grid-template-columns:1fr;min-height:0}header video{height:52vh}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}}
+</style>
+</head>
+<body>
+<header><video id="lead" muted playsinline loop></video><div>
+<h1>Every fright in Nacht</h1>
+<p id="sum"></p>
+<p>Each picture below moves. Touch one and that moment plays by itself, as it does in the game, with its sound. The first takes a little while to load; after that they come at once.</p>
+<p>If one is not good enough, mark it weak, then copy the list and send it to me.</p>
+<label for="who">The name it should use for you<input id="who" maxlength="10" autocomplete="off" placeholder="Reader"></label>
+</div></header>
+<nav id="nav" aria-label="Kinds of moment"></nav>
+<main id="all"></main>
+<div id="bar" hidden><span id="count"></span><button id="copy">Copy the list</button></div>
+<div id="play" role="dialog" aria-label="One moment, playing" hidden><iframe id="stage" title="The moment, playing" allow="autoplay"></iframe><footer><p id="what"></p><button id="again">Again</button><button id="close">Close</button></footer></div>
+<script>
+{
+const DATA = /*DATA*/[], $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SAY = {
+  'Jump scares': 'Every chapter now owes you one of these, and about half of them owe you two. You will not know which, or when.',
+  'Your telephone': 'From Chapter II on, nearly every chapter does one of these. They remember: the second message carries on from the first.',
+  'Somebody is there': 'These come by themselves, in between. No two people get the same evening.',
+  'Small wrong things': 'Quieter. They keep you unsure whether you saw anything.',
+  'Chapters I to V': 'Fixed places in the story. Everybody meets these.', 'Chapters VI to X': 'Fixed places in the story.', 'Chapters XI to XV': 'Fixed places in the story.', 'Chapters XVI to XX': 'Fixed places in the story.', 'Chapters XXI to XXIII': 'The last of it.',
+  'Inside the games': 'These happen while a game is being played, so here you have to play until they do. The line under each says when.' };
+const secs = [...new Set(DATA.map(m => m.sec))], id = s => s.toLowerCase().replace(/[^a-z]+/g, '-'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
+let weak = new Set(); try { weak = new Set(JSON.parse(store.get('weak') || '[]')); } catch (e) { }
+$('sum').textContent = `${DATA.length} moments: ${DATA.filter(m => m.sec === secs[0]).length} that jump at you, ${DATA.filter(m => m.sec === secs[1]).length} tricks played on your own telephone, and the rest.`;
+$('nav').innerHTML = secs.map(s => `<a href="#${id(s)}">${esc(s)}</a>`).join('');
+$('all').innerHTML = secs.map(s => `<section id="${id(s)}"><h2>${esc(s)}</h2><p>${esc(SAY[s] || '')}</p><div class="grid">${DATA.map((m, i) => m.sec !== s ? '' : `<article><button class="film" data-i="${i}" ${m.pic === undefined ? '' : `style="background-image:url(clips/${m.v}.jpg);background-size:800% auto;background-position:${m.pic % 8 / 7 * 100}% ${Math.floor(m.pic / 8)}00%"`} aria-label="Play ${esc(m.name)}"><span>Play it</span></button><h3>${esc(m.name)}</h3><p>${esc(m.how)}</p><button class="weak" data-w="${esc(m.key)}" aria-pressed="false">Weak</button></article>`).join('')}</div></section>`).join('');
+// a sheet of pictures: the row is counted from the top in pictures' heights
+document.querySelectorAll('.film').forEach(b => { const m = DATA[b.dataset.i]; if (m.pic === undefined) return; const rows = Math.ceil(DATA.filter(q => q.v === m.v && q.pic !== undefined).length / 8), r = Math.floor(m.pic / 8); b.style.backgroundSize = `800% ${rows * 100}%`; b.style.backgroundPosition = `${m.pic % 8 / 7 * 100}% ${rows > 1 ? r / (rows - 1) * 100 : 0}%`; });
+// the films run only while they are being looked at
+const run = (v, m) => { v.muted = true; v.playsInline = true; v.src = `clips/${m.v}.mp4`; const back = () => { v.currentTime = m.at + .05; }; v.addEventListener('loadedmetadata', back); v.addEventListener('timeupdate', () => { if (v.currentTime > m.at + m.len - .12 || v.currentTime < m.at - .3) back(); }); v.addEventListener('ended', () => { back(); v.play().catch(() => { }); }); v.play().catch(() => { }); };
+const seen = new IntersectionObserver(es => es.forEach(e => { const m = DATA[e.target.dataset.i], v = e.target.querySelector('video'); if (e.isIntersecting && !v && !calm && $('play').hidden && m.v !== undefined) { const n = document.createElement('video'); e.target.prepend(n); run(n, m); } else if (!e.isIntersecting && v) { v.removeAttribute('src'); v.load(); v.remove(); } }), { threshold: .45 });
+document.querySelectorAll('.film').forEach(b => seen.observe(b));
+const lead = DATA.find(m => m.key === 'l_slap' && m.v !== undefined) || DATA.find(m => m.v !== undefined); if (lead) { run($('lead'), lead); if (calm) $('lead').addEventListener('loadeddata', () => $('lead').pause()); }
+// one of them, by itself
+let now = null, ready = false; const who = $('who'); who.value = store.get('who') || ''; who.addEventListener('input', () => store.set('who', who.value));
+const ask = () => $('stage').contentWindow.postMessage({ show: now.play, n: now.n || 0, name: who.value || 'Reader' }, '*');
+const open_ = m => { now = m; $('what').textContent = `${m.name}. ${m.note || m.how}`; $('play').hidden = false; document.body.style.overflow = 'hidden'; document.querySelectorAll('video').forEach(v => v.pause()); if (!$('stage').src) $('stage').src = 'show.html'; else if (ready) ask(); $('close').focus(); };
+const shut = () => { $('play').hidden = true; document.body.style.overflow = ''; $('stage').contentWindow.postMessage({ stop: 1 }, '*'); if (!calm) document.querySelectorAll('video').forEach(v => v.play().catch(() => { })); };
+addEventListener('message', e => { if (e.source === $('stage').contentWindow && e.data && e.data.ready) { ready = true; if (now) ask(); } });
+$('again').onclick = () => ready && ask(); $('close').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('play').hidden) shut(); });
+// which are weak
+const mark = () => { document.querySelectorAll('.weak').forEach(b => { const on = weak.has(b.dataset.w); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Marked weak' : 'Weak'; }); $('bar').hidden = !weak.size; $('count').textContent = `${weak.size} marked weak`; };
+document.addEventListener('click', e => { const f = e.target.closest('.film'), w = e.target.closest('.weak'); if (f) open_(DATA[f.dataset.i]); if (w) { const k = w.dataset.w; if (!weak.delete(k)) weak.add(k); store.set('weak', JSON.stringify([...weak])); mark(); } });
+$('copy').onclick = async () => { const s = 'Weak: ' + DATA.filter(m => weak.has(m.key)).map(m => m.name).join('; '); try { await navigator.clipboard.writeText(s); $('copy').textContent = 'Copied'; } catch (e) { $('count').textContent = s; } setTimeout(() => { $('copy').textContent = 'Copy the list'; }, 2500); };
+mark();
+}
+</script>
+</body>
+</html>

@@ -40,7 +40,8 @@ const HA = (() => {
   
   // ---------- what is happening just now. An act: { dur, update(dt, a), draw(a), after(a) }; a.t runs from 0 ----------
   HA.act = a => { a.t = 0; HA.acts.push(a); if (a.start) a.start(a); return a; };
-  HA.wait = (sec, fn) => HA.act({ dur: sec, after: fn, quiet: true });
+  HA.wait = (sec, fn) => HA.act({ dur: sec, after: fn, quiet: true, keen: HA.lining || '' }); // what was to come later in a line comes at once if the player would go on: it is never lost to a quick finger (HA.hasten)
+  HA.lining = ''; HA.hasten = () => { const a = HA.acts.find(a => a.keen && a.keen === HA.line && a.t < a.dur - .12); if (!a || HA.cut && HA.cut.dbgTouch && HA.cut.dbgTouch()) return false; a.t = a.dur - .1; return true; };
   HA.clear = () => { HA.clearing = true; for (const a of HA.acts.splice(0)) if (a.undo) a.undo(a); HA.clearing = false; HA.words = []; HA.swap = {}; HA.slow = {}; HA.armed = []; HA.hide = []; HA.dead = 0; HA.deadOn = HA.onDead = HA.trap = HA.struck = HA.escape = null; HA.faces = {}; HA.stare = false; HA.dimTo = 0; HA.hush = 0; HA.drag(1); };
   HA.busy = () => HA.acts.some(a => !a.quiet);
   // full stop: the room goes quite silent
@@ -57,7 +58,7 @@ const HA = (() => {
   // ---------- laid over the game's own drawing ----------
   const t0 = txt; txt = (s, x, y, o) => { for (const w of HA.words.concat(HA.always)) if (typeof s === 'string' && (w.from instanceof RegExp ? w.from.test(s) : w.whole ? s === w.from : s.includes(w.from)) && (!w.when || w.when())) { s = s.replace(w.from, w.to); if (w.o) { y += w.dy || 0; o = { ...o, ...w.o }; } w.met = w.met || HA.t; break; } return t0(s, x, y, o); };
   const ds0 = drawScene; drawScene = (n, t, o) => { HA.scene = n; const q = HA.swap[n] || HA.base[n]; if (!q || !IMG[q]) { ds0(n, t, o); const s = HA.slow[n]; if (s && IMG[s.img] && s.k > 0) { ctx.save(); ctx.globalAlpha *= s.k; ctx.drawImage(IMG[s.img], CAM.x, CAM.y, W * CAM.z, H * CAM.z); ctx.restore(); } return; } ds0(q, t, o); if (n === 'title' || n === 'title_now') drawMist(t); };
-  const po0 = portrait; portrait = (ch, x, y, o = {}) => { if (HA.mode === 'cut') HA.drawn[o.dim ? 'listener' : 'speaker'] = { ch, t: HA.t }; const f = HA.faces[ch] || HA.faces[o.dim ? 'listener' : 'speaker']; if (f) { const k = typeof f === 'function' ? f(ch, o) : f; if (k && k.vis) return po0(ch, x, y, { ...o, ...k }); if (k && IMG['port/' + ch + '_' + k]) return po0(ch, x, y, { ...o, vis: k, dim: false, a: 1 }); } return po0(ch, x, y, o); };
+  const po0 = portrait; portrait = (ch, x, y, o = {}) => { if (HA.mode === 'cut') HA.drawn[o.dim ? 'listener' : 'speaker'] = { ch, x, y, t: HA.t }; const f = HA.faces[ch] || HA.faces[o.dim ? 'listener' : 'speaker']; if (f) { const k = typeof f === 'function' ? f(ch, o) : f; if (k && k.vis) return po0(ch, x, y, { ...o, ...k }); if (k && IMG['port/' + ch + '_' + k]) return po0(ch, x, y, { ...o, vis: k, dim: false, a: 1 }); } return po0(ch, x, y, o); };
   HA.drawn = {}; HA.has = (who, k) => { const d = HA.drawn[who]; return !!(d && HA.t - d.t < .1 && IMG['port/' + d.ch + '_' + (k || 'stare')]); }; // is there anybody there, and have we another face for them
   const gl0 = glove; glove = (x, y, a, press) => { HA.gloved = HA.t; HA.gloveAt = [x, y]; if (HA.glove <= 0) return gl0(x, y, a, press); paw(x, y, a); };
   // the hand that shows what to do; but it is not a glove, and the finger is too long
@@ -80,11 +81,11 @@ const HA = (() => {
   };
   const cut0 = Cut; Cut = (id, done, at = {}) => {
     HA.nextMode = 'cut'; HA.cutId = id; if (FIXED.begin) FIXED.begin(); HA.line = HA.before = null;
-    const S = cut0(id, done, { ...at, onLine: l => { HA.before = HA.line; HA.line = l; HA.lineT = 0; if (at.onLine) at.onLine(l); if (FIXED.line[l]) FIXED.line[l](); for (const f of [...HA.armed]) f(l); } });
+    const S = cut0(id, done, { ...at, onLine: l => { HA.passed(l); HA.before = HA.line; HA.line = l; HA.lineT = 0; if (at.onLine) at.onLine(l); HA.lining = l; try { if (FIXED.line[l]) FIXED.line[l](); } finally { HA.lining = ''; } for (const f of [...HA.armed]) f(l); } });
     HA.cut = S; HA.nextGuard = dt => { HA.lineT = (HA.lineT || 0) + dt; return FIXED.guard ? FIXED.guard(dt) : false; }; HA.nextOver = () => { if (FIXED.over) FIXED.over(); }; return S;
   };
   const mg0 = MiniGame; MiniGame = (cfg, win) => {
-    HA.nextMode = 'game'; HA.empty = HA.rand() < .35; const f = FIXED.game[cfg.id], x = f ? f(cfg) || {} : {}; const M = mg0(cfg, win), G = window.__G; HA.G = G; if (x.ready) x.ready(G); HA.nextGuard = x.guard ? dt => x.guard(dt, G) : null; HA.nextOver = x.over ? dt => x.over(dt, G) : null; return M;
+    HA.nextMode = 'game'; HA.empty = HA.rand() < .12; const f = FIXED.game[cfg.id], x = f ? f(cfg) || {} : {}; const M = mg0(cfg, win), G = window.__G; HA.G = G; if (x.ready) x.ready(G); HA.nextGuard = x.guard ? dt => x.guard(dt, G) : null; HA.nextOver = x.over ? dt => x.over(dt, G) : null; return M;
   };
   const ca0 = Card; Card = (c, d) => { HA.nextMode = 'card'; HA.card = c; return ca0(c, d); };
   const ti0 = Title; Title = o => { HA.nextMode = 'title'; HA.nextOver = HA.titleOver || null; HA.nextGuard = HA.titleGuard || null; return ti0(o); };
@@ -112,38 +113,51 @@ const HA = (() => {
 
   HA.level = () => bus.gain.value; // for the tests
   // ---------- the one who decides ----------
-  // Nothing is regular. A gap may be a few seconds or five minutes; nothing is used twice in one telling, nor two of a kind running; after something great it is quiet, as a rule.
-  const D = HA.D = { wait: 0, last: null, log: [], shocks: {}, on: true, pending: null };
-  HA.gap = (after = 1) => { const r = HA.rand(), g = r < .14 ? lerp(7, 16, HA.rand()) : r < .42 ? lerp(40, 85, HA.rand()) : r < .8 ? lerp(95, 190, HA.rand()) : lerp(200, 310, HA.rand()); return (after > 2 && HA.rand() > .2 ? Math.max(g, 70) : g) * (HA.often ? .22 : 1); }; // often: from the hidden panel, for trying it
-  D.wait = lerp(55, 130, HA.rand());
-  HA.held = (sec = 45) => { D.wait = HA.rand() < .2 ? D.wait : Math.max(D.wait, sec); D.pending = null; HA.dimTo = 0; }; // a fixed moment is near: leave it room
-  HA.can = m => { const c = HA.where(), ch = Math.max(1, HA.chapter()); return m.where.includes(c) && (HA.trial || ch >= (m.from || 1) && !(m.level === 3 && D.shocks[ch])) && !(m.level === 3 && HA.soft()) && (!m.when || m.when()); };
-  // the telephone is played upon once in every other chapter, at the most: nobody is taken in who is expecting it
-  HA.phoneless = () => { const ch = Math.max(1, HA.chapter()); return !KNOWN.phone || ch < KNOWN.phone || ch - KNOWN.phone >= 2; };
-  HA.choose = () => {
-    const ph = HA.phoneless() && HA.chapter() > 1 ? LOOSE.filter(m => m.kind === 'phone' && !m.event && !KNOWN.used.includes(m.id) && HA.can(m)) : []; if (ph.length && HA.rand() < .5) { const new_ = ph.filter(m => !KNOWN.ever.includes(m.id)); return HA.pick(new_.length ? new_ : ph); }
-    const all = LOOSE.filter(m => m.kind !== 'phone' && !m.event && !KNOWN.used.includes(m.id) && (!D.last || D.last.kind !== m.kind) && HA.can(m)); if (!all.length) return null;
-    const r = HA.rand(), ch = Math.max(1, HA.chapter()), [a, b] = [[.6, .94], [.45, .88], [.32, .82], [.3, .8], [.3, .8], [.26, .76], [.26, .76], [.24, .74], [.24, .72], [.22, .7]][Math.min(ch, 10) - 1], lv = r < a ? 1 : r < b ? 2 : 3, at = all.filter(m => m.level === lv), some = at.length ? at : all.filter(m => m.level < 3); if (!some.length) return null;
-    const button = all.filter(m => m.kind === 'button'); if (button.length && ch > 1 && HA.rand() < .3) return HA.pick(button); // there are few places for these, and they are the best of them
-    const own = ch >= 8 ? all.filter(m => (m.from || 1) >= 8 && m.level < 3) : []; if (own.length && HA.rand() < .6) return HA.pick(own); // by now it knows you, and would sooner say so than knock
-    const fresh = some.filter(m => !KNOWN.ever.includes(m.id)); return HA.pick(fresh.length ? fresh : some); // on a second telling, what was not met with in the first
+  // Two things at once. Every chapter OWES the player something: one real shock, now and then two; and, from the second, something wrong with their own telephone, as a rule. Each falls due at
+  // some place in the chapter's story which is different every time, and comes as soon after as it can. Between them the smaller things come by lot, at no regular distance.
+  // It is all counted in story and not in seconds, so that somebody who taps through it meets with as much as somebody who listens
+  const D = HA.D = { wait: 0, last: null, log: [], shocks: {}, on: true, pending: null, plan: {}, prog: {}, bigT: -99, phoneT: -99, near: '' };
+  HA.gap = () => { const r = HA.rand(), g = r < .2 ? lerp(6, 14, HA.rand()) : r < .55 ? lerp(17, 36, HA.rand()) : r < .85 ? lerp(38, 66, HA.rand()) : lerp(70, 115, HA.rand()); return g * (HA.often ? .3 : 1); }; // often: from the hidden panel, for trying it
+  D.wait = lerp(12, 30, HA.rand());
+  HA.held = (sec = 45) => { D.wait = Math.max(D.wait, sec * .3); D.near = HA.line; D.pending = null; HA.dimTo = 0; }; // a fixed moment is on this line: leave it room
+  // a line has been left before it was finished: what was left of it counts all the same
+  HA.passed = l => { const v = DATA.vo[HA.line]; if (v && HA.mode === 'cut') D.wait -= clamp(v.d - (HA.lineT || 0), 0, 6) * .75; };
+  // how far through the chapter's story we are: 0 to 1
+  const SHARE = {}; HA.share = ch => { if (!SHARE[ch]) { const c = SHARE[ch] = { at: {}, n: 0 }; FLOW.forEach((s, i) => { if (s.cut && chapterOf(i) + 1 === ch) for (const p of DATA.script.cuts[s.cut]) for (const l of p.lines) c.at[l[0]] = c.n++; }); } return SHARE[ch]; };
+  HA.progress = () => { const ch = Math.max(1, HA.chapter()), c = HA.share(ch), n = c.at[HA.line]; if (n !== undefined) D.prog[ch] = Math.max(D.prog[ch] || 0, n / Math.max(1, c.n)); return D.prog[ch] || 0; };
+  HA.owed = ch => { if (!D.plan[ch]) { const R = HA.rand, two = ch > 1 && R() < .5, P = D.plan[ch] = []; for (const at of ch === 1 ? [lerp(.45, .8, R())] : two ? [lerp(.06, .4, R()), lerp(.55, .9, R())] : [lerp(.12, .8, R())]) P.push({ at, what: 'shock' }); if (ch > 1 && (R() < .85 || D.skipped)) { D.skipped = false; P.push({ at: lerp(.05, .85, R()), what: 'phone' }); } else D.skipped = ch > 1; } return D.plan[ch]; };
+  // used already, and not so long ago that it could come again as something new
+  HA.spent = m => { const big = m.level === 3, ph = m.kind === 'phone', of = big || ph ? KNOWN.used.filter(id => { const q = LOOSE.find(q => q.id === id); return q && (ph ? q.kind === 'phone' : q.level === 3 && q.kind !== 'phone'); }) : KNOWN.used, i = of.lastIndexOf(m.id); return i >= 0 && of.length - i <= (ph ? 6 : big ? 5 : 36); };
+  HA.can = m => { const c = HA.where(), ch = Math.max(1, HA.chapter()); return m.where.includes(c) && (HA.trial || ch >= (m.from || 1)) && !(m.level === 3 && HA.soft()) && (!m.when || m.when()); };
+  HA.phoneless = () => HA.t - D.phoneT > 75; // two tricks upon the telephone are never near together
+  const newest = a => { const n = a.filter(m => !KNOWN.ever.includes(m.id)), f = n.length ? n : a, seldom = Math.min(...f.map(m => KNOWN.used.filter(id => id === m.id).length)); return HA.pick(f.filter(m => KNOWN.used.filter(id => id === m.id).length === seldom)); }; // what has not been met with; or what has been least
+  HA.choose = what => {
+    const all = LOOSE.filter(m => !m.event && !HA.spent(m) && HA.can(m));
+    if (what === 'shock') { const a = all.filter(m => m.level === 3 && m.kind !== 'phone'); return a.length ? newest(a) : null; }
+    if (what === 'phone') { const a = all.filter(m => m.kind === 'phone'), best = a.filter(m => m.strong && !KNOWN.used.includes(m.id)); return best.length ? HA.pick(best) : a.length ? newest(a) : null; }
+    const some = all.filter(m => m.kind !== 'phone' && m.level < 3 && (!D.last || D.last.kind !== m.kind)); if (!some.length) return null; const ch = Math.max(1, HA.chapter());
+    const button = some.filter(m => m.kind === 'button'); if (button.length && ch > 1 && HA.rand() < .3) return HA.pick(button); // there are few places for these, and they are the best of them
+    const own = ch >= 8 ? some.filter(m => (m.from || 1) >= 8) : []; if (own.length && HA.rand() < .4) return HA.pick(own); // by now it knows you, and would sooner say so than knock
+    const seen = some.filter(m => ['figure', 'face', 'hand', 'room', 'portrait', 'dark', 'door'].includes(m.kind)); if (seen.length && HA.rand() < .55) return newest(seen);
+    return newest(some);
   };
-  HA.fire = m => { D.last = m; D.log.push({ id: m.id, t: HA.t, where: HA.where(), ch: HA.chapter() }); KNOWN.used.push(m.id); if (!KNOWN.ever.includes(m.id)) KNOWN.ever.push(m.id); if (m.level === 3) D.shocks[Math.max(1, HA.chapter())] = true; if (m.kind === 'phone') KNOWN.phone = Math.max(1, HA.chapter()); KNOWN.save(); m.run(); D.wait = Math.max(HA.gap(m.level), m.kind === 'phone' ? 28 : 0); };
+  HA.fire = m => { D.last = m; D.log.push({ id: m.id, t: HA.t, where: HA.where(), ch: HA.chapter() }); KNOWN.used.push(m.id); if (!KNOWN.ever.includes(m.id)) KNOWN.ever.push(m.id); if (m.kind === 'phone') { KNOWN.phone = Math.max(1, HA.chapter()); D.phoneT = HA.t; } if (m.level === 3 || m.kind === 'phone') D.bigT = HA.t; KNOWN.save(); m.run(); D.wait = Math.max(HA.gap(), m.kind === 'phone' ? 16 : m.level === 3 ? 12 : 0); };
   // from the hidden panel: one moment, wanted now
-  HA.trial = null;
+  HA.trial = null; const dip = () => { HA.dimTo = .2; HA.wait(.7, () => { HA.dimTo = 0; }); HA.sfx('nb_snuff', { vol: .12, low: 1400 }); };
   HA.director = dt => {
     if (HA.trial) { const q = HA.trial, m = q.m; if (HA.can(m) && HA.idle() && !HA.busy() && FX.fade < .05) { q.t = (q.t || 0) + dt; if (q.t > 2.2 && !q.dip) { q.dip = 1; HA.dimTo = .2; HA.wait(.7, () => { HA.dimTo = 0; }); } if (q.t > 4) { HA.trial = null; HA.dimTo = 0; m.run(); D.last = m; } } return; }
     if (!D.on || !KNOWN.warned) return; const w = HA.where(); if (!w || FX.fade > .05) return;
-    if (HA.back) { const m = LOOSE.find(m => m.id === 'back'); HA.back = 0; if (m && !KNOWN.used.includes('back') && HA.can(m) && HA.rand() < .75) HA.fire(m); return; }
-    if (D.pending) { const p = D.pending; p.t -= dt; if (p.t <= 0) { D.pending = null; HA.dimTo = 0; if (HA.can(p.m) && HA.idle() && !HA.busy()) HA.fire(p.m); else D.wait = 6; } return; }
-    if (HA.busy() || w === 'play' && HA.empty) return; D.wait -= dt; if (D.wait > 0 || !HA.idle()) return;
+    if (HA.back) { const m = LOOSE.find(m => m.id === 'back'); HA.back = 0; if (m && !HA.spent(m) && HA.can(m) && HA.rand() < .75) HA.fire(m); return; }
+    if (HA.busy() || typeof stepped !== 'undefined' && stepped) return; if (D.pending) { const p = D.pending; p.t -= dt; if (p.t <= 0) { D.pending = null; HA.dimTo = 0; if (HA.can(p.m) && HA.idle()) HA.fire(p.m); else D.wait = Math.min(D.wait, 3); } return; }
+    D.wait -= dt; D.look = (D.look || 0) - dt; const far_ = HA.t - D.bigT, held = HA.mode === 'cut' && D.near && D.near === HA.line;
+    if (HA.mode === 'cut' && D.look <= 0 && far_ > 14 && !held && HA.idle()) { D.look = .4; const ch = Math.max(1, HA.chapter()), at = HA.progress(), o = HA.owed(ch).find(o => !o.done && at >= o.at && (o.what !== 'shock' || !HA.soft()) && (o.what !== 'phone' || HA.phoneless())), m = o && HA.choose(o.what); if (m) { o.done = true; if (o.what === 'shock' && HA.rand() < .3) { dip(); D.pending = { m, t: lerp(.8, 1.6, HA.rand()) }; } else HA.fire(m); return; } }
+    if (D.wait > 0 || held || w === 'play' && HA.empty || !HA.idle()) return;
     const m = HA.choose(); if (!m) { D.wait = 4; return; }
-    // in the first three chapters the light always falls a little just before. Nobody is told; but they learn it. It is not to be relied on afterwards:
-    // from the fourth it falls, now and then, and nothing comes; and from the sixth a thing may come and the light never have moved
-    const ch = HA.chapter(), dip = () => { HA.dimTo = .2; HA.wait(.7, () => { HA.dimTo = 0; }); HA.sfx('nb_snuff', { vol: .12, low: 1400 }); };
-    if (ch >= 4 && !HA.trial && HA.rand() < .22) { dip(); D.dips = (D.dips || 0) + 1; D.wait = lerp(20, 70, HA.rand()); return; }
-    if (ch >= 6 && HA.rand() < .45) { D.pending = { m, t: lerp(.3, 1.2, HA.rand()) }; return; }
-    dip(); D.pending = { m, t: lerp(1.6, 3.4, HA.rand()) };
+    // in the first chapters the light falls a little just before. Nobody is told; but they learn it. It is not to be relied on afterwards:
+    // from the fourth it falls, now and then, and nothing comes; and from the third a thing may come and the light never have moved
+    const ch = HA.chapter(); if (ch >= 4 && HA.rand() < .12) { dip(); D.dips = (D.dips || 0) + 1; D.wait = lerp(6, 16, HA.rand()); return; }
+    if (ch >= 3 && HA.rand() < .5) { D.pending = { m, t: lerp(.2, .8, HA.rand()) }; return; }
+    dip(); D.pending = { m, t: lerp(1, 2.2, HA.rand()) };
   };
   return HA;
 })();

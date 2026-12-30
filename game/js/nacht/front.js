@@ -87,7 +87,7 @@ function Announce() {
 }
 const card0 = Card; Card = (c, d) => { if (c === 1 && KNOWN.invited) HA.nextOver = () => txt('You said that it might come up.', W / 2, 338, { align: 'center', size: 13, italic: true, color: '#b8a888', a: clamp(Math.min(HA.modeT - 2.3, 1), 0, 1) }); return card0(c, d); };
 // told from the beginning, everything may happen again; what has not been met with comes first
-const step0 = stepMode; stepMode = (i, from) => { if (i === 0) { KNOWN.used = []; KNOWN.stays = KNOWN.phone = 0; HA.D.shocks = {}; KNOWN.save(); } return step0(i, from); };
+const step0 = stepMode; stepMode = (i, from) => { if (i === 0) { KNOWN.used = []; KNOWN.stays = KNOWN.phone = KNOWN.msgs = KNOWN.pics = KNOWN.calls = 0; HA.D.shocks = {}; HA.D.plan = {}; HA.D.prog = {}; KNOWN.save(); } return step0(i, from); };
 
 // in the games one is invited to, LOOK BACK has to know where in the story that was
 const lines0 = linesSoFar; linesSoFar = (step, upTo) => lines0(step >= 0 ? step : Math.max(0, FLOW.findIndex(s => window.__G && s.ask === __G.cfg.id)), upTo);

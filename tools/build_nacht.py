@@ -12,9 +12,27 @@ for n in ("title", "title1", "title2", "ext1", "drawing", "drawing1", "breakfast
 for n in ("under", "face", "face2", "hole"): save(op("n_" + n).convert("RGB"), "n_" + n)
 def crop(im): return im.crop(im.getbbox())
 # the ledge was taken away under these fingers: one hand each
-g = op("n_grip_0"); save(crop(g.crop((0, 0, 80, 64))), "n_grip_l"); save(crop(g.crop((80, 0, 160, 64))), "n_grip_r")
+g = op("n_grip_0"); 
+def hand(im):
+    """one hand by itself: the light specks on its outline made dark, and an outline where the side of the picture had been"""
+    im = crop(im); o = Image.new("RGBA", (im.width + 4, im.height + 4)); o.paste(im, (2, 2)); p = o.load(); q = o.copy().load(); clear = lambda x, y: not (0 <= x < o.width and 0 <= y < o.height) or q[x, y][3] < 128
+    for y in range(o.height):
+        for x in range(o.width):
+            near = [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
+            if not clear(x, y) and min(q[x, y][:3]) > 236 and any(clear(*n) for n in near): p[x, y] = (8, 8, 8, 255)
+            elif clear(x, y) and any(not clear(*n) and max(q[n][:3]) > 60 for n in near): p[x, y] = (8, 8, 8, 255)
+    return crop(o)
+save(hand(g.crop((0, 0, 80, 64))), "n_grip_l"); save(hand(g.crop((80, 0, 160, 64))), "n_grip_r")
 save(op("n_spoon_0"), "n_spoon"); save(crop(op("n_edge")), "n_edge")
-save(op("n_peep2_3"), "n_peep"); save(op("n_peep2_1"), "n_maid")
+save(op("n_peep2_3"), "n_peep"); m = op("n_peep2_1"); mp = m.load()  # her neck had holes in it
+for _ in range(12):
+    was = m.copy().load()
+    for y in range(103, 128):
+        for x in range(48, 80):
+            if was[x, y][3] < 128:
+                n = [was[a, b] for a, b in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)) if b < 128 and was[a, b][3] > 127]
+                if n: mp[x, y] = tuple(sum(c[i] for c in n) * 9 // (10 * len(n)) for i in range(3)) + (255,)
+save(m, "n_maid")
 for i, n in enumerate(("sugarbowl", "creamjug", "teapot", "coffeepot")): save(op(f"n_tray_{i}"), "n_" + n)
 # the portraits again, staring; and with no faces. Eight in a row, two rows
 W8 = ["MRSB", "JANE", "KITTY", "MRB", "ELIZ", "CHAR", "DARCY"]
@@ -218,6 +236,6 @@ tag = lambda n: f'<script src="js/nacht/{n}.js"></script>\n'
 def after(s, mark, add): assert s.count(mark) == 1, mark; return s.replace(mark, mark + "\n" + add.rstrip("\n"))
 p = p.replace('<script src="js/stock.js"></script>\n', "")  # Nacht fetches everything before the first touch, and is dark from the first moment
 p = re.sub(r'<script>try \{ if \(!\(\+localStorage[^\n]*\n', "", re.sub(r'<div id="first">[^\n]*\n', "", re.sub(r'(?m)^#first[^\n]*\n', "", p))); assert "first\"" not in p and "stock.js" not in p
-p = after(p, '<script src="js/core.js"></script>', tag("pack") + tag("before")); p = after(p, '<script src="js/chapters3.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "farther", "indoors", "asked", "telephone", "shutting", "names", "front"))))
+p = after(p, '<script src="js/core.js"></script>', tag("pack") + tag("before")); p = after(p, '<script src="js/chapters3.js"></script>', "".join(map(tag, ("haunt", "fixed", "moments", "later", "last", "farther", "indoors", "asked", "telephone", "shutting", "dread", "names", "front"))))
 open(os.path.join(R, "game/nacht.html"), "w").write(p); subprocess.run([sys.executable, os.path.join(R, "tools/pack_nacht.py")], check=True)
 print(sum(os.path.getsize(os.path.join(O, f)) for f in os.listdir(O)) // 1024, "KB in", len(os.listdir(O)), "files")
