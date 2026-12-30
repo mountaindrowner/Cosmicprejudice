@@ -56,7 +56,7 @@ GAMES.carriage = onWin => {
     char: ['Charlotte', 'her', '\u201cShut it, Eliza, if you please. I had rather not look round.\u201d', 7.4],
     mrb: ['Mr. Bennet', 'him', '\u201cI saw no occasion to run. We have not been introduced.\u201d', 9.4],
     mrsb: ['Mrs. Bennet', 'her', '\u201cShut the door, Lizzy, do! We shall all catch our deaths.\u201d', 8] };
-  const OUT = { g1: 'He begged their pardon, and put on his hat.', g2: 'He was not at all offended. He went on smiling.', g3: 'He walked away, with his face to them.', g4: 'She waved to them, from where she stood.',
+  const OUT = { g1: 'He begged their pardon. He had lost his hat.', g2: 'He was not at all offended. He went on smiling.', g3: 'He walked away, with his face to them.', g4: 'She could have reached the handle, from where she stood.',
     stoop: 'Very likely he had only wished to know the time.', crawl: 'Very likely he had dropped something.', all: 'No doubt there would be other carriages.' };
   // ---------- the three places. y0, h0: where the path begins, and how tall anybody is there ----------
   const PLACES = [{ pic: 'cg_steps', y0: 188, h0: 24, light: [.8, .7, .66], say: 'Netherfield, at a quarter to two.' }, { pic: 'cg_avenue', y0: 163, h0: 17, light: [.6, .68, .86], say: 'The avenue. Some of them had walked on.' }, { pic: 'cg_lane', y0: 185, h0: 18, light: [.55, .64, .86], say: 'Longbourn lane. It was not much farther.' }];
@@ -110,11 +110,12 @@ GAMES.carriage = onWin => {
   function shut() {
     if (phase !== 'wait') return; const one = F.find(f => f.kind === 'one' && !f.done);
     if (one && one.b > 0) { wait = true; return; } // not upon her skirts
+    if (F.some(f => f.kind !== 'one' && !f.done && f.b >= UPTO)) return; // he is in
     if (G0.teach && one && one.who === 'jane') { tell('Not yet. Jane was not in.', 2); return; }
     phase = 'shut'; t = 0; wait = false; AU.sfx('doorshut', .9); dv -= 14; pressed = .3; // whoever is speaking goes on with it, on the road
     if (one || (stop.who && !order.includes('in ' + stop.who))) { const k = stop.who; seat[k] = 'left'; stop.lost = k; }
     else if (F.some(f => f.kind !== 'one')) { stop.kept = true; G0.learned(); }
-    gone = F.filter(f => !f.done && f.u > .02); gone.forEach(f => { f.b = 0; }); // whoever had a foot upon the step has it upon the road again
+    gone = F.filter(f => !f.done && f.u > .02); gone.forEach(f => { f.back = f.b > 0 ? rise(f.b) : 0; f.b = 0; }); // whoever had a foot upon the step gets down again
      (G0.log = G0.log || []).push(order[order.length - 1] + (stop.lost ? ' LEFT' : ' shut') + ' ' + F.filter(f => !f.done).map(f => f.u.toFixed(2)).join());
   }
   function aboard(f) { // up the step, past her, and into a seat
@@ -140,17 +141,18 @@ GAMES.carriage = onWin => {
   function people() { // the farther off, the sooner drawn
     const P = PLACES[place], x0 = view;
     for (const f of F.concat(phase === 'wait' ? [] : gone.filter(g => !F.includes(g))).filter(f => !f.done && f.d <= 0 && !(f.b > 0)).sort((a, b) => a.u - b.u)) {
-      const h = height(f.u, P), y = feet(h, P) - dip - (f.up || 0) * (f.key === 'crawl' ? 120 : 64), x = 108 + x0 + f.x * (h / TALL) + (f.lane || 0) * h * .42 * (1 - .44 * (f.close || 0)) - (f.key === 'stoop' ? 50 * f.u * f.u * h / TALL : 0), dark = clamp(.78 - f.u * .95, 0, .78) * (f.kind === 'after' ? 1.05 : 1);
+      const h = height(f.u, P), y = feet(h, P) - dip - (f.up || 0) * (f.key === 'crawl' ? 120 : 64) - (f.back || 0), x = 108 + x0 + f.x * (h / TALL) + (f.lane || 0) * h * .42 * (1 - .44 * (f.close || 0)) - (f.key === 'stoop' ? 50 * f.u * f.u * h / TALL : 0), dark = clamp(.78 - f.u * .95, 0, .78) * (f.kind === 'after' ? 1.05 : f.away ? .3 : 1);
       if (!f.up) softly(x, y, h * .17, h * .03, '4,5,12', .5); figure(...pose(f), h, x, y, dark, clamp((f.u - f.u0) / .035, 0, 1), { light: lit(f.u) }); }
   }
   const HEAVY = { sirw: 1.7, collins: 1.4, mrsb: 1.5, long: 1.3, mrb: 1.1, lydia: .8, kitty: .8 }, UPTO = .58; // how the carriage takes them; and how much of getting in is the climb
+  const rise = b => { const q = clamp(b / UPTO, 0, 1); return DROP * (.46 * ease(clamp(q / .42, 0, 1)) + .54 * ease(clamp((q - .52) / .48, 0, 1))); }; // how far up they are
   function climb(f) { // first a foot upon the step, then the other over the sill; then they are in, and go by her to a seat
-    const q = clamp(f.b / UPTO, 0, 1), one = ease(clamp(q / .42, 0, 1)), two = ease(clamp((q - .52) / .48, 0, 1)), m = ease(clamp((f.b - UPTO) / (1 - UPTO), 0, 1)), low = DROP * (1 - .46 * one - .54 * two);
+    const q = clamp(f.b / UPTO, 0, 1), two = ease(clamp((q - .52) / .48, 0, 1)), m = ease(clamp((f.b - UPTO) / (1 - UPTO), 0, 1)), low = DROP - rise(f.b);
     const lean = (Math.sin(clamp(q / .5, 0, 1) * Math.PI) - Math.sin(clamp((q - .5) / .5, 0, 1) * Math.PI)) * 5; // the weight goes over one foot, and then the other
     figure(...pose(f), TALL, 108 + lean * f.side + f.side * 172 * m, SILL + low - (f.b < UPTO ? dip : 0) + 3 * Math.sin(f.b * 19) * m + 84 * m, .8 * Math.sqrt(m), 1, { light: LAMP, big: 1 + .05 * two + .29 * m });
   }
   function pose(f) { // which row, and which step of it
-    if (f.kind !== 'bad') return [f.key, f.still ? 0 : f.ph]; const A = .46, B = .76;
+    if (f.kind !== 'bad') return [f.key, f.still ? 0 : f.ph]; const A = .46, B = .76; if (f.away) return ['x' + f.g, f.ph];
     return f.u < A ? [f.key, f.ph] : f.u < B ? ['t' + f.g, Math.min(12, (f.u - A) / (B - A) * 13)] : ['x' + f.g, f.still ? 0 : f.ph];
   }
   function coach_() {
@@ -215,11 +217,12 @@ GAMES.carriage = onWin => {
         if (!F.some(f => !f.done)) { idle += dt; if (idle > (G.teach ? 9 : 3.6 * G.kind)) { idle = 0; const k = pick(['stoop', 'crawl']); add({ kind: 'after', key: k, run: true }, 3.6 * G.kind, 0); } } // a door left open at that hour is an invitation
         if (inp.hit.Space || inp.hit.Enter || tapIn({ x: BTN.x - 8, y: BTN.y - 4, w: BTN.w + 12, h: H - BTN.y + 4 }) || tapIn({ x: 164, y: 205, w: 40, h: 40 })) { inp.tap = false; inp.hit = {}; shut(); }
       } else if (phase === 'shut') { door = easeIn(clamp(t / .3, 0, 1));
-        for (const f of gone) { const near = f.u > .5; f.d = 0; if (near || f.kind === 'one') f.u = Math.min(1, f.u + dt * (f.run ? .55 : .4)); f.still = f.u >= 1; if (f.all) f.close = Math.min(1, (f.close || 0) + dt * 2.5); if (!f.still) f.ph += dt * 9; else if (f.key === 'crawl' || f.key === 'stoop') { f.up = Math.min(1, (f.up || 0) + dt * 1.7); if (f.up < 1) { f.still = false; f.ph += dt * 11; } } } // he comes up the door, to look in at the window
+        for (const f of gone) { const near = f.u > .5; f.back = Math.max(0, (f.back || 0) - dt * 230); if (f.g === 3 && f.kind === 'bad' && t > .75) { f.away = true; f.still = false; f.u = Math.max(.5, f.u - dt * .4 * f.u); f.ph += dt * 9; continue; } // as it is said: he walks away, with his face to them
+          f.d = 0; if (near || f.kind === 'one') f.u = Math.min(1, f.u + dt * (f.run ? .55 : .4)); f.still = f.u >= 1; if (f.all) f.close = Math.min(1, (f.close || 0) + dt * 2.5); if (!f.still) f.ph += dt * 9; else if (f.key === 'crawl' || f.key === 'stoop') { f.up = Math.min(1, (f.up || 0) + dt * 1.7); if (f.up < 1) { f.still = false; f.ph += dt * 11; } } } // he comes up the door, to look in at the window
         if (t > .34 && !stop.told) { stop.told = true; const k = stop.lost, lead = gone.slice().sort((a, b) => b.u - a.u)[0];
           if (k) { oops(`${name(k)} was left to walk.`, W / 2, 312); } else if (stop.kept) { cheer('', W / 2, 200, Math.min(7, home() >> 1)); const s = stop.twin ? stop.twin === 'collins' ? '\u201cWhat a very respectable-looking man.\u201d' : `There were two of ${WHO[stop.twin][1]}. They had kept the first.` : lead ? OUT[lead.all ? 'all' : lead.kind === 'after' ? lead.key : 'g' + lead.g] : 'Nobody came.'; if (said && said.loud) after = s; else tell(s); } }
-        const look = gone.some(f => f.u > .5); if (look && t > 1 && !stop.knock) { stop.knock = true; AU.sfx('knock1', .5, .9); }
-        if (t > (stop.lost ? 1.9 : stop.kept ? look ? 1.9 : 1.1 : .5)) { phase = 'go'; t = 0; dv += 30; } }
+        const look = gone.some(f => f.u > .5); if (look && t > (stop.bad === 3 ? .45 : 1) && !stop.knock) { stop.knock = true; AU.sfx('knock1', .5, .9); }
+        if (t > (stop.lost ? 1.9 : stop.kept ? stop.bad === 3 ? 2.7 : look ? 1.9 : 1.1 : .5)) { phase = 'go'; t = 0; dv += 30; } }
       else if (phase === 'go') { door = 1; if (t > (n + 1 < PLAN[leg].length || !said ? .8 : Math.min(3.4, .8 + said.t))) next(); }
       else if (phase === 'sat') { door = 1; if (t > 5.4 || t > 2 && tapped()) { inp.tap = false; if (sats >= 3) return G.fail('By the turnpike there were three of them in the carriage, and they had begun to talk among themselves.'); phase = 'go'; t = 0; vv = 60; } }
       else if (phase === 'home') { if (t > .5 && !stop.home) { stop.home = true; tell('They were all very tired, and nobody counted.', 3.4); } if (t > 4) { AU.sfx('rumble', .3, 1.2); G.win(); } }

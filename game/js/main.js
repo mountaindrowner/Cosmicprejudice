@@ -18,7 +18,7 @@
     }
   };
   MODE = loader;
-  let last = performance.now();
+  let last = performance.now(), amiss = 0; // how many frames together have gone wrong
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; TIME += dt;
     try {
@@ -29,7 +29,9 @@
         Object.assign(inp, { tap, down, rel, hit }); if (OVER === p) p.draw(dt);
       } else MODE.draw(dt);
       ctx.restore();
-    } catch (e) { console.error(e); }
+      amiss = 0;
+    } catch (e) { if (window.reportError) reportError(e); else console.error(e); // loudly, so that every test hears of it
+      if (++amiss === 90 && window.__G && __G.state === 'play') try { ctx.restore(); __G.fail('Something had been spilt. Nobody mentioned it.'); } catch (e2) { console.error(e2); } } // and nobody is shut up in a game that has stopped
     fxUpdate(dt); inputEndFrame(dt);
     requestAnimationFrame(frame);
   }

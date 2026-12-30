@@ -62,6 +62,10 @@ out. It waits politely at the edge of the frame.
 6. **It could happen.** Before a scene is called finished: where is the floor, and are they standing on it? How do they
    get in, over what, and holding what? What does each thing stand upon? Is anybody walking through a bed of flowers?
    And whoever comes near is looked at near: enlarge them. Breeches have a plain front (`tools/breeches.py`).
+   Stand them in a row, too: people are not all of one height. And read what is said of them while looking at them: he who "walked away" must walk.
+
+**Before anything is sent out: `tools/qa/all.sh DIR`.** It plays every game, in both versions. A journey through the story only lets each game be won;
+Tea or Coffee once stood broken for a day because nobody had played it after a small change.
 
 ## Structure: 3 volumes, 19 chapters, 13 mini-games
 

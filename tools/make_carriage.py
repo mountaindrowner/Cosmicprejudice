@@ -48,7 +48,11 @@ def pack():
     def put(im, name, n=128):
         q = im.convert('RGBA'); al = q.getchannel('A'); p = q.convert('RGB').quantize(n - 1, method=Image.MEDIANCUT, dither=Image.NONE); a = np.array(p) + 1; a[np.array(al) == 0] = 0; o = Image.fromarray(a.astype(np.uint8), 'P'); o.putpalette([0, 0, 0] + p.getpalette()[:3 * (n - 1)]); o.save(G + name + '.png', transparency=0, optimize=True); print(name, im.size, os.path.getsize(G + name + '.png'))
     for s, rows in enumerate(ROWS):
-        F = [[tidy(a) for a in fr(*r)] for r in rows]; F = [breeches.walk(L) if r[0] in breeches.WHO else L for r, L in zip(rows, F)]; CW, CH = 120, 256; S = np.zeros((CH * len(F), CW * max(map(len, F)), 4), np.uint8)
+        F = [[tidy(a) for a in fr(*r)] for r in rows]; F = [breeches.walk(L) if r[0] in breeches.WHO else L for r, L in zip(rows, F)];
+        for r, L in zip(rows, F): # the ladies are not all of one height, nor as tall as the gentlemen: some rows are left out of the skirt, where the folds run straight down
+            cut = dict(w_mary=9, w_kitty=13, w_long=16, w_mrsb=11, w_char=5, w_jane=8, w_lydia=5).get(r[0], 0)
+            if cut: L[:] = [np.vstack([np.zeros((cut,) + a.shape[1:], a.dtype), np.delete(a, np.linspace(182, 228, cut).round().astype(int), 0)]) for a in L]
+        CW, CH = 120, 256; S = np.zeros((CH * len(F), CW * max(map(len, F)), 4), np.uint8)
         for r, L in enumerate(F):
             for k, a in enumerate(L):
                 xs = np.nonzero(a[..., 3])[1]; assert xs.min() >= 4 and xs.max() < 124, (rows[r], k, xs.min(), xs.max()); S[r * CH:(r + 1) * CH, k * CW:(k + 1) * CW] = a[:, 4:124]
