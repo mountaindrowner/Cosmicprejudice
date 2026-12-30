@@ -23,7 +23,7 @@ def job(a):
     try: res = pl.run("/edit-images-v2", body)
     except SystemExit as e: return a["id"], f"ERR {e}"
     ps = pl.save_images(res, os.path.join(OUT, a["id"]))
-    return a["id"], f"{len(ps)} imgs" if ps else "NOIMG " + json.dumps(res)[:300]
+    return a["id"], f"{len(ps)} imgs {json.dumps(res.get('usage'))}" if ps else "NOIMG " + json.dumps(res)[:300]
 want = [a for a in M["edits"] if not sys.argv[1:] or a["id"] in sys.argv[1:]]
 with cf.ThreadPoolExecutor(5) as ex:
     for i, r in ex.map(job, want): print(i, r, flush=True)

@@ -360,3 +360,19 @@ This is said after the chapters above, and overrules them where they differ.
 - **The shadow of a hand, the first time** (XX). There were two within a minute. There is only the one which closes round her, and takes yours.
 
 **Seen before he can be sent away.** At the dark glass (XVIII) one touch in the first second used to send him off before anybody could have made him out, so that whoever tapped at an ordinary pace saw a black glass and nothing else. A thing which goes when it is touched must first have been seen.
+
+## Five that were wanting (30 December; js/nacht/within.js)
+
+The jump scares stopped at Chapter XIII. Five faces were bought for the second half of the book, one for each, and each is frightening for a reason of its own. Each is seen once, and never with *without the shocks*.
+
+| Where | Who | The trick |
+|---|---|---|
+| XIV to XVI, loose, while Elizabeth is by | Elizabeth | She looks past you, at what is behind you. It is heard coming. It takes her instead, and takes her down out of the picture. |
+| XVII, "nobody had called" | Mr. Collins, whose eyes have grown over | He cannot see you. You are told not to touch the glass. If you do, he has you; if you do not, he goes away, and says her name in one ear in the dark. |
+| XIX, "before you had shut the door" | Jane | No warning whatever: at the word *door* her head is open like a tea-caddy. She goes on talking. Then she shuts it. |
+| XXI, "Ten thousand a year!" | Mrs. Bennet | Her mouth opens and she is in it, with her mouth open, and she is in that. You go in. |
+| XXII, "find her a chair near the fire" | Miss de Bourgh | The view is lifted from the dancers to the ceiling. She has not waited for a chair. |
+
+The one in XIV to XVI is dealt with the other loose shocks and is met in every simulated evening. The other four are fixed upon their lines, and hold the story while they last; MENU and SKIP answer throughout.
+
+**Pictures.** `assets/art33_manifest.json` (six stills), `tools/gen_nin.py` (the movements: it spends without asking, and is not to be run again), `tools/nacht_ins.py` (makes them into `game/assets/nacht/n_in_*`). They cost 114 generations and not the 105 agreed: a movement is charged after it is delivered, and for more than its receipt says. Two are left. Another time, reckon by the balance before and after the first one, and not by the receipt.
