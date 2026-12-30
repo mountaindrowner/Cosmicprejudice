@@ -25,7 +25,7 @@ HA.edge = (sec = .28, o = {}) => {
 };
 // a full page, at once. Not in the gentler setting; and never twice in a chapter from the pool
 HA.shock = (pic, sec = .5, o = {}) => HA.act({ dur: sec + (o.dark === undefined ? .9 : o.dark), name: 'shock', freeze: true, any: true,
-  start() { HA.D.shocks[Math.max(1, HA.chapter())] = true; HA.silence(sec + 1.2); HA.D.bigT = HA.t; HA.sfx('nb_shock', { vol: 1 }); shake(4, .45); if (HA.buzz) HA.buzz([170, 40, 90]); },
+  start() { HA.D.shocks[Math.max(1, HA.chapter())] = true; HA.silence(sec + 1.2); HA.D.bigT = HA.t; HA.D.bigN = HA.D.n; HA.sfx('nb_shock', { vol: 1 }); shake(4, .45); if (HA.buzz) HA.buzz([170, 40, 90]); },
   draw(a) { rect(-9, -9, W + 18, H + 18, '#000'); const im = IMG[pic]; if (a.t < sec && im) { const z = 1.04 + a.t * .3, j = a.t < .3 ? Math.sin(a.t * 60) * 2 : 0; ctx.drawImage(im, (W - W * z) / 2 + j, (H - H * z) / 2, W * z, H * z); } },
   after() { if (o.say) HA.remark(o.say); } });
 // and nobody remarks upon it: which is to say, somebody does

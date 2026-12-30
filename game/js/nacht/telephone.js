@@ -71,7 +71,7 @@
         if (!a.asked && LOG.length > old + 1 && a.t > 2.4 && REST.length) { slab(ASK.x, ASK.y, ASK.w, ASK.h, 16, '#2b2b31'); sys('Who is this?', W / 2, ASK.y + 20.5, { size: 12, align: 'center', color: '#7fb0ff' }); } } }); };
 
   // one looks up; and he is standing behind the people who are talking. They have not remarked it
-  HA.lookUp = say => HA.act({ dur: 3.4, name: 'lookup', quiet: true, behind: 1, start() { HA.D.bigT = HA.t; HA.silence(3.2); HA.sfx('nb_dead', { vol: 1, to: 2.6 }); HA.sfx('nb_heart', { vol: .8, rate: 1.3 }); if (HA.buzz) HA.buzz(90); HA.dimTo = .2; }, undo() { HA.dimTo = 0; }, draw(a) { ctx.globalAlpha *= clamp((3.4 - a.t) * 7, 0, 1); gent('', W / 2, 400 + a.t * 3, 356 + a.t * 5, { filter: 'brightness(.95)' }); }, after() { HA.sfx('nb_snuff', { vol: .8 }); HA.hush = 0; HA.remark(say, 3.2); } });
+  HA.lookUp = say => HA.act({ dur: 3.4, name: 'lookup', quiet: true, behind: 1, start() { HA.D.bigT = HA.t; HA.D.bigN = HA.D.n; HA.silence(3.2); HA.sfx('nb_dead', { vol: 1, to: 2.6 }); HA.sfx('nb_heart', { vol: .8, rate: 1.3 }); if (HA.buzz) HA.buzz(90); HA.dimTo = .2; }, undo() { HA.dimTo = 0; }, draw(a) { ctx.globalAlpha *= clamp((3.4 - a.t) * 7, 0, 1); gent('', W / 2, 400 + a.t * 3, 356 + a.t * 5, { filter: 'brightness(.95)' }); }, after() { HA.sfx('nb_snuff', { vol: .8 }); HA.hush = 0; HA.remark(say, 3.2); } });
 
   // ---------- somebody is calling. One may decline it ----------
   const NO = { x: 30, y: 282, w: 52, h: 52 }, YES = { x: W - 82, y: 282, w: 52, h: 52 };

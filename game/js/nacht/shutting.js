@@ -214,7 +214,7 @@ GAMES.shutup = onWin => {
       if (phase === 'enter') { fog = 1 - clamp((u - CARD + .4) / .4, 0, 1); if (u > CARD) { phase = 'work'; u = 0; fog = 0; py = inp.y; px = inp.x; if (S.hold !== undefined && typeof S.hold === 'number') S.hold = -1; } return; }
       if (phase === 'work') { work += dt; const n = i; DO[room().id](dt); if (phase === 'work' && n === i) come(dt); return; }
       if (phase === 'shut') { const last = i === 4; if (last && u > .9 && !S.knocked) { S.knocked = true; HA.sfx('nb_door', { vol: 1 }); shake(1.2, .5); } if (last ? !S.eye && u > 6.5 : u > 1.7) last ? ending() : enter(i + 1); if (S.eye) { S.eye += dt; if (S.eye > .6 && !S.saw) { S.saw = true; HA.sfx('nb_wet', { vol: .6 }); } if (S.eye > 3.4) ending(); } return; }
-      if (phase === 'caught') { if (u > .95 && !S.shocked) { S.shocked = true; fog = 1; const mild = HA.soft() || reached > 4; HA.black(.9); if (!mild) { HA.D.bigT = HA.t; HA.sfx(reached > 1 ? 'nb_door' : 'nb_shock', { vol: .9 }); shake(5, .4); HA.buzz(110); } } if (u > 1.15) after(); return; }
+      if (phase === 'caught') { if (u > .95 && !S.shocked) { S.shocked = true; fog = 1; const mild = HA.soft() || reached > 4; HA.black(.9); if (!mild) { HA.D.bigT = HA.t; HA.D.bigN = HA.D.n; HA.sfx(reached > 1 ? 'nb_door' : 'nb_shock', { vol: .9 }); shake(5, .4); HA.buzz(110); } } if (u > 1.15) after(); return; }
       if (phase === 'end') { fin.t += dt; if (fin.t > 9.6) G.win(); }
     },
     draw(G) {

@@ -117,15 +117,17 @@ const HA = (() => {
   // Each card has the chapters it may come in, and a place in the chapter's story that is different every time. In a chapter: one great fright at the most, one trick upon the telephone at the most,
   // and one or two small things. In the games, a small thing in about every third. What came when is counted in story and not in seconds, so that somebody who taps through it meets with as much as somebody who listens.
   // The pack itself, with the chapters, is at the end of dread.js (DECK)
-  const D = HA.D = { last: null, log: [], shocks: {}, on: true, pending: null, plan: {}, prog: {}, bigT: -99, phoneT: -99, lastT: -99, rest: 0, near: '', where: '' };
-  HA.held = (sec = 45) => { D.rest = Math.max(D.rest, HA.t + sec * .3); D.near = HA.line; HA.dimTo = 0; }; // a fixed moment is on this line: leave it room
-  HA.passed = () => { };
+  const D = HA.D = { last: null, log: [], shocks: {}, on: true, pending: null, plan: {}, prog: {}, bigT: -99, phoneT: -99, lastT: -99, n: 0, bigN: -99, phoneN: -99, lastN: -99, rest: 0, restN: 0, near: '', where: '' };
+  HA.held = (sec = 45) => { D.rest = Math.max(D.rest, HA.t + sec * .3); D.restT = HA.t; D.restN = D.n; D.near = HA.line; HA.dimTo = 0; }; // a fixed moment is on this line: leave it room
+  HA.passed = () => { D.n++; };
+  // the room that is left between two of them: so many seconds; or, for somebody who taps through it, so many lines, and a few seconds
+  const apart = (t, n, sec, lines, least) => HA.t - t >= sec || D.n - n >= lines && HA.t - t >= least, rested = () => HA.t >= D.rest || D.n - D.restN >= 4 && HA.t - (D.restT || 0) >= 5;
   // how far through the chapter's story we are: 0 to 1
   const SHARE = {}; HA.share = ch => { if (!SHARE[ch]) { const c = SHARE[ch] = { at: {}, n: 0 }; FLOW.forEach((s, i) => { if (s.cut && chapterOf(i) + 1 === ch) for (const p of DATA.script.cuts[s.cut]) for (const l of p.lines) c.at[l[0]] = c.n++; }); } return SHARE[ch]; };
   HA.progress = () => { const ch = Math.max(1, HA.chapter()), c = HA.share(ch), n = c.at[HA.line]; if (n !== undefined) D.prog[ch] = Math.max(D.prog[ch] || 0, n / Math.max(1, c.n)); return D.prog[ch] || 0; };
   HA.spent = m => KNOWN.used.includes(m.id);
   // what this chapter is to have. A card that may come in several chapters is more and more likely to come, and in the last of them it is certain; and one that could not come when it was due is due still
-  const due = (deck, ch, most) => { const out = []; for (const m of LOOSE.filter(m => m.deck === deck && m.from <= ch && !HA.spent(m)).sort((a, b) => a.to - b.to)) if (out.length < most && (ch >= m.to || HA.rand() < 1 / (m.to - ch + 1))) out.push(m); return out; };
+  const due = (deck, ch, most) => { const out = []; for (const m of LOOSE.filter(m => m.deck === deck && m.from <= ch && !HA.spent(m)).sort((a, b) => (a.to < ch) - (b.to < ch) || a.to - b.to)) if (out.length < most && (ch >= m.to || HA.rand() < 1 / (m.to - ch + 1))) out.push(m); return out; };
   HA.owed = ch => {
     if (!D.plan[ch]) {
       const R = HA.rand, P = D.plan[ch] = []; for (const m of due('shock', ch, 1)) P.push({ m, at: ch === 1 ? lerp(.45, .75, R()) : lerp(.25, .8, R()) }); for (const m of due('phone', ch, 1)) P.push({ m, at: lerp(.08, .75, R()) });
@@ -133,8 +135,8 @@ const HA = (() => {
     } return D.plan[ch];
   };
   HA.can = m => { const c = HA.where(), ch = Math.max(1, HA.chapter()); return m.where.includes(c) && (HA.trial || ch >= (m.from || 1)) && !(m.level === 3 && HA.soft()) && (!m.when || m.when()); };
-  HA.phoneless = () => HA.t - D.phoneT > 75; // two tricks upon the telephone are never near together
-  HA.fire = m => { if (HA.spent(m)) return; D.last = m; D.log.push({ id: m.id, t: HA.t, where: HA.where(), ch: HA.chapter() }); KNOWN.used.push(m.id); if (!KNOWN.ever.includes(m.id)) KNOWN.ever.push(m.id); D.lastT = HA.t; if (m.deck === 'phone' || m.kind === 'phone') D.phoneT = HA.t; if (m.level === 3 || m.kind === 'phone') D.bigT = HA.t; KNOWN.save(); m.run(); };
+  HA.phoneless = () => apart(D.phoneT, D.phoneN, 75, 14, 24); // two tricks upon the telephone are never near together
+  HA.fire = m => { if (HA.spent(m)) return; D.last = m; D.log.push({ id: m.id, t: HA.t, where: HA.where(), ch: HA.chapter() }); KNOWN.used.push(m.id); if (!KNOWN.ever.includes(m.id)) KNOWN.ever.push(m.id); D.lastT = HA.t; D.lastN = D.n; if (m.deck === 'phone' || m.kind === 'phone') { D.phoneT = HA.t; D.phoneN = D.n; } if (m.level === 3 || m.kind === 'phone') { D.bigT = HA.t; D.bigN = D.n; } KNOWN.save(); m.run(); };
   // from the hidden panel: one moment, wanted now
   HA.trial = null;
   // in a game, about one in three has something of its own; and so has the page before it, or after it, now and then
@@ -146,8 +148,8 @@ const HA = (() => {
     if (HA.back) { const m = LOOSE.find(m => m.id === 'back'); if (m && !HA.spent(m) && HA.can(m)) HA.fire(m); HA.back = 0; return; }
     if (HA.busy() || typeof stepped !== 'undefined' && stepped) return;
     if (HA.mode === 'cut') {
-      turn = null; if (HA.t < D.rest || D.near && D.near === HA.line || HA.t - D.lastT < 11 || !HA.idle()) return; if ((D.look = (D.look || 0) - dt) > 0) return; D.look = .3;
-      const at = HA.progress(), o = HA.owed(Math.max(1, HA.chapter())).find(o => at >= o.at && !HA.spent(o.m) && HA.can(o.m) && (o.m.level !== 3 && o.m.kind !== 'phone' || HA.t - D.bigT > 14) && (o.m.kind !== 'phone' || HA.phoneless())); if (o) HA.fire(o.m); return;
+      turn = null; if (!rested() || D.near && D.near === HA.line || !apart(D.lastT, D.lastN, 11, 5, 6) || !HA.idle()) return; if ((D.look = (D.look || 0) - dt) > 0) return; D.look = .3;
+      const at = HA.progress(), big = m => m.level === 3 || m.kind === 'phone', L = HA.owed(Math.max(1, HA.chapter())).filter(o => at >= o.at && !HA.spent(o.m) && HA.can(o.m) && (!big(o.m) || apart(D.bigT, D.bigN, 14, 6, 8)) && (o.m.kind !== 'phone' || HA.phoneless())), o = L.find(o => o.m.level === 3) || L.find(o => big(o.m)) || L[0]; /* if more than one is due, the greatest */ if (o) HA.fire(o.m); return;
     }
     // each page that is come to is asked once whether it is to have anything
     const G = window.__G; if (!ODDS[w]) return; if (!turn || turn.w !== w || turn.G !== (HA.mode === 'game' ? G : HA.card)) turn = { w, G: HA.mode === 'game' ? G : HA.card, t: 0, at: w === 'play' ? lerp(7, 26, HA.rand()) : w === 'howto' ? .5 : .8, yes: HA.rand() < ODDS[w] }; turn.t += dt;
