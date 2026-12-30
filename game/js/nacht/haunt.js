@@ -141,7 +141,7 @@ const HA = (() => {
   const ODDS = { play: .42, howto: .3, result: .34, card: .22 }; let turn = null;
   const small = () => { const a = LOOSE.filter(m => (m.deck === 'game' || m.deck === 'button') && !HA.spent(m) && HA.can(m)); if (!a.length) return null; const b = a.filter(m => m.deck === 'button'); return HA.pick(b.length ? b : a); };
   HA.director = dt => {
-    if (HA.trial) { const q = HA.trial, m = q.m; if (HA.can(m) && HA.idle() && !HA.busy() && FX.fade < .05) { q.t = (q.t || 0) + dt; if (q.t > 2.4) { HA.trial = null; m.run(); D.last = m; } } return; }
+    if (HA.trial) { const q = HA.trial, m = q.m; if (HA.can(m) && HA.idle() && !HA.busy() && FX.fade < .05) { q.t = (q.t || 0) + dt; if (q.t > 2.4) { HA.trial = null; m.run(); D.last = m; D.lastT = HA.t; } } return; }
     if (!D.on || !KNOWN.warned) return; const w = HA.where(); if (!w || FX.fade > .05) return;
     if (HA.back) { const m = LOOSE.find(m => m.id === 'back'); if (m && !HA.spent(m) && HA.can(m)) HA.fire(m); HA.back = 0; return; }
     if (HA.busy() || typeof stepped !== 'undefined' && stepped) return;
