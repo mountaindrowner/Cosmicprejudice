@@ -4,9 +4,9 @@
   let asked = null, now = null, poke = 0; const tell = m => { try { parent.postMessage(m, '*'); } catch (e) { } };
   Object.assign(KNOWN, { warned: true, asked: true, soft: false, touches: Math.max(60, KNOWN.touches | 0), right: Math.max(50, KNOWN.right | 0), minutes: Math.max(3, KNOWN.minutes | 0), visits: 2, invited: 1 });
   const find = id => FIXED.list.concat(LOOSE).find(m => (LOOSE.includes(m) ? 'l_' : 'f_') + m.id === id);
-  addEventListener('message', e => { const d = e.data; if (!d || typeof d !== 'object') return; if (d.show) asked = d; if (d.stop) { asked = null; now = null; HA.D.on = false; go(Blank); } });
+  addEventListener('message', e => { const d = e.data; if (!d || typeof d !== 'object') return; if (d.show) asked = d; if (d.stop) { asked = null; now = null; HA.D.on = false; if (HA.clear) HA.clear(); FX.fadeCb = null; go(Blank); } });
   const Blank = () => ({ draw() { rect(0, 0, W, H, '#050403'); }, update() { } });
-  const begin = d => { const m = find(d.show); if (!m) return; KNOWN.name = String(d.name || 'Reader').replace(/[^\p{L} '-]/gu, '').slice(0, 10) || 'Reader'; HA.D.on = false; HA.D.last = null; HA.D.shocks = {}; HA.often = false; if (HA.clear) HA.clear(); KNOWN.msgs = KNOWN.pics = KNOWN.calls = +d.n || 0; now = { m, t: 0, loose: LOOSE.includes(m) }; showMoment(m); tell({ playing: d.show }); };
+  const begin = d => { const m = find(d.show); if (!m) return; KNOWN.name = String(d.name || 'Reader').replace(/[^\p{L} '-]/gu, '').slice(0, 10) || 'Reader'; HA.D.on = false; HA.D.last = null; HA.D.shocks = {}; HA.often = false; if (HA.clear) HA.clear(); KNOWN.msgs = KNOWN.pics = KNOWN.calls = +d.n || 0; now = { m, t: 0, loose: LOOSE.includes(m) }; FX.fadeCb = null; showMoment(m); tell({ playing: d.show }); };
   // whatever a moment waits for (that somebody has touched the screen; that the game is being played; that it is over) is seen to
   setInterval(() => {
     if (!HA.ready) return; if (asked && started_) { const d = asked; asked = null; begin(d); } if (!now) return; now.t += .05; const m = now.m, G = window.__G; if (HA.D.last && HA.D.last.id === m.id) now.met = true; if (!now.loose || now.met) return;

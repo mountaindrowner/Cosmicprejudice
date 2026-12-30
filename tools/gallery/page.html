@@ -50,7 +50,7 @@ article p{margin:0 0 8px;font-size:15.5px;line-height:1.35;color:var(--dim)}
 <h1>Every fright in Nacht</h1>
 <p id="sum"></p>
 <p>Each picture below moves. Touch one and that moment plays by itself, as it does in the game, with its sound. The first takes a little while to load; after that they come at once.</p>
-<p>If one is not good enough, mark it weak, then copy the list and send it to me.</p>
+<p>If one is not good enough, mark it weak, then copy the list and paste it into our conversation.</p>
 <label for="who">The name it should use for you<input id="who" maxlength="10" autocomplete="off" placeholder="Reader"></label>
 </div></header>
 <nav id="nav" aria-label="Kinds of moment"></nav>
@@ -76,10 +76,11 @@ $('all').innerHTML = secs.map(s => `<section id="${id(s)}"><h2>${esc(s)}</h2><p>
 // a sheet of pictures: the row is counted from the top in pictures' heights
 document.querySelectorAll('.film').forEach(b => { const m = DATA[b.dataset.i]; if (m.pic === undefined) return; const rows = Math.ceil(DATA.filter(q => q.v === m.v && q.pic !== undefined).length / 8), r = Math.floor(m.pic / 8); b.style.backgroundSize = `800% ${rows * 100}%`; b.style.backgroundPosition = `${m.pic % 8 / 7 * 100}% ${rows > 1 ? r / (rows - 1) * 100 : 0}%`; });
 // the films run only while they are being looked at
-const run = (v, m) => { v.muted = true; v.playsInline = true; v.src = `clips/${m.v}.mp4`; const back = () => { v.currentTime = m.at + .05; }; v.addEventListener('loadedmetadata', back); v.addEventListener('timeupdate', () => { if (v.currentTime > m.at + m.len - .12 || v.currentTime < m.at - .3) back(); }); v.addEventListener('ended', () => { back(); v.play().catch(() => { }); }); v.play().catch(() => { }); };
+const got = {}, film = n => got[n] = got[n] || fetch(`clips/${n}.mp4`).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => URL.createObjectURL(new Blob([b], { type: 'video/mp4' }))).catch(() => { delete got[n]; return ''; });
+const run = async (v, m) => { v.muted = true; v.playsInline = true; v.style.opacity = 0; const u = await film(m.v); if (!u || !v.isConnected) return; const back = () => { v.currentTime = m.at + .05; }; v.addEventListener('loadedmetadata', back); v.addEventListener('seeked', () => { v.style.opacity = 1; }); v.addEventListener('timeupdate', () => { if (v.currentTime > m.at + m.len - .12 || v.currentTime < m.at - .3) back(); }); v.addEventListener('ended', () => { back(); v.play().catch(() => { }); }); v.src = u; v.play().catch(() => { }); };
 const seen = new IntersectionObserver(es => es.forEach(e => { const m = DATA[e.target.dataset.i], v = e.target.querySelector('video'); if (e.isIntersecting && !v && !calm && $('play').hidden && m.v !== undefined) { const n = document.createElement('video'); e.target.prepend(n); run(n, m); } else if (!e.isIntersecting && v) { v.removeAttribute('src'); v.load(); v.remove(); } }), { threshold: .45 });
 document.querySelectorAll('.film').forEach(b => seen.observe(b));
-const lead = DATA.find(m => m.key === 'l_slap' && m.v !== undefined) || DATA.find(m => m.v !== undefined); if (lead) { run($('lead'), lead); if (calm) $('lead').addEventListener('loadeddata', () => $('lead').pause()); }
+const door = DATA.find(m => m.key === 'f_oldfamily' && m.v !== undefined), lead = door ? { ...door, at: door.at + 8.5, len: 7.5 } : DATA.find(m => m.v !== undefined); if (lead) { run($('lead'), lead); if (calm) $('lead').addEventListener('seeked', () => $('lead').pause()); }
 // one of them, by itself
 let now = null, ready = false; const who = $('who'); who.value = store.get('who') || ''; who.addEventListener('input', () => store.set('who', who.value));
 const ask = () => $('stage').contentWindow.postMessage({ show: now.play, n: now.n || 0, name: who.value || 'Reader' }, '*');
