@@ -15,6 +15,7 @@ run w1 node tools/qa/nacht_story.js "$O/st" whole 0 36
 run w2 node tools/qa/nacht_story.js "$O/st" whole 36 72
 run w3 node tools/qa/nacht_story.js "$O/st" whole 72
 run own node tools/qa/nacht_own.js "$O/st"
+run within node tools/qa/nacht_within.js
 run names node tools/qa/nacht_names.js
 run visible node tools/qa/visible.js
 run door node tools/qa/door.js
