@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """The page that shows every moment of Nacht by itself: dist/gallery (index.html, show.html, clips, and what the moments need to be played).
    python3 tools/build_gallery.py MOMENTS.json FRAMES_DIR      (both made by tools/gallery/film.js; frames are FRAMES_DIR/<key>/NNN.jpg, ten to the second)"""
-import glob, html, json, os, re, shutil, subprocess, sys
+import base64, glob, json, os, re, shutil, subprocess, sys
 import numpy as np
 from PIL import Image, ImageStat
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); G = R + "/game"; O = R + "/dist/gallery"; T = R + "/tools/gallery"
 M = json.load(open(sys.argv[1])); F = sys.argv[2]; FPS = 10
-shutil.rmtree(O, ignore_errors=True); os.makedirs(O + "/clips")
+KEEP = "--keep" in sys.argv # the films as they were made last time
+if KEEP: [shutil.rmtree(O + "/" + d, ignore_errors=True) for d in ("js", "assets")]
+else: shutil.rmtree(O, ignore_errors=True); os.makedirs(O + "/clips")
 # ---------- what the moments need ----------
 page = open(G + "/nacht.html").read(); pack = open(G + "/js/imgpack.js").read() + open(G + "/js/nacht/pack.js").read(); need = set(re.findall(r'src="(js/[^"]+)"', page)); others = open(T + "/leave.txt").read().split()
 for d, _, fs in os.walk(G + "/assets"):
@@ -16,6 +18,15 @@ for d, _, fs in os.walk(G + "/assets"):
 for k in sorted(need): os.makedirs(os.path.dirname(f"{O}/{k}"), exist_ok=True); shutil.copy(f"{G}/{k}", f"{O}/{k}")
 shutil.copy(T + "/single.js", O + "/js/single.js")
 page = re.sub(r'<meta name="claude:search"[^>]*>', '', page).replace("<title>Nacht</title>", "<title>One moment</title>").replace("<canvas id=\"c\"></canvas>", '<canvas id="c"></canvas><div id="veil" style="position:fixed;inset:0;z-index:9;display:grid;place-items:center;text-align:center;padding:24px;background:#050403;color:#e8dcc0;font:italic 22px Fell,serif">A candle is being put out...</div>')
+# few files and not many: the pictures lie together in two, and the scripts in the page itself, one after another as they were
+pics = sorted(k for k in need if k.startswith("assets/") and k.endswith((".png", ".jpg", ".webp"))); half = sum(os.path.getsize(f"{G}/{k}") for k in pics) / 2; two = [{}, {}]; at = 0
+for k in pics: two[at >= half][k] = base64.b64encode(open(f"{G}/{k}", "rb").read()).decode(); at += os.path.getsize(f"{G}/{k}"); os.remove(f"{O}/{k}")
+for i, q in enumerate(two): open(f"{O}/js/pictures{i + 1}.js", "w").write("// made by tools/build_gallery.py\nObject.assign(IMGPACK, " + json.dumps(q, separators=(",", ":")) + ");\n")
+def script(m):
+    k = m.group(1)
+    if k.endswith("pack.js"): return m.group(0) + ('<script src="js/pictures1.js"></script>\n<script src="js/pictures2.js"></script>' if k == "js/nacht/pack.js" else "")
+    os.remove(f"{O}/{k}"); return "<script>\n" + open(f"{G}/{k}").read().replace("</script", "<\\/script") + "\n</script>"
+page = re.sub(r'<script src="(js/[^"]+)"></script>', script, page)
 i = page.rindex("</body>"); page = page[:i] + '<script src="js/single.js"></script>\n' + page[i:]; open(O + "/show.html", "w").write(page)
 # the picture to stand for a film: named in posters.json; or what is seen last before the screen goes black; or the middle, unless that is dark
 NAMED = json.load(open(T + "/posters.json"))
@@ -36,7 +47,7 @@ for n, L in enumerate(sets):
         fs = sorted(glob.glob(f"{F}/{m['key']}/*.jpg"))[m.get("a", 0):m.get("b") or None]; m["v"] = n; m["at"] = round(at / FPS, 2); m["len"] = round(len(fs) / FPS, 2); at += len(fs); lst += fs; posters.append(fs[best(m, fs)])
     if not L: continue
     open("/tmp/gallery.txt", "w").write("".join(f"file '{f}'\nduration {1 / FPS}\n" for f in lst))
-    subprocess.run(["ffmpeg", "-threads", "1", "-v", "error", "-y", "-r", str(FPS), "-f", "concat", "-safe", "0", "-i", "/tmp/gallery.txt", "-vf", "scale=288:512", "-r", str(FPS), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "30", "-preset", "slow", "-g", "5", "-movflags", "+faststart", f"{O}/clips/{n}.mp4"], check=True)
+    if not KEEP: subprocess.run(["ffmpeg", "-threads", "1", "-v", "error", "-y", "-r", str(FPS), "-f", "concat", "-safe", "0", "-i", "/tmp/gallery.txt", "-vf", "scale=288:512", "-r", str(FPS), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "30", "-preset", "slow", "-g", "5", "-movflags", "+faststart", f"{O}/clips/{n}.mp4"], check=True)
     im = Image.new("RGB", (8 * 180, (len(L) - 1) // 8 * 320 + 320))
     for i, p in enumerate(posters): im.paste(Image.open(p).resize((180, 320), Image.LANCZOS), (i % 8 * 180, i // 8 * 320)); L[i]["pic"] = i
     im.save(f"{O}/clips/{n}.jpg", quality=80)
