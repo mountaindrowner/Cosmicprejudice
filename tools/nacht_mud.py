@@ -50,6 +50,41 @@ def make():
             for x in range(W):
                 if p[x, y]: f = foot(x); T[y][x] = max(.25, (f - y) / size(f))
     im = Image.new("L", (W, H)); im.putdata([min(255, int(v * 4)) for r in T for v in r]); return im
+# ---------- the breakfast-room at Longbourn, for the sea (n_seamap.png: half a centimetre to each step) ----------
+SIZE2 = lambda y: max(.3, .53 + .0032 * (y - 233))
+WALL2 = lin([(0, 191), (40, 186), (66, 181), (100, 181), (112, 184), (158, 198), (172, 199), (182, 205), (216, 221)])
+SIDE = lin([(28, 233), (124, 333), (205, 290)])                 # where the floor is, under the edge of the table
+ROOM2 = [
+  ("sideboard", lin([(110, 185), (150, 202), (158, 199)]), [[(110, 136), (128, 140), (159, 150), (158, 199), (150, 201), (149, 186), (124, 178), (115, 173), (113, 185), (110, 185)]], 0),
+  ("grate", lin([(189, 206), (214, 221)]), [[(189, 186), (214, 194), (214, 221), (205, 218), (189, 206)]], 0), ("logs", lin([(208, 238)]), [[(208, 222), (216, 220), (216, 238), (210, 236)]], 0),
+  ("far chair, left", lin([(40, 212)]), [[(38, 170), (44, 164), (66, 163), (67, 170), (66, 188), (42, 190)]], 1),
+  ("far chair, right", lin([(120, 222)]), [[(119, 173), (130, 171), (146, 178), (144, 208), (124, 200)]], 1),
+  ("right chair", lin([(160, 247)]), [[(163, 199), (170, 190), (192, 200), (189, 232), (166, 222)]], 1),
+  ("table", SIDE, [[(28, 194), (122, 271), (205, 240), (206, 246), (173, 258), (166, 279), (163, 279), (163, 271), (150, 262), (129, 280), (128, 333), (121, 333), (120, 279), (95, 253), (80, 257), (60, 240), (50, 215), (39, 206), (39, 233), (34, 233), (33, 202), (28, 198)]], 0),
+  ("left chair", lin([(15, 275), (29, 286), (57, 275)]), [[(10, 199), (32, 211), (33, 233), (53, 240), (54, 250), (58, 275), (54, 275), (48, 256), (32, 262), (31, 286), (28, 286), (28, 254), (18, 259), (17, 275), (14, 273), (18, 250)]], 1),
+  ("near chair", lin([(57, 318), (76, 335), (105, 321)]), [[(54, 233), (80, 251), (80, 270), (102, 283), (102, 292), (107, 320), (103, 320), (97, 306), (79, 312), (78, 335), (74, 335), (74, 296), (62, 302), (59, 318), (55, 318), (61, 288)]], 1),
+  ("nearest chair", lin([(149, 330), (175, 350), (201, 336)]), [[(152, 292), (173, 282), (174, 264), (207, 252), (199, 296), (202, 336), (199, 336), (193, 304), (178, 310), (178, 350), (173, 350), (173, 310), (156, 304), (151, 330), (147, 330)]], 1),
+]
+ON_TABLE = [[(113, 191), (124, 193), (124, 212), (113, 212)], [(82, 197), (100, 197), (100, 210), (88, 211)], [(100, 212), (118, 212), (123, 224), (114, 227)], [(131, 209), (140, 209), (139, 217), (132, 217)], [(152, 228), (165, 228), (164, 238), (154, 238)], [(79, 217), (90, 217), (89, 226), (80, 226)], [(120, 240), (133, 240), (132, 250), (122, 250)], [(55, 195), (64, 196), (63, 203), (55, 203)], [(73, 201), (80, 201), (80, 209), (73, 209)]]
+def sea():
+    src = Image.open(os.path.join(I, "longbourn_breakfast.png")).convert("RGB").resize((W, H), Image.NEAREST).load(); T = [[0.0] * W for _ in range(H)]
+    for y in range(H):
+        for x in range(W):
+            w = WALL2(x); T[y][x] = (w - y) / SIZE2(w) if y < w else 0
+    def shape(poly):
+        m = Image.new("1", (W, H)); ImageDraw.Draw(m).polygon(poly, fill=1); p = m.load(); return [(x, y) for y in range(H) for x in range(W) if p[x, y]]
+    def wood(x, y): r, g, b = src[x, y]; l = r + g + b; return l < 110 or l < 225 and r > g * 1.13 or r > g * 1.28 and r > b * 1.4          # and not what is seen between the bars of a chair
+    for name, foot, shapes, bars in ROOM2:
+        for s in shapes:
+            for x, y in shape(s):
+                if not bars or wood(x, y): f = foot(x); T[y][x] = max(0, (f - y) / SIZE2(f))
+        if name == "table":
+            for x, y in shape([(28, 194), (90, 183), (205, 240), (122, 270)]): T[y][x] = 74
+            for s in ON_TABLE:
+                pts = shape(s); f = max(y for _, y in pts)
+                for x, y in pts:
+                    if sum(src[x, y]) < 720: T[y][x] = 74 + (f - y) / .62                 # the cup, and not the cloth beside it
+    im = Image.new("L", (W, H)); im.putdata([max(0, min(255, int(v * 2))) for r in T for v in r]); return im
 def hands():
     """The hand from the meadows, with its arm, muddied, at the size a hand is on that carpet; leaning three ways, and a little row of them"""
     a = Image.open(os.path.join(I, "run_hand.png")).convert("RGBA"); a = a.crop((0, 0, a.width, 43)); out = []
@@ -68,6 +103,7 @@ def hands():
         out.append(c)
     return out
 if __name__ == "__main__":
+    sea().save(os.path.join(O, "n_seamap.png"), optimize=True)
     m = make(); m.save(os.path.join(O, "n_mudmap.png"), optimize=True); hs = hands(); cw = max(h.width for h in hs); ch = max(h.height for h in hs)
     s = Image.new("RGBA", (cw * len(hs), ch))
     for i, h in enumerate(hs): s.paste(h, (i * cw + (cw - h.width) // 2, ch - h.height))

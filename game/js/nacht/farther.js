@@ -199,23 +199,54 @@ fixed('athome', 'XIV. The gentleman is at home', { cut: 'c14b', line: 'c14b_02' 
 }
 fixed('stone', 'XIV. The Sea Stood Up: the other stone', { game: 'sea' }, { tip: 'Touch Lydia\u2019s stone, and look beside it' });
 
-// Kitty had not been there. The water comes up inside the glass; there are fish in it; and one of them is asleep, or would like it to be thought so
+// The sea in the breakfast-room: it is level; it goes behind the chairs and up the legs of the table, and over the cloth; and what is under it may be seen for a while (n_seamap says how high each point of the picture stands above the floor: tools/nacht_mud.py)
+const SEA = (() => {
+  const Y0 = 96, HH = H - Y0, M = { deep: 0 }; let cv, g, out, src, T, sh, na, nb, last = -1, t = 0;
+  const size = y => Math.max(.3, .53 + .0032 * (y - 233)), read = im => { const c = canvasOf(W, H), q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0, W, H); return q.getImageData(0, 0, W, H).data; };
+  function make() {
+    if (cv) return true; if (!IMG.n_seamap || !IMG.longbourn_breakfast) return false; src = read(IMG.longbourn_breakfast); const m = read(IMG.n_seamap); cv = canvasOf(W, H); g = cv.getContext('2d'); out = g.createImageData(W, HH);
+    [T, sh, na, nb] = [0, 0, 0, 0].map(() => new Float32Array(W * H));
+    for (let y = Y0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, far = .6 / size(y); T[i] = m[i * 4] / 2; sh[i] = Math.max(0, 1 - Math.hypot(x - 44, (y - 250) * .8) / 96); na[i] = (x - 108) * .07 * far + y * .62 * far + 1.4 * Math.sin(x * .05 + y * .09); nb[i] = (x - 108) * .13 * far - y * far + 1.8 * Math.sin(y * .17 * far + x * .04); }
+    return true;
+  }
+  function paint() {
+    const d = out.data, L = M.deep, sw = Math.min(1, L / 7); d.fill(0);
+    for (let x = 0; x < W; x++) {
+      let top = -1; const Lx = L + sw * (.8 * Math.sin(t * 1.5 + x * .06) + .5 * Math.sin(t * 2.3 - x * .17));
+      for (let y = Y0; y < H; y++) {
+        const i = y * W + x, o = ((y - Y0) * W + x) * 4; if (T[i] >= Lx) { top = -1; if (T[i] < Lx + 4 && L > 3) { d[o + 2] = 8; d[o + 1] = 6; d[o + 3] = 96; } continue; }         // and wet a little above it
+        if (top < 0) top = y; const under = y - top, v = Math.sin(na[i] + t * .9) + Math.sin(nb[i] - t * 1.2) * .8, deep = Lx - T[i], see = .74 * Math.exp(-deep / 30), sx = clamp(x + Math.round(Math.sin(y * .5 + t * 2.4) * Math.min(1.7, deep * .06)), 0, W - 1), j = (y * W + sx) * 4;
+        let r = 9 + sh[i] * 14, gg = 40 + sh[i] * 34, b = 43 + sh[i] * 28; if (v > 1.5) { r += 34; gg += 48; b += 44; } else if (v > .9) { r += 9; gg += 17; b += 16; } else if (v < -1.1) { r *= .7; gg *= .74; b *= .78; }
+        const ry = Math.max(0, top - 1 - Math.round(under * 1.1)), rx = clamp(x + Math.round(Math.sin(under * .8 + t * 2.6 + x * .02) * Math.min(2, under * .2)), 0, W - 1), q = (ry * W + rx) * 4, k = .34 * Math.max(0, 1 - under / 46) * (1 - see * .7);
+        if (under === 0 && ((x * 5 + Math.floor(t * 3)) % 9 < 6)) { r = 96; gg = 142; b = 134; }
+        d[o] = (r * (1 - see) + src[j] * .8 * see) * (1 - k) + src[q] * k; d[o + 1] = (gg * (1 - see) + src[j + 1] * .92 * see) * (1 - k) + src[q + 1] * k; d[o + 2] = (b * (1 - see) + src[j + 2] * .95 * see) * (1 - k) + src[q + 2] * k; d[o + 3] = 255;
+      }
+    }
+    g.clearRect(0, 0, W, H); g.putImageData(out, 0, Y0);
+  }
+  M.to = (v, dt) => { M.deep = v; t += dt; };
+  M.draw = () => { if (M.deep < .3 || !make()) return; if (Math.abs(t - last) > .06) { last = t; paint(); } ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.drawImage(cv, 0, 0); ctx.restore(); };
+  const d0 = drawScene; drawScene = (name, tt, o) => { d0(name, tt, o); if (M.deep && name === 'longbourn_breakfast' && HA.mode === 'cut') M.draw(); };
+  const b0 = FIXED.begin; FIXED.begin = () => { b0(); M.deep = 0; };
+  return M;
+})();
+// Kitty had not been there. The water comes up in the room, and then it is over your head; there are fish in it; and one of them is asleep, or would like it to be thought so
 stepWhen('c14b_04', () => HA.lineT > said('c14b_04') - .1, {
   start(S) { Object.assign(S, { l: 0, u: 0, held: 0, breaths: 0, was: false, near: 0, bub: [], end: 0, still: 0 }); HA.silence(60); HA.sfx('glasswater', { vol: .8 }); HA.sfx('splash2', { vol: .35, rate: .6, low: 900 }); },
   guard(S, dt) {
-    if (S.end) { S.end += dt; if (S.end > 1.9) { HA.hush = 0; return 'done'; } return; } S.l = ease(clamp(S.t / 4.6, 0, 1)); const h = holding(); for (const b of S.bub) { b.t += dt; b.y -= (26 + b.s * 9) * dt; b.x += Math.sin(b.t * 5 + b.s * 9) * .35; } S.bub = S.bub.filter(b => b.y > H * (1 - S.l) + 4);
-    if (S.t < 4.4) return; S.u += dt; if (h) S.held += dt; else { S.puff = (S.puff || 0) - dt; if (S.puff <= 0) { S.puff = .9; S.breaths++; HA.sfx('plop', { vol: .5, rate: .7 + HA.rand() * .3 }); for (let i = 0; i < 9; i++) S.bub.push({ x: (S.x || 108) + HA.rand() * 16 - 8, y: Math.min(H - 6, (S.y || 330) + HA.rand() * 10), s: 1 + HA.rand() * 2.4, t: HA.rand() * 3 }); S.near = Math.min(1, S.near + .13); } } if (h) { S.x = inp.x; S.y = inp.y; }
+    if (S.end) { S.end += dt; SEA.to(118 * (1 - easeIn(clamp((S.end - .45) / 1.9, 0, 1))), dt); if (S.end > 2.5) { SEA.to(0, 0); HA.hush = 0; return 'done'; } return; } SEA.to(118 * ease(clamp(S.t / 4.3, 0, 1)), dt); S.l = easeIn(clamp((S.t - 3.7) / .95, 0, 1)); if (S.l > 0 && !S.shut) { S.shut = 1; HA.sfx('splash2', { vol: .5, rate: .5, low: 700 }); } const h = holding(); for (const b of S.bub) { b.t += dt; b.y -= (26 + b.s * 9) * dt; b.x += Math.sin(b.t * 5 + b.s * 9) * .35; } S.bub = S.bub.filter(b => b.y > H * (1 - S.l) + 4);
+    if (S.t < 4.8) return; S.u += dt; if (h) S.held += dt; else { S.puff = (S.puff || 0) - dt; if (S.puff <= 0) { S.puff = .9; S.breaths++; HA.sfx('plop', { vol: .5, rate: .7 + HA.rand() * .3 }); for (let i = 0; i < 9; i++) S.bub.push({ x: (S.x || 108) + HA.rand() * 16 - 8, y: Math.min(H - 6, (S.y || 330) + HA.rand() * 10), s: 1 + HA.rand() * 2.4, t: HA.rand() * 3 }); S.near = Math.min(1, S.near + .13); } } if (h) { S.x = inp.x; S.y = inp.y; }
     const beat = Math.floor(S.u * (h ? 1.1 + S.held * .09 : 1)); if (beat !== S.beat) { S.beat = beat; HA.sfx('nb_heart', { vol: .5 + Math.min(.4, S.held * .05), to: .8 }); } if (S.u > 11.5) { S.end = .001; HA.sfx('splash2', { vol: .8, rate: .8 }); }
   },
   over(S) {
-    const k = S.end ? 1 - ease(clamp(S.end / 1.5, 0, 1)) : S.l, top = H - (H + 14) * k; ctx.save(); ctx.beginPath(); ctx.rect(0, top, W, H); ctx.clip(); const g = ctx.createLinearGradient(0, top, 0, H); g.addColorStop(0, 'rgba(38,104,98,.72)'); g.addColorStop(.5, 'rgba(14,58,60,.86)'); g.addColorStop(1, 'rgba(5,22,28,.95)'); ctx.fillStyle = g; ctx.fillRect(0, top, W, H + 20);
+    const k = S.end ? 1 - ease(clamp(S.end / .7, 0, 1)) : S.l, top = H - (H + 14) * k, edge = x => top + Math.sin(HA.t * 3 + x * .045) * 3 + Math.sin(HA.t * 4.7 - x * .11) * 1.4; if (k <= 0) return; ctx.save(); ctx.beginPath(); ctx.moveTo(0, H + 20); for (let x = 0; x <= W; x += 4) ctx.lineTo(x, edge(x)); ctx.lineTo(W, H + 20); ctx.clip(); const g = ctx.createLinearGradient(0, top, 0, H); g.addColorStop(0, 'rgba(18,66,68,.8)'); g.addColorStop(.5, 'rgba(14,58,60,.86)'); g.addColorStop(1, 'rgba(5,22,28,.95)'); ctx.fillStyle = g; ctx.fillRect(0, top, W, H + 20);
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const x = 20 + i * 52 + Math.sin(HA.t * .4 + i) * 12, q = ctx.createLinearGradient(0, top, 0, 300); q.addColorStop(0, `rgba(150,220,200,${.1 + .04 * Math.sin(HA.t + i * 2)})`); q.addColorStop(1, 'rgba(150,220,200,0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + 22, top); ctx.lineTo(x + 60, 300); ctx.lineTo(x - 14, 300); ctx.fill(); } ctx.restore();
     if (IMG.fi_trout) for (let i = 0; i < 3; i++) { const v = (HA.t * (.05 + i * .013) + i * .37) % 1; swim(i % 2 ? 'fi_trout2' : 'fi_trout', lerp(-40, W + 40, v), 120 + i * 62, { s: .3, flip: true, t: HA.t + i, dark: .7, tone: '#0c3436', a: .7 * clamp(S.u, 0, 1) }); }
     // the large one. It goes by; and wherever you have breathed, it stops
     if (S.u > .6 && !S.end) { const v = clamp((S.u - .6) / 10.2, 0, 1), s = 1.35 + S.near * .55, x = lerp(W + 150 * s * .7, -170, v < .5 ? easeOut(v * 2) * .56 : .56 + easeIn((v - .5) * 2) * .44), y = 176 + Math.sin(HA.t * .7) * 4; swim('fi_kin1', x, y, { s, t: HA.t * .55, amp: .5, dark: Math.round((.58 - S.near * .3) * 12) / 12, tone: '#0d3a3c' }); }
     for (const b of S.bub) { ctx.strokeStyle = 'rgba(214,240,232,.8)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(b.x, b.y, b.s, 0, 7); ctx.stroke(); rect(b.x - b.s * .4, b.y - b.s * .5, 1, 1, '#fff'); } ctx.restore();
-    if (top > -8) for (let x = 0; x < W; x += 3) { const n = chance(x, 3); rect(x, top - 1 - Math.sin(HA.t * 5 + x * .2) * 1.6 - n * 2, 3.2, 2.4 + n * 2, '#e8f8f4', .85); }
-    if (S.t > 2.6 && !S.end) { const s = holding() ? S.held > 4 ? 'It is listening' : 'Hold it' : S.breaths > 2 ? 'It heard that. HOLD the glass' : 'HOLD the glass, and do not breathe'; ctx.save(); ctx.globalAlpha = clamp((S.t - 2.6) * 2, 0, 1); told('Kitty had not been there. You were.', S.t > 4 ? s : ''); ctx.restore(); }
+    if (top > -8) for (let x = 0; x < W; x++) { const y = Math.round(edge(x)); rect(x, y - 2, 1, 2, '#0a2426', .55); rect(x, y, 1, 1, '#a9cfc4', .8); rect(x, y + 1, 1, 3, '#5d9a90', .4); } // the skin of the water, as it goes by the eye
+    if (S.t > 4.2 && !S.end) { const s = holding() ? S.held > 4 ? 'It is listening' : 'Hold it' : S.breaths > 2 ? 'It heard that. HOLD the glass' : 'HOLD the glass, and do not breathe'; ctx.save(); ctx.globalAlpha = clamp((S.t - 4.2) * 2, 0, 1); told('Kitty had not been there. You were.', S.t > 5 ? s : ''); ctx.restore(); }
     doors();
   },
 });

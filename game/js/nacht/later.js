@@ -140,7 +140,7 @@ const MUD = (() => {
   M.rise = (to, line, dt) => { n = line; t += dt; M.deep += clamp(to - M.deep, -20 * dt, 2.6 * dt); for (const A of ARMS) A.up = clamp(A.up + (line >= A.from ? dt * .55 : -dt), 0, 1); };
   M.draw = back => {
     if (M.deep < .3 || !make()) return; if (Math.abs(t - last) > .085) { last = t; paint(); }
-    ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); if (back) { ctx.translate(W, 0); ctx.scale(-1, 1); } ctx.drawImage(cv, 0, 0); ctx.restore();
+    ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); if (back) { ctx.translate(W, 0); ctx.scale(-1, 1); ctx.filter = 'brightness(.46) saturate(.65)'; } ctx.drawImage(cv, 0, 0); ctx.restore(); // nobody has lit the candles in the other room
   };
   const d0 = drawScene; drawScene = (name, tt, o) => { d0(name, tt, o); if (name === 'netherfield_drawing' && HA.cutId === 'c4b' && HA.mode === 'cut') M.draw(!!HA.swap[name]); };
   return M;

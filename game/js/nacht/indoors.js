@@ -219,23 +219,26 @@ fixed('guest', 'XIX. Mr. Bingley Shoots: somebody else in the field', { game: 's
 // ================= XX. No promise of the kind =================
 // the shadow of an arm and a hand, all in one piece: the sleeve is wider the farther it is from the ground
 const ARM = canvasOf(216, 284), WRIST = [[-22, -5], [-23, -7], [-19, -5]];
-function armShade(x, y, s, n, a, r) {
+let LAWN = null; // she who stands on the grass is only the darker for a shadow; the grass is as dark as under the house's own
+function stands() { const im = IMG.lc_shade; if (LAWN || !im) return LAWN; LAWN = canvasOf(W, 100); const g = LAWN.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H); const q = g.getImageData(0, 0, W, 100), d = q.data; for (let i = 0; i < d.length; i += 4) { const x = i / 4 % W; d[i + 3] = x > 96 && x < 134 && i / 4 / W > 16 && d[i + 1] - d[i + 2] < 34 ? 150 : 0; } g.putImageData(q, 0, 0); return LAWN; }
+function armShade(x, y, s, n, a, r, ink) {
   const g = ARM.getContext('2d'), h = IMG['sd_hand' + n], [p, q] = WRIST[n]; if (!h || a <= 0) return; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 216, 284); g.imageSmoothingEnabled = false; g.translate(x, y); g.rotate(r || 0); g.scale(s, s); g.drawImage(h, -32, -41); g.fillStyle = '#0a1020';
-  g.beginPath(); for (const [i, X, Y] of [[0, p, -40], [1, p - 1, -50], [1, p - 5, -52], [1, p - 9, -120], [1, p - 34, -420], [1, q + 26, -420], [1, q + 6, -120], [1, q + 4, -52], [1, q + 1, -50], [1, q, -40]]) i ? g.lineTo(X, Y) : g.moveTo(X, Y); g.fill(); ctx.save(); ctx.globalAlpha *= a; ctx.drawImage(ARM, 0, 0); ctx.restore();
+  g.beginPath(); for (const [i, X, Y] of [[0, p, -40], [1, p - 1, -50], [1, p - 5, -52], [1, p - 9, -120], [1, p - 34, -420], [1, q + 26, -420], [1, q + 6, -120], [1, q + 4, -52], [1, q + 1, -50], [1, q, -40]]) i ? g.lineTo(X, Y) : g.moveTo(X, Y); g.fill(); if (ink) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = ink; g.fillRect(0, 0, 216, 284); const e = stands(); g.globalCompositeOperation = 'destination-out'; if (e) g.drawImage(e, 0, 0); g.globalCompositeOperation = 'source-over'; } ctx.save(); ctx.globalAlpha *= a; ctx.drawImage(ARM, 0, 0); ctx.restore();
 }
 const SHADE = { on: false, a: 0, x: 108, y: 180, big: null };
 { // The sun is upon the wrong side of things. Your finger has a shadow, and it falls upon the picture; and after it there is another
   const OF = ['c20a', 'c20q', 'c20b'], b1 = FIXED.begin; FIXED.begin = () => { b1(); if (!OF.includes(HA.cutId) || HA.cutId === 'c20a') { SHADE.on = false; SHADE.big = null; SHADE.a = 0; } if (HA.cutId === 'c20b' || HA.cutId === 'c20q') SHADE.on = true; };
-  const f0 = fxUpdate; fxUpdate = dt => {
+  // they lie upon the picture, under the buttons and the people who are speaking; and upon the grass, with the shadow of the house
+  const CAST = [], d1 = drawScene; drawScene = (name, tt, o) => { d1(name, tt, o); if (!CAST.length || HA.mode !== 'cut') return; const grass = name === 'lc_shade'; ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); for (const [x, y, s, n, a, r] of CAST) armShade(x, y, s, n, a * (grass ? 1.9 : 1), r, grass ? '#1e3036' : ''); ctx.restore(); };
+  const f0 = fxUpdate; fxUpdate = dt => { CAST.length = 0;
     if (SHADE.on && HA.mode === 'cut' && !OVER && !stepped && OF.includes(HA.cutId)) { const S = SHADE, h = inp.down && inp.y < 280 && !inRect(inp.x, inp.y, BTNS); if (S.uninvited > 0) S.uninvited -= dt; if (h) { S.x = inp.x; S.y = inp.y; } S.a = clamp(S.a + dt * (h ? 9 : -2.4), 0, S.big && S.big.got ? .001 : 1);
-      clipFrame(); ctx.beginPath(); ctx.rect(0, 0, W, 280); ctx.clip(); const arm = (x, y, s, a, n, r) => armShade(x, y, s, +n.slice(-1), a, r);
+      const X = x => (x - CAM.x) / CAM.z, Y = y => (y - CAM.y) / CAM.z, arm = (x, y, s, a, n, r) => CAST.push([X(x), Y(y), s, +n.slice(-1), a, r]);
       if (S.uninvited > 0) { const t = 5 - S.uninvited, k = Math.min(1, t / 1.6, (5 - t) / 1.2); arm(120, lerp(-60, 150, ease(clamp(k, 0, 1))), 1.5, .42, 'sd_hand0', .1); }
       if (S.a > .01) arm(S.x + 3, S.y + 4, .95, .42 * S.a, 'sd_hand0', 0);
-      if (S.big) { const B = S.big; B.t += dt; if (!B.got) { const tx = h ? S.x : 108, ty = h ? S.y + 10 : 150; B.y = lerp(B.y, ty, Math.min(1, dt * (h ? 1.3 : .35))); B.x = lerp(B.x, tx, Math.min(1, dt * 1.6)); if (h && Math.hypot(B.x - S.x, B.y - S.y - 10) < 20 && B.t > 1) { B.got = .001; HA.sfx('nb_heart', { vol: .9 }); HA.sfx('rustle', { vol: .6, rate: .5 }); HA.remark('It had only wished to take your hand.', 3.2); } } else { B.got += dt; B.y -= dt * (B.got > 1.4 ? 150 : 0); } arm(B.x + 6, B.y, 2.3, .5 * clamp(B.t, 0, 1), 'sd_hand' + (B.got ? B.got > .25 ? 2 : 1 : 0), .06); if (B.y < -190 || B.t > 14 && !B.got) S.big = null; }
-      ctx.restore(); }
+      if (S.big) { const B = S.big; B.t += dt; if (!B.got) { const tx = h ? S.x : 108, ty = h ? S.y + 10 : 150; B.y = lerp(B.y, ty, Math.min(1, dt * (h ? 1.3 : .35))); B.x = lerp(B.x, tx, Math.min(1, dt * 1.6)); if (h && Math.hypot(B.x - S.x, B.y - S.y - 10) < 20 && B.t > 1) { B.got = .001; HA.sfx('nb_heart', { vol: .9 }); HA.sfx('rustle', { vol: .6, rate: .5 }); HA.remark('It had only wished to take your hand.', 3.2, 236); } } else { B.got += dt; B.y -= dt * (B.got > 1.4 ? 150 : 0); } arm(B.x + 6, B.y, 2.3, .5 * clamp(B.t, 0, 1), 'sd_hand' + (B.got ? B.got > .25 ? 2 : 1 : 0), .06); if (B.y < -190 || B.t > 14 && !B.got) S.big = null; } }
     f0(dt);
   };
-  FIXED.line.c20a_02B = () => { SHADE.on = true; after_('c20a_02B', Math.max(2, wordTime('c20a_02B', 'sun')), () => { SHADE.uninvited = 5; HA.sfx('deep', { vol: .4, rate: .7 }); after_('c20a_02B', 3, () => HA.remark('Yours is upon the wrong side, too. Hold your finger on the picture.', 4)); }); };
+  FIXED.line.c20a_02B = () => { SHADE.on = true; after_('c20a_02B', Math.max(2, wordTime('c20a_02B', 'sun')), () => { SHADE.uninvited = 5; HA.sfx('deep', { vol: .4, rate: .7 }); after_('c20a_02B', 3, () => HA.remark('Yours is upon the wrong side, too. Hold your finger on the picture.', 4, 236)); }); };
   FIXED.line.c20b_01 = () => after_('c20b_01', 2.4, () => { SHADE.big = { t: 0, x: 108, y: -110 }; HA.sfx('creakstep', { vol: .5, rate: .5 }); });
 }
 fixed('handshade', 'XX. The sun was upon the other side', { cut: 'c20a', line: 'c20a_02B' }, { tip: 'Hold your finger on the picture' });
