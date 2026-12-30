@@ -47,6 +47,10 @@ Something has noticed the player. It is never named, shown whole, or explained. 
 
 **What every chapter owes.** (Changed on 30 December, after the first full playing: "I barely saw any horror". It had been spaced for somebody who sits still and listens. Anybody who tapped through it met with one real shock, or none, in fifteen chapters.)
 - Every chapter owes one real shock, and about half of them two. From Chapter II every chapter owes something wrong with the player's own telephone, though now and then one is let off; never two running.
+- Every game owes one as well, seven to twenty-six seconds into it, never the same as in the game before: the light fails and there is a face in it (loud, or not, by lot); a hand strikes the glass where the finger was; or the gentleman leans in to see how it is going. The game stands still for it, so nothing is lost.
+- What was only said, or only heard, is followed by something seen (`HA.glimpse`). Where a picture quietly changes, it is afterwards looked at from nearer (`closer`), so that nobody is told of a thing he has not seen.
+- When the caller on the telephone has rung off, he may be there himself.
+- `tools/build_gallery.py` makes a page of every moment, with films from `tools/gallery/film.js` and `cut.py`. Anything new belongs there; and it is to be looked at there, large, before it is called done.
 - Each falls due at some place in the chapter's story which is different every time, and comes as soon as it can after that. The player may be sure that there will be something. They cannot be sure of when, or of what.
 - Between them the smaller things come by lot: some within ten seconds, most within half a minute to a minute, a few after two.
 - It is counted in story and not in seconds. What is left of a line that is tapped past counts as if it had been heard.

@@ -56,7 +56,7 @@ def tint(im, rgb, k=1.0):
 # IV: the mud that has not done with her: how deep it must be at each point of the room, and the hands
 subprocess.run([sys.executable, os.path.join(R, "tools/nacht_mud.py")], check=True)
 # IV: a hand that has been against the glass
-p = op("sash_prints"); save(crop(p.crop((0, 0, 150, 160))), "n_print_l"); save(crop(p.crop((150, 0, 216, 160))), "n_print_r")
+p = op("sash_prints"); save(crop(p.crop((0, 0, 150, 160))), "n_print_l"); save(crop(p.crop((150, 0, 216, 160))), "n_print_r"); subprocess.run([sys.executable, os.path.join(R, "tools/palms.py"), O], check=True) # made whole
 # VI: the eye, small, for the sky over the church. Its own pupil is painted out, and one is put in that moves
 g = op("g_eye").convert("RGBA"); gp = g.load(); EC = (108, 140)
 pup = g.crop((EC[0] - 25, EC[1] - 25, EC[0] + 25, EC[1] + 25)); pm = Image.new("L", pup.size, 0); ImageDraw.Draw(pm).ellipse((1, 1, 48, 48), fill=255); pup.putalpha(pm); pup = pup.resize((17, 17), Image.BOX); pup.putalpha(pup.getchannel("A").point(lambda a: 255 if a > 120 else 0)); save(pup, "n_pupil")
