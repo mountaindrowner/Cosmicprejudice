@@ -62,17 +62,17 @@ const theHour = () => { const d = new Date(), h = d.getHours(), m = d.getMinutes
 }
 
 // ---------- in the story: something that steps in at a line, and holds the scene till it has done ----------
-const STEPIN = {}; let stepped = null, steppedIn = new Set(), mud = 0, mudTo = 0;
+const STEPIN = {}; let stepped = null, steppedIn = new Set(), mudN = -1;
 {
   const g0 = FIXED.guard, o0 = FIXED.over, b0 = FIXED.begin;
-  FIXED.begin = () => { b0(); stepped = null; steppedIn = new Set(); mud = mudTo = 0; };
+  FIXED.begin = () => { b0(); stepped = null; steppedIn = new Set(); mudN = -1; MUD.deep = 0; };
   const release = () => { stepped = null; HA.hush = 0; };
   FIXED.guard = dt => {
     if (g0(dt)) return true; story(dt);
     if (!stepped) return false; const S = stepped; S.t += dt; const tap = tapped() && !inRect(inp.x, inp.y, BTNS) ? { x: inp.x, y: inp.y } : null; inp.tap = false;
     if (S.guard(S, dt, tap) === 'done') { release(); if (S.then) S.then(); return false; } return true;
   };
-  FIXED.over = () => { o0(); storyOver(); if (stepped && stepped.over) stepped.over(stepped); };
+  FIXED.over = () => { o0(); if (stepped && stepped.over) stepped.over(stepped); };
 }
 const stepIn = (line, S) => { STEPIN[line] = S; const f = FIXED.line[line]; FIXED.line[line] = () => { if (f) f(); if (steppedIn.has(line)) return; steppedIn.add(line); HA.held(40); AU.stopVoice(); stepped = { ...S, t: 0, line }; if (S.start) S.start(stepped); }; };
 const sayAgain = id => () => { if (HA.line === id) AU.say(id); };
@@ -83,8 +83,10 @@ const at4 = ORDER('c4b'), at5 = ORDER('c5a'), at6a = ORDER('c6a'), at6b = ORDER(
 function story(dt) {
   const l = HA.line, c = HA.cutId; if (HA.mode !== 'cut') return; HA.sT = HA.t;
   // IV. Six inches deep when she arrived; and a little higher at every line
-  if (c === 'c4b') { const n = at4(l), last = at4('c4b_15b'); const to = n >= 0 && n <= last && HA.scene === 'netherfield_drawing' ? 15 + n * 3.6 : 0; if (to > mudTo + .5 && mudTo > 0) HA.sfx('squelch', { vol: .35, rate: .7, low: 1600 }); mudTo = to; } else mudTo = 0;
-  mud = mudTo ? lerp(mud, mudTo, Math.min(1, dt * .8)) : 0;
+  if (c === 'c4b' && HA.scene === 'netherfield_drawing') {
+    const n = at4(l), last = at4('c4b_15b'); if (n > mudN && n <= last) { if (mudN >= 0) HA.sfx('squelch', { vol: .35, rate: .7, low: 1600 }); mudN = n; }
+    if (mudN >= 0) MUD.rise(mudN < 3 ? 1.6 + mudN * 1.4 : Math.min(44, 6 + (mudN - 3) * 40 / (last - 5)), mudN, dt);
+  } else if (c !== 'c4b') { mudN = -1; MUD.deep = 0; }
   // V. He looks for the Patron's place; and, being asked a question, gives a very long answer
   if (c === 'c5a' && HA.scene === 'longbourn_dining') {
     const n = at5(l), up = n >= at5('c5a_12') ? (l === 'c5a_13' ? 34 + Math.min(92, HA.lineT * 26) : 34) : n >= at5('c5a_05') ? 20 + (n - at5('c5a_05')) * 2.5 : 0;
@@ -96,13 +98,53 @@ function story(dt) {
     const seen = c === 'c6a' ? at6a(l) >= at6a('c6a_08') : at6b(l) <= at6b('c6b_08'); HA.eye = lerp(HA.eye, seen && HA.scene === 'meryton' ? 1 : 0, Math.min(1, dt * .7));
   } else { HA.lean = HA.leanS = 0; HA.eye = 0; }
 }
-function storyOver() {
-  if (mud > .5 && IMG.n_mud && HA.mode === 'cut') {
-    const top = BY - mud + Math.sin(HA.t * .9) * .7; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, BY); ctx.clip(); ctx.drawImage(IMG.n_mud, 0, top - 4);
-    if (mud > 14) [[38, 'l', 0], [150, 'r', 1.7], [96, 'l', 3.1]].slice(0, mud > 34 ? 3 : mud > 22 ? 2 : 1).forEach(([x, s, p]) => { const im = IMG['n_mudhand_' + s], k = clamp((mud - 14) / 6, 0, 1); if (im) ctx.drawImage(im, x - 30, top - 19 + (1 - k) * 30 + Math.sin(HA.t * 1.3 + p) * 1.2, im.width * .82, im.height * .82); });
-    ctx.restore();
+// The mud is level, and lies in the room: it is behind the sofa and before it, and up the legs of the tea-table (n_mudmap says at what depth each point of the picture is under it: tools/nacht_mud.py).
+// It shines a little, so that the room is seen in it upside down. The hands are of the size that hands are
+const MUD = (() => {
+  const Y0 = 150, HH = H - Y0, M = { deep: 0 }; let cv, g, out, src, T, lit, na, nb, foot, last = -1, t = 0, n = 0;
+  const size = y => .42 + .0022 * (y - 190), TONES = [[62, 38, 19], [90, 58, 30], [112, 75, 40], [142, 98, 55], [188, 138, 86]];
+  const ARMS = [[80, 250, 1, 4], [143, 275, 5, 7], [166, 238, 0, 9], [90, 283, 3, 11], [146, 222, 1, 13], [190, 246, 2, 14], [68, 262, 0, 15], [110, 290, 4, 17], [172, 254, 2, 18], [54, 250, 2, 19], [134, 236, 0, 20]].map(([x, y, i, from], k) => ({ x, y, i, from, k, up: 0 })); // where on the floor; which of them; and from which line
+  const read = im => { const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0, W, H); return q.getImageData(0, 0, W, H).data; };
+  function make() {
+    if (cv) return true; if (!IMG.n_mudmap || !IMG.n_mudarms || !IMG.netherfield_drawing) return false;
+    src = read(IMG.netherfield_drawing); const m = read(IMG.n_mudmap); cv = document.createElement('canvas'); cv.width = W; cv.height = H; g = cv.getContext('2d'); out = g.createImageData(W, HH);
+    T = new Float32Array(W * H); lit = new Float32Array(W * H); na = new Float32Array(W * H); nb = new Float32Array(W * H);
+    for (let y = Y0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, far = .5 / size(y); T[i] = m[i * 4] / 4; const near = (a, b, r) => Math.max(0, 1 - Math.hypot(x - a, (y - b) * 1.4) / r); lit[i] = .8 + .75 * near(196, 214, 74) + .3 * near(132, 200, 34) + .35 * near(206, 262, 44) - .16 * near(20, 270, 80);
+      na[i] = (x - 108) * .06 * far + y * .7 * far + 1.3 * Math.sin(x * .05 + y * .11); nb[i] = (x - 108) * .12 * far - y * 1.15 * far + 1.8 * Math.sin(y * .19 * far + x * .045);
+    }
+    return true;
   }
-}
+  function paint() {
+    const d = out.data, L = M.deep, sw = Math.min(1, L / 9); d.fill(0);
+    for (let x = 0; x < W; x++) {
+      let top = -1; const Lx = L + sw * (.45 * Math.sin(t * .8 + x * .07) + .3 * Math.sin(t * 1.3 - x * .19));
+      for (let y = Y0; y < H; y++) {
+        const i = y * W + x, o = ((y - Y0) * W + x) * 4;
+        if (T[i] > Lx) { top = -1; if (T[i] < Lx + 3.5 && T[i] > 7) { d[o] = 20; d[o + 1] = 14; d[o + 2] = 9; d[o + 3] = 120; } continue; }                       // it has been a little higher than this
+        if (top < 0) top = y; const under = y - top, a = Math.sin(na[i] + t * .22), b = Math.sin(nb[i] - t * .31), v = a + b * .8 + ((x * 7 + y * 13) % 5 - 2) * .06;
+        let c = TONES[v > 1.62 ? 4 : v > 1.2 ? 3 : v > .1 ? 2 : v > -1 ? 1 : 0]; if (under === 0) c = TONES[y > 222 && (x + y) % 7 ? 3 : 2]; else if (under === 1 && T[Math.max(0, i - 2 * W)] > 6) c = TONES[0];
+        const ry = top - 1 - Math.round(under * 1.05), k = under && ry > Y0 - 60 ? .26 * Math.max(0, 1 - under / 30) : 0, rx = clamp(x + Math.round(Math.sin(under * .9 + t * 1.6 + x * .02) * Math.min(1.6, under * .16)), 0, W - 1), j = (Math.max(0, ry) * W + rx) * 4, l = lit[i];
+        d[o] = c[0] * l * (1 - k) + src[j] * k; d[o + 1] = c[1] * l * (1 - k) + src[j + 1] * k; d[o + 2] = c[2] * l * (1 - k) * .97 + src[j + 2] * k; d[o + 3] = 255;
+      }
+    }
+    g.clearRect(0, 0, W, H); g.putImageData(out, 0, Y0);
+    const im = IMG.n_mudarms, w = im.width / 6, h = im.height;
+    for (const A of ARMS) {
+      if (A.up <= .02) continue; const sy = Math.round(A.y - L * size(A.y)), turn = n >= 20 ? 1 : Math.round(1 + Math.sin(t * (.5 + A.k * .06) + A.k * 2.1)), f = (A.i > 2 ? 3 : 0) + turn, v = Math.round((h - 6) * clamp(A.up, 0, 1) * (A.i > 2 ? 1 : .8)), x = Math.round(A.x + Math.sin(t * .4 + A.k) * .8), first = h - (A.i > 2 ? 36 : 30);
+      g.save(); g.translate(x, sy); if (A.k % 2) g.scale(-1, 1);
+      const ring = (r, col) => { g.fillStyle = col; for (let q = -r; q <= r; q++) { const e = Math.round(Math.sqrt(1 - (q / r) ** 2) * r * .36); g.fillRect(q, e, 1, 1); if (Math.abs(q) > 5) g.fillRect(q, -e, 1, 1); } }, r0 = 7 + Math.round((t * 1.6 + A.k) % 4);
+      g.drawImage(im, f * w, first, w, v, -Math.round(w / 2), -v, w, v); ring(6, 'rgb(30,22,15)'); ring(r0, 'rgba(170,138,98,.7)'); g.restore();
+    }
+  }
+  M.rise = (to, line, dt) => { n = line; t += dt; M.deep += clamp(to - M.deep, -20 * dt, 2.6 * dt); for (const A of ARMS) A.up = clamp(A.up + (line >= A.from ? dt * .55 : -dt), 0, 1); };
+  M.draw = back => {
+    if (M.deep < .3 || !make()) return; if (Math.abs(t - last) > .085) { last = t; paint(); }
+    ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); if (back) { ctx.translate(W, 0); ctx.scale(-1, 1); } ctx.drawImage(cv, 0, 0); ctx.restore();
+  };
+  const d0 = drawScene; drawScene = (name, tt, o) => { d0(name, tt, o); if (name === 'netherfield_drawing' && HA.cutId === 'c4b' && HA.mode === 'cut') M.draw(!!HA.swap[name]); };
+  return M;
+})();
 FIXED.line.c4b_03 = () => { HA.held(30); HA.words.push({ from: 'Six inches', to: 'Nine inches', when: () => HA.line === 'c4b_03' && HA.lineT < 2.6 }); HA.wait(2.6, () => { if (HA.line === 'c4b_03') HA.sfx('quill', { vol: .6, rate: .8 }); }); };
 FIXED.line.c4b_07 = () => HA.wait(wordTime('c4b_07', 'vexed') + .4, () => { if (HA.line === 'c4b_07') HA.remark('Nobody liked to mention the carpet.', 3); });
 fixed('mud', 'IV. The mud has not done with her', { cut: 'c4b', line: 'c4b_01' }, { tip: 'It rises at every line' });

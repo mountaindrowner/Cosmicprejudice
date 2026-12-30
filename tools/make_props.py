@@ -42,8 +42,6 @@ Image.fromarray(np.hstack([smear(s) for s in range(6)]), 'RGBA').save(G + 'mc_sm
 # the repeating rooms
 im = Image.open(A + 'pr_stoop_2.png').convert('RGBA'); im.crop(im.getbbox()).save(G + 'pr_stoop.png'); print('stoop', im.getbbox())
 im = Image.open(A + 'pr_face_7.png').convert('RGBA'); im = im.crop(im.getbbox()); im.resize((26, round(26 * im.height / im.width)), Image.LANCZOS).save(G + 'pr_face.png')
-im = Image.open(A + 'pr_hand_3.png').convert('RGBA'); im.crop(im.getbbox()).save(G + 'pr_hand.png'); print('hand', im.getbbox())
-im = Image.open(A + 'pr_door.png').convert('RGB'); im.save(G + 'pr_door.png'); print('door', im.size)
 # chapters VI to X: the gratings, the ball, the night before, the corner, the lane
 cut('nd_grate_6', 'nd_grate'); cut('nd_compass_1', 'nd_compass'); cut('nd_fingers_10', 'nd_hand'); cut('nd_fingers_8', 'nd_hand2')
 cut('gr_cup_0', 'gr_cup'); cut('gr_spoon_6', 'gr_sugar'); cut('gr_glass_3', 'gr_glass'); cut('gr_bell_0', 'gr_bell'); cut('lm_lamp_0', 'lm_lamp')

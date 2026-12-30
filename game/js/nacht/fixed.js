@@ -195,7 +195,7 @@ FIXED.game.parlour = cfg => {
       return false;
     },
     over(dt, G) {
-      if (G.state !== 'play' || G.paused) return;
+      if (G.state !== 'play' || G.paused || G.dbg().phase !== 'spot' || G.dbg().turning > 0) return; // not when the last thing has been found: he would stay as he was, upon whatever came next
       if (up > 7 && up < 8.1) { const im = IMG.pr_stoop; if (im) { const h = 82, w = h * im.width / im.height; ctx.save(); ctx.beginPath(); ctx.rect(136, 34, 33, 97); ctx.clip(); ctx.filter = 'brightness(.9)'; ctx.drawImage(im, 152 - w / 2, 131 - h, w, h); ctx.restore(); } }
     },
   };

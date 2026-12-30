@@ -35,19 +35,8 @@ import math, random
 from PIL import ImageFilter, ImageOps, ImageChops
 def tint(im, rgb, k=1.0):
     r, g, b, a = im.split(); m = Image.merge("RGB", (r, g, b)); t = ImageChops.multiply(m, Image.new("RGB", im.size, rgb)); m = Image.blend(m, t, k); m.putalpha(a); return m
-# IV: the mud that has not done with her. A band to stand at the foot of the room, with a ragged top
-g = op("run_ground").crop((66, 0, 186, 96)); band = Image.new("RGBA", (240, 96))
-band.paste(g, (0, 0)); band.paste(ImageOps.mirror(g), (120, 0)); band = ImageEnhance.Brightness(band.crop((0, 0, 216, 96))).enhance(.95); band = tint(band, (150, 120, 96), .5)
-random.seed(7); px = band.load(); top = [0] * 216; h = 5.0
-for x in range(216):
-    h += random.choice((-1, 0, 0, 0, 1)); h = max(1, min(9, h)); top[x] = int(h)
-for x in range(216):
-    for y in range(96):
-        if y < top[x]: px[x, y] = (0, 0, 0, 0)
-        elif y < top[x] + 1: px[x, y] = (98, 80, 60, 255)      # the wet edge of it
-        elif y < top[x] + 3: c = px[x, y]; px[x, y] = (int(c[0] * .6), int(c[1] * .6), int(c[2] * .6), 255)
-save(band, "n_mud")
-for s in "lr": save(tint(ImageEnhance.Brightness(op_n("n_grip_" + s)).enhance(.8), (150, 118, 92), .75), "n_mudhand_" + s)
+# IV: the mud that has not done with her: how deep it must be at each point of the room, and the hands
+subprocess.run([sys.executable, os.path.join(R, "tools/nacht_mud.py")], check=True)
 # IV: a hand that has been against the glass
 p = op("sash_prints"); save(crop(p.crop((0, 0, 150, 160))), "n_print_l"); save(crop(p.crop((150, 0, 216, 160))), "n_print_r")
 # VI: the eye, small, for the sky over the church. Its own pupil is painted out, and one is put in that moves
