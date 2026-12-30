@@ -242,7 +242,7 @@ const BOTS = {
     const r = await p.evaluate(() => ({ s: __G.state, t: __G.t, r: __G.result, m: __G.msg, log: __G.log })); if (r.s === 'intro') err('never began'); if (r.s === 'play' && FROM === null) err('never came to an end');
     if (r.log) console.log('  ' + r.log.join(' | ')); console.log(`${id.padEnd(12)} ${r.s.padEnd(5)} ${r.t.toFixed(0).padStart(4)}s  ${r.r ? r.r.n + ' candles: ' + r.r.text : r.m}${errs.length ? '  ERRORS ' + errs.length + ': ' + [...new Set(errs)].join(' | ') : ''}`); await p.close();
   };
-  const jobs = []; for (const id of args.length ? args : Object.keys(BOTS).filter(k => k !== 'shutup' || /on_nacht/.test(process.env.NODE_OPTIONS || ''))) for (let n = 0; n < RUNS; n++) jobs.push([id, n]);
+  const jobs = []; for (const id of args.length ? args : Object.keys(BOTS).filter(k => k !== (/on_nacht/.test(process.env.NODE_OPTIONS || '') ? 'carriage' : 'shutup'))) for (let n = 0; n < RUNS; n++) jobs.push([id, n]);
   await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await play(...jobs.shift()); }));
   await b.close(); console.log(bad ? bad + ' ERRORS' : 'NO ERRORS'); process.exit(bad ? 1 : 0);
 })();
