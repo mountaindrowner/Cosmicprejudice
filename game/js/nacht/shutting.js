@@ -41,8 +41,6 @@ GAMES.shutup = onWin => {
     { id: 'key', name: 'The garden door', p0: .42, fast: 1.1, head: 5, line: 'There was only the garden door. He was a great way nearer.' }];
   const REACHED = [ // said of him afterwards, as the thing is begun again
     'He had come to say that he could not stay.', 'He begged that nobody would get up.', 'He wished to know if he was late.', 'He had been told that there was a place.'];
-  const FACES = ['n_face', 'n_atglass'];
-  if (!IMG.n_atglass && IMG.n_peep) { const c = IMG.n_atglass = canvasOf(W, H), g = c.getContext('2d'); g.fillStyle = '#040406'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false; g.drawImage(IMG.n_peep, -20, 62, 256, 256); } // the man himself, with his face against it
   const CARD = 2.3; let i = 0, phase = 'enter', u = 0, p = 0, slow = 0, v = 0, ph = 0, gear = 0, S = {}, reached = 0, here = 0, easier = 1, work = 0, said = null, bits = [], beat = 0, G0 = null, py = 0, px = 0, idle = 0, fin = null, card = '', left = 0, lastStep = 0, fog = 1;
   const room = () => ROOMS[i], tell = (s, sec = 2.6) => { said = { s, t: sec, of: sec }; }, smoke = (x, y) => { for (let k = 0; k < 9; k++) bits.push({ x: x + rnd(-1, 1), y: y - k * 1.5, vx: rnd(-3, 3), vy: rnd(-16, -8), t: -k * .05, life: rnd(1, 1.7), c: '#9a9890', s: 1 }); };
   const chips = (x, y, n, c) => { for (let k = 0; k < n; k++) bits.push({ x: x + rnd(-8, 8), y: y + rnd(-4, 4), vx: rnd(-26, 26), vy: rnd(-30, 4), g: 120, t: 0, life: rnd(.4, .9), c: pick(c || ['#8d9288', '#6d726c', '#b7b9ac']), s: 1 }); };
@@ -216,7 +214,7 @@ GAMES.shutup = onWin => {
       if (phase === 'enter') { fog = 1 - clamp((u - CARD + .4) / .4, 0, 1); if (u > CARD) { phase = 'work'; u = 0; fog = 0; py = inp.y; px = inp.x; if (S.hold !== undefined && typeof S.hold === 'number') S.hold = -1; } return; }
       if (phase === 'work') { work += dt; const n = i; DO[room().id](dt); if (phase === 'work' && n === i) come(dt); return; }
       if (phase === 'shut') { const last = i === 4; if (last && u > .9 && !S.knocked) { S.knocked = true; HA.sfx('nb_door', { vol: 1 }); shake(1.2, .5); } if (last ? !S.eye && u > 6.5 : u > 1.7) last ? ending() : enter(i + 1); if (S.eye) { S.eye += dt; if (S.eye > .6 && !S.saw) { S.saw = true; HA.sfx('nb_wet', { vol: .6 }); } if (S.eye > 3.4) ending(); } return; }
-      if (phase === 'caught') { if (u > .95 && !S.shocked) { S.shocked = true; fog = 1; const mild = HA.soft() || reached > 4; if (mild) HA.black(.9); else HA.shock(FACES[(reached - 1) % FACES.length], .5, { dark: .7 }); } if (u > 1.15) after(); return; }
+      if (phase === 'caught') { if (u > .95 && !S.shocked) { S.shocked = true; fog = 1; const mild = HA.soft() || reached > 4; HA.black(.9); if (!mild) { HA.D.bigT = HA.t; HA.sfx(reached > 1 ? 'nb_door' : 'nb_shock', { vol: .9 }); shake(5, .4); HA.buzz(110); } } if (u > 1.15) after(); return; }
       if (phase === 'end') { fin.t += dt; if (fin.t > 9.6) G.win(); }
     },
     draw(G) {

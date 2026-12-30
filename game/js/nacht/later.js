@@ -101,7 +101,7 @@ function story(dt) {
 // The mud is level, and lies in the room: it is behind the sofa and before it, and up the legs of the tea-table (n_mudmap says at what depth each point of the picture is under it: tools/nacht_mud.py).
 // It shines a little, so that the room is seen in it upside down. The hands are of the size that hands are
 const MUD = (() => {
-  const Y0 = 150, HH = H - Y0, M = { deep: 0 }; let cv, g, out, src, T, lit, na, nb, foot, last = -1, t = 0, n = 0;
+  const Y0 = 150, HH = H - Y0, M = { deep: 0 }; let cv, g, out, src, T, lit, na, nb, last = -1, t = 0, n = 0;
   const size = y => .42 + .0022 * (y - 190), TONES = [[62, 38, 19], [90, 58, 30], [112, 75, 40], [142, 98, 55], [188, 138, 86]];
   const ARMS = [[80, 250, 1, 4], [143, 275, 5, 7], [166, 238, 0, 9], [90, 283, 3, 11], [146, 222, 1, 13], [190, 246, 2, 14], [68, 262, 0, 15], [110, 290, 4, 17], [172, 254, 2, 18], [54, 250, 2, 19], [134, 236, 0, 20]].map(([x, y, i, from], k) => ({ x, y, i, from, k, up: 0 })); // where on the floor; which of them; and from which line
   const read = im => { const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0, W, H); return q.getImageData(0, 0, W, H).data; };
@@ -155,7 +155,7 @@ stepIn('c4b_20', {
   guard(S, dt, tap) { if (S.t > 1 && tap && inRect(tap.x, tap.y, { x: 30, y: 254, w: W - 60, h: 40 }) || S.t > 14) { S.out = S.out || S.t; AU.sfx('ui_tap', .5); } if (S.out && S.t > S.out + .05) return 'done'; },
   over(S) {
     rect(-9, -9, W + 18, H + 18, '#000'); ds0title(S.t); const a = clamp(S.t * 1.4, 0, 1); txt(NACHT.name, W / 2, 108, { align: 'center', size: 54, italic: true, color: INK, a, halo: true }); txt('and Things Not Spoken Of', W / 2, 127, { align: 'center', size: 13.5, italic: true, color: '#d8c8a8', a, halo: true });
-    if (S.t > 1) { button({ x: 30, y: 254, w: W - 60, h: 40 }, 'BEGIN', { size: 16, pulse: true }); txt('No story is in progress.', W / 2, 314, { align: 'center', size: 12.5, italic: true, color: '#c8b896', halo: true, a: clamp((S.t - 2.6) * 1.2, 0, 1) }); if (KNOWN.name) txt(`Welcome, ${KNOWN.name}.`, W / 2, 334, { align: 'center', size: 12.5, italic: true, color: '#c8b896', halo: true, a: clamp((S.t - 4.4) * 1.2, 0, 1) }); }
+    if (S.t > 1) { button({ x: 30, y: 254, w: W - 60, h: 40 }, 'BEGIN', { size: 16, pulse: true }); txt('No story is in progress.', W / 2, 314, { align: 'center', size: 12.5, italic: true, color: '#c8b896', halo: true, a: clamp((S.t - 2.6) * 1.2, 0, 1) }); ; }
   },
   then: sayAgain('c4b_20'),
 });
@@ -193,7 +193,6 @@ FIXED.game.sash = cfg => {
     // outside the glass: behind both sashes and the frame, and behind whoever is in the room
     outside() {
       const a = st === 1 ? 1 : clamp(1 - (t - 3) / 4, 0, 1); if (!st || a <= 0) return;
-      if (st === 1 && t > 2.7 && t < 3.5 && !HA.soft() && IMG.n_peep) { const u = Math.min(1, (t - 2.7) * 9, (3.5 - t) * 5), y = 58 + 16 * (1 - ease(u)); ctx.save(); ctx.globalAlpha *= u; ctx.filter = 'brightness(.62) saturate(.55) hue-rotate(175deg)'; ctx.drawImage(IMG.n_peep, 94, y, 96, 96); ctx.restore(); } // somebody is at the pane, for as long as it takes to be sure
       taps.forEach(([x, y], i) => { const im = IMG[i % 2 ? 'n_print_r' : 'n_print_l'], k = st > 1 ? 1 : clamp((t - .3 - i * .42) * 3, 0, 1); if (!im || !k) return; ctx.save(); ctx.globalAlpha = .9 * k * a; ctx.filter = 'brightness(1.5)'; ctx.translate(x < 108 ? clamp(x, 72, 92) : clamp(x, 124, 152), y > 150 ? 128 + (y + i * 29) % 74 : y); ctx.scale(-1, 1); ctx.rotate((i % 3 - 1) * .22); ctx.drawImage(im, -im.width / 2, -im.height * .6); ctx.restore(); }); // upon the panes above where they were; and seen from behind: they are on the outside
     },
   }; sashOut = () => { if (window.__G && window.__G.state === 'play') M.outside(); }; return M;
@@ -227,7 +226,7 @@ FIXED.game.devotions = cfg => {
       HA.gT = HA.t;
       if (G.state !== 'play') { HA.neckG = 0; return false; } const d = G.dbg(); HA.neckG = 3 + d.room * 5 + d.caught * 4; // a little more of it in every room; and more when he has had somebody to read to
       if (G.paused) return false;
-      if (st === 0 && d.room === 2 && !d.out) { st = 1; R2 = d.r; was = R2.was; note = R2.note; R2.note = null; R2.was = KNOWN.name ? `${KNOWN.name} is reading this by a light that is not her own.` : 'You are reading this by a light that is not your own.'; }
+      if (st === 0 && d.room === 2 && !d.out) { st = 1; R2 = d.r; was = R2.was; note = R2.note; R2.note = null; R2.was = 'You are reading this by a light that is not your own.'; }
       if (st === 1 && d.room === 2 && d.phase === 'read') { st = 2; t = 0; HA.held(60); HA.silence(3); }
       if (st === 2) { t += dt; if (t > 2.3) { st = 3; R2.was = was; R2.note = note; HA.sfx('quill', { vol: .8, rate: .8 }); HA.hush = 0; } else if (d.phase === 'read') { inp.tap = false; } }
       if (st < 3 && R2 && d.room !== 2) { R2.was = was; R2.note = note; st = 3; }
@@ -282,24 +281,7 @@ FIXED.game.needle = cfg => {
 };
 fixed('compass', 'VI. The Needle: it points out of the glass', { game: 'needle' }, { tip: 'Half a minute in' });
 
-FIXED.game.ceremonies = cfg => {
-  let st = 0, mine = null, t = 0;
-  return {
-    guard(dt, G) {
-      HA.gT = HA.t;
-      if (G.state !== 'play') { HA.leanG = 0; return false; } HA.leanG = .16; if (G.paused) return false; const d = G.dbg();
-      if (st === 0 && d.idx === 4 && d.phase === 'stamp') { st = 1; mine = { name: KNOWN.name || 'Yourself', face: 'n_nothing', words: '\u00a0', vo: '', walk: 'nobody', no: 'It has gone round to the kitchen door.', get kind() { return inp.x > W / 2 ? 'unlisted' : undefined; } }; d.line.splice(5, 0, mine); // whichever you do is right
-        HA.words.push({ from: 'Mrs. Long', to: mine.name, whole: true, when: () => st === 2 }, { from: 'The name was not on the list.', to: 'The ink was not dry.', when: () => st === 3 }); }
-      const here = mine && d.line[d.idx] === mine;
-      if (here && st === 1 && d.phase !== 'stamp' && d.phase !== 'news') { st = 2; HA.held(80); HA.silence(40); HA.sfx('nb_heart', { vol: .6, at: 1 }); }
-      if (here && st === 2 && d.phase === 'stamp') { st = 3; t = 0; HA.hush = 0; const admit = inp.x < W / 2; HA.wait(1.6, () => { if (admit) HA.remark(KNOWN.name ? `It thanked you by name, ${KNOWN.name}, and went up.` : 'It thanked you, and went up.', 3.2, 44); else for (const at of [0, .3, .6]) HA.sfx('knock1', { at, vol: .9, rate: .7, pan: .9, wet: .3 }); }); }
-      if (st === 3 && !here) st = 4;
-      return false;
-    },
-    over(dt, G) { if (st === 2 && G.state === 'play' && mine && G.dbg().phase === 'wait') { rect(0, 206, W, 17, '#0b0907', .92); txt('It is on the list. The ink is wet.', W / 2, 218, { align: 'center', size: 12, italic: true, color: '#ffd27a' }); } },
-  };
-};
-fixed('yourself', 'VI. The Master of Ceremonies: your own card', { game: 'ceremonies' }, { tip: 'The sixth knock' });
+FIXED.game.ceremonies = () => ({ guard(dt, G) { HA.gT = HA.t; HA.leanG = G.state === 'play' ? .16 : 0; return false; } }); // the whole street leans, here too
 
 // ---------- Chapter VII ----------
 FIXED.line.c7b_15 = () => { HA.held(40); const w = { from: 'sister', to: 'other', when: () => HA.line === 'c7b_15' }; HA.words.push(w); HA.faces.listener = () => HA.line === 'c7b_15' ? 'stare' : (delete HA.faces.listener, null);
@@ -307,28 +289,23 @@ FIXED.line.c7b_15 = () => { HA.held(40); const w = { from: 'sister', to: 'other'
 fixed('neither', 'VII. Which of the Bingleys', { cut: 'c7b', line: 'c7b_14' }, { tip: 'The next line' });
 
 FIXED.game.reel = cfg => {
-  let told = 0, was = false, armT = 0, keptT = 0;
+  let told = 0, was = false, keptT = 0;
   return {
     guard(dt, G) {
       HA.gT = HA.t;
       if (G.state !== 'play') { HA.turned = false; return false; } if (G.paused) return false; const d = G.dbg(), g = d.grip;
       HA.turned = d.fig === 2 && d.notes.some(n => n.f === 2 && n.at < -3.4) && d.notes.some(n => n.f === 2 && n.at > -.5) || d.fig === 3 && !was;
       if (g && g.on) was = true; if (was && g && !g.on && !told) { told = 1; HA.held(30); HA.remark('You may let go now. It has not.', 3, 224); }
-      if (told) keptT += dt; if (d.fig === 4) armT += dt;
+      if (told) keptT += dt;
       return false;
     },
     over(dt, G) {
-      if (G.state !== 'play') return; const im = IMG.n_longarm, hd = IMG.rl_hands;
+      if (G.state !== 'play') return; const hd = IMG.rl_hands;
       if (told && hd) { const a = clamp((keptT - .4) / 1.2, 0, 1) * .9, z = .17 + Math.sin(HA.t * 2.2) * .004; ctx.save(); ctx.globalAlpha = a; ctx.drawImage(hd, 108 - hd.width * z / 2, 322 - hd.height * z / 2, hd.width * z, hd.height * z); ctx.restore(); } // it keeps hold, to the end of the dance
-      if (armT > 0 && im) { // by the last figure there are no hands: only the one long arm, that goes round the room
-        const a = clamp(armT / 2.5, 0, 1) * .96, n = 14, sw = im.width / n; ctx.save(); ctx.globalAlpha = a;
-        for (const [y0, z, dir] of [[228, .5, 1], [150, .36, -1]]) for (let i = 0; i < n; i++) { const w = sw * z * (W + 30) / (im.width * z), x = dir > 0 ? -15 + i * w : W + 15 - (i + 1) * w, y = y0 + Math.sin(HA.t * 2.1 + i * .8) * 1.6 * z; ctx.save(); if (dir < 0) { ctx.translate(x + w, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); } ctx.drawImage(im, i * sw, 0, sw, im.height, x, y, w + .6, im.height * z); ctx.restore(); }
-        ctx.restore();
-      }
     },
   };
 };
-fixed('glass', 'VII. The Northern Reel: she turns round; and the one long arm', { game: 'reel' }, { tip: 'The great glass; and the last figure' });
+fixed('glass', 'VII. The Northern Reel: she turns round; and the hands keep hold', { game: 'reel' }, { tip: 'The great glass; and when you are told to let go' });
 
 // ---------- Lady Lucas, again. She is nearer in every room; she is in a hurry; and there is somebody speaking under her ----------
 {
@@ -362,13 +339,9 @@ Object.assign(ALTERED, { c4b_05: ['nobody', 'somebody'], c6b_03: ['little,', 'gr
 // a ring of light where a finger has come down: but it was not yours
 const ring = (x, y, at = 0) => HA.act({ dur: at + .7, quiet: true, draw(a) { const u = (a.t - at) / .7; if (u < 0) return; if (!a.snd) { a.snd = 1; HA.sfx('ui_tap', { vol: .6, rate: .7, low: 1800 }); } ctx.globalAlpha = (1 - u) * .8; ctx.strokeStyle = '#cfe0d4'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, 4 + u * 16, 0, Math.PI * 2); ctx.stroke(); } });
 LOOSE.push(
-  { id: 'taptoo', name: 'It taps too', level: 1, kind: 'tap', from: 4, where: ['play', 'cut', 'howto'], when: () => HA.touch && HA.t - HA.touch.t < 6, run() { const q = HA.touch; ring(W - q.x, q.y, .5); ring(W - q.x + 6, q.y - 3, 1.15); }, at: { game: 'meadow' } },
-  { id: 'handprint', name: 'Your touch leaves a hand', level: 2, kind: 'hand', from: 4, where: ['cut', 'howto', 'result', 'card'], when: () => HA.touch && HA.t - HA.touch.t < 5, run() { const t = HA.touch, q = { x: t.x, y: HA.mode === 'cut' ? Math.min(t.y, 244) : t.y }, im = IMG[q.x > W / 2 ? 'n_print_r' : 'n_print_l']; HA.sfx('nb_scratch', { vol: .4, from: .2, to: .8, rate: 1.4 }); HA.act({ dur: 7, name: 'print', draw(a) { if (!im) return; const s = 1.35, k = Math.max(0, a.t - 1); ctx.filter = 'brightness(1.6)'; ctx.globalAlpha = .85 * clamp(Math.min(a.t * 2, (7 - a.t) / 1.5), 0, 1); ctx.drawImage(im, q.x - im.width * s / 2, q.y - im.height * s * .6 + k * 1.5, im.width * s, im.height * s); } }); }, at: { cut: 'c4a', line: 'c4a_02' } },
-  { id: 'glove2', name: 'A second hand shews you', level: 2, kind: 'hand', from: 4, where: ['howto', 'play'], when: () => HA.t - HA.gloved < .3 && HA.gloveAt, run() { HA.act({ dur: 3.6, name: 'glove2', draw(a) { if (HA.t - HA.gloved > .3) return; const [x, y] = HA.gloveAt, g = HA.glove, was = HA.gloved; HA.glove = 1; ctx.save(); ctx.translate(x * 2, 0); ctx.scale(-1, 1); glove(x + 3, y + 4, clamp(Math.min(a.t * 2, (3.6 - a.t) * 2), 0, 1) * .9, false); ctx.restore(); /* the other hand; but it points to the same thing, for a hand that shews the wrong one would only be a lie */ HA.glove = g; HA.gloveAt = [x, y]; HA.gloved = was; } }); }, at: { game: 'sash' } },
+  { id: 'taptoo', name: 'It taps too', level: 1, kind: 'tap', from: 4, where: ['play'], when: () => HA.touch && HA.t - HA.touch.t < 6, run() { const q = HA.touch; ring(W - q.x, q.y, .5); ring(W - q.x + 6, q.y - 3, 1.15); }, at: { game: 'meadow' } },
   { id: 'score', name: 'It has kept its own score', level: 1, kind: 'words', from: 4, where: ['result'], run() { HA.remark(HA.pick(['Somebody else has been playing. They are not far behind you.', 'There were two scores. The other was a little the better.']), 3.6, 44); }, at: { game: 'meadow' } },
   { id: 'mirror', name: 'The room, the wrong way round', level: 2, kind: 'room', from: 4, where: ['cut'], when: () => /^n_(netherfield|longbourn_dining|meryton|phillips|nf_)/.test(slipOf[HA.scene] || ''), run() { HA.slip(HA.scene, slipOf[HA.scene], 1.5, { stare: 'stare' }); }, at: { cut: 'c4b', line: 'c4b_09' } },
   { id: 'tilt', name: 'The floor is not level', level: 1, kind: 'room', from: 5, where: ['cut'], when: () => HA.cutId[1] !== '6', run() { const s = HA.rand() < .5 ? -1 : 1; HA.act({ dur: 7, quiet: true, update(dt, a) { HA.tiltS = s * .045 * clamp(Math.min(a.t / 2.5, (7 - a.t) / 1.5), 0, 1); }, undo() { HA.tiltS = 0; } }); HA.sfx('nb_drag', { vol: .5, rate: .7 }); }, at: { cut: 'c5b', line: 'c5b_03' } },
   { id: 'allowme', name: '\u201cAllow me.\u201d It takes a turn', level: 2, kind: 'tap', from: 6, where: ['play'], run() { const x = lerp(40, W - 40, HA.rand()), y = lerp(150, 300, HA.rand()); ring(x, y); ring(x, y, .22); HA.wait(.5, () => pop('Allow me.', clamp(x, 50, W - 50), y - 22, '#cfe0d4')); }, at: { game: 'needle' } },
-  { id: 'named', name: 'Your name, where hers should be', level: 2, kind: 'words', from: 6, where: ['cut'], when: () => KNOWN.name && ahead(namedLines()), run() { HA.armed.push(function f(l) { if (!namedLines().includes(l)) return; HA.armed.splice(HA.armed.indexOf(f), 1); const rule = { from: 'Elizabeth', to: KNOWN.name }; HA.words.push(rule); HA.act({ dur: 60, quiet: true, update(dt, a) { if (rule.met && HA.t - rule.met > 1.8 || HA.line !== l) a.t = 99; }, undo() { HA.words = HA.words.filter(w => w !== rule); if (HA.line === l) HA.sfx('quill', { vol: .5, rate: .8 }); } }); }); }, at: { cut: 'c6a', line: 'c6a_10' } },
 );
-function namedLines() { const p = DATA.script.cuts[HA.cutId]; return p ? p.flatMap(q => q.lines).filter(l => l[1] === 'N' && /Elizabeth/.test(l[2])).map(l => l[0]) : []; }

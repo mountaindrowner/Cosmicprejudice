@@ -19,7 +19,7 @@ const WHEN = [], stepWhen = (line, when, S) => WHEN.push({ line, when, S });
 let askedAt = 0, askedOf = '';
 const asking = () => { const q = HA.cut && HA.cut.dbgTouch && HA.cut.dbgTouch(); if (!q || q.id !== HA.line || q.t >= 0) { askedOf = ''; return false; } if (askedOf !== q.id) { askedOf = q.id; askedAt = HA.t; } return HA.t - askedAt > .55; };
 const doTouch = () => { if (HA.cut && HA.cut.dbgTouch && HA.cut.dbgTouch()) HA.cut.dbgTouch(true); };
-const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${inWords(n)} times`, lostIn = () => Object.values(KNOWN.losses).reduce((a, b) => a + (+b || 0), 0);
+const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${inWords(n)} times`;
 
 // ---------- what it keeps count of ----------
 { const f1 = fxUpdate; let was = ''; fxUpdate = dt => { const G = HA.mode === 'game' && window.__G, s = G ? G.state : ''; if (s === 'lose' && was !== 'lose') { const id = G.cfg.id; KNOWN.losses[id] = (+KNOWN.losses[id] || 0) + 1; KNOWN.save(); } was = s; f1(dt); }; }
@@ -90,7 +90,7 @@ REWORD.push({ from: RIBWORDS[0], to: () => RIBWORDS[Math.min(2, ribTo)], when: (
   const d = Math.round((10 + HA.ribbon * 19) * 2) / 2, sw = Math.round(Math.sin(HA.t * .8) * 3) / 2, cv = ribbon('loop' + d + '|' + sw, Array.from({ length: 41 }, (_, i) => { const u = i / 40, v = 1 - u, b = (p, q, r, s) => v * v * v * p + 3 * v * v * u * q + 3 * v * u * u * r + u * u * u * s; return [b(119, 113 + sw, 190 + sw, 187), b(204, 208 + d * 1.33, 226 + d * 1.33, 226)]; }), null, 2);
   ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.beginPath(); for (const [x, y] of [[0, 384], [0, 204], [103, 208], [127, 223], [153, 226], [172, 229], [174, 237], [205, 242], [216, 242], [216, 384]]) ctx.lineTo(x, y); ctx.clip(); ctx.drawImage(cv, 0, 0); ctx.restore(); // it comes from behind her hand, and goes in at her cuff
 }; }
-{ const b1 = FIXED.begin; FIXED.begin = () => { if (b1) b1(); HA.ribbon = ribTo = 0; refused = 0; HA.crease = null; }; }
+{ const b1 = FIXED.begin; FIXED.begin = () => { if (b1) b1(); HA.ribbon = ribTo = 0; refused = 0; }; }
 stepWhen('c8a_18', asking, {
   start(S) { S.w = 0; S.busy = 0; },
   guard(S, dt, tap) {
@@ -105,7 +105,7 @@ fixed('ribbon', 'VIII. There is always a little more ribbon', { cut: 'c8a', line
 
 // Sitting Up. Whoever is at the door tries Mama, then Maria, then you. And when the feet have gone from under the door, they are under yours
 {
-  const here = () => gameIs('sitting'), HURRY = 'There is no hurry, my dear.', MARIA = 'Charlotte? It is only Maria.', mine = () => KNOWN.name ? `There is no hurry, ${KNOWN.name}.` : 'There is no hurry. I know who is writing.';
+  const here = () => gameIs('sitting'), HURRY = 'There is no hurry, my dear.', MARIA = 'Charlotte? It is only Maria.', mine = () => 'There is no hurry. I know who is writing.';
   REWORD.push({ from: HURRY, to: mine, when: here });
   SAYS[HURRY] = () => { if (!here()) return sayLine.plain(HURRY); HA.voice('g_st_hurry', { first: 0, last: 3, vol: 1 }); }; // "There is no hurry," and there it stops. It cannot say the rest
   also('sitting', () => { let after = -1, was = false, came = false, c = 0, prev = '', vt = 0, said = 0; return {
@@ -153,8 +153,8 @@ fixed('fold', 'IX. She folds, once for every minute', { cut: 'c9a', line: 'c9a_0
 stepIn('c9b_03', {
   open: true,
   start(S) {
-    const L = +KNOWN.losses.meadow || 0, F = KNOWN.falls, N = KNOWN.name;
-    S.s = L ? `I am told you were lost in the Lower Meadows ${times(L)}. Pray do not mind it${N ? ', ' + N : ''}. Somebody was so good as to count.` : F ? `I am told you fell ${times(F)} in the Lower Meadows${N ? ', ' + N : ''}. Pray do not mind it. Somebody was so good as to count.` : `I am told you did not fall once in the Lower Meadows${N ? ', ' + N : ''}. Somebody was so good as to watch the whole way.`;
+    const L = +KNOWN.losses.meadow || 0, F = KNOWN.falls;
+    S.s = L ? `I am told you were lost in the Lower Meadows ${times(L)}. Pray do not mind it. Somebody was so good as to count.` : F ? `I am told you fell ${times(F)} in the Lower Meadows. Pray do not mind it. Somebody was so good as to count.` : `I am told you did not fall once in the Lower Meadows. Somebody was so good as to watch the whole way.`;
     HA.sfx('page', { vol: .6 }); HA.sfx('quill', { vol: .5, rate: .85, at: .9 });
   },
   guard(S, dt, tap) { if (S.t > 3.6 && tap || S.t > 15) return 'done'; },
@@ -169,10 +169,10 @@ fixed('postscript', 'IX. Jane\u2019s postscript has the number right', { cut: 'c
 
 // The Person in the Corner. Her last remark is not Jane's name. She has been at the trouble of learning another
 {
-  let round = -1; const last = () => gameIs('corner') && round === 5, nm = () => KNOWN.name || 'You', tail = () => KNOWN.name ? 'dear.' : 'there.';
+  let round = -1; const last = () => gameIs('corner') && round === 5, nm = () => 'You', tail = () => 'there.';
   REWORD.push({ from: 'Jane.', whole: true, to: () => nm() + '.', when: last }, { from: 'Jane', whole: true, to: nm, when: last }, { from: 'Bennet.', whole: true, to: tail, when: last },
     { from: 'Jane\u2026 Jane\u2026 Jane Bennet.', to: () => `${nm()}\u2026 ${nm()}\u2026 ${nm()} ${tail()}`, when: last },
-    { from: 'She asked Jane to come again. Jane could not refuse her. She had been at the trouble of learning her name.', to: () => KNOWN.name ? 'She asked you to come again. You could not refuse her. She had been at the trouble of learning your name.' : 'She asked you to come again. You could not refuse her. She had not your name, and said she could manage very well without.', when: () => gameIs('corner') });
+    { from: 'She asked Jane to come again. Jane could not refuse her. She had been at the trouble of learning her name.', to: 'She asked you to come again. You could not refuse her. She had not your name, and said she could manage very well without.', when: () => gameIs('corner') });
   SAYS['Jane... Jane... Jane Bennet.'] = () => { if (!gameIs('corner')) return sayLine.plain('Jane... Jane... Jane Bennet.'); HA.sfx('nb_breath', { vol: .75, to: 2.3 }); }; // a name that was typed is never spoken: she only draws breath for it
   also('corner', () => { round = -1; return { guard(dt, G) { if (G.dbg) round = G.dbg().round; return false; } }; }); 
 }
@@ -210,34 +210,6 @@ const LANE = { k: [0, 0, 0, 0], man: null, lx: 108, ly: 300 }, LANE_AT = [11, 25
 }
 fixed('lane', 'X. The one face, in every window of the lane', { game: 'lamp' }, { tip: 'They light one at a time. Try the lamp on the tall one' });
 
-// "A yard of mine." It had not needed the scissors
-FIXED.line.c10a_17 = () => HA.wait(1.6, () => { if (HA.line === 'c10a_17') { HA.remark('It was a yard exactly. She had not needed the scissors.', 3.4, 60); HA.sfx('rustle', { vol: .4, rate: .8 }); } });
-fixed('yard', 'X. A yard of hers', { cut: 'c10a', line: 'c10a_16' }, { tip: 'Go on from here' });
-
-// After the last line the drawer opens by itself. There is a visiting card in it
-function Left(then) {
-  let t = 0, turn = -1, said = false; HA.nextMode = 'left'; AU.music('none', 1.5); AU.ambience('clock', .5); const nm = KNOWN.name || 'You', C = { x: W / 2, y: 176 }, s = 1.7;
-  return {
-    update(dt) { t += dt; if (turn >= 0) turn += dt; if (t > .5 && t - dt <= .5) AU.sfx('drawer', .9); if (turn > .45 && !said) { said = true; HA.sfx('nb_presently', { vol: .9, pan: .3 }); } },
-    draw() {
-      rect(0, 0, W, H, '#050403'); const a = clamp((t - .7) / 1.3, 0, 1), im = IMG.k_drawer, c = IMG.n_card;
-      if (im) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im, 0, (1 - easeOut(a)) * 26, W, H); ctx.restore(); rect(0, 0, W, H, '#04050a', .5 * a); }
-      txt('The drawer has opened by itself.', W / 2, 44, { align: 'center', size: 14, italic: true, color: INK, halo: true, a: clamp(t - 2, 0, 1) });
-      if (c && t > 3.2) {
-        const k = clamp((t - 3.2) / .8, 0, 1), f = turn < 0 ? 1 : Math.cos(clamp(turn / .7, 0, 1) * Math.PI), back = f < 0, ink = { align: 'center', italic: true, color: '#2a1c10', shadow: false };
-        ctx.save(); ctx.translate(C.x, C.y - (1 - easeOut(k)) * 8); ctx.globalAlpha = k; ctx.scale(Math.max(.03, Math.abs(f)) * (back ? -1 : 1), 1); if (back) ctx.scale(-1, 1); ctx.rotate(back ? .05 : -.05); ctx.drawImage(c, -c.width / 2 * 1.35, -c.height / 2 * 1.35, c.width * 1.35, c.height * 1.35);
-        if (!back) { txt('For', 0, -11, { ...ink, size: 10, italic: false, sc: true, a: k }); txt(nm, 0, 9, { ...ink, size: nm.length > 7 ? 17 : 21, a: k }); } else txt('Presently.', 0, 5, { ...ink, size: 18, a: clamp((turn - .4) * 3, 0, 1) });
-        ctx.restore();
-      }
-      txt('There is a visiting card in it.', W / 2, 266, { align: 'center', size: 13.5, italic: true, color: '#e0d5bc', halo: true, a: clamp(t - 4.4, 0, 1) });
-      if (turn > 1.6) txt('Nobody was let in.', W / 2, 286, { align: 'center', size: 13.5, italic: true, color: GOLD, halo: true, a: clamp(turn - 1.6, 0, 1) });
-      else if (turn < 0 && t > 5.6) txt('Turn it over', W / 2, 290, { align: 'center', size: 12.5, sc: true, color: GOLD, a: .55 + .4 * Math.sin(t * 4) });
-      drawPost(); if (t < 5.6) return;
-      if (button({ x: W / 2 - 78, y: 326, w: 156, h: 34 }, 'SHUT THE DRAWER', { size: 13, pulse: turn > 2.4 })) { AU.sfx('drawer', .7); go(then); }
-      else if (turn < 0 && tapped() && Math.hypot(inp.x - C.x, inp.y - C.y) < 74) { turn = 0; AU.sfx('page', .8); }
-    },
-  };
-}
 
 // Afterwards. Open it another day, and the house on the title page has one more window lit
 const LIT_WINDOWS = [[112, 150, 5, 18], [166, 181, 9, 19], [98, 151, 6, 17], [127, 181, 8, 19], [192, 152, 7, 15], [98, 182, 6, 18], [127, 149, 8, 19], [112, 182, 5, 18], [166, 147, 9, 19], [146, 148, 9, 19]];
@@ -250,14 +222,6 @@ const LIT_WINDOWS = [[112, 150, 5, 18], [166, 181, 9, 19], [98, 151, 6, 17], [12
 }; }
 
 // ================= the loose ones: it knows you =================
-{ // whoever is listening folds, a little, and is straight again
-  const p1 = portrait; portrait = (ch, x, y, o = {}) => { const c = HA.crease; if (!c || c.ch !== ch || HA.mode !== 'cut') return p1(ch, x, y, o); const im = IMG['port/' + ch + '_' + (o.vis || 'rest')] || IMG['port/' + ch + '_rest']; if (!im) return; const s = o.s || .75; ctx.save(); if (o.a !== undefined) ctx.globalAlpha *= o.a; if (o.dim) ctx.filter = 'brightness(.55) saturate(.7)'; folded(im, x, y, im.width * s, im.height * s, c.n, o.flip); ctx.restore(); }; // lifted a little, so that the folds are not behind the words
-}
 LOOSE.push(
-  { id: 'ribbon_', name: 'A little more of the ribbon', level: 1, kind: 'thing', from: 8, where: ['cut', 'play', 'howto', 'card'], run() { const x = Math.round(HA.mode === 'cut' ? 92 + HA.rand() * 10 : 26 + HA.rand() * 164), len = 46 + HA.rand() * 60, D = 9; HA.sfx('rustle', { vol: .22, rate: .8 }); HA.act({ dur: D, quiet: true, draw(a) { const k = ease(clamp(Math.min(a.t / 3.6, (D - a.t) / 1.5), 0, 1)), L = Math.round(k * len), sw = Math.round(Math.sin(a.t * 1.2) * 4) / 2; if (L >= 2) ctx.drawImage(ribbon('end' + x + '|' + L + '|' + sw, Array.from({ length: 31 }, (_, i) => { const u = i / 30; return [x + sw * u * u, -6 + (L + 6) * u]; }), [x + sw, L]), 0, 0); } }); }, at: { cut: 'c8a', line: 'c8a_20' } },
   { id: 'below', name: 'Somebody is standing below the screen', level: 2, kind: 'door', from: 8, where: ['cut', 'play', 'howto'], when: () => !gameIs('sitting'), run() { HA.sfx('bootstep', { vol: .5, rate: .8 }); HA.sfx('bootstep', { vol: .34, rate: .74, at: .55 }); HA.act({ dur: 8.5, quiet: true, draw(a) { doorBelow(clamp(Math.min(a.t / 1.3, (8.5 - a.t) / .3), 0, 1), a.t, false); } }); }, at: { cut: 'c8b', line: 'c8b_03' } },
-  { id: 'crease', name: 'Whoever is listening folds, a little', level: 2, kind: 'face', from: 9, where: ['cut'], when: () => { const d = HA.drawn.listener || HA.drawn.speaker; return !!d && HA.t - d.t < .1 && !fold; }, run() { const d = HA.drawn.listener && HA.t - HA.drawn.listener.t < .1 ? HA.drawn.listener : HA.drawn.speaker; if (!d) return; const c = HA.crease = { ch: d.ch, n: 0 }; let ticks = 0; HA.act({ dur: 5, quiet: true, update(dt, a) { c.n = 5 * clamp(Math.min(a.t / 2.4, (5 - a.t) / 1.2), 0, 1); const k = Math.floor(c.n + .02); if (a.t < 2.5 && k > ticks) { ticks = k; AU.sfx('ui_tap', .45, .5); } }, undo() { if (HA.crease === c) HA.crease = null; } }); }, at: { cut: 'c9b', line: 'c9b_05' } },
-  { id: 'tally', name: 'It has kept count of your losses', level: 1, kind: 'words', from: 9, where: ['lose', 'result'], run() { HA.remark(lostIn() ? `That makes ${times(lostIn())} you have lost. It is written down.` : 'You have not lost yet. That is written down, too.', 3.8, 44); HA.sfx('quill', { vol: .5, rate: .8 }); }, at: { game: 'corner' } },
-  { id: 'step', name: 'Those you turned away are still on the step', level: 1, kind: 'words', from: 9, where: ['cut'], run() { const n = KNOWN.sent | 0; HA.remark(n === 1 ? 'The one you turned away is still upon the step.' : n ? `The ${inWords(n)} you turned away are still upon the step.` : 'You turned nobody away. They are all within.', 3.8); HA.sfx('knock1', { vol: .35, rate: .7, low: 1200, at: .7 }); }, at: { cut: 'c9b', line: 'c9b_04' } },
-  { id: 'late', name: 'It knows how late it is', level: 1, kind: 'words', from: 10, where: ['cut', 'howto'], run() { const h = new Date().getHours(), s = theHour(); HA.remark(`It is ${s}${KNOWN.name ? ', ' + KNOWN.name : ''}. ${h >= 22 || h < 5 ? 'You ought to be asleep.' : h < 11 ? 'Nobody else is up.' : h < 17 ? 'It will be dark presently.' : 'It is dark already.'}`, 4); }, at: { cut: 'c10a', line: 'c10a_02' } },
 );

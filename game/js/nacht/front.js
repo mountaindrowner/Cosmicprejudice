@@ -5,11 +5,11 @@
   const only = ['teacoffee', 'yesmama', 'matchmaking', 'tableau', 'everybody', 'parlour', 'lucas', 'meadow', 'sash', 'devotions', 'soup', 'needle', 'ceremonies', 'reel', 'sitting', 'corner', 'lamp', 'manners', 'pane', 'plan', 'sea', 'fishing', 'pails', 'below', 'quarter', 'shoot', 'shutup', 'shadow', 'inattentive', 'room'], keep = (a, f) => { const k = a.filter(f); a.length = 0; a.push(...k); };
   { const i = FLOW.findIndex(s => s.cut === 'c7c'); if (i >= 0) FLOW.splice(i, 2); } // nobody is taken home from Netherfield in this one
   { const i = FLOW.findIndex(s => s.card === NACHT.last); if (i >= 0) FLOW.splice(i); if (!FLOW[FLOW.length - 1].end) FLOW.push({ end: true }); } CHAPTERS.length = NACHT.last;
-  FLOW.splice(FLOW.findIndex(s => s.card === 10), 0, { left: true }); // Chapter X does not leave off with its last line: the drawer opens by itself (last.js)
+  FLOW.splice(FLOW.findIndex(s => s.card === 10), 0, { left: true }); // (a place kept, where the drawer used to open by itself: so that whoever is past it finds their place again)
   FLOW.splice(FLOW.findIndex(s => s.card === 15), 0, { lawn: true }); // nor does Chapter XV: there is the window (farther.js)
   FLOW.splice(FLOW.findIndex(s => s.card === 20), 0, { supper: true }); // nor Chapter XX: supper has been laid (indoors.js)
   FLOW.splice(FLOW.findIndex(s => s.cut === 'c19b') + 1, 0, { game: 'shutup' }); // and there is the house to be shut up (shutting.js)
-  { const s0 = stepMode; stepMode = (i, from) => { const s = FLOW[i], m = s.left ? Left : s.lawn ? Lawn : s.supper ? Supper : null; if (!m) return s0(i, from); SAVE.put(i + 1); return m(() => stepMode(i + 1)); }; }
+  { const s0 = stepMode; stepMode = (i, from) => { const s = FLOW[i], m = s.left ? f => f() : s.lawn ? Lawn : s.supper ? Supper : null; if (!m) return s0(i, from); SAVE.put(i + 1); return m(() => stepMode(i + 1)); }; }
   keep(GAME_LIST, g => g && only.includes(g[0])); for (const [id, r] of [['everybody', 'II'], ['lucas', 'III'], ['soup', 'V'], ['ceremonies', 'VI']]) GAME_LIST.find(g => g[0] === id)[1] = r; // each belongs to its chapter
   GAME_LIST.sort((a, b) => only.indexOf(a[0]) - only.indexOf(b[0])); GAME_IDS.length = 0; GAME_IDS.push(...GAME_LIST.map(g => g[0])); GAMES_PER.length = 0; GAMES_PER.push(GAME_LIST.slice(0, 9), GAME_LIST.slice(9, 17), GAME_LIST.slice(17, 22), GAME_LIST.slice(22)); HA.never.push('MORE GAMES');
   for (const k in KEEPS) if (k !== 'list' && !only.includes(k)) delete KEEPS[k]; keep(KEEP_IDS, k => KEEPS[k]); keep(KEEP_GAMES, k => KEEPS[k]);
@@ -21,7 +21,7 @@
   KEEPS.manners[2] = 'It has been unfolded again. It is addressed to you.'; KEEPS.pane[2] = 'There is somebody in it. It is too small to see who.'; KEEPS.plan[2] = 'It is a little farther down the sheet than it was.'; KEEPS.sea[2] = 'It has been answered. They are on their way up.'; KEEPS.fishing[2] = 'Do not look inside. He is still using it.';
   KEEPS.pails[2] = 'It is full again. Nobody has filled it.'; KEEPS.below[2] = 'Hold it to your ear. That is not Lydia.'; KEEPS.quarter[2] = 'It has been opened since. There is a finger-mark in the dust, and it is yours.'; KEEPS.shoot[2] = 'It did not come off the bird.'; KEEPS.shadow[2] = 'It is blank on both sides. It is the one she meant for you.';
   KEEPS.inattentive[2] = 'It has been unfastened. That was done from underneath.'; KEEPS.room[2] = 'It is wet. There is somebody in it.';
-  Object.defineProperty(KEEPS.list, 2, { get: () => KNOWN.name ? `The last thing upon it is ${KNOWN.name}.` : 'The last thing upon it is you.' });
+  Object.defineProperty(KEEPS.list, 2, { get: () => 'The last thing upon it is you.' });
   esteem = n => n >= GAME_IDS.length * 3 ? 'Every candle is lit. It prefers them out.' : n >= 45 ? 'You are very much spoken of. Not up stairs.' : n >= 9 ? 'You have been noticed.' : n > 0 ? 'Not yet much spoken of.' : 'Win a game to light a candle.';
 }
 // ---------- its pictures and sounds ----------
@@ -94,7 +94,7 @@ const lines0 = linesSoFar; linesSoFar = (step, upTo) => lines0(step >= 0 ? step 
 
 // ---------- the end ----------
 const TheEnd = () => {
-  let t = 0; HA.nextMode = 'end'; AU.music('none', 2); AU.ambience('wind', .7); KNOWN.ended = true; KNOWN.save(); HA.base.title = HA.base.title_now = 'n_title2'; const m = Math.max(1, Math.round(KNOWN.minutes)), L = [`You have been here ${wordy(m)} minute${m > 1 ? 's' : ''}.`, `You have touched the glass ${KNOWN.touches} times.`, KNOWN.stays ? 'Lady Catherine has not taken leave of you.' : KNOWN.sent ? `You sent ${wordy(KNOWN.sent)} away. ${KNOWN.sent > 1 ? 'They have' : 'He has'} not gone far.` : KNOWN.under ? 'You looked under the table.' : 'You sent nobody away.', KNOWN.name ? `You have been asked to stay, ${KNOWN.name}.` : 'You have been asked to stay.'];
+  let t = 0; HA.nextMode = 'end'; AU.music('none', 2); AU.ambience('wind', .7); KNOWN.ended = true; KNOWN.save(); HA.base.title = HA.base.title_now = 'n_title2'; const m = Math.max(1, Math.round(KNOWN.minutes)), L = [`You have been here ${wordy(m)} minute${m > 1 ? 's' : ''}.`, `You have touched the glass ${KNOWN.touches} times.`, KNOWN.stays ? 'Lady Catherine has not taken leave of you.' : KNOWN.sent ? `You sent ${wordy(KNOWN.sent)} away. ${KNOWN.sent > 1 ? 'They have' : 'He has'} not gone far.` : KNOWN.under ? 'You looked under the table.' : 'You sent nobody away.', 'You have been asked to stay.'];
   return { update(dt) { t += dt; }, draw() {
     drawScene('title', t * .5, { at: t }); rect(0, 0, W, H, '#050403', .5); const a = clamp(t * .5, 0, 1); txt('End of the', W / 2, 60, { align: 'center', size: 15, italic: true, color: INK, a }); txt('Twenty-third Chapter', W / 2, 86, { align: 'center', size: 22, italic: true, color: INK, a }); rect(W / 2 - 26, 98, 52, .6, GOLD, a * .7);
     let y = 128; L.forEach((s, i) => { even(s, 184, { size: 14, italic: true }).forEach(l => { txt(l, W / 2, y, { align: 'center', size: 14, italic: true, color: i === 3 ? GOLD : '#e0d5bc', halo: true, a: clamp(t - 1.5 - i * 1.5, 0, 1) }); y += 17; }); y += 8; });
@@ -119,14 +119,14 @@ let momentsPage = 0;
 function showMoment(m) {
   const loose = LOOSE.includes(m), at = m.at || (m.where.includes('cut') ? { cut: 'c1a', line: 'c1a_05' } : { game: 'tableau' }); HA.trial = loose ? { m } : null; HA.D.pending = null; HA.D.wait = Math.max(HA.D.wait, 60); FREE = true; over(null);
   
-  go(() => { if (at.cut) return stepMode(FLOW.findIndex(s => s.cut === at.cut), at.line); if (at.left) return Left(() => Title()); if (at.lawn) return Lawn(() => Title()); if (at.supper) return Supper(() => Title()); if (at.below) return Below(() => Title()); if (at.card !== undefined) return stepMode(cardStep(at.card)); FREE = true; return GAMES[at.game](() => go(() => Title())); });
+  go(() => { if (at.cut) return stepMode(FLOW.findIndex(s => s.cut === at.cut), at.line); if (at.lawn) return Lawn(() => Title()); if (at.supper) return Supper(() => Title()); if (at.below) return Below(() => Title()); if (at.card !== undefined) return stepMode(cardStep(at.card)); FREE = true; return GAMES[at.game](() => go(() => Title())); });
 }
 function momentsPanel() {
   const ALL = FIXED.list.concat(LOOSE), N = 9, pages = Math.ceil(ALL.length / N), P = { draw() {
     rect(0, 0, W, H, '#050403', .96); txt('Every Moment', W / 2, 20, { align: 'center', size: 15, sc: true, color: GOLD }); txt(momentsPage * N < FIXED.list.length ? 'Those with their own place in the story' : 'Those that come when they like', W / 2, 34, { align: 'center', size: 11, italic: true, color: '#d0c2a4' });
     ALL.slice(momentsPage * N, momentsPage * N + N).forEach((m, i) => { const r = { x: 8, y: 41 + i * 28.5, w: W - 16, h: 26 }, f = { size: 12 }, s = m.name, has = KNOWN.ever.includes(m.id), hit = button(r, '', {}), z = Math.min(12, 12 * (W - 48) / measure(s, f)); txt(s, 15, r.y + (m.tip ? 12 : 17), { size: m.tip ? Math.min(11.5, z) : z, color: m.level === 3 ? '#ffb09a' : INK }); if (m.tip) txt(m.tip, 15, r.y + 22.5, { size: 10.5, italic: true, color: '#b8aa8c' }); if (has) txt('\u2713', W - 17, r.y + 17, { align: 'center', size: 11, color: GOLD }); if (hit) { AU.unlock(); showMoment(m); } });
     const b = (x, w, y, s, o) => button({ x, y, w, h: 24 }, s, { size: 10.5, ...o });
-    if (b(8, 64, 300, KNOWN.soft ? 'GENTLER' : 'SHOCKS')) { KNOWN.soft = !KNOWN.soft; KNOWN.save(); } if (b(76, 64, 300, HA.often ? 'OFTEN' : 'SELDOM')) { HA.often = !HA.often; HA.D.wait = HA.gap(); } if (b(144, 64, 300, 'NEW NAME', { size: 9.5 })) { over(null); go(Announce); }
+    if (b(8, 64, 300, KNOWN.soft ? 'GENTLER' : 'SHOCKS')) { KNOWN.soft = !KNOWN.soft; KNOWN.save(); } if (b(76, 64, 300, 'ALL AGAIN')) { KNOWN.used = []; KNOWN.save(); HA.D.plan = {}; HA.D.prog = {}; } if (b(144, 64, 300, 'NEW NAME', { size: 9.5 })) { over(null); go(Announce); }
     if (b(8, 200, 327, 'FORGET EVERYTHING ABOUT ME', { color: '#d0c2a4' })) { for (const k of ['known', 'tnso_save', 'tnso_max', 'tnso_best', 'tnso_drawer']) STORE.removeItem(k); KNOWN.save = () => { }; location.reload(); }
     if (b(8, 98, 354, 'BACK') || inp.hit.Escape) over(null); else if (b(110, 98, 354, `MORE (${momentsPage + 1} OF ${pages})`)) momentsPage = (momentsPage + 1) % pages;
   } }; return P;

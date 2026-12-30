@@ -31,10 +31,6 @@ HA.shock = (pic, sec = .5, o = {}) => HA.act({ dur: sec + (o.dark === undefined 
 // and nobody remarks upon it: which is to say, somebody does
 HA.remark = (s, sec = 2.8, y = 60) => HA.act({ dur: sec, name: 'remark', any: true, draw(a) { const k = clamp(Math.min(a.t * 4, (sec - a.t) * 2), 0, 1), f = { size: 12.5, italic: true }, ls = even(s, 178, f); rect(12, y - 15, W - 24, ls.length * 16 + 9, '#0b0806', .84 * k); ls.forEach((l, i) => txt(l, W / 2, y + i * 16, { align: 'center', ...f, color: '#e8dcc0', a: k })); } });
 HA.black = (sec, o = {}) => HA.act({ dur: sec, name: 'black', freeze: o.freeze !== false, start() { HA.silence(sec); }, draw(a) { rect(-9, -9, W + 18, H + 18, '#000', o.slow ? clamp(a.t / o.slow, 0, 1) : 1); } });
-// a head comes up from under the bottom of the screen as far as the eyes, looks, and goes down again
-HA.peep = (sec = 2.6, o = {}) => HA.act({ dur: sec, name: 'peep', behind: 2, x: HA.mode === 'cut' ? W / 2 : o.x || (inp.x > W / 2 ? 52 : W - 52), draw(a) {
-  const im = IMG[o.img || 'n_peep']; if (!im) return; const cut = HA.mode === 'cut', s = cut ? .94 : 1.15, eyes = (cut ? 71 : 64) * s, foot = cut ? 280 : H, up = eyes * (a.gone ? clamp(1 - (a.t - a.gone) * 7, 0, 1) : easeOut(clamp(a.t / (sec * .45), 0, 1))); if (!a.gone && (a.t > sec - .2 || inp.tap && a.t > .5)) { a.gone = a.t; HA.sfx('rustle', { vol: .5, rate: .7 }); }
-  ctx.filter = 'brightness(.8)'; ctx.drawImage(im, a.x - 64 * s, foot - up, 128 * s, 128 * s); } });
 // fingers over the top of the box where the words are; and the words draw down out of their way
 HA.shy = 0; { const t0 = txt; txt = (s, x, y, o) => t0(s, x, HA.shy > .01 && HA.mode === 'cut' && y > 288 && y < H - 14 ? y + 20 * HA.shy : y, o); }
 HA.fingers = (x, sec = 3.2, top = 280) => HA.act({ dur: sec, name: 'fingers', x: clamp(x, 40, W - 40), start() { HA.sfx('rustle', { vol: .8, rate: .6, low: 2500 }); },
@@ -49,10 +45,6 @@ HA.fingers = (x, sec = 3.2, top = 280) => HA.act({ dur: sec, name: 'fingers', x:
     const a = clamp((t - 3.7) * 4, 0, 1); if (!a) return; const c = cutout('win_n', 'longbourn_ext', [136, 154, 10, 12], (r, g, b) => r > 120 ? [Math.min(255, r * .9 + 60), r * .75 + 20, 60] : null); if (c) img(c, 136, 154, { a: a * .9 }); glowAt(141, 160, 12, .24 * a); };
 }
 fixed('knock', 'I. The knock is answered', { cut: 'c1a', line: 'c1a_02' });
-FIXED.line.c1a_10 = () => { // up stairs she goes, and somebody goes after her
-  const t = wordTime('c1a_10', 'stairs'); for (let i = 0; i < 5; i++) HA.sfx('creakstep', { at: t + .2 + i * .52, vol: .5 - i * .05, rate: 1.1, pan: -.1 - i * .15 }); for (let i = 0; i < 6; i++) HA.sfx('creakstep', { at: t + 1.9 + i * .84, vol: .85 - i * .07, rate: .62, low: 1300, pan: -.1 - i * .15 });
-};
-fixed('stairs', 'I. Second footsteps on the stairs', { cut: 'c1a', line: 'c1a_10' });
 FIXED.line.c1a_15c = () => { HA.held(60); const t = wordTime('c1a_15c', 'hush'); HA.wait(t + .28, () => { if (HA.line === 'c1a_15c') HA.slip('longbourn_breakfast', 'n_breakfast', 1.5, { stare: 'blank' }); }); };
 fixed('breakfast', 'I. Hush! (the room changes)', { cut: 'c1a', line: 'c1a_15c' });
 
@@ -89,13 +81,13 @@ FIXED.game.yesmama = cfg => {
         ask.t += dt; if (ask.t > .35 && !ask.a) { ask.a = 1; HA.sfx('page', { vol: .8, rate: .7 }); } if (ask.t > 1 && !ask.b) { ask.b = 1; HA.stitch(SAYINGS.yes, { ...LOW, rate: .8 }); } if (ask.t > 2.1 && !ask.c) { ask.c = 1; HA.stitch(SAYINGS.kind, LOW); HA.sfx('nb_door', { vol: .7, at: 1, pan: -.6, wet: .4 }); }
         if (ask.t > 4.2) { ask = null; done = true; KNOWN.invited = 1; KNOWN.save(); HA.hush = 0; } return ask !== null;
       }
-      if (!done && d.n === 8 && d.fly === 0 && d.card[0] !== 'NOBODY') { HA.held(80); seen = 0; d.card.splice(0, 4, 'NOBODY', KNOWN.name ? `May I come up, ${KNOWN.name}?` : 'May I come up?', ['No', [0, 0, 0, 0], ''], ['Certainly not', [0, 0, 0, 0], '']); HA.silence(30); HA.wait(.5, () => HA.stitch(SAYINGS.mayI, LOW)); }
+      if (!done && d.n === 8 && d.fly === 0 && d.card[0] !== 'NOBODY') { HA.held(80); seen = 0; d.card.splice(0, 4, 'NOBODY', 'May I come up?', ['No', [0, 0, 0, 0], ''], ['Certainly not', [0, 0, 0, 0], '']); HA.silence(30); HA.wait(.5, () => HA.stitch(SAYINGS.mayI, LOW)); }
       if (!done && d.card && d.card[0] === 'NOBODY' && d.fly > 0) { seen += dt; if (d.fly > .7) { ask = { t: 0, dir: inp.x > W / 2 ? 1 : -1 }; return true; } }
       return false;
     },
     over() { // the card comes back, and it has changed its mind
       if (!ask) return; const k = easeOut(clamp((ask.t - .35) / .9, 0, 1)), w = W - 40, h = 206, off = ask.dir * (1 - k) * 260; ctx.save(); ctx.translate(20 + w / 2 + off, 76 + h / 2); ctx.rotate(off / 600); ctx.translate(-w / 2, -h / 2); paper(0, 0, w, h); ctx.save(); ctx.strokeStyle = 'rgba(90,60,30,.5)'; ctx.strokeRect(5.5, 5.5, w - 11, h - 11); ctx.restore();
-      portrait('NOBODY', w / 2 - 40, 15, { s: 80 / 128 }); txt(KNOWN.name ? `May I come up, ${KNOWN.name}?` : 'May I come up?', w / 2, 122, { align: 'center', size: 11.5, italic: true, color: '#24160a', shadow: false });
+      portrait('NOBODY', w / 2 - 40, 15, { s: 80 / 128 }); txt('May I come up?', w / 2, 122, { align: 'center', size: 11.5, italic: true, color: '#24160a', shadow: false });
       if (ask.t > 1) txt('YES', w / 2, 160, { align: 'center', size: 32, sc: true, color: '#7a1a10', shadow: false }); if (ask.t > 2.1) txt('So kind.', w / 2, 184, { align: 'center', size: 13, italic: true, color: '#24160a', shadow: false }); ctx.restore();
     },
   };
@@ -111,7 +103,7 @@ FIXED.game.matchmaking = cfg => {
   return {
     guard(dt, G) {
       if (G.state !== 'play' || G.paused) return false; const { balls } = G.dbg();
-      for (const b of balls) if (b.stranger && b.sink > 0 && !b.told) { b.told = 1; sent++; KNOWN.sent++; if (sent === 1) HA.wait(6.5, () => { if (HA.where() === 'play') { HA.silence(.9); HA.edge(.6, { b: .8, h: 280, y: 70 }); HA.sfx('knock1', { vol: .7, rate: .7, pan: inp.x > W / 2 ? -.95 : .95 }); } }); }
+      for (const b of balls) if (b.stranger && b.sink > 0 && !b.told) { b.told = 1; sent++; KNOWN.sent++; if (sent === 1) HA.wait(6.5, () => { if (HA.where() === 'play') { HA.silence(.9); HA.sfx('knock1', { vol: .9, rate: .7, pan: inp.x > W / 2 ? -.95 : .95 }); } }); }
       if (mark) { mark.t += dt; if (mark.b.sink > 0) mark.b.sink = 0; if (mark.t > 1.9 || !balls.includes(mark.b)) { mark.b.stranger = false; mark = null; } }
       for (const b of balls) if (b.tier && !had.has(b)) { had.add(b); if (sent && !child && b.tier < 4 && !mark) { child = 1; b.stranger = true; mark = { b, t: 0 }; HA.sfx('whisper', { vol: .6, pan: [-.8, .8] }); HA.wait(.7, () => pop('He has his father\u2019s looks.', b.x, b.y - 58, INK)); } }
       return false;
@@ -150,8 +142,8 @@ FIXED.game.everybody = cfg => {
   return {
     guard(dt, G) {
       if (G.state !== 'play' || G.paused) return false; const d = G.dbg(), n = Object.keys(d.found).length;
-      if (st === 0 && n >= 4 && n < 7) { st = 1; t = 0; HA.held(80); them.to = 'Find ' + (KNOWN.name || 'yourself'); HA.words.push(them); }
-      if (st === 1 && (t += dt) > 3.2) { st = 2; t = 0; HA.stare = true; HA.silence(2.6); HA.wait(.7, () => HA.stitch(SAYINGS.there, { vol: 1, rate: .92, pan: 0 })); }
+      if (st === 0 && n >= 4 && n < 7) { st = 1; t = 0; HA.held(80); them.to = 'Find yourself'; HA.words.push(them); }
+      if (st === 1 && (t += dt) > 3.2) { st = 2; t = 0; HA.stare = true; HA.silence(2.6); HA.sfx('nb_breath', { vol: .8, at: .9, to: 1.6 }); }
       if (st === 2) { t += dt; if (t > 2.5) { st = 3; HA.stare = false; HA.words = HA.words.filter(w => w !== them); pop('Nobody was looking.', W / 2, 150, INK); } return true; }
       return false;
     },

@@ -7,14 +7,13 @@ const said = id => (DATA.vo[id] || { d: 3 }).d, inCut = (...c) => HA.mode === 'c
 const dusk = c => { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = c || '#9298b6'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; const g = ctx.createRadialGradient(W / 2, H * .45, 70, W / 2, H * .45, 250); g.addColorStop(0, 'rgba(4,5,12,0)'); g.addColorStop(1, 'rgba(4,5,12,.34)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); };
 // it is night in the games, as everywhere: and it falls on what is seen, not on what is to be read. It is laid down just before the first words of the picture
 const DUSK = { manners: '#a6aabf', plan: '#c3c4d0', sea: '#9298b6', fishing: '#9298b6', meadow: '#8791b6', needle: '#8a90b0', matchmaking: '#9298b6', tableau: '#9298b6', everybody: '#9298b6', soup: '#a2a6bc', corner: '#9298b6' }; let fallen = false;
-// and every mistake lets it come a step nearer: the light draws in, a board goes, and somebody is at the side of the picture that you are not touching. It goes when the game is over, and it remembers if you have lost
-const NEAR = { n: 0, k: 0, t: 9, of: '', lost: {} };
+// and at every mistake the light draws in a little. It goes when the game is over, and it remembers if you have lost
+const NEAR = { n: 0, k: 0, of: '', lost: {} };
 { const BAD = ['wrong', 'ui_bad', 'stumble', 'sheepwrong'], s0 = AU.sfx; let last = 0;
-  AU.sfx = (n, ...a) => { const G = window.__G; if (BAD.includes(n) && HA.mode === 'game' && G && G.state === 'play' && HA.t - last > 1.4) { last = HA.t; NEAR.n = Math.min(4, NEAR.n + 1); NEAR.t = 0; NEAR.left = inp.x > W / 2; const p = NEAR.left ? -1 : 1; HA.sfx('creakstep', { at: .35, vol: .35 + NEAR.n * .14, rate: .74, pan: p * .9, wet: .3 }); if (NEAR.n > 2) HA.sfx('nb_breath', { at: .9, vol: .25 + NEAR.n * .1, pan: p * .7 }); } return s0(n, ...a); };
+  AU.sfx = (n, ...a) => { const G = window.__G; if (BAD.includes(n) && HA.mode === 'game' && G && G.state === 'play' && HA.t - last > 1.4) { last = HA.t; NEAR.n = Math.min(4, NEAR.n + 1); HA.slipped = HA.t; } return s0(n, ...a); };
   NEAR.draw = G => {
-    if (NEAR.of !== G) { NEAR.of = G; NEAR.n = Math.min(2, NEAR.lost[G.cfg.id] || 0); NEAR.k = 0; NEAR.t = 9; NEAR.over = false; } if (G.state === 'lose' && !NEAR.over) { NEAR.over = true; NEAR.lost[G.cfg.id] = (NEAR.lost[G.cfg.id] || 0) + 1; } if (G.state === 'win') NEAR.lost[G.cfg.id] = 0; if (G.state !== 'play') return;
-    const dt = Math.min(.05, HA.t - (NEAR.at || HA.t)); NEAR.at = HA.t; if (!G.paused) { NEAR.t += dt; NEAR.k = lerp(NEAR.k, NEAR.n, Math.min(1, dt * 1.6)); } const k = NEAR.k; if (k < .02) return;
-    const im = IMG.n_edge, a = clamp(Math.min((NEAR.t - .2) * 1.9, (2.5 - NEAR.t) * 1.5), 0, 1); if (im && a > 0 && !HA.soft()) { const h = 262, w = h * im.width / im.height, d = .2 + NEAR.n * .13, l = NEAR.left; const at = NEAR.n > 2 ? NEAR.n * 5 - 32 : w * (d - .5); const off = (1 - ease(a)) * (NEAR.n > 2 ? 120 : 64); gent(NEAR.n > 2 ? 'hand' : '', l ? at - off : W - at + off, 96 + h, h, { flip: !l, a: Math.min(1, a * 4), filter: `brightness(${.3 + NEAR.n * .07})` }); } // the last twice, he holds out his hand
+    if (NEAR.of !== G) { NEAR.of = G; NEAR.n = Math.min(2, NEAR.lost[G.cfg.id] || 0); NEAR.k = 0; NEAR.over = false; } if (G.state === 'lose' && !NEAR.over) { NEAR.over = true; NEAR.lost[G.cfg.id] = (NEAR.lost[G.cfg.id] || 0) + 1; } if (G.state === 'win') NEAR.lost[G.cfg.id] = 0; if (G.state !== 'play') return;
+    const dt = Math.min(.05, HA.t - (NEAR.at || HA.t)); NEAR.at = HA.t; if (!G.paused) { NEAR.k = lerp(NEAR.k, NEAR.n, Math.min(1, dt * 1.6)); } const k = NEAR.k; if (k < .02) return;
     ctx.save(); const g = ctx.createRadialGradient(W / 2, H * .57, 128 - k * 8, W / 2, H * .57, 250 - k * 8); g.addColorStop(0, 'rgba(3,3,8,0)'); g.addColorStop(1, `rgba(3,3,8,${.2 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
   };
 }
@@ -69,7 +68,6 @@ fixed('footmen', 'XI. The footmen are very well trained', { cut: 'c11a', line: '
       } else {
         const v = ease(clamp((S.back - 2.2) / 2.7, 0, 1)), y = lerp(20, 186, v), A = IMG.mn_arm, s = 1.5, sl = 46, k = clamp((S.back - 1.4) / .8, 0, 1), away = easeIn(clamp((S.back - 6.4) / 1.3, 0, 1)), tapd = [5.7, 6].some(q => Math.abs(S.back - q) < .07) ? 3 : 0;
         if (S.back < 1.4) salt(108, lerp(214 - S.far, 20, clamp(S.back / .8, 0, 1))); // it goes out of the light
-        const slip = clamp((S.back - 6.6) * 1.6, 0, 1); if (slip) { const x = 108, py = y + 14 + slip * 22; softly(x, py + 24, 62, 26, '8,4,2', .5); turned('mn_slip', x, py, { s: 1.5, ky: slip }); if (slip >= 1) { const N = KNOWN.name || 'You'; ctx.save(); ctx.translate(x, py + 7); ctx.rotate(-.07); txt('For', 0, -9, { align: 'center', size: 10, sc: true, color: '#3a2414', shadow: false }); txt(N, 0, 10, { align: 'center', size: Math.min(23, 23 * 82 / measure(N, { size: 23, italic: true })), italic: true, color: '#3a2414', shadow: false, a: clamp((S.back - 7.2) * 1.5, 0, 1) }); ctx.restore(); } }
         if (S.back >= 1.4) salt(108, y);
         if (A && k) { const w = A.width * s, x = 108 - w * .66, top = y - 20 - tapd - (1 - k) * 60 - away * 330 - A.height * s; for (let q = top; q > -70; q -= sl * s * .98) ctx.drawImage(A, 0, 0, A.width, sl, x + Math.sin(q * .021 + 1) * 5 * clamp((top - q) / 90, 0, 1), q - sl * s + 2, w, sl * s + 1); ctx.drawImage(A, x, top, w, A.height * s); }
       }
@@ -82,8 +80,8 @@ fixed('footmen', 'XI. The footmen are very well trained', { cut: 'c11a', line: '
 fixed('salt', 'XI. The salt goes down the table, and is sent back', { cut: 'c11a', line: 'c11a_09' }, { tip: 'Go on from here, and pass it on' });
 
 { // Manners. The slip is always among the orders, and is not to Miss Bennet; and when nothing is to be touched, it is seen whether you will
-  const nm = () => KNOWN.name || 'You', here = () => gameIs('manners'); let making = false;
-  REWORD.push({ from: 'Miss Bennet,', whole: true, to: () => nm() + ',', when: here }, { from: 'to breakfast.', whole: true, to: 'to bed.', when: here }, { from: 'SWIPE UP: sit up!', to: () => KNOWN.name ? `SWIPE UP: sit up, ${KNOWN.name}!` : 'SWIPE UP: and so must you!', when: here });
+  const nm = () => 'You', here = () => gameIs('manners'); let making = false;
+  REWORD.push({ from: 'Miss Bennet,', whole: true, to: () => nm() + ',', when: here }, { from: 'to breakfast.', whole: true, to: 'to bed.', when: here }, { from: 'SWIPE UP: sit up!', to: 'SWIPE UP: and so must you!', when: here });
   const s0 = shuffled; shuffled = a => { const r = s0(a); if (making && r.includes('slip')) { r.splice(r.indexOf('slip'), 1); r.splice(Math.floor(Math.random() * 3), 0, 'slip'); } return r; };
   also('manners', () => { making = true; HA.wait(0, () => { making = false; }); let c = 0, was = '', told_ = 0, slip = 0; return {
     ready() { making = false; },
@@ -135,12 +133,6 @@ stepIn('c12b_01', {
 fixed('read', 'XII. The crack can be read', { cut: 'c12b', line: 'c12b_01' });
 FIXED.line.c12b_03 = () => HA.wait(wordTime('c12b_03', 'glazier') + 1.4, () => { if (HA.line === 'c12b_03') HA.remark('The glazier regretted that he could do nothing about yours.', 3.4); });
 
-// The game: there are three of them in the glass
-also('pane', () => ({ over(dt, G) {
-  if (G.state !== 'play' || !G.dbg) return; const d = G.dbg(), im = ghost(); if (!im || d.i < 2 || d.k === 'fall' || d.k === 'slide' || d.k === 'done') return; const k = clamp((d.i - 2) / 9, 0, 1), a = HA.third = lerp(HA.third || 0, .16 + k * .34, Math.min(1, dt * .8)), s = .4 + k * .62;
-  ctx.save(); ctx.beginPath(); ctx.rect(18, 65, 180, 197); ctx.clip(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'screen'; ctx.drawImage(im, 108 - 64 * s, 150 - 62 * s + Math.sin(HA.t * .6) * 1.5, 128 * s, 128 * s); ctx.restore();
-} }));
-fixed('third', 'XII. The Pane: there are three of them in the glass', { game: 'pane' }, { tip: 'From the fourth speech. Look between them' });
 
 // ================= XIII. The plan =================
 // Where the room should have been, the drawing goes down. At the bottom of the stair somebody is reading a plan
@@ -158,7 +150,7 @@ fixed('third', 'XII. The Pane: there are three of them in the glass', { game: 'p
       if (b < LAST) { const [x, y, w, h] = HOLE, X = C[0] + (x - C[0]) * s, Y = C[1] + (y - C[1]) * s, a = clamp(f * 2.2, 0, 1); ctx.save(); ctx.beginPath(); ctx.rect(X, Y, w * s, h * s); ctx.clip(); ctx.globalAlpha = a; level(b + 1, s / 4, 1, dk(b + 1) + (1 - f) * .5); ctx.globalAlpha = 1; for (const [gx, gy, gw, gh, x1, y1] of [[X, Y, w * s, 9 * s, X, Y + 9 * s], [X, Y, 9 * s, h * s, X + 9 * s, Y]]) { const g = ctx.createLinearGradient(X, Y, x1, y1); g.addColorStop(0, `rgba(4,4,8,${.8 * (1 - f) * a})`); g.addColorStop(1, 'rgba(4,4,8,0)'); ctx.fillStyle = g; ctx.fillRect(gx, gy, gw, gh); } ctx.restore(); }
       dusk(); const e = S.end, im = IMG.n_peep; if (e > 3 && im) { const k = easeOut(clamp((e - 3.4) / 1.6, 0, 1)), q = clamp((e - 3) / 1.2, 0, 1); { const g = ctx.createLinearGradient(0, 0, 0, 270); g.addColorStop(0, `rgba(2,3,6,${.96 * q})`); g.addColorStop(.6, `rgba(2,3,6,${.8 * q})`); g.addColorStop(1, 'rgba(2,3,6,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 270); } const z = 1.7; ctx.save(); ctx.translate(W / 2, -112 + k * 194 + Math.sin(HA.t * .8)); ctx.rotate(Math.PI); ctx.filter = 'brightness(.72)'; ctx.drawImage(im, -64 * z, 0 - 64 * z, 128 * z, 128 * z); ctx.restore(); }
       ctx.restore(); if (e > 7.9) rect(0, 0, W, H, '#000', clamp((e - 7.9) * 3, 0, 1));
-      const i = Math.min(LAST, Math.floor(S.z + .35)); told(e > 3.6 ? `And there was somebody at the top of it, looking down, to see how far you had got${KNOWN.name ? ', ' + KNOWN.name : ''}.` : SAY[i], e ? '' : S.z < .5 ? 'HOLD, and go down' : 'Farther', 9); doors();
+      const i = Math.min(LAST, Math.floor(S.z + .35)); told(e > 3.6 ? `And there was somebody at the top of it, looking down, to see how far you had got.` : SAY[i], e ? '' : S.z < .5 ? 'HOLD, and go down' : 'Farther', 9); doors();
     },
   });
 }
@@ -176,7 +168,7 @@ FIXED.line.c13b_08 = () => HA.wait(.8, () => { if (HA.line === 'c13b_08' && HA.b
 fixed('underpaper', 'XIII. She feels for the stairs', { cut: 'c13b', line: 'c13b_07' }, { tip: 'Do as you are asked, and wait' });
 
 { // The Third Sheet. One of the rooms upon it is yours, and it is occupied
-  const nm = (a, b) => () => KNOWN.name ? a.replace('$', KNOWN.name) : b, ROOMS = { 'Not a cupboard': nm('$', 'You'), 'Carpet to here only': nm('$, asleep', 'You, asleep'), 'Not on the plan': nm('$\u2019s bed', 'Your bed') }, w0 = wrap; wrap = (s, ...a) => w0(ROOMS[s] ? ROOMS[s]() : s, ...a);
+  const nm = (a, b) => () => b, ROOMS = { 'Not a cupboard': nm('$', 'You'), 'Carpet to here only': nm('$, asleep', 'You, asleep'), 'Not on the plan': nm('$\u2019s bed', 'Your bed') }, w0 = wrap; wrap = (s, ...a) => w0(ROOMS[s] ? ROOMS[s]() : s, ...a);
   REWORD.push({ from: 'Here I put down my pen.', whole: true, to: 'You need not get up.', when: () => gameIs('plan') });
 }
 fixed('yourroom', 'XIII. The Third Sheet: one of the rooms is yours', { game: 'plan' }, { tip: 'Read what is written in the rooms' });
@@ -185,19 +177,6 @@ fixed('yourroom', 'XIII. The Third Sheet: one of the rooms is yours', { game: 'p
 FIXED.line.c14b_02 = () => slowly('i_yellow2', 'n_yellow', 1.2, 3.6); // the gentleman to whom he was under the greatest obligations is at home
 fixed('athome', 'XIV. The gentleman is at home', { cut: 'c14b', line: 'c14b_02' }, { tip: 'Look at the windows' });
 
-{ // The Sea Stood Up. Beside Lydia's stone there is another; and before they run, everybody looks at you
-  const i0 = img; img = (n, x, y, o) => {
-    if (n === 's_stone' && gameIs('sea') && G_().state === 'play') { const d = G_().dbg(), t = HA.stone = d.told && HA.stoneOf ? HA.stone + 1 / 60 : 0, N = KNOWN.name || 'YOU', s = N.toUpperCase().slice(0, Math.floor(t * 5)); i0(n, x - 47, y + 3, { s: .88 }); if (s) { const f = { size: Math.min(9, 9 * 34 / measure(N.toUpperCase(), { size: 9, sc: true })), sc: true }; txt(s, x - 47 + 31, y + 27, { align: 'center', ...f, color: '#22241e', shadow: false, a: .92 }); } }
-    return i0(n, x, y, o);
-  };
-  const G_ = () => window.__G;
-  also('sea', () => { HA.stone = 0; HA.stoneOf = false; let had = null, turned_ = false, said_ = 0; return { guard(dt, G) {
-    const d = G.dbg ? G.dbg() : null; if (!d || G.state !== 'play' || G.paused) return false; const on = d.things.some(q => q[0] === 'stone'); if (had && !on && d.note) HA.stoneOf = true; had = on; // (she has written it down)
-    if (HA.stone > 1.3 && !said_) { said_ = 1; HA.sfx('nb_scratch', { vol: .5, to: 1.4 }); HA.remark('There was a second stone beside it, and not so new.', 3.2, 250); }
-    if (d.k === 'turn' && !turned_) { turned_ = true; HA.stare = true; HA.silence(1.7); HA.wait(1.7, () => { HA.stare = false; }); } return false;
-  } }; });
-}
-fixed('stone', 'XIV. The Sea Stood Up: the other stone', { game: 'sea' }, { tip: 'Touch Lydia\u2019s stone, and look beside it' });
 
 // The sea in the breakfast-room: it is level; it goes behind the chairs and up the legs of the table, and over the cloth; and what is under it may be seen for a while (n_seamap says how high each point of the picture stands above the floor: tools/nacht_mud.py)
 const SEA = (() => {
@@ -304,7 +283,7 @@ also('fishing', () => { let L = null, done = false; HA.lure = false; const BAIT 
     L.out += dt; if (L.took) { L.y -= dt * 900; if (L.out > 1.1 && !L.v) { L.v = true; HA.voice('g_fi_d2', { vol: 1 }); } if (L.out > (HA.soft() ? 1.4 : 2.7) && !L.r) { L.r = true; HA.remark('You were looked at, and put back.', 2.8, 120); } if (L.out > 4.2) { L = null; done = true; HA.hush = 0; return false; } } else { L.y -= dt * 90; if (L.out > .5 && !L.r) { L.r = true; HA.remark('You have thought better of it. There is no hurry.', 3, 120); } if (L.y < -40) { L = null; done = true; HA.hush = 0; return false; } } return true;
   },
   over() {
-    if (!L) return; if (L.took && L.out > .35) { rect(0, 0, W, H, '#020506', clamp(Math.min((L.out - .35) * 8, (3.9 - L.out) * 2.4), 0, 1)); const u = L.out - 1.15, im = !HA.soft() && IMG.n_face2; if (im && u > 0 && u < 1.5) { const z = .9 + u * .2; ctx.save(); ctx.globalAlpha *= clamp(Math.min(u * 5, (1.5 - u) * 3), 0, 1); ctx.filter = 'sepia(.6) hue-rotate(95deg) brightness(.62)'; ctx.drawImage(im, (W - W * z) / 2, (H - H * z) / 2, W * z, H * z); ctx.restore(); if (!L.f) { L.f = true; HA.sfx('nb_dead', { vol: 1, to: 1.6 }); shake(2, .4); HA.buzz(60); } } return; } const sw = Math.sin(L.t * 1.3) * .07, w = 118, hh = 32, turn_ = .82 + .18 * Math.cos(L.t * .9); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 32); ctx.rect(0, 60, W, H); ctx.clip(); /* behind the words, and not across them */ ctx.translate(L.x, -20); ctx.rotate(sw); const y = L.y + 20; ctx.strokeStyle = '#f2ecd8'; ctx.globalAlpha = .9; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, y - hh / 2); ctx.stroke(); ctx.globalAlpha = 1; ctx.translate(0, y); ctx.scale(turn_, 1); softly(3, 6, w * .6, 26, '4,10,12', .5); const t = inp.tap; inp.tap = false; button({ x: -w / 2, y: -hh / 2, w, h: hh }, L.s, { size: 14, pulse: true }); inp.tap = t; ctx.restore();
+    if (!L) return; if (L.took && L.out > .35) { rect(0, 0, W, H, '#020506', clamp(Math.min((L.out - .35) * 8, (3.9 - L.out) * 2.4), 0, 1)); const u = L.out - 1.15, im = !HA.soft() && IMG.n_maid; if (im && u > 0 && u < 1.5) { const z = .9 + u * .2; ctx.save(); ctx.globalAlpha *= clamp(Math.min(u * 5, (1.5 - u) * 3), 0, 1); ctx.filter = 'sepia(.6) hue-rotate(95deg) brightness(.62)'; ctx.drawImage(im, (W - W * z) / 2, (H - H * z) / 2, W * z, H * z); ctx.restore(); if (!L.f) { L.f = true; HA.sfx('nb_dead', { vol: 1, to: 1.6 }); shake(2, .4); HA.buzz(60); } } return; } const sw = Math.sin(L.t * 1.3) * .07, w = 118, hh = 32, turn_ = .82 + .18 * Math.cos(L.t * .9); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 32); ctx.rect(0, 60, W, H); ctx.clip(); /* behind the words, and not across them */ ctx.translate(L.x, -20); ctx.rotate(sw); const y = L.y + 20; ctx.strokeStyle = '#f2ecd8'; ctx.globalAlpha = .9; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, y - hh / 2); ctx.stroke(); ctx.globalAlpha = 1; ctx.translate(0, y); ctx.scale(turn_, 1); softly(3, 6, w * .6, 26, '4,10,12', .5); const t = inp.tap; inp.tap = false; button({ x: -w / 2, y: -hh / 2, w, h: hh }, L.s, { size: 14, pulse: true }); inp.tap = t; ctx.restore();
   },
 }; });
 fixed('bait', 'XV. Somebody else is fishing', { game: 'fishing' }, { tip: 'Catch two; and then do not touch it' });
@@ -335,7 +314,7 @@ function Lawn(then) {
       if (n === 2) NEAR.forEach(([x, y, h], i) => gent(['', 'hat', 'bow', ''][i], x, y + Math.sin(HA.t * .5 + x) * .5, h, { filter: dim, flip: i === 2 }));
       if (n === 3) { ctx.filter = 'brightness(.62) saturate(.35)'; GLASSES.forEach(([x, y, w, h], i) => { const p = IMG[`port/${FACES[i]}_blank`]; if (p) { const s = 78; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.drawImage(p, x + w / 2 - s / 2 + Math.sin(HA.t * .4 + i * 2) * .6, y + h - s + 14, s, s); ctx.restore(); } }); ctx.filter = 'none'; } // one to a pane
       ctx.restore(); if (fr) ctx.drawImage(fr, 0, 0, W, H); ctx.restore(); theFly(fly.x, fly.y, fly.r, 1); if (blink) rect(0, 0, W, H, '#020204', 1);
-      const card = n === 4 && u > 5.6, k = card ? easeOut(clamp((u - 5.6) / .8, 0, 1)) : 0; if (k) { rect(0, 0, W, H, '#04050a', .5 * k); visiting(W / 2, lerp(H + 90, 190, k), 1.5, turn < 0 ? 1 : Math.cos(clamp(turn / .7, 0, 1) * Math.PI), KNOWN.name || 'You', 'Now.'); }
+      const card = n === 4 && u > 5.6, k = card ? easeOut(clamp((u - 5.6) / .8, 0, 1)) : 0; if (k) { rect(0, 0, W, H, '#04050a', .5 * k); visiting(W / 2, lerp(H + 90, 190, k), 1.5, turn < 0 ? 1 : Math.cos(clamp(turn / .7, 0, 1) * Math.PI), 'You', 'Now.'); }
       const s = card ? turn > .7 ? '' : 'Something has been put under the window. It is upon this side.' : n === 4 && u > 2.8 ? 'They are all within.' : SAY[n]; if (s) { const f = { size: 13.5, italic: true }, ls = even(s, 188, f); rect(0, 340, W, 44, '#050507', .8 * a); ls.forEach((l, i) => txt(l, W / 2, (ls.length > 1 ? 356 : 364) + i * 16, { align: 'center', ...f, color: n === 4 && u > 2.8 && !card ? GOLD : '#eadfc6', halo: true, a: clamp(Math.min(t - 1, u * 3), 0, 1) })); }
       if (n < 4 && u > 2.2 && t > 3) txt('Touch the glass', W / 2, 316, { align: 'center', size: 12, sc: true, color: GOLD, halo: true, a: .5 + .4 * Math.sin(t * 4) });
       if (card && turn < 0 && u > 7) { txt('Turn it over', W / 2, 300, { align: 'center', size: 12.5, sc: true, color: GOLD, halo: true, a: .55 + .4 * Math.sin(t * 4) }); if (tapped() || u > 20) { turn = 0; AU.sfx('page', .8); HA.sfx('nb_breath', { vol: 1, at: .5 }); } }
@@ -343,15 +322,10 @@ function Lawn(then) {
     },
   };
 }
-fixed('drawer', 'X. The drawer has opened by itself', { left: true }, { tip: 'Turn the card over' });
 fixed('lawn', 'XV. The company has come out upon the lawn', { lawn: true }, { tip: 'Between the fifteenth chapter and the sixteenth' });
 
 // ================= the loose ones: it is on this side of the glass =================
 LOOSE.push(
-  { id: 'saltby', name: 'The salt goes by', level: 1, kind: 'thing', from: 11, where: ['cut'], when: () => !!IMG.so_salt, run() { const l = HA.rand() < .5, D = 7; let c = 0; HA.act({ dur: D, quiet: true, behind: 1, update(dt, a) { const k = Math.floor(a.t / 1.4); if (k > c && k < 5) { c = k; HA.sfx('clink', { vol: .3, rate: 1.1 + k * .05, pan: (l ? -1 : 1) * (1 - k * .4) }); } }, draw(a) { const k = Math.floor(a.t / 1.4), u = k + ease(clamp((a.t - k * 1.4) / .5, 0, 1)), x = lerp(-30, W + 30, u / 5); softly(l ? x : W - x, 279, 17, 4, '8,4,2', .6); turned('so_salt', l ? x : W - x, 281 - IMG.so_salt.height * .31, { s: 1.2, ay: .5, filter: 'brightness(.7)' }); } }); }, at: { cut: 'c11b', line: 'c11b_02' } },
-  { id: 'situp', name: 'That was not said to Miss Bennet', level: 1, kind: 'voice', from: 11, where: ['cut', 'howto', 'result'], run() { HA.voice('g_mn_up', { vol: 1 }); HA.wait(1.5, () => HA.remark('That was not said to Miss Bennet.', 3)); }, at: { cut: 'c11b', line: 'c11b_10' } },
-  { id: 'yourglass', name: 'A star in your own glass', level: 1, kind: 'glass', from: 12, where: ['cut', 'howto', 'result', 'card'], when: () => !starry && !!HA.touch, run() { const q = HA.touch, x = clamp(q.x + 14, 20, W - 20), y = clamp(q.y - 12, 20, H - 20), D = 14, s = 1 + HA.rand() * 5; HA.sfx('drycrack', { vol: .6, rate: 1.1 }); HA.act({ dur: D, quiet: true, draw(a) { crackStar(x, y, 17 * easeOut(clamp(a.t * 7, 0, 1)), s, clamp((D - a.t) * 1.5, 0, 1)); if (a.t > 3) { const L = crackTo([x, y], [clamp(x + 60 * (x > W / 2 ? -1 : 1), 6, W - 6), clamp(y - 74, 6, H)], s); crackLine(L.slice(0, Math.max(2, Math.ceil(L.length * clamp((a.t - 3) * 2, 0, 1)))), .9, .85 * clamp((D - a.t) * 1.5, 0, 1)); if (!a.c) { a.c = 1; HA.sfx('drycrack', { vol: .5, rate: 1.3 }); } } } }); }, at: { cut: 'c12a', line: 'c12a_02' } },
-  { id: 'behindyou', name: 'It is reflected, behind you', level: 2, kind: 'face', from: 12, where: ['cut', 'card', 'howto', 'result'], when: () => !!IMG.n_maid, run() { const x = inp.x > W / 2 ? 58 : W - 58, D = 5.4; HA.dimTo = .45; HA.sfx('nb_breath', { vol: .45 }); HA.act({ dur: D, undo() { HA.dimTo = 0; }, draw(a) { const k = clamp(Math.min(a.t / 2.4, (D - a.t) / .5), 0, 1), s = 1.05 + a.t * .03; ctx.globalAlpha = .3 * k; ctx.globalCompositeOperation = 'screen'; ctx.drawImage(ghost('n_maid'), x - 64 * s, 150 - 64 * s, 128 * s, 128 * s); } }); }, at: { cut: 'c13a', line: 'c13a_10' } },
   { id: 'runsdown', name: 'It runs down the inside of the glass', level: 1, kind: 'water', from: 14, where: ['cut', 'howto', 'card', 'result', 'invite'], run() { const D = 11, P = Array.from({ length: 7 }, (_, i) => ({ x: 14 + HA.rand() * (W - 28), at: i * .8 + HA.rand(), v: 26 + HA.rand() * 44, r: 1.2 + HA.rand() })); HA.sfx('glasswater', { vol: .35 }); HA.act({ dur: D, quiet: true, draw(a) { const out = clamp((D - a.t) * 1.2, 0, 1), up = ease(clamp(a.t / 7, 0, 1)) * 13 * out; for (const p of P) { const d = a.t - p.at; if (d < 0) continue; const y = Math.min(H - up, d * p.v + Math.max(0, Math.sin(d * 3)) * 6), x = p.x + Math.sin(y * .06 + p.at * 9) * 2.4; rect(x - .5, Math.max(0, y - 46), 1.1, Math.min(46, y), '#cfe6e2', .26 * out); ctx.fillStyle = `rgba(214,236,232,${.75 * out})`; ctx.beginPath(); ctx.ellipse(x, y, p.r, p.r * 1.6, 0, 0, 7); ctx.fill(); } if (up > .5) { rect(0, H - up, W, up + 2, 'rgba(38,100,96,.62)'); for (let x = 0; x < W; x += 3) rect(x, H - up - 1 - Math.sin(HA.t * 4 + x * .2), 3.2, 1.8, '#e4f4f0', .7); } } }); }, at: { cut: 'c14b', line: 'c14b_03' } },
   { id: 'fly', name: 'A fly, upon the inside', level: 1, kind: 'thing', from: 15, where: ['cut', 'howto', 'result', 'card', 'play'], run() { const F = { x: HA.rand() < .5 ? -4 : W + 4, y: 90 + HA.rand() * 180, r: 0, w: 1.6, go: 1.1, fast: 1 }; F.r = F.x < 0 ? 1.4 : -1.4; HA.act({ dur: 16, quiet: true, update(dt, a) { if (HA.touch && HA.t - HA.touch.t < .1 && Math.hypot(HA.touch.x - F.x, HA.touch.y - F.y) < 26) { F.r = HA.rand() * 6.3; F.go = .5; F.fast = 3; } F.w -= dt; if (F.w < 0) { F.w = .5 + HA.rand(); F.go = .4; F.fast = 1; if (a.t < 11) F.r += (HA.rand() - .5) * 1.5; } if ((F.go -= dt) > 0) { F.x += Math.sin(F.r) * 36 * F.fast * dt; F.y -= Math.cos(F.r) * 36 * F.fast * dt; } }, draw() { theFly(F.x, F.y, F.r, 1.5); } }); }, at: { cut: 'c15b', line: 'c15b_03' } },
 );

@@ -5,7 +5,7 @@
 
 // ---------- small things the three chapters share ----------
 Object.assign(DUSK, { inattentive: '#8f98bc', room: '#c0c4d8' });
-const you = () => KNOWN.name || 'You';
+const you = () => 'You'; // the name is written once, in the broken glass of Chapter XII, and nowhere else
 // a floor, seen from under it. o: col, the light above it; lit, how much; feet: [x, which gap, how wide, how many gaps], where nothing comes through; shade: [x, y, rx, ry, how much], somebody lower down
 const GAPS = [23, 49, 71, 98, 121, 148, 172, 197, 221, 247, 270], tints = {}, lightCv = canvasOf(216, 296);
 const tintGap = col => { if (tints[col] || !IMG.n_gaps) return tints[col]; const c = tints[col] = canvasOf(216, 296), g = c.getContext('2d'); g.drawImage(IMG.n_gaps, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = `rgb(${col})`; g.fillRect(0, 0, 216, 296); return c; };
@@ -47,32 +47,6 @@ function yourArm(k, hit, x = 118, dark = .8) { if (k <= 0) return; const y = ler
   });
 }
 fixed('maygo', 'XXI. At last she was gone', { cut: 'c21a', line: 'c21a_03' }, { tip: 'Tell her that she may' });
-
-{ // The water ran very quietly beneath it. There were two people upon the bridge; and this is how it was under it
-  const COL = '226,190,120', SAY = ['There were two people upon the bridge. This was from underneath.', 'They did not hear.', 'There was somebody else under it. He moved up, to make room for you.', 'One of them had heard.'];
-  stepIn('c21b_01', {
-    open: true, start(S) { Object.assign(S, { n: 0, w: 0, hit: 0, D: [], up: 0 }); HA.silence(120); HA.sfx('glasswater', { vol: .5, low: 1400 }); HA.sfx('plop', { vol: .4, at: 1, wet: .5 }); HA.voice('c21a_14', { vol: .75, low: 420, wet: .25, at: .8 }).then(p => { S.v = p; if (S.gone && p) p.stop(); }); },
-    leave(S) { S.gone = true; if (S.v) S.v.stop(); },
-    guard(S, dt, tap) {
-      S.w += dt; S.hit = Math.max(0, S.hit - dt * 5); dustOver(S.D, dt); if (HA.rand() < dt * .8) dustFrom(S.D, HA.rand() < .5 ? 88 : 126, 3, 2); S.drip = (S.drip || 2.4) - dt; if (S.drip < 0) { S.drip = 1.6 + HA.rand() * 2.6; HA.sfx('plop', { vol: .25, rate: .8 + HA.rand() * .5, wet: .6, pan: HA.rand() * 1.6 - .8 }); }
-      S.up = S.n || S.t > 2.4 ? Math.min(1, S.up + dt * 1.3) : 0;
-      if (S.n < 3) { if (S.t > 3 && (tap && S.w > .8 || S.w > 9)) { S.n++; S.w = 0; S.hit = 1; HA.sfx('knock1', { vol: 1, rate: .74, wet: .35 }); shake(1.4, .16); dustFrom(S.D, 114, 5, 16); if (S.n === 2) HA.sfx('nb_breath', { vol: .8, at: .9, pan: .7 }); if (S.n === 3) { S.leave ? S.leave(S) : 0; HA.sfx('creakstep', { vol: .8, rate: .8, at: .7 }); HA.sfx('nb_heart', { vol: .8, at: 1 }); } } }
-      else if (S.w > 3.6) { S.gone = true; if (S.v) S.v.stop(); HA.hush = 0; return 'done'; }
-    },
-    over(S) {
-      const a = clamp(S.t * 2, 0, 1), down = S.n > 2 ? ease(clamp((S.w - .7) / 1.8, 0, 1)) : 0, sway = Math.sin(S.t * .7); inStage(() => {
-        ctx.globalAlpha = a; const hers = [[80, 3, 7, 2], [93, 3, 7, 2]], his = [[124 + sway * .8, 3, 8.5, 2], [139 + sway * .8, 3, 8.5, 2]]; overhead({ col: COL, lit: .92, feet: [...hers, ...his], shade: down ? [[124 - down * 8, 124 + down * 28, 26 + down * 24, 30 + down * 26, .96 * down]] : [] });
-        if (S.n > 1) { const k = ease(clamp(S.w * .8 + (S.n > 2 ? 1 : 0), 0, 1)), im = IMG.n_peep, X = 196 - k * 14, Y = 214; if (im) { const s = 1.05; ctx.save(); ctx.translate(X, Y); ctx.rotate(-.16); ctx.globalAlpha = a * k; ctx.filter = 'brightness(.34)'; ctx.drawImage(im, -64 * s, -60 * s, 128 * s, 128 * s); ctx.restore(); // the light falls upon him in lines, as it does upon everything
-          ctx.save(); ctx.beginPath(); for (const y of [186, 205, 213, 233]) ctx.rect(0, y, W, 5); ctx.clip(); ctx.translate(X, Y); ctx.rotate(-.16); ctx.globalAlpha = a * k * .9; ctx.filter = 'brightness(.95) sepia(.35)'; ctx.drawImage(im, -64 * s, -60 * s, 128 * s, 128 * s); ctx.restore(); } }
-        yourArm(S.up * (S.n > 2 ? 1 - ease(clamp((S.w - .5) * 1.2, 0, 1)) : 1), S.hit, 108, .74); drawDust(S.D, COL);
-        for (let i = 0; i < 3; i++) for (let x = 0; x < W; x += 2) { const y = 262 + i * 7 + Math.sin(x * .05 + S.t * 1.6 + i * 2) * 1.6; rect(x, y, 2.2, 281 - y, '#050b10', .5); if ((x + i * 9) % 14 < 5) rect(x, y, 2.2, .8, `rgb(${COL})`, .16 + .12 * Math.sin(S.t * 2 + x * .1)); } // and you are standing in the water
-      });
-      told(SAY[S.n], S.n < 3 && S.t > 3 && S.w > .8 ? S.n ? 'Knock again' : 'Touch, and knock' : '', S.n ? S.w : S.t); doors();
-    },
-    then: sayAgain('c21b_01'),
-  });
-}
-fixed('bridge', 'XXI. Under the bridge', { cut: 'c21b', line: 'c21b_01' }, { tip: 'Knock' });
 
 { // Mr. Darcy smiles. He has not had much practice, and does not know where to leave off
   const at = ORDER('c21b'), STAGE = [['c21b_09', 1], ['c21b_11', 2], ['c21b_13', 3], ['c21b_14', 4], ['c21b_16', 0]], stage = () => { const l = HA.line; if (HA.mode !== 'cut' || HA.cutId !== 'c21b' || !l) return 0; let s = 0; for (const [id, n] of STAGE) if (at(l) >= at(id)) s = n; return s; };
@@ -170,7 +144,7 @@ fixed('present', 'XXII. Somebody who would present her', { cut: 'c22a', line: 'c
 }
 fixed('curtsey', 'XXII. An immense civility', { cut: 'c22a', line: 'c22a_33' }, { tip: 'Go on from line to line, and look how low they go' });
 fixed('roomfor', 'XXII. Room for Two: those who have gone down; and he who is by himself', { game: 'room' }, { tip: 'From the fourth couple, at the lower right. Touch him' });
-FIXED.line.c22b_09 = () => after_('c22b_09', said('c22b_09') + .1, () => { HA.sfx('nb_breath', { vol: .5 }); HA.remark(KNOWN.name ? 'She had called you by yours. You did not turn round.' : 'She had asked for yours. Nobody could give it her.', 3.6); });
+FIXED.line.c22b_09 = () => after_('c22b_09', said('c22b_09') + .1, () => { HA.sfx('nb_breath', { vol: .5 }); HA.remark('She had asked for yours. Nobody could give it her.', 3.6); });
 
 // ================= XXIII. Under H =================
 { // Miss Mary's index. One is referred from one place to another
@@ -220,8 +194,8 @@ function Below(then) {
       else if (k === 'knock') { arm = Math.min(1, arm + (u > 3 ? dt * 1.4 : 0)); S_t += dt; if (n < 3 && u > 4 && (tap && S_t > .55 || S_t > 14 && n === 0 || n > 0 && S_t > 8)) { inp.tap = false; n++; S_t = 0; hit = 1; HA.sfx('knock1', { vol: 1, rate: 1.06, wet: .12 }); shake(1, .14); dustFrom(D, 116, 5, 14); if (n === 3) u = 4; } if (n === 3 && S_t > 1.5) { to('heard'); HA.clear(); HA.silence(90); if (AU.stopVoice) AU.stopVoice(); AU.say('c1a_16'); } }
       else if (k === 'heard') { const L = (DATA.vo.c1a_16 || {}).dur || 8; if (u > L + .8 || tap && u > 2.5) { inp.tap = false; AU.stopVoice(); to('stoop'); HA.sfx('chairscrape', { vol: .4 }); HA.sfx('rustle', { vol: .5, rate: .7, at: 1.2 }); } }
       else if (k === 'stoop') { if (u > 2.6 && !spoke) { spoke = true; HA.hush = 90; AU.say('g_teacoffee'); } if (!ans && u > 4.6 && u > 24) ans = 'none', to('thank'); }
-      else if (k === 'thank') { if (u > 5.4) { to('card'); HA.sfx('page', { vol: .7 }); } }
-      else if (k === 'card') { if (turn < 0 && u > 1.5 && (tap || u > 16)) { inp.tap = false; turn = 0; AU.sfx('page', .8); HA.sfx('nb_breath', { vol: .8, at: .5 }); KNOWN.below = 1; KNOWN.save(); } }
+      else if (k === 'thank') { if (u > 5.4) { to('stay'); HA.sfx('nb_breath', { vol: .8, at: .5 }); KNOWN.below = 1; KNOWN.save(); } }
+
     },
     draw() {
       rect(0, 0, W, H, '#030304'); const a = clamp(t * 1.5, 0, 1), F = c => ({ col: c, feet: [[92, 3, 8, 2], [106, 3, 8, 2]] });
@@ -234,14 +208,14 @@ function Below(then) {
         const lit = clamp(k === 'knock' ? u * .6 : 1, 0, 1), still = n === 3 ? 0 : Math.sin(t * .9); overhead({ col: MORN, lit: lit * .95, feet: [[64 + still, 2, 7, 1], [75 + still, 2, 7, 1], [138, 4, 8.5, 2], [153, 4, 8.5, 2], [104, 7, 7, 1], [116, 7, 7, 1]], shade: [[110, 176, 22, 12, .5]] }); yourArm(arm * (k === 'heard' ? 1 - ease(clamp(u - .3, 0, 1)) : 1), hit, 112); drawDust(D, MORN); { const g = ctx.createLinearGradient(0, 236, 0, 296); g.addColorStop(0, 'rgba(5,5,7,0)'); g.addColorStop(1, 'rgba(5,5,7,1)'); ctx.fillStyle = g; ctx.fillRect(0, 236, W, 60); rect(0, 295.5, W, 90, '#050507'); }
         if (k === 'knock') words(n === 0 ? u < 5 ? 'There were people in the room overhead. They were at breakfast.' : 'It was very pleasant to hear them.' : n === 1 ? 'You did not like to be troublesome.' : n === 2 ? 'It was only that it had been so long.' : '', n < 3 && u > 4 ? n ? 'Knock again' : 'Touch, and knock' : '', clamp(n ? S_t * 3 : u, 0, 1)); else words(S3, '', clamp(u * 3, 0, 1));
       }
-      if (k === 'stoop' || k === 'thank' || k === 'card') {
+      if (k === 'stoop' || k === 'thank' || k === 'stay') {
         const im = IMG.n_below, q = k === 'stoop' ? easeOut(clamp((u - 1.1) / 1.5, 0, 1)) : k === 'thank' ? 1 - ease(clamp((u - 2.4) / 1.4, 0, 1)) : 0; ctx.save(); ctx.globalAlpha = k === 'stoop' ? clamp(u * 1.6, 0, 1) : 1; ctx.filter = 'brightness(.52) saturate(.7)'; if (im) ctx.drawImage(im, 0, 0, W, H); ctx.restore();
         { const g = ctx.createRadialGradient(108, 170, 60, 108, 170, 230); g.addColorStop(0, 'rgba(6,10,20,0)'); g.addColorStop(1, 'rgba(4,6,14,.9)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
         const el = IMG['port/ELIZ' + (spoke && u < 4.6 && k === 'stoop' ? '_' + mouth('ELIZ', 'g_teacoffee', u - 2.6) : '')] || IMG['port/ELIZ_rest'] || IMG['port/ELIZ']; // she has stooped, to enquire. She is the right way up, where she is
         if (el && q > 0) { const s = 1.7; softly(112, lerp(-90, 80, q), 80, 86, '3,4,8', .6 * q); ctx.save(); ctx.translate(108, lerp(-190, -14, q) + Math.sin(t * .9) * .8); ctx.rotate(Math.PI - .16); ctx.filter = 'brightness(.8) saturate(.85)'; ctx.imageSmoothingEnabled = false; ctx.drawImage(el, -64 * s, -112 * s, 128 * s, 128 * s); ctx.restore(); }
         if (k === 'stoop') { if (u > 2.6) words('\u201cWill you take tea or coffee?\u201d', '', clamp((u - 2.6) * 3, 0, 1)); if (u > 4.4) { const pick_ = button(TEA, 'TEA', { size: 14, pulse: true }) ? 'tea' : button(COF, 'COFFEE', { size: 14, pulse: true }) ? 'coffee' : ''; if (pick_) { ans = pick_; to('thank'); HA.sfx('clink', { vol: .5, at: .6 }); } } }
         if (k === 'thank') words(u < 2.7 ? ans === 'none' ? 'You could not immediately recollect which.' : `You said that you would take ${ans}, if it was not a trouble.` : 'It was the first time that anybody had asked.', '', clamp(Math.min(u, Math.abs(u - 2.7)) * 4, 0, 1), u < 2.7 ? undefined : GOLD);
-        if (k === 'card') { const c = easeOut(clamp(u / .9, 0, 1)); rect(0, 0, W, H, '#04050a', .4 * c); visiting(W / 2, lerp(H + 90, 176, c), 1.5, turn < 0 ? 1 : Math.cos(clamp(turn / .7, 0, 1) * Math.PI), you(), 'Stay.'); if (turn < 0) words('Something was handed down with it.', u > 1.5 ? 'Turn it over' : '', c); else if (turn > 1.8 && button({ x: W / 2 - 84, y: 318, w: 168, h: 36 }, 'STAY WHERE YOU ARE', { size: 13, pulse: true })) { HA.hush = 0; go(then); } }
+        if (k === 'stay') { words('And you were asked to stay.', '', clamp(u * 2, 0, 1)); if (u > 1.4 && button({ x: W / 2 - 84, y: 284, w: 168, h: 36 }, 'STAY WHERE YOU ARE', { size: 13, pulse: true })) { HA.hush = 0; go(then); } }
       }
       drawPost();
     },
@@ -254,8 +228,4 @@ fixed('below', 'XXIII. Three little strokes', { below: true }, { tip: 'The end. 
 
 // ================= the loose ones: it has been asked to stay =================
 LOOSE.push(
-  { id: 'stillasks', name: 'Kitty is asking again', level: 1, kind: 'voice', from: 21, where: ['cut', 'howto', 'result', 'card'], run() { HA.voice('g_in_go', { vol: .9, low: 900, wet: .5, rate: .86, pan: -.6 }); HA.wait(2.2, () => HA.remark('Somebody had better tell her that she may.', 3)); }, at: { cut: 'c21b', line: 'c21b_24' } },
-  { id: 'searches', name: 'She is still looking for somebody', level: 2, kind: 'thing', from: 22, where: ['cut', 'howto', 'result', 'card'], when: () => !!IMG.rm_arm, run() { const D = 5, l = HA.rand() < .5 ? 1 : -1; HA.sfx('glasswater', { vol: .4 }); HA.act({ dur: D, quiet: true, behind: 2, draw(a) { const im = IMG.rm_arm, k = ease(clamp(Math.min(a.t / 1.4, (D - a.t) / 1), 0, 1)), x = 108 + l * Math.cos(a.t * .9) * 70, y = lerp(-20, 176, k); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, HA.mode === 'cut' ? 280 : H); ctx.clip(); softly(x + 8, y, 30, 12, '2,6,10', .4 * k); ctx.translate(x, y); ctx.rotate((108 - x) * .003); ctx.filter = 'brightness(.7)'; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -32, -246, 64, 256); ctx.restore(); if (HA.mode === 'cut') { const g = ctx.createLinearGradient(0, 0, 0, 60); g.addColorStop(0, `rgba(4,8,14,${.9 * k})`); g.addColorStop(1, 'rgba(4,8,14,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 60); } } }); }, at: { cut: 'c22b', line: 'c22b_05' } },
-  { id: 'holdsleg', name: 'He has got hold of it again', level: 2, kind: 'thing', from: 23, where: ['cut', 'howto', 'result', 'card', 'invite'], when: () => !!IMG.n_grip_l, run() { const D = 5; HA.sfx('creakstep', { vol: .6, rate: .55 }); HA.act({ dur: D, quiet: true, draw(a) { const k = ease(clamp(Math.min(a.t / .8, (D - a.t) / .7), 0, 1)); [['l', 44], ['r', 172]].forEach(([s, x], i) => { const im = IMG['n_grip_' + s]; ctx.save(); ctx.filter = 'brightness(.75)'; ctx.translate(x, H + 1 - im.height * .84 * clamp(k * 1.3 - i * .3, 0, 1)); ctx.rotate(Math.PI); ctx.drawImage(im, -im.width / 2, -im.height, im.width, im.height); ctx.restore(); }); if (!a.s && a.t > 1.6) { a.s = 1; shake(2, .35); HA.sfx('creakstep', { vol: .7, rate: .5 }); } } }); }, at: { cut: 'c23a', line: 'c23a_09' } },
-  { id: 'strokes', name: 'Three little strokes', level: 1, kind: 'sound', from: 23, where: ['cut', 'howto', 'result', 'card'], run() { HA.sfx('knock3', { vol: .8, low: 1500 }); HA.wait(1.8, () => HA.remark('It is under your chair. It is always the eldest first.', 3.4)); }, at: { cut: 'c23b', line: 'c23b_02' } },
 );
