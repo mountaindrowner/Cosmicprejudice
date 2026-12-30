@@ -29,7 +29,7 @@ const LOOSE = [
   { id: 'dear', name: '\u201cHere, dear.\u201d', level: 2, kind: 'voice', where: QUIET.concat('play'), run() { HA.stitch(SAYINGS.dear, { vol: .8, pan: far(), wet: .7, low: 2600 }); } },
   { id: 'didyou', name: '\u201cDid you see?\u201d \u201cI did.\u201d', level: 1, kind: 'voice', where: QUIET.concat('play'), from: 3, run() { const s = far(); HA.stitch(SAYINGS.see, { vol: .55, pan: s, wet: .5, low: 2200 }); HA.stitch(SAYINGS.did, { vol: .55, pan: -s, wet: .5, low: 2200, at: 3.4 }); } },
   // ---------- seen ----------
-  { id: 'curtain', name: 'Behind the curtain', level: 1, kind: 'room', where: ['cut'], when: () => HA.scene === 'longbourn_drawing', run() { creep('longbourn_drawing', 'n_drawing1'); HA.wait(4.2, () => { closer('n_drawing1', 0, 138, 66, 2.6); HA.remark('The curtain had feet. It was a good curtain, and nothing was said.', 3.4); }); }, at: { cut: 'c1a', line: 'c1a_04' } },
+  { id: 'curtain', name: 'Behind the curtain', level: 1, kind: 'room', where: ['cut'], when: () => HA.scene === 'longbourn_drawing', run() { creep('longbourn_drawing', 'n_drawing1'); HA.wait(4.2, () => { closer('n_drawing1', 0, 138, 66, 2); HA.remark('The curtain had feet. It was a good curtain, and nothing was said.', 3.4); }); }, at: { cut: 'c1a', line: 'c1a_04' } },
   { id: 'breath_', name: 'Breath on the glass', level: 2, kind: 'body', where: ['cut', 'howto', 'result'], run() { breath(); } },
   { id: 'paw', name: 'The glove is not a glove', level: 2, kind: 'hand', where: ['howto', 'play'], when: () => HA.t - HA.gloved < .3, run() { HA.glove = 3.4; HA.sfx('rustle', { vol: .3, rate: .6 }); }, at: { game: 'lucas' } },
   // ---------- words ----------

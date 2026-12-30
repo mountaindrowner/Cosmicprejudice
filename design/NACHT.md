@@ -52,7 +52,7 @@ Rule 45. **Every trick is used once.** Not once in a while: once, till the story
 - The piles: *shock* (five full frights, and no more), *phone* (eleven tricks upon the player's own telephone), *story* and *game* (the quiet ones), and *event* (coming back to the game; the name).
 - A chapter is dealt at most one shock, one telephone and two quiet things, each due at a different place in it every time. A shock or a telephone not come to by the end of a chapter may still be dealt in the next, while its chapters last.
 - Two things that are the same trick in different clothes are one trick. The better was kept. Four visiting cards are now one; the lights go out and there is something nearer, once; hands strike the glass, once; he is told of and then is there, once; the name is written once (XII, in the broken glass) and said once (from VII).
-- **A full-page face is shown once.** So is a telephone notice, a call, a conversation.
+- **A face is shown once.** Not once at each size: once. The man with the wet hair had been put in eight places, large and small. He is now at the door at Pemberley (XV), with his fingers round the edge of it, and nowhere else. The scream is Mrs. Bennet's (IV to V). The one that smiles is at the end of the Repeating Rooms (III). The maid is in the water (XV). So is a telephone notice shown once, and a call, and a conversation.
 - Nothing calls back to an earlier fright. No "it is here again".
 - Fixed moments keep the same rule against each other and against the pack. Before anything is added, look down the table and at the gallery for one like it.
 - Loose things are kept eleven seconds apart, and anything fixed has its own quiet round it.
@@ -60,7 +60,7 @@ Rule 45. **Every trick is used once.** Not once in a while: once, till the story
 - `tools/qa/nacht_evenings.js` plays four hundred evenings on paper and fails if anything comes twice in one, or never comes at all. `tools/qa/nacht_brisk.js` plays it in a hurry, for real.
 - What a trick does is looked at, large, before it is called done. `tools/build_gallery.py` makes a page of every moment, with films from `tools/gallery/film.js`.
 
-**The great frights (js/nacht/dread.js).** Something is seen a long way off in the dark, then not at all, then very near (I). Whoever is speaking leaves off, has no face, and then has one (IV to V). Something behind the player beats upon the door (II to V). Hands strike the glass, nearer to where the finger was, and then the face (VII to VIII). He stands at the far end of the room, and runs (X to XIII). He has a place on the floor of twenty-seven rooms, far, half way and near, and is the right height in each.
+**The great frights (js/nacht/dread.js).** Something is seen a long way off in the dark, then not at all, then very near (I). Whoever is speaking leaves off, has no face, and then has one (IV to V). Something behind the player beats upon the door (II to V). Hands strike the glass, nearer to where the finger was; it is quiet; and then there are fifty (VII to VIII). He stands at the far end of the room, and runs (X to XIII). He has a place on the floor of twenty-seven rooms, far, half way and near, and is the right height in each.
 
 **No proof.** Go back to check a strange line in Look Back, and it reads quite normally. Later, Look Back holds a line that was never said.
 
@@ -354,3 +354,4 @@ This is said after the chapters above, and overrules them where they differ.
 - **In games:** what was behind the linen in *Immediately Below* (the story shows it), the salt's second slip, the stone, the sash's face at the pane, the one long arm in the Reel, "find yourself" said aloud, the supper card, the foot, the knock with a hand after it.
 - **Between chapters:** the card at the drawer (X), the stake (XVIII), the bridge (XXI), the yard, the tally, "Welcome", the page that was signed for you.
 - **Shutting Up the House:** he arrives, and it goes black. The face that filled the page is gone; he was already at the window, and that was the fright.
+- **The man with the wet hair**, everywhere but at the door. The head behind the listener is gone. The hands on the glass end in more hands. The window with the name has only the name. Whoever looks down the stair (XIII) and over your shoulder in the dark glass (XVIII) is the tall gentleman, who has no face to use up. The sky (XVII) has only its two stars. And when the battery has gone, somebody is seen going off with the light.
