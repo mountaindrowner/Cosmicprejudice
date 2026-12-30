@@ -136,7 +136,7 @@ const HA = (() => {
     if (what === 'shock') { const a = all.filter(m => m.level === 3 && m.kind !== 'phone'); return a.length ? newest(a) : null; }
     if (what === 'phone') { const a = all.filter(m => m.kind === 'phone'), best = a.filter(m => m.strong && !KNOWN.used.includes(m.id)); return best.length ? HA.pick(best) : a.length ? newest(a) : null; }
     const some = all.filter(m => m.kind !== 'phone' && m.level < 3 && (!D.last || D.last.kind !== m.kind)); if (!some.length) return null; const ch = Math.max(1, HA.chapter());
-    const button = some.filter(m => m.kind === 'button'); if (button.length && ch > 1 && HA.rand() < .3) return HA.pick(button); // there are few places for these, and they are the best of them
+    const button = all.filter(m => m.kind === 'button' && (m.level < 3 || HA.t - D.bigT > 60) && (!D.last || D.last.kind !== m.kind)); if (button.length && ch > 1 && HA.rand() < .3) return newest(button); // there are few places for these, and they are the best of them; the worst of them belongs to the games, where no other shock is ever chosen
     const own = ch >= 8 ? some.filter(m => (m.from || 1) >= 8) : []; if (own.length && HA.rand() < .4) return HA.pick(own); // by now it knows you, and would sooner say so than knock
     const seen = some.filter(m => ['figure', 'face', 'hand', 'room', 'portrait', 'dark', 'door'].includes(m.kind)); if (seen.length && HA.rand() < .55) return newest(seen);
     return newest(some);

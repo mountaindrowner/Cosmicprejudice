@@ -1,9 +1,9 @@
 // Nacht: sets off each of the loose moments from the hidden list, one by one, as a player of it would, and sees that it comes, that nothing breaks, and that the game goes on after it.
-//   node tools/qa/nacht_loose.js SHOTS_DIR part of parts          (3 parts, side by side, take about a minute and a half)
-const { chromium } = require('playwright'); const [,, OUT, part = 0, parts = 1] = process.argv, sleep = ms => new Promise(r => setTimeout(r, ms));
+//   node tools/qa/nacht_loose.js SHOTS_DIR part of parts [only these...]          (3 parts, side by side, take about a minute and a half)
+const { chromium } = require('playwright'); const [,, OUT, part = 0, parts = 1, ...only] = process.argv, sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 432, height: 768 } }); let bad = 0; p.on('pageerror', e => { bad++; console.log('ERR', e.message); }); p.on('console', m => m.type() === 'error' && (bad++, console.log('CON', m.text())));
   await p.addInitScript(() => { localStorage.nacht_known = JSON.stringify({ warned: true, asked: true, name: 'Clara', visits: 2, invited: 1, touches: 9, minutes: 3 }); }); await p.goto('http://localhost:8765/nacht.html?autostart'); await p.waitForFunction(() => typeof HA !== 'undefined' && HA.ready && HA.mode === 'title', null, { timeout: 60000 }); await sleep(800);
-  const ids = (await p.evaluate(() => LOOSE.map(m => m.id))).filter((_, i) => i % parts == part);
+  const ids = (await p.evaluate(() => LOOSE.map(m => m.id))).filter(id => !only.length || only.includes(id)).filter((_, i) => i % parts == part);
   for (const id of ids) {
     await p.evaluate(id => { HA.D.last = null; HA.D.shocks = {}; FX.fadeCb = null; showMoment(LOOSE.find(m => m.id === id)); }, id); let ev = await p.evaluate(id => LOOSE.find(m => m.id === id).event, id);
     if (ev) { await sleep(2000); await p.evaluate(e => { if (e === 'pause') { __G.state = 'play'; MODE.pause(); } }, ev); }
