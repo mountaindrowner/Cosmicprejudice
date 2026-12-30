@@ -17,7 +17,6 @@
   const stand = (q, o = {}) => { const [x, y, h] = q; Comer.draw(h, x - 107, y - Comer.feet(h), { still: true, ...o }); };
   const inRoom = f => { const c = CAM; ctx.save(); ctx.translate(c.x, c.y); ctx.scale(c.z, c.z); f(); ctx.restore(); }; // he stands in the picture, and moves with it
   HA.floored = () => !!floor() && small();
-  HA.byWall = () => { const F = floor(); if (!F) return; HA.sfx('nb_dead', { vol: .9, to: 1.8 }); HA.act({ dur: 2.6, quiet: true, behind: 1, start() { HA.dimTo = .24; }, undo() { HA.dimTo = 0; }, draw(a) { ctx.globalAlpha *= clamp(Math.min(a.t * 9, (2.6 - a.t) * 5), 0, 1); inRoom(() => stand(F[1])); } }); };
   HA.atGlass = () => { if (!IMG.n_atglass && IMG.n_peep) { const c = IMG.n_atglass = canvasOf(W, H), g = c.getContext('2d'); g.fillStyle = '#040406'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = false; g.drawImage(IMG.n_peep, -84, 8, 384, 384); } return 'n_atglass'; };
   // no face in it: a bang, and it is dark
   const bang = (say, o = {}) => HA.act({ dur: o.dur || 1.5, name: 'bang', freeze: true, any: true, start() { HA.D.shocks[Math.max(1, HA.chapter())] = true; HA.D.bigT = HA.t; HA.silence(2.2); HA.sfx('nb_shock', { vol: .9 }); HA.sfx('nb_door', { vol: 1, rate: .8 }); shake(6, .5); HA.buzz(120); }, draw(a) { rect(-9, -9, W + 18, H + 18, '#010102', clamp((a.dur - a.t) * 3, 0, 1)); }, after() { HA.hush = 0; HA.remark(say, 3.2); } });
@@ -89,7 +88,7 @@ const palm = n => IMG[n];
   const DECK = {
     nearer: ['shock', 1, 1], lunge: ['shock', 4, 5], slap: ['shock', 7, 8], runs: ['shock', 10, 13], dead2: ['button', 2, 5],
     ph_unheard: ['phone', 2, 2], ph_message: ['phone', 3, 4], ph_volume: ['phone', 4, 5], ph_taken: ['phone', 5, 7], ph_battery: ['phone', 7, 8], ph_turn: ['phone', 9, 10], ph_finger: ['phone', 11, 13], ph_call: ['phone', 13, 15], ph_readers: ['phone', 16, 19],
-    curtain: ['story', 1, 1], overhead: ['story', 1, 1], word: ['story', 2, 2], over: ['story', 2, 3], page_: ['story', 3, 4], who: ['story', 4, 6], mirror: ['story', 4, 7], stay: ['story', 5, 7], echo: ['story', 21, 22], tilt: ['story', 7, 9], cross: ['story', 8, 10], below: ['story', 9, 10], hum: ['story', 22, 23], nail: ['story', 11, 13],
+    curtain: ['story', 1, 1], overhead: ['story', 1, 1], word: ['story', 2, 2], over: ['story', 2, 3], page_: ['story', 3, 4], mirror: ['story', 4, 7], stay: ['story', 5, 7], echo: ['story', 21, 22], tilt: ['story', 7, 9], cross: ['story', 8, 10], below: ['story', 9, 10], hum: ['story', 22, 23], nail: ['story', 11, 13],
     says: ['story', 19, 21], runsdown: ['story', 20, 21], didyou: ['story', 16, 18], watch: ['story', 17, 18], fly: ['story', 18, 20], crowd: ['story', 19, 22], breath_: ['story', 14, 15], dear: ['story', 12, 14],
     clock: ['game', 1], paw: ['game', 2], leans: ['game', 6], sag: ['game', 5], taptoo: ['game', 7], score: ['game', 8], place: ['game', 10], allowme: ['game', 12], heart: ['game', 16],
     goon: ['event', 1], back: ['event', 1], called: ['event', 7], ph_dim: ['event', 2], ph_still: ['event', 3],

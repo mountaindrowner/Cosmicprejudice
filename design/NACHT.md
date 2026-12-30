@@ -45,22 +45,22 @@ Something has noticed the player. It is never named, shown whole, or explained. 
 
 **Two kinds of moment.** About three in each chapter are fixed, because they belong to the story. The rest are drawn from a larger pool, so two people playing side by side do not get the same evening.
 
-**What every chapter owes.** (Changed on 30 December, after the first full playing: "I barely saw any horror". It had been spaced for somebody who sits still and listens. Anybody who tapped through it met with one real shock, or none, in fifteen chapters.)
-- Every chapter owes one real shock, and about half of them two. From Chapter II every chapter owes something wrong with the player's own telephone, though now and then one is let off; never two running.
-- Every game owes one as well, seven to twenty-six seconds into it, never the same as in the game before: the light fails and there is a face in it (loud, or not, by lot); a hand strikes the glass where the finger was; or the gentleman leans in to see how it is going. The game stands still for it, so nothing is lost.
-- What was only said, or only heard, is followed by something seen (`HA.glimpse`). Where a picture quietly changes, it is afterwards looked at from nearer (`closer`), so that nobody is told of a thing he has not seen.
-- When the caller on the telephone has rung off, he may be there himself.
-- `tools/build_gallery.py` makes a page of every moment, with films from `tools/gallery/film.js` and `cut.py`. Anything new belongs there; and it is to be looked at there, large, before it is called done.
-- Each falls due at some place in the chapter's story which is different every time, and comes as soon as it can after that. The player may be sure that there will be something. They cannot be sure of when, or of what.
-- Between them the smaller things come by lot: some within ten seconds, most within half a minute to a minute, a few after two.
-- It is counted in story and not in seconds. What is left of a line that is tapped past counts as if it had been heard.
-- **Nothing is lost to a quick finger.** Whatever was to come later in a line comes at once if the player would go on (`HA.hasten`).
-- A shock is not used again until five others have been; a trick upon the telephone, until six have; and each time it is a different one of its kind. The smaller things are not used again until thirty-six others have been.
-- On paper, a brisk player who has come to the end of Chapter XV has now met with about twenty shocks, eleven tricks upon the telephone, and thirty-seven things that were plainly *seen*. It was one, three and four.
+**A pack of cards, dealt once.** (Changed on 30 December, twice. First, after "I barely saw any horror": it had been spaced for somebody who sits still and listens, and anybody who tapped through it met with almost nothing. Then, after "We're reusing a lot of the same gag, or the same trick, only really use it once so it really has more powerful of an effect": what had been put in to mend the first was the same few things over and over.)
 
-**The great frights (js/nacht/dread.js).** The two full faces were all there were. Now also: the lights go out, and he is nearer each time there is light (a touch strikes one); he stands at the far end of the room, and runs; hands strike the glass, nearer and nearer to where yours was, and then the face; whoever is speaking leaves off, has no face, and then has one; "Do not look down". And, not so loud: a head behind whoever is listening (touch it); a room full of them; eyes that open in the dark; "Look at me. Not at the words." He has a place on the floor of twenty-seven rooms, far, half way and near, and is the right height in each.
+Rule 45. **Every trick is used once.** Not once in a while: once, till the story is begun again.
+- Every loose thing is upon a card. The table is `HA.DECK`, at the end of `js/nacht/dread.js`: its pile, and the first and last chapter it may come in. A card that has been played is written in `KNOWN.used` and does not go back. "Begin again" shuffles, and so does ALL AGAIN in the hidden list.
+- The piles: *shock* (five full frights, and no more), *phone* (eleven tricks upon the player's own telephone), *story* and *game* (the quiet ones), and *event* (coming back to the game; the name).
+- A chapter is dealt at most one shock, one telephone and two quiet things, each due at a different place in it every time. A shock or a telephone not come to by the end of a chapter may still be dealt in the next, while its chapters last.
+- Two things that are the same trick in different clothes are one trick. The better was kept. Four visiting cards are now one; the lights go out and there is something nearer, once; hands strike the glass, once; he is told of and then is there, once; the name is written once (XII, in the broken glass) and said once (from VII).
+- **A full-page face is shown once.** So is a telephone notice, a call, a conversation.
+- Nothing calls back to an earlier fright. No "it is here again".
+- Fixed moments keep the same rule against each other and against the pack. Before anything is added, look down the table and at the gallery for one like it.
+- Loose things are kept eleven seconds apart, and anything fixed has its own quiet round it.
+- **Nothing is lost to a quick finger.** What was to come later in a line comes at once if the player would go on (`HA.hasten`), and it is counted in story, not in seconds.
+- `tools/qa/nacht_evenings.js` plays four hundred evenings on paper and fails if anything comes twice in one, or never comes at all. `tools/qa/nacht_brisk.js` plays it in a hurry, for real.
+- What a trick does is looked at, large, before it is called done. `tools/build_gallery.py` makes a page of every moment, with films from `tools/gallery/film.js`.
 
-**A pattern, taught and then broken.** In Chapters I and II a candle dips just before most things. The player learns it without being told. From III something may come and the candle never have moved. From IV it dips, and nothing comes. After that they cannot trust the quiet either.
+**The great frights (js/nacht/dread.js).** Something is seen a long way off in the dark, then not at all, then very near (I). Whoever is speaking leaves off, has no face, and then has one (IV to V). Something behind the player beats upon the door (II to V). Hands strike the glass, nearer to where the finger was, and then the face (VII to VIII). He stands at the far end of the room, and runs (X to XIII). He has a place on the floor of twenty-seven rooms, far, half way and near, and is the right height in each.
 
 **No proof.** Go back to check a strange line in Look Back, and it reads quite normally. Later, Look Back holds a line that was never said.
 
@@ -345,3 +345,12 @@ Two scenes had been put together from pieces laid in front of the picture. Both 
 - **The gentleman at the edge** (after mistakes) leans in from the side of the picture and draws back; he does not fade.
 
 **So, before anything is called done:** whatever comes into a room must touch its floor, go behind what is nearer, be of the size of its neighbours, and be in the same light; nothing is stretched; nothing lies over the buttons but words; and whatever is laid over a game says which part of the game it belongs to.
+
+## Once only (30 December): what was taken out
+
+This is said after the chapters above, and overrules them where they differ.
+- **Loose:** the full face and the scream in the dark, the second dead button, the lights going out by themselves, the maid at the wall, peeping faces, hands at the edges, the wet print, the slip in a word and the one after it, the blank face, the taps, the look, "Who is that by the wall?" (the message ends in the same way, and better), the handprint, the glove, the voice that says the name in a scene, eyes that open, the blow in a game, the glimpse after a line, the candle that dips.
+- **When the telephone goes dim** nobody comes nearer (that is Chapter I's, and the Repeating Rooms'). They are heard to move about, and stop at a touch.
+- **In games:** what was behind the linen in *Immediately Below* (the story shows it), the salt's second slip, the stone, the sash's face at the pane, the one long arm in the Reel, "find yourself" said aloud, the supper card, the foot, the knock with a hand after it.
+- **Between chapters:** the card at the drawer (X), the stake (XVIII), the bridge (XXI), the yard, the tally, "Welcome", the page that was signed for you.
+- **Shutting Up the House:** he arrives, and it goes black. The face that filled the page is gone; he was already at the window, and that was the fright.

@@ -31,7 +31,6 @@ const LOOSE = [
   // ---------- seen ----------
   { id: 'curtain', name: 'Behind the curtain', level: 1, kind: 'room', where: ['cut'], when: () => HA.scene === 'longbourn_drawing', run() { creep('longbourn_drawing', 'n_drawing1'); HA.wait(4.2, () => { closer('n_drawing1', 0, 138, 66, 2.6); HA.remark('The curtain had feet. It was a good curtain, and nothing was said.', 3.4); }); }, at: { cut: 'c1a', line: 'c1a_04' } },
   { id: 'breath_', name: 'Breath on the glass', level: 2, kind: 'body', where: ['cut', 'howto', 'result'], run() { breath(); } },
-  { id: 'who', name: '\u201cWho is that by the wall?\u201d', level: 2, kind: 'figure', where: ['cut'], when: () => HA.floored(), run() { HA.stitch(SAYINGS.who, { vol: .85, pan: far() * .6 }); HA.wait(2.1, () => HA.byWall()); } },
   { id: 'paw', name: 'The glove is not a glove', level: 2, kind: 'hand', where: ['howto', 'play'], when: () => HA.t - HA.gloved < .3, run() { HA.glove = 3.4; HA.sfx('rustle', { vol: .3, rate: .6 }); }, at: { game: 'lucas' } },
   // ---------- words ----------
   { id: 'stay', name: 'SKIP says STAY', level: 1, kind: 'words', where: ['cut'], run() { HA.act({ dur: 3.2, start(a) { a.w = { from: 'SKIP', to: 'STAY', whole: true }; HA.words.push(a.w); }, undo(a) { HA.words = HA.words.filter(w => w !== a.w); } }); } },

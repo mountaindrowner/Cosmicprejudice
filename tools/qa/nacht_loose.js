@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const [,, OUT, part = 0, parts = 1, 
     const need = await p.evaluate(id => LOOSE.find(m => m.id === id).where, id), t0 = Date.now(); let ok = false;
     while (Date.now() - t0 < 14000) { if (await p.evaluate(id => HA.D.last && HA.D.last.id === id, id)) { ok = true; break; } await p.evaluate(need => { if (HA.mode === 'game' && window.__G && __G.state === 'intro' && !need.includes('howto') && HA.modeT > .6) { __G.state = 'play'; if (__G.cfg.start) __G.cfg.start(__G); } if (need.includes('result') && !need.includes('play') && HA.mode === 'game' && window.__G && __G.state === 'play' && __G.t > .3 && !__G.wonForTest) { __G.wonForTest = 1; __G.t = 9; __G.win(); } HA.touch = HA.touch || { x: 150, y: 300, t: HA.t }; if (HA.touch) HA.touch.t = HA.t; }, need); await sleep(60); }
     if (id === 'dead2') await p.evaluate(() => { const [x, y] = __G.beginAt; inp.x = x; inp.y = y; inp.tap = true; inp.grace = 0; });
-    const shots = { dead2: [1750], who: [2350], breath_: [2600], place: [3500], word: [4500], curtain: [6000], echo: [1500], below: [2500] }[id] || [130]; await sleep(shots[0]); await p.screenshot({ path: `${OUT}/${id}.png` });
+    const shots = { dead2: [1750], breath_: [2600], place: [3500], word: [4500], curtain: [6000], echo: [1500], below: [2500] }[id] || [130]; await sleep(shots[0]); await p.screenshot({ path: `${OUT}/${id}.png` });
     await sleep(id === 'dead2' ? 1300 : 300); await p.screenshot({ path: `${OUT}/${id}_2.png` });
     const alive = await p.evaluate(async () => { const a = MODE; const t = TIME; await new Promise(r => setTimeout(r, 200)); return TIME > t && !!a; }); if (!ok || !alive) bad++; console.log(ok && alive ? 'ok   ' : 'FAIL ', id);
   }

@@ -31,14 +31,14 @@
     draw(a) { const p = a.press && a.t < a.press + .12 ? .8 : 1, k = clamp(a.k, 0, 1); dot(a.x, a.y, 12 * p, '#ffffff', .2 * k); dot(a.x, a.y, 8.5 * p, '#ffffff', .3 * k); ctx.save(); ctx.globalAlpha *= .5 * k; ctx.strokeStyle = '#fff'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(a.x, a.y, 12 * p, 0, 7); ctx.stroke(); ctx.restore(); } }); };
 
   // ---------- it goes dim, to save the light. Each time that it is woken, there is somebody nearer ----------
-  const dim = () => { const side = inp.x > W / 2 ? 1 : 0, WHO = [null, [side ? 44 : W - 44, 262, 120, '', .62], [side ? 74 : W - 74, 420, 330, 'hand', .74]]; let show = null;
-    HA.act({ dur: 60, quiet: true, behind: 1, draw(b) { if (!M.on) { b.t = 99; return; } if (show) { const [x, y, h, how, b_] = show; softly(x, y, h * .16, 4, '4,6,10', .5); gent(HA.soft() && how ? '' : how, x, y, h, { flip: !side, filter: `brightness(${b_})` }); } } });
-    const M = HA.act({ dur: 60, name: 'dim', freeze: true, on: true, k: 0, n: 0, u: 0, st: 'go', update(dt, a) { a.u += dt; const to = s => { a.st = s; a.u = 0; };
+  // it goes dim, as they do. While it is dark they move about, more of them each time; and at a touch every one of them stops
+  const dim = () => { const M = HA.act({ dur: 60, name: 'dim', freeze: true, on: true, k: 0, n: 0, u: 0, st: 'go', next: 0, update(dt, a) { a.u += dt; HA.hush = Math.max(HA.hush, .3); const to = s => { a.st = s; a.u = 0; };
+        const stir = () => { if (a.k < .55 || HA.t < a.next) return; a.next = HA.t + lerp(.5, .16, clamp(a.n * .4 + a.u * .06, 0, 1)); const w = Math.random(); a.last = HA.sfx(w < .5 ? 'bootstep' : w < .72 ? 'creakstep' : w < .9 ? 'rustle' : 'chairscrape', { vol: lerp(.18, .7, clamp(a.n * .35 + a.u * .05, 0, 1)), rate: rnd(.8, 1.15), pan: rnd(-.8, .8), low: a.n ? 0 : 1500 }); };
+        const quiet = () => { HA.silence(1.6); if (a.last) a.last.stop(); }, over_ = () => { a.on = false; a.t = 99; HA.remark(a.n > 1 ? 'Everybody was exactly where they had been.' : 'It was only to save the light.', 3.4); };
         if (way() && a.k < .5) { a.on = false; a.t = 99; return; }
-        if (a.st === 'go') { a.k = Math.min(.9, a.k + dt * (a.n ? 1.1 : .55)); if (HA.struck && a.k > .25) { a.n++; show = WHO[a.n] || null; a.k = 0; to('lit'); if (a.n < 3) HA.sfx(a.n > 1 ? 'nb_breath' : 'creakstep', { vol: a.n > 1 ? .8 : .5, pan: side ? -.6 : .6 }); } else if (a.k >= .9 && a.u > 9) { a.k = 1; to('out'); HA.silence(2.4); } }
-        else if (a.st === 'lit') { if (a.n > 2) { if (a.u > .7) { a.on = false; a.t = 99; HA.remark('It was only to save the light.', 3); } } else if (a.u > (a.n > 1 ? 1.5 : 2.4)) to('go'); }
-        else if (a.st === 'out') { if (a.u > 1.5) { show = WHO[2]; a.k = 0; to('last'); HA.sfx('nb_breath', { vol: .9 }); } } else if (a.u > .7) { a.k = Math.min(1, (a.u - .7) * 9); if (a.u > 1.1) { show = null; a.on = false; a.t = 99; HA.remark('It was only to save the light.', 3); } } },
-      undo(a) { a.on = false; }, draw(a) { if (a.k > 0) rect(-4, -4, W + 8, H + 8, '#000', a.k); } }); };
+        if (a.st === 'go') { a.k = Math.min(1, a.k + dt * (a.n ? 1.4 : .55)); stir(); if (HA.struck && a.k > .25) { a.n++; a.k = 0; quiet(); to('lit'); } else if (a.u > 11) { a.n = 2; a.k = 0; quiet(); to('lit'); } }
+        else if (a.n > 1) { if (a.u > .9) over_(); } else if (a.u > 1.9) to('go'); },
+      undo(a) { a.on = false; HA.hush = 0; }, draw(a) { if (a.k > 0) rect(-4, -4, W + 8, H + 8, '#000', a.k * .97); } }); return M; };
 
   // ---------- there is very little left ----------
   const cell = (x, y, s, k, c, a = 1) => { ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = '#d6d6da'; ctx.lineWidth = .9 * s; ctx.strokeRect(x, y, 18 * s, 9 * s); ctx.fillStyle = '#d6d6da'; ctx.fillRect(x + 19 * s, y + 3 * s, 1.6 * s, 3 * s); ctx.fillStyle = c; ctx.fillRect(x + 1.7 * s, y + 1.7 * s, Math.max(1.2 * s, 14.6 * s * k), 5.6 * s); ctx.restore(); };

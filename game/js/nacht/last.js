@@ -121,7 +121,7 @@ fixed('ribbon', 'VIII. There is always a little more ribbon', { cut: 'c8a', line
     },
   }; });
 }
-fixed('door8', 'VIII. The voice at the door tries three names', { game: 'sitting' }, { tip: 'The third is yours. Then look down' });
+fixed('door8', 'VIII. The voice at the door tries three names', { game: 'sitting' }, { tip: 'She is somebody else each time. Then look down' });
 
 // ================= IX =================
 // Thirteen minutes, by the clock. Jane's acquaintance folds, very neatly, to take up less room: once for every minute
@@ -176,7 +176,7 @@ fixed('postscript', 'IX. Jane\u2019s postscript has the number right', { cut: 'c
   SAYS['Jane... Jane... Jane Bennet.'] = () => { if (!gameIs('corner')) return sayLine.plain('Jane... Jane... Jane Bennet.'); HA.sfx('nb_breath', { vol: .75, to: 2.3 }); }; // a name that was typed is never spoken: she only draws breath for it
   also('corner', () => { round = -1; return { guard(dt, G) { if (G.dbg) round = G.dbg().round; return false; } }; }); 
 }
-fixed('yourname', 'IX. The last thing she says is your name', { game: 'corner' }, { tip: 'Her sixth remark' });
+fixed('yourname', 'IX. The last one she asks for is you', { game: 'corner' }, { tip: 'Her sixth remark' });
 
 // ================= X =================
 // The windows of the lane. The same face in each, a little larger; in the last there is room only for the eye. And one caller who does not mind the light

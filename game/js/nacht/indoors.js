@@ -65,14 +65,12 @@ fixed('hands', 'XVI. The Number of Horses: why they will not cross it', { game: 
 // ================= XVII. Immediately below =================
 FIXED.line.c17a_02C = () => after_('c17a_02C', said('c17a_02C') + .3, () => { HA.sfx('laugh', { vol: .5, low: 900, wet: .3, rate: .9 }); HA.remark('It was a good deal nearer than the parlour. It was under the glass.', 3.6); });
 fixed('under', 'XVII. Then she is under the parlour', { cut: 'c17a', line: 'c17a_02C' }, { tip: 'Let her finish, and listen' });
-{ // Immediately Below. What is knocked upon, knocks. And at the back of the press there is not only linen
-  const i0 = img; img = (n, x, y, o) => i0(n === 'linen' && gameIs('below') && window.__G.dbg && window.__G.dbg().k === 'end' && IMG.n_linen ? 'n_linen' : n, x, y, o);
-  also('below', () => { let n = 0, end = 0; return {
-    ready(G) { const w = G.win; G.win = s => w.call(G, s && s.replace('there was more linen.', 'there was somebody holding it up.')); },
-    guard(dt, G) { if (G.state !== 'play' || G.paused || !G.dbg) return false; const d = G.dbg(); if (tapped() && d.fl < 2 && (d.k === 'free' || d.k === 'hear')) { n++; HA.sfx('knock1', { at: 1.35, vol: .5 + Math.min(.4, n * .1), rate: .72, low: 700, wet: .4 }); if (n > 2) HA.sfx('knock1', { at: 1.6, vol: .7, rate: .72, low: 700, wet: .4 }); if (n === 3) HA.wait(2, () => { if (gameIs('below')) HA.remark('It knocked back. That was not Lydia.', 2.8, 262); }); } if (d.k === 'end') { if (!end) { HA.silence(6); HA.sfx('nb_breath', { vol: .9, at: .9 }); } if (end < 1.9 && end + dt >= 1.9 && !HA.soft()) { HA.sfx('nb_shock', { vol: .7 }); shake(2.4, .3); } end += dt; } return false; },
+{ // Immediately Below. What is knocked upon, knocks
+  also('below', () => { let n = 0; return {
+    guard(dt, G) { if (G.state !== 'play' || G.paused || !G.dbg) return false; const d = G.dbg(); if (tapped() && d.fl < 2 && (d.k === 'free' || d.k === 'hear')) { n++; HA.sfx('knock1', { at: 1.35, vol: .5 + Math.min(.4, n * .1), rate: .72, low: 700, wet: .4 }); if (n > 2) HA.sfx('knock1', { at: 1.6, vol: .7, rate: .72, low: 700, wet: .4 }); if (n === 3) HA.wait(2, () => { if (gameIs('below')) HA.remark('It knocked back. That was not Lydia.', 2.8, 262); }); } return false; },
   }; });
 }
-fixed('press', 'XVII. Immediately Below: what knocks back, and who is behind the linen', { game: 'below' }, { tip: 'Touch the floor three times; and win it' });
+fixed('press', 'XVII. Immediately Below: what knocks back', { game: 'below' }, { tip: 'Touch the floor three times' });
 FIXED.line.c17b_01 = () => slowly('linen', 'n_linen', 1.4, 5.5);
 fixed('linen', 'XVII. There was nothing in the press but linen', { cut: 'c17b', line: 'c17b_01' }, { tip: 'Look between the shelves, before you shut it' });
 
