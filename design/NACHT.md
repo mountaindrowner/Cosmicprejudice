@@ -355,3 +355,7 @@ This is said after the chapters above, and overrules them where they differ.
 - **Between chapters:** the card at the drawer (X), the stake (XVIII), the bridge (XXI), the yard, the tally, "Welcome", the page that was signed for you.
 - **Shutting Up the House:** he arrives, and it goes black. The face that filled the page is gone; he was already at the window, and that was the fright.
 - **The man with the wet hair**, everywhere but at the door. The head behind the listener is gone. The hands on the glass end in more hands. The window with the name has only the name. Whoever looks down the stair (XIII) and over your shoulder in the dark glass (XVIII) is the tall gentleman, who has no face to use up. The sky (XVII) has only its two stars. And when the battery has gone, somebody is seen going off with the light.
+- **The man with the wet hair**, again, behind the lady at the window (XXII: five of the seven were he) and in the linen-press (XVII). Those at the window are seven different people of the story, in outline. She who is laughing in the press is Lydia.
+- **Hands over the edge of the words**, the second time (XXIII). Whoever has hold of your chair is not seen; it goes down, a pull at a time, and the room with it.
+
+**Seen before he can be sent away.** At the dark glass (XVIII) one touch in the first second used to send him off before anybody could have made him out, so that whoever tapped at an ordinary pace saw a black glass and nothing else. A thing which goes when it is touched must first have been seen.

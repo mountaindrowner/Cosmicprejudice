@@ -74,20 +74,21 @@ def below():
         else: A[yy, xx] = floor[(1 if (xx * 3 + yy * 7) % 11 else 2) if yy > 206 else 0]
     im = Image.fromarray(A.clip(0, 255).astype("uint8")); im.save(os.path.join(O, "n_below.png"), optimize=True)
 
-FACES = [(76, 86, .5), (142, 88, .5), (66, 152, .6), (155, 156, .6), (92, 72, .36), (128, 74, .36), (156, 118, .34)]      # who has come with her, in the order they are seen
+WITH = [(76, 92, .52, 'MRB'), (143, 94, .52, 'LONG'), (68, 160, .44, 'SIRW'), (154, 160, .46, 'MISSB'), (98, 82, .34, 'COLLINS'), (122, 84, .34, 'MRSB'), (110, 74, .27, 'LOUISA')]   # who has come with her, in the order they are seen; every one of them different, and every one of them somebody
 def company():
     """She has not come by herself. They are behind her, in the water: upon the glass only, and nowhere upon her"""
     img = lambda n: np.asarray(Image.open(os.path.join(R, "game/assets/img", n + ".png")).convert("RGB")).astype(int); L, B = img("pem_lady"), img("pem_window"); from scipy import ndimage as nd
     her = nd.binary_fill_holes(nd.binary_closing(np.abs(L - B).sum(2) > 40, iterations=1)); lab, n = nd.label(nd.binary_opening(her, iterations=1)); her = lab == 1 + int(np.argmax([(lab == i).sum() for i in range(1, n + 1)])); her[:101] = False; her = nd.binary_dilation(her, iterations=1); glass = np.zeros(her.shape, bool)
-    for x0, y0, x1, y1 in ((56, 57, 108, 117), (114, 57, 164, 117), (56, 124, 108, 182), (114, 124, 164, 182), (56, 198, 108, 260), (114, 198, 164, 260)): glass[y0:y1, x0:x1] = True
-    out = np.zeros((130, 216 * 7, 4), "uint8")   # each upon a sheet by itself: from the top of the window to the cross-bar, less fifty
-    for i, (cx, cy, k) in enumerate(FACES):
-        h = np.asarray(Image.open(os.path.join(O, "n_peep.png" if i % 3 != 1 else "n_maid.png")).convert("RGBA").resize((round(128 * k),) * 2, Image.LANCZOS)).astype(int); n = h.shape[0]
-        for y in range(n):
+    for x0, y0, x1, y1 in ((53, 57, 108, 118), (112, 57, 165, 118), (53, 124, 108, 186), (112, 124, 165, 186), (56, 198, 108, 260), (114, 198, 164, 260)): glass[y0:y1, x0:x1] = True
+    out = np.zeros((136, 216 * 7, 4), "uint8")   # each upon a sheet by itself: from the top of the window to the cross-bar, less fifty
+    for i, (cx, cy, k, who) in enumerate(WITH):
+        p = Image.open(os.path.join(R, "game/assets/port", who + ".png")).convert("RGBA").crop((0, 0, 128, 128)); p = p.transpose(Image.FLIP_LEFT_RIGHT) if cx > 108 else p
+        h = np.asarray(p.resize((round(128 * k),) * 2, Image.LANCZOS)).astype(int); n = h.shape[0]; body = h[..., 3] > 120; rim = body & ~np.roll(body, 1, 0)
+        for y in range(n):                                                                 # only the outline of each: they have their backs to the light, and nothing can be seen of their faces
             for x in range(n):
                 X, Y = cx - n // 2 + x, cy - n // 2 + y
-                if h[y, x, 3] < 120 or not (0 <= X < 216 and 0 <= Y < 384) or her[Y, X] or not glass[Y, X] or y > n * .92 or not 50 <= Y < 180: continue
-                l = h[y, x, :3].mean() / 255; l = round(l * 6) / 6; g = .72 - i * .02; out[Y - 50, X + 216 * i] = (int(20 + 120 * l * g), int(54 + 176 * l * g), int(54 + 150 * l * g), 255)
+                if not body[y, x] or not (0 <= X < 216 and 0 <= Y < 384) or her[Y, X] or not glass[Y, X] or not 50 <= Y < 186 or i not in (2, 3) and Y > 118: continue
+                g = 1 + i * .06; out[Y - 50, X + 216 * i] = (*((int(70 * g), int(150 * g), int(140 * g)) if rim[y, x] else (int(12 * g), int(38 * g), int(42 * g))), 255)
     Image.fromarray(out).save(os.path.join(O, "n_company.png"), optimize=True)
 
 def make(): smile(); boards(); below(); company()

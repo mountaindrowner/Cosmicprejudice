@@ -201,13 +201,13 @@ def relief(n):
     q = np.round(((np.roll(H, 1, 1) - np.roll(H, -1, 1)) * .8 + (np.roll(H, 1, 0) - np.roll(H, -1, 0)) * .6).clip(-28, 28) / 28 * 8) / 8; o = np.zeros((128, 128, 4), "uint8"); o[..., :3] = np.where(q[..., None] < 0, (44, 40, 56), (246, 245, 244)); o[..., 3] = (np.abs(q) ** 1.15 * soft((1.1 - ((x - 64) / 33.) ** 2 - ((y - 70) / 45.) ** 2) * 2.4, 2.5) * 150).astype("uint8"); return Image.fromarray(o)
 save(relief("n_peep"), "n_relief")
 # ---------- Chapters XVI to XX: it has got indoors. All of it, again, out of pictures there are ----------
-# XVII. The back of the linen-press, where the light stops; and somebody in it, a good deal farther in than the press is deep
-ln = own("linen"); L = ln.load(); hd = op_n("n_peep").resize((52, 52), Image.LANCZOS); H_ = hd.load()
+# XVII. The back of the linen-press, where the light stops; and she who is laughing, a good deal farther in than the press is deep
+ln = own("linen"); L = ln.load(); hd = Image.open(os.path.join(R, "game/assets/port/LYDIA.png")).convert("RGBA").crop((0, 0, 128, 128)).resize((52, 52), Image.LANCZOS); H_ = hd.load()
 for x0, y0, k in ((82, 122, .4),):
     for y in range(52):
         for x in range(52):
             X, Y, c = x0 + x, y0 + y, H_[x, y]
-            if c[3] > 90 and sum(L[X, Y]) < 84 and 126 < Y < 180: L[X, Y] = tuple(int(max(L[X, Y][i], c[i] * k * (.95, .86, .8)[i])) for i in range(3))
+            if c[3] > 90 and sum(L[X, Y]) < 84 and 126 < Y < 180: L[X, Y] = tuple(int(max(L[X, Y][i], c[i] * k * min(1, max(0, (170 - Y) / 12)) * (.95, .86, .8)[i])) for i in range(3))
 save(ln, "n_linen")
 # XVII. The Collector's book, near to: the book upon the table at Longbourn, with its writing taken out of it, and lines ruled for the rest
 import numpy as np

@@ -29,7 +29,7 @@ const LOOSE = [
   { id: 'dear', name: '\u201cHere, dear.\u201d', level: 2, kind: 'voice', where: QUIET.concat('play'), run() { HA.stitch(SAYINGS.dear, { vol: .8, pan: far(), wet: .7, low: 2600 }); } },
   { id: 'didyou', name: '\u201cDid you see?\u201d \u201cI did.\u201d', level: 1, kind: 'voice', where: QUIET.concat('play'), from: 3, run() { const s = far(); HA.stitch(SAYINGS.see, { vol: .55, pan: s, wet: .5, low: 2200 }); HA.stitch(SAYINGS.did, { vol: .55, pan: -s, wet: .5, low: 2200, at: 3.4 }); } },
   // ---------- seen ----------
-  { id: 'curtain', name: 'Behind the curtain', level: 1, kind: 'room', where: ['cut'], when: () => HA.scene === 'longbourn_drawing', run() { creep('longbourn_drawing', 'n_drawing1'); HA.wait(4.2, () => { closer('n_drawing1', 0, 138, 66, 2); HA.remark('The curtain had feet. It was a good curtain, and nothing was said.', 3.4); }); }, at: { cut: 'c1a', line: 'c1a_04' } },
+  { id: 'curtain', name: 'Behind the curtain', level: 1, kind: 'room', where: ['cut'], when: () => HA.scene === 'longbourn_drawing', run() { creep('longbourn_drawing', 'n_drawing1'); HA.wait(4.2, () => { closer('n_drawing1', 0, 120, 60, 3); HA.remark('The curtain had feet. It was a good curtain, and nothing was said.', 3.4); }); }, at: { cut: 'c1a', line: 'c1a_04' } },
   { id: 'breath_', name: 'Breath on the glass', level: 2, kind: 'body', where: ['cut', 'howto', 'result'], run() { breath(); } },
   { id: 'paw', name: 'The glove is not a glove', level: 2, kind: 'hand', where: ['howto', 'play'], when: () => HA.t - HA.gloved < .3, run() { HA.glove = 3.4; HA.sfx('rustle', { vol: .3, rate: .6 }); }, at: { game: 'lucas' } },
   // ---------- words ----------
@@ -45,7 +45,7 @@ const LOOSE = [
 ];
 // the room changes so slowly that nobody could say when
 // one part of a picture, much nearer, and going on coming nearer: so that what is in it has certainly been seen
-function closer(pic, x, y, w, sec) { HA.act({ dur: sec, behind: 2, start() { HA.sfx('nb_dead', { vol: .8, to: sec }); HA.sfx('creakstep', { vol: .5, rate: .5, at: .3 }); }, draw(a) { const im = IMG[pic]; if (!im) return; const k = 1 - .1 * a.t / sec, ww = w * k, hh = ww * 280 / W, h0 = w * 280 / W; ctx.filter = 'brightness(.72) saturate(.8)'; ctx.drawImage(im, x + (w - ww) / 2, y + (h0 - hh) / 2, ww, hh, 0, 0, W, 280); } }); }
+function closer(pic, x, y, w, sec) { HA.act({ dur: sec, behind: 2, start() { HA.sfx('nb_dead', { vol: .8, to: sec }); HA.sfx('creakstep', { vol: .5, rate: .5, at: .3 }); }, draw(a) { const im = IMG[pic]; if (!im) return; const k = 1 - .1 * a.t / sec, ww = w * k, hh = ww * 280 / W, h0 = w * 280 / W; ctx.filter = 'brightness(.95) saturate(.8)'; ctx.drawImage(im, x + (w - ww) / 2, y + (h0 - hh) / 2, ww, hh, 0, 0, W, 280); } }); }
 function creep(scene, pic) { HA.act({ dur: 24, quiet: true, start() { HA.slow[scene] = { img: pic, k: 0 }; }, update(dt, a) { const s = HA.slow[scene]; if (s) s.k = clamp(a.t / 7, 0, 1); }, undo() { delete HA.slow[scene]; } }); }
 // is one of these lines still to come in this scene
 function ahead(ids) { if (!HA.line) return false; const ls = DATA.script.cuts[HA.cutId].flatMap(p => p.lines.map(l => l[0])), i = ls.indexOf(HA.line); return ls.slice(i + 1).some(l => ids.includes(l)); }

@@ -81,7 +81,7 @@ fixed('rule', 'XXII. No stranger from below could sit down', { cut: 'c22a', line
   const at = ORDER('c22a'), N = { c22a_24: 1, c22a_25: 2, c22a_26: 3, c22a_27: 4, c22a_28: 5, c22a_29: 7 }; // the numbers are of those who have come up, by that line
   FIXED.line.c22a_24 = () => {
     HA.act({ dur: 400, quiet: true, behind: 1, k: Array(7).fill(0), update(dt, a) { const n = N[HA.line]; if (HA.mode !== 'cut' || HA.scene !== 'pem_lady' || n === undefined) { a.t = 999; return; } if (n > (a.n || 0)) { a.n = n; HA.sfx('glasswater', { vol: .25, rate: .7 }); } a.k.forEach((_, i) => { a.k[i] = i < n ? Math.min(1, a.k[i] + dt / 3) : 0; }); }, draw(a) {
-      const im = IMG.n_company; if (!im) return; ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.filter = 'brightness(.62)'; for (let i = 6; i >= 0; i--) { const k = ease(a.k[i]); if (k) { ctx.globalAlpha = .9 * k; ctx.drawImage(im, i * 216, 0, 216, 130, 0, 50, 216, 130); } } ctx.restore();
+      const im = IMG.n_company; if (!im) return; ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.filter = 'brightness(.62)'; for (let i = 6; i >= 0; i--) { const k = ease(a.k[i]); if (k) { ctx.globalAlpha = .9 * k; ctx.drawImage(im, i * 216, 0, 216, 136, 0, 50, 216, 136); } } ctx.restore();
     } }); };
   FIXED.line.c22a_26 = () => after_('c22a_26', said('c22a_26') + .1, () => HA.remark('She had not come by herself.', 3));
 }
@@ -169,10 +169,12 @@ FIXED.line.c22b_09 = () => after_('c22b_09', said('c22b_09') + .1, () => { HA.sf
 }
 fixed('index', 'XXIII. Miss Mary\u2019s index', { cut: 'c23a', line: 'c23a_08' }, { tip: 'Let it be said; then look it up' });
 
-// "He had got hold of the leg of your chair"
+// "He had got hold of the leg of your chair". Yours goes down, a pull at a time; and so does what can be seen from it
 FIXED.line.c23b_08 = () => after_('c23b_08', said('c23b_08') + .3, () => {
-  HA.remark('He has got hold of yours.', 3.2); HA.sfx('creakstep', { vol: .7, rate: .6 }); HA.sfx('nb_wet', { vol: .4 }); shake(1.6, .3);
-  HA.act({ dur: 300, quiet: true, behind: 2, u: 0, update(dt, a) { const go = HA.cutId !== 'c23b' || HA.line === 'c23b_12' || HA.line === 'c23b_13'; a.u = go ? a.u - dt * 1.6 : Math.min(1, a.u + dt * .9); if (go && a.u < 0) a.t = 999; a.pull = (a.pull || 4) - dt; if (a.pull < 0 && !go) { a.pull = 4 + HA.rand() * 4; shake(1, .2); HA.sfx('creakstep', { vol: .3, rate: .5 }); } }, draw(a) { const k = ease(clamp(a.u, 0, 1)); [['l', 54], ['r', 162]].forEach(([s, x], i) => { const im = IMG['n_grip_' + s]; if (im) { ctx.save(); ctx.filter = 'brightness(.78)'; ctx.drawImage(im, x - im.width / 2, 281 - im.height * .62 * clamp(k * 1.4 - i * .35, 0, 1), im.width, im.height); ctx.restore(); } }); } });
+  HA.act({ dur: 300, quiet: true, n: 0, d: 0, next: .05, update(dt, a) {
+    if (HA.mode !== 'cut' || HA.cutId !== 'c23b' || HA.line === 'c23b_12' || HA.line === 'c23b_13') { a.t = 999; return; }
+    if (a.t > a.next && a.n < 5) { a.n++; a.next = a.t + 2.1 + HA.rand() * 1.6; HA.sfx('creakstep', { vol: .8, rate: .55 }); HA.sfx('nb_drag', { vol: .5, rate: .9, to: .6 }); shake(2, .22); HA.buzz(35); if (a.n === 1) HA.remark('He has got hold of yours.', 3.2); }
+    a.d += (a.n * 18 - a.d) * Math.min(1, dt * 15); HA.sunk = a.d; }, undo() { HA.sunk = 0; } });
 });
 fixed('chairleg', 'XXIII. The leg of your chair', { cut: 'c23b', line: 'c23b_08' }, { tip: 'Let her finish; and go on' });
 
