@@ -4,5 +4,5 @@
 import glob, json, os, shutil, subprocess, sys
 A, F = sys.argv[1:3]
 for key, (game, a, b) in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cuts.json"))).items():
-    v = sorted(glob.glob(f"{A}/{game}/*.webm"), key=os.path.getsize)[-1]; d = f"{F}/{key}"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+    v = sorted(glob.glob(f"{A}/{game}/*.webm"), key=os.path.getmtime)[-1]; d = f"{F}/{key}"; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a), "-t", str(b - a), "-i", v, "-vf", "fps=10,scale=288:512", "-start_number", "0", "-q:v", "3", d + "/%03d.jpg"], check=True)
