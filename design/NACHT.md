@@ -332,5 +332,8 @@ Two scenes had been put together from pieces laid in front of the picture. Both 
 - **XX, the shadow of the hand** was paler than the shadow of the house beside it, and lay over the buttons. It is now the same shadow upon the same grass, under everything written; and she who stands in it is only the darker.
 - **IV, the Sash**: the face at the pane was laid over the bars. It is now outside: behind both sashes, the frame, Mr. Darcy and her arms, and in moonlight; and so are the hand-marks.
 - **The Repeating Rooms, lost at the door**: the words say how far the door had got, the advice is about the door, and TRY AGAIN begins at the door (`parlourDoor`), with two seconds' grace.
+- **XXII, the curtsey, and Room for Two**: the company were cut off flat against dry boards. What they go down into can now be seen: a round black pool each, ripples, a line that goes round the body, and a little of them given back in it (`Guests.sinks`). Whatever sinks, anywhere, goes through that.
+- **XXI, the third walker**: was gone under the bridge in half a second. He walks down into the river beside them in a second and a half, with the same ripples.
+- **The gentleman at the edge** (after mistakes) leans in from the side of the picture and draws back; he does not fade.
 
 **So, before anything is called done:** whatever comes into a room must touch its floor, go behind what is nearer, be of the size of its neighbours, and be in the same light; nothing is stretched; nothing lies over the buttons but words; and whatever is laid over a game says which part of the game it belongs to.

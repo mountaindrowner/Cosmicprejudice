@@ -87,13 +87,13 @@ FIXED.line.c21b_31 = () => after_('c21b_31', said('c21b_31') - .2, () => HA.rema
   let third = 0, off = 0, bowed = 0, told_ = 0, rail = 0;
   also('inattentive', () => { third = off = bowed = told_ = rail = 0; return {
     guard(dt, G) {
-      if (G.state !== 'play' || G.paused || !G.dbg) return false; const d = G.dbg(); if (d.dist > 1700) third = Math.min(1, third + dt * .5); if (d.dist > 9300) { off = Math.max(off, clamp((d.dist - 9306) / 80, 0, 1)); if (!rail && off >= 1) { rail = 1; HA.sfx('plop', { vol: .5, rate: .6, pan: .5 }); HA.remark('He did not cross it. He went underneath.', 3.4, 338); } }
+      if (G.state !== 'play' || G.paused || !G.dbg) return false; const d = G.dbg(); if (d.dist > 1700) third = Math.min(1, third + dt * .5); if (d.dist > 9300) { off = Math.min(1, off + dt / 1.5); if (!rail && off >= 1) { rail = 1; HA.sfx('plop', { vol: .5, rate: .6, pan: .5 }); HA.remark('He did not cross it. He went underneath.', 3.4, 338); } }
       if (!told_ && third >= 1) { told_ = 1; HA.sfx('nb_breath', { vol: .4, pan: .4 }); HA.remark('There were three of them. They did not notice it.', 3.4, 338); } bowed = Math.max(0, bowed - dt);
       if (third > .5 && !off && tapped() && Math.abs(inp.x - (W / 2 + 47)) < 15 && inp.y > 236 && inp.y < 312 && !d.ents.some(e => Math.hypot(e.x - inp.x, e.y - inp.y) < 40)) { bowed = 1.6; HA.remark('He is not in their way. He is with them.', 2.8, 338); } return false;
     },
     over(dt, G) {
-      if (!third || off >= 1 || !['play', 'win'].includes(G.state) || !G.dbg) return; const d = G.dbg(), k = off, near = lerp(64, 40, clamp(d.dist / 7000, 0, 1)), x = W / 2 + lerp(near, 62, clamp((d.dist - 8950) / 300, 0, 1)), y = 305, look = d.k === 'stop' || bowed > 0, h = 88; ctx.save(); ctx.globalAlpha *= ease(third); if (k) { softly(x, y, 17, 3.4, '6,16,20', .7); ctx.beginPath(); ctx.rect(0, 0, W, y); ctx.clip(); } else softly(x, y, 13, 3, '6,8,10', .4); const sink = k * k * h;
-      Guests.draw('nobody', x, y + sink, { tall: h, dir: look ? 'S' : 'N', walk: look ? undefined : HA.t * 1.45, shadow: false, filter: 'brightness(.5) saturate(.4)' }); ctx.restore(); // when they look, he looks also; but not at the gate
+      if (!third || off >= 1 || !['play', 'win'].includes(G.state) || !G.dbg) return; const d = G.dbg(), k = off, near = lerp(64, 40, clamp(d.dist / 7000, 0, 1)), x = W / 2 + lerp(near, 62, clamp((d.dist - 8950) / 300, 0, 1)), y = 305, look = d.k === 'stop' || bowed > 0, h = 88; ctx.save(); ctx.globalAlpha *= ease(third); const o = { tall: h, dir: look ? 'S' : 'N', walk: look ? undefined : HA.t * 1.45, shadow: false, filter: 'brightness(.5) saturate(.4)' };
+      if (k) { ctx.translate(x, y); Guests.sinks('nobody', k * k * (3 - 2 * k) * 1.04, h, o, true); } else { softly(x, y, 13, 3, '6,8,10', .4); Guests.draw('nobody', x, y, o); } ctx.restore(); // when they look, he looks also; but not at the gate
     },
   }; });
 }
@@ -139,9 +139,18 @@ fixed('present', 'XXII. Somebody who would present her', { cut: 'c22a', line: 'c
 { // An immense civility took possession of the company. Ladies sank in curtseys. They went on sinking
   const KEEP = ['darcy', 'eliz', 'ladyc', 'anne', 'georg', 'collins', 'char', 'footman', 'nobody'], at = ORDER('c22a'), aq = ORDER('c22q'); let D = 0, up = 0;
   const want = () => { const l = HA.line; if (HA.mode !== 'cut' || HA.scene !== 'pem_ball' || !l) return 0; if (HA.cutId === 'c22q') return aq(l) < aq('c22q_03') ? .5 : aq(l) < aq('c22q_07') ? .3 : 0; if (HA.cutId !== 'c22a') return 0; const n = at(l); return n < at('c22a_34') ? 0 : n === at('c22a_34') ? .44 : n < at('c22a_36') ? .6 : n < at('c22a_44') ? .72 : .6; };
+  // what they go down into: the boards have become as water, black and quite still but for them. The line of it goes round whoever is in it
+  const sinks = Guests.sinks = (id, d, h, o, wet) => { // (wet: it is water already)
+    const seed = id.length * 5 + id.charCodeAt(0), k = Math.min(1, d * 5), rx = h * (.3 + .12 * k), ry = rx * .34, bx = h * .24, by = bx * .3, el = (x, y, from = 0, to = Math.PI * 2) => ctx.ellipse(0, 0, x, y, 0, from, to);
+    ctx.save(); ctx.globalAlpha *= k; if (!wet) { ctx.fillStyle = 'rgba(12,30,36,.55)'; ctx.beginPath(); el(rx * 1.16, ry * 1.2); ctx.fill(); ctx.fillStyle = '#071318'; ctx.beginPath(); el(rx, ry); ctx.fill(); }
+    ctx.save(); ctx.beginPath(); el(rx, ry); ctx.clip(); ctx.globalAlpha *= .3; ctx.scale(1, -1); g0(id, Math.sin(HA.t * 1.3 + seed) * .5, d * h, { ...o, shadow: false }); ctx.restore(); // and gives them back, a little
+    ctx.lineWidth = .8; for (const n of [0, .5]) { const u = (HA.t * .22 + chance(seed, 4) + n) % 1, w = lerp(bx, rx * 1.5, u); ctx.strokeStyle = `rgba(150,196,196,${.5 * (1 - u) * Math.min(1, u * 6)})`; ctx.beginPath(); el(w, w * .34); ctx.stroke(); } ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.moveTo(-60, -h * 2); ctx.lineTo(60, -h * 2); ctx.lineTo(60, 0); ctx.lineTo(bx, 0); ctx.ellipse(0, 0, bx, by, 0, 0, Math.PI); ctx.lineTo(-60, 0); ctx.closePath(); ctx.clip(); g0(id, 0, d * h, { ...o, shadow: false }); ctx.restore();
+    ctx.save(); ctx.globalAlpha *= k; ctx.lineWidth = .9; ctx.strokeStyle = 'rgba(168,210,206,.6)'; ctx.beginPath(); el(bx, by, .15, Math.PI - .15); ctx.stroke(); ctx.restore();
+  };
   const g0 = Guests.draw; Guests.draw = (id, x, y, o = {}) => {
-    if (HA.mode === 'cut' && D > .01 && x === 0 && y === 0 && HA.scene === 'pem_ball' && !KEEP.includes(id)) { const d = clamp(D * (.86 + .3 * chance(id.length * 7 + id.charCodeAt(1), 3)) * (id === 'mrslong' ? 1.16 * (1 - up) : 1), 0, .84), h = o.tall || 30; ctx.save(); softly(0, -.5, h * .3, 2.4, '4,8,12', .75 * Math.min(1, d * 3)); ctx.beginPath(); ctx.rect(-60, -h * 2, 120, h * 2 + .5); ctx.clip(); g0(id, 0, d * h, { ...o, shadow: false }); ctx.restore(); return; }
-    if (sunk > 0 && x === 0 && y === 0 && gameIs('room') && o.filter === 'brightness(.66) saturate(.8)') { const d = sunk * (.8 + .3 * chance(id.length * 5 + id.charCodeAt(0), 2)), h = o.tall; ctx.save(); softly(0, -.5, h * .32, 2.6, '4,8,12', .8 * Math.min(1, d * 3)); ctx.beginPath(); ctx.rect(-60, -h * 2, 120, h * 2 + .5); ctx.clip(); g0(id, 0, d * h, { ...o, shadow: false, filter: 'brightness(.78) saturate(.85)' }); ctx.restore(); return; }
+    if (HA.mode === 'cut' && D > .01 && x === 0 && y === 0 && HA.scene === 'pem_ball' && !KEEP.includes(id)) { const d = clamp(D * (.86 + .3 * chance(id.length * 7 + id.charCodeAt(1), 3)) * (id === 'mrslong' ? 1.16 * (1 - up) : 1), 0, .84), h = o.tall || 30; sinks(id, d, h, o); return; }
+    if (sunk > 0 && x === 0 && y === 0 && gameIs('room') && o.filter === 'brightness(.66) saturate(.8)') { const d = sunk * (.8 + .3 * chance(id.length * 5 + id.charCodeAt(0), 2)), h = o.tall; sinks(id, d, h, { ...o, filter: 'brightness(.78) saturate(.85)' }); return; }
     return g0(id, x, y, o);
   };
   const f0 = fxUpdate; fxUpdate = dt => { const w = want(); D = HA.mode === 'cut' ? lerp(D, w, Math.min(1, dt * (w > D ? .55 : 1.1))) : 0; up = HA.cutId === 'c22a' && HA.line && at(HA.line) >= at('c22a_43') ? Math.min(1, up + dt * .2) : 0; f0(dt); };
