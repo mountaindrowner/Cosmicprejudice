@@ -41,7 +41,7 @@ const theHour = () => { const d = new Date(), h = d.getHours(), m = d.getMinutes
   };
   // the room leans with them; and over the church, when it has opened, there is an eye that minds where your finger is
   // it is dark here from the first page: every room is seen by less light than in the other game, colder, and closing in at the corners
-  const night = n => { if (/^(title|n_)/.test(n) || /^n_/.test(HA.swap[n] || HA.base[n] || '')) return; const w = HA.slow[n], L = w && IMG[w.img] ? .8 * clamp(w.k, 0, 1) : 0; /* where the picture is no longer what it was there is more light, or nobody would see it */ ctx.save(); ctx.globalAlpha *= 1 - L; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#969cb8'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; const g = ctx.createRadialGradient(W / 2, H * .42, 60, W / 2, H * .42, 250); g.addColorStop(0, 'rgba(4,5,12,0)'); g.addColorStop(1, 'rgba(4,5,12,.54)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); };
+  const night = n => { if (/^(title|n_)/.test(n) || /^n_/.test(HA.swap[n] || HA.base[n] || '')) return; const w = HA.slow[n], L = w && IMG[w.img] ? (/^n_(ext1|drawing1)$/.test(w.img) ? .15 : .55) * clamp(w.k, 0, 1) : 0; /* where the picture is no longer what it was there is more light, or nobody would see it */ ctx.save(); ctx.globalAlpha *= 1 - L; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#969cb8'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; const g = ctx.createRadialGradient(W / 2, H * .42, 60, W / 2, H * .42, 250); g.addColorStop(0, 'rgba(4,5,12,0)'); g.addColorStop(1, 'rgba(4,5,12,.54)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); };
   const ds1 = drawScene; drawScene = (n, t, o) => {
     const a = inStory('leanS') + HA.tiltS; if (a && n !== 'title') { const z = Math.cos(a) + H / W * Math.sin(Math.abs(a)); ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(a); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2); ds1(n, t, o); ctx.restore(); } else ds1(n, t, o);
     if (HA.mode === 'cut' && HA.drawing) { HA.due = n; return; } night(n); sky(n);
@@ -147,7 +147,7 @@ const MUD = (() => {
 })();
 FIXED.line.c4b_03 = () => { HA.held(30); HA.words.push({ from: 'Six inches', to: 'Nine inches', when: () => HA.line === 'c4b_03' && HA.lineT < 2.6 }); HA.wait(2.6, () => { if (HA.line === 'c4b_03') HA.sfx('quill', { vol: .6, rate: .8 }); }); };
 FIXED.line.c4b_07 = () => HA.wait(wordTime('c4b_07', 'vexed') + .4, () => { if (HA.line === 'c4b_07') HA.remark('Nobody liked to mention the carpet.', 3); });
-fixed('mud', 'IV. The mud has not done with her', { cut: 'c4b', line: 'c4b_01' }, { tip: 'It rises at every line' });
+fixed('mud', 'IV. The mud has not done with her', { cut: 'c4b', line: 'c4b_14' }, { tip: 'It rises at every line' });
 
 // IV. The false disaster. At "Pray make haste" there is only the title page; and no story is in progress
 stepIn('c4b_20', {
