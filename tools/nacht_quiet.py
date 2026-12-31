@@ -50,8 +50,8 @@ a = rgb(A + 'mrsb_room.png').astype(float); X0, Y0, w, h = 56, 206, 80, 56; c = 
 seat = (r_ - b_ > 34) & (r_ > 110); seat = nd.binary_closing(seat, iterations=2); lab, n = nd.label(seat); seat = lab == lab[235 - Y0, 96 - X0]; front = lambda x: 263 - Y0 - (x + X0 - 77) * .5      # the lower edge of the front of it
 seat &= yy < front(xx); inner = nd.gaussian_filter(nd.binary_erosion(seat, iterations=1).astype(float), 1.2); o = np.zeros((h, w * 5, 4)); cx, cy = 109 - X0, 229 - Y0
 for i in range(5):
-    D = 8 * (i + 1) / 5 * np.exp(-((xx - cx) / 13) ** 2 - np.where(yy - cy + (xx - cx) * .42 < 0, ((yy - cy + (xx - cx) * .42) / 9) ** 2, ((yy - cy + (xx - cx) * .42) / 14) ** 2)) * np.clip(inner * 1.3, 0, 1); sy = np.clip(np.round(yy - D), 0, h - 1).astype(int); f = c[sy, xx]
-    gy, gx = np.gradient(D); sh = np.clip(1 - gy * .34 - gx * .3 - D * .012, .66, 1.12); f = np.clip(f * (np.round(sh * 9) / 9)[..., None], 0, 255); o[:, i * w:i * w + w] = np.dstack([f, (seat & (D > .3)) * 255])
+    D = 10 * (i + 1) / 5 * np.exp(-((xx - cx) / 12) ** 2 - np.where(yy - cy + (xx - cx) * .42 < 0, ((yy - cy + (xx - cx) * .42) / 9) ** 2, ((yy - cy + (xx - cx) * .42) / 14) ** 2)) * np.clip(inner * 1.3, 0, 1); sy = np.clip(np.round(yy - D), 0, h - 1).astype(int); f = c[sy, xx]
+    gy, gx = np.gradient(D); sh = np.clip(1 - gy * .3 - gx * .26, .74, 1.24); f = np.clip(f * (np.round(sh * 12) / 12)[..., None] ** np.array([.82, 1.05, 1.05]), 0, 255); o[:, i * w:i * w + w] = np.dstack([f, (seat & (D > .3)) * 255])
 save(o, 'n_seat')
 
 # 5. the two candles upon the card-table, with the flame taken off them

@@ -22,6 +22,6 @@ const NAMED = (() => {
     if (w !== 'cut' && w !== 'play') return; N.wait -= dt; if (N.wait > 0 || t < 15 || HA.hush > 0 || HA.busy() || stepped || FX.fade > .05 || HA.t - HA.D.lastT < 12 || w === 'cut' && !HA.idle()) return;
     HA.fire(LOOSE.find(m => m.id === 'called'));
   };
-  LOOSE.push({ id: 'called', name: 'Somebody says your name, elsewhere', level: 1, kind: 'voice', event: 'name', deck: 'event', from: 7, to: 23, where: ['cut', 'play', 'title'], run() { if (N.id) N.say(HA.rand() < .5 ? 'b' : 'c'); else HA.remark('It does not yet know how to say you.', 3.4); }, at: { cut: 'c1b', line: 'c1b_01' } });
+  LOOSE.push({ id: 'called', name: 'Somebody says your name, elsewhere', level: 1, kind: 'voice', event: 'name', deck: 'event', from: 7, to: 23, where: ['cut', 'play', 'title'], run() { if (N.id) N.say(HA.rand() < .5 ? 'b' : 'c'); else HA.remark('It has not learnt your name yet.', 3.4); }, at: { cut: 'c1b', line: 'c1b_01' } });
   return N;
 })();

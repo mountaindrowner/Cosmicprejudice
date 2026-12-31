@@ -156,7 +156,7 @@ fixed('crowd', 'II. Where Is Everybody: find yourself', { game: 'everybody' }, {
 let rooms = null; FIXED.begin = () => { rooms = null; };
 NAMES.NOBODY = '\u00a0';
 FIXED.guard = dt => {
-  if (HA.line === 'c3b_02' && !rooms && (!AU.voice && HA.lineT > 4.4 || HA.lineT > 9)) { rooms = { n: 0, t: 0, idle: 0, at: 0 }; HA.held(60); HA.silence(60); HA.sfx('nb_heart', { vol: .6 }); inp.tap = false; }
+  if (HA.line === 'c3b_02' && !rooms && (!AU.voice && HA.lineT > 4.4 || HA.lineT > 9 || leaving())) { AU.stopVoice(); rooms = { n: 0, t: 0, idle: 0, at: 0 }; HA.held(60); HA.silence(60); HA.sfx('nb_heart', { vol: .6 }); inp.tap = false; }
   if (!rooms || rooms.over) return false; const R = rooms; R.t += dt; R.idle += dt; R.at += dt;
   const out = () => { R.over = true; HA.hush = 0; inp.tap = true; inp.grace = 0; inp.x = W / 2; inp.y = 200; };
   if (R.shut) { if (R.t > R.shut) { out(); return false; } return true; }

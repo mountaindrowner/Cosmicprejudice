@@ -402,3 +402,11 @@ Rules for them: nobody is hurt or the wrong shape; the thing is really in the pi
 | XXIII. At the Harringtons' | The two candles lean to the dark door between them, and away from it, as with breath. | It is held. |
 
 **The door at Pemberley (XV)** was altered at the same time. The face in the opening had been larger than belonged to its hands, and looked straight out, like a picture put behind a hole. He leans round the door now with his head upon its side, over his own hands, and goes back as it is pushed to.
+
+## Nothing is lost to a quick finger, again
+
+Four readers went over both games. The one who read Nacht found that twelve of its great scenes never came to anybody who tapped on before the voice had done: they were waiting for the end of the line, and the line had been left. Now the touch which would have gone on to the next line brings the scene on instead (`stepWhen` and `leaving` in last.js, `wouldLeave` in cut.js). `tools/qa/nacht_hasty.js` taps at all twelve.
+
+Mended at the same time: Lady Catherine sits in her carriage and stands upon the drive, a long way behind it (she had been a large doll beside the wheel). Jane's feathers fly off when her face opens. The false name of a place knows every place from Chapter XI on. Whoever is speaking is let finish before their face goes. The sofa sinks and has no stain. The leaning room can be seen to lean.
+
+Taken out, or made into something else, because the same thing was done elsewhere: the feet below the screen (they are under the door in Sitting Up); the hand-marks on the sash (something leans upon the window instead, and there is no night till it gets up); the real time in Chapter VI (it is in the visitors' book in XVII); "not looking at Elizabeth", twice.

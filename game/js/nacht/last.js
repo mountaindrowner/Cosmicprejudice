@@ -13,8 +13,10 @@ const reword = s => { if (typeof s !== 'string') return s; for (const w of REWOR
 const SAYS = {};
 { const s0 = sayLine; sayLine = s => { const f = SAYS[s]; return f && HA.mode === 'game' ? f() || null : s0(s); }; sayLine.plain = s0; }
 // a scene may be stepped into when something comes true in the middle of a line, not only as the line begins
-const WHEN = [], stepWhen = (line, when, S) => WHEN.push({ line, when, S });
-{ const g1 = FIXED.guard; FIXED.guard = dt => { if (stepped && stepped.open && tapped() && inRect(inp.x, inp.y, BTNS)) { if (stepped.leave) stepped.leave(stepped); stepped = null; HA.hush = 0; } /* MENU and SKIP are answered at once, whatever is going on */ if (!stepped && HA.mode === 'cut') for (const w of WHEN) if (HA.line === w.line && !steppedIn.has('when:' + w.line) && w.when()) { steppedIn.add('when:' + w.line); HA.held(40); stepped = { ...w.S, open: true, t: 0, line: w.line }; if (w.S.start) w.S.start(stepped); break; } return g1(dt); }; }
+// Nor is it lost to a quick finger: the touch which would have gone on to the next line brings it on instead (unless `can` says that it may not come at all)
+const WHEN = [], stepWhen = (line, when, S, can) => WHEN.push({ line, when, S, can });
+const leaving = () => tapped() && !inRect(inp.x, inp.y, BTNS) && !!(HA.cut && HA.cut.wouldLeave && HA.cut.wouldLeave()) && !HA.acts.some(a => a.keen && a.keen === HA.line && a.t < a.dur - .12);
+{ const g1 = FIXED.guard; FIXED.guard = dt => { if (stepped && stepped.open && tapped() && inRect(inp.x, inp.y, BTNS)) { if (stepped.leave) stepped.leave(stepped); stepped = null; HA.hush = 0; } /* MENU and SKIP are answered at once, whatever is going on */ if (!stepped && HA.mode === 'cut') for (const w of WHEN) if (HA.line === w.line && !steppedIn.has('when:' + w.line) && (w.when() || (!w.can || w.can()) && leaving())) { steppedIn.add('when:' + w.line); inp.tap = false; AU.stopVoice(); HA.held(40); stepped = { ...w.S, open: true, t: 0, line: w.line }; if (w.S.start) w.S.start(stepped); break; } return g1(dt); }; }
 // the scene is waiting for its one touch, and has been for long enough to have said so
 let askedAt = 0, askedOf = '';
 const asking = () => { const q = HA.cut && HA.cut.dbgTouch && HA.cut.dbgTouch(); if (!q || q.id !== HA.line || q.t >= 0) { askedOf = ''; return false; } if (askedOf !== q.id) { askedOf = q.id; askedAt = HA.t; } return HA.t - askedAt > .55; };
@@ -221,7 +223,3 @@ const LIT_WINDOWS = [[112, 150, 5, 18], [166, 181, 9, 19], [98, 151, 6, 17], [12
   }); ctx.restore();
 }; }
 
-// ================= the loose ones: it knows you =================
-LOOSE.push(
-  { id: 'below', name: 'Somebody is standing below the screen', level: 2, kind: 'door', from: 8, where: ['cut', 'play', 'howto'], when: () => !gameIs('sitting'), run() { HA.sfx('bootstep', { vol: .5, rate: .8 }); HA.sfx('bootstep', { vol: .34, rate: .74, at: .55 }); HA.act({ dur: 8.5, quiet: true, draw(a) { doorBelow(clamp(Math.min(a.t / 1.3, (8.5 - a.t) / .3), 0, 1), a.t, false); } }); }, at: { cut: 'c8b', line: 'c8b_03' } },
-);

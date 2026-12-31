@@ -14,7 +14,7 @@
   const smooth = f => { const q = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.save(); f(); ctx.restore(); ctx.imageSmoothingEnabled = q; };
   // the two buttons can be read, whoever's forehead is behind them
   const out_ = () => { const g = ctx.createLinearGradient(0, 0, 0, 46); g.addColorStop(0, 'rgba(4,3,5,.86)'); g.addColorStop(.55, 'rgba(4,3,5,.6)'); g.addColorStop(1, 'rgba(4,3,5,0)'); ctx.fillStyle = g; ctx.fillRect(-9, -9, W + 18, 55); doors(); };
-  const at = (line, when, S) => stepWhen(line, () => !HA.soft() && !!IMG.n_in_mrsb && when(), { ...S, start(q) { quit(); S.start(q); }, leave(q) { quit(); if (S.leave) S.leave(q); } });
+  const at = (line, when, S) => stepWhen(line, () => !HA.soft() && !!IMG.n_in_mrsb && when(), { ...S, start(q) { quit(); S.start(q); }, leave(q) { quit(); if (S.leave) S.leave(q); } }, () => !HA.soft() && !!IMG.n_in_mrsb);
 
   // ================= XIV to XVI. Elizabeth is not looking at you =================
   const behind = () => HA.still({ dur: 6.5, name: 'behind', n: 0,
@@ -44,7 +44,7 @@
     },
     over(S) {
       const t = S.t; night(); const k = clamp((t - 2.6) / 1.8, 0, 1) * clamp((12.4 - t) / 1.2, 0, 1), lean = clamp((t - 3) / 8, 0, 1); if (k > 0 || S.c) smooth(() => { const q = S.c ? easeOut(clamp(S.c / .16, 0, 1)) : 0, z = 1.1 + ease(lean) * .14 + q * .56 + (S.c ? Math.min(.05, S.c * .02) : 0), cy = 170 + q * 22; ctx.globalAlpha = S.c ? 1 : k; ctx.translate(W / 2 + Math.sin(t * .9) * 5 * (1 - q), 170); ctx.rotate(Math.sin(t * .62) * .045 * (1 - q)); ctx.scale(z, z); ctx.translate(-W / 2 + q * 18, -cy); pg('n_in_collins'); if (S.c > .3) { /* his breath upon the glass */ const f = clamp((S.c - .3) / 1.6, 0, 1), g = ctx.createRadialGradient(84, 224, 2, 84, 224, 30 + 34 * f); g.addColorStop(0, `rgba(236,240,242,${.95 * f})`); g.addColorStop(.7, `rgba(228,233,236,${.7 * f})`); g.addColorStop(1, 'rgba(210,216,220,0)'); ctx.fillStyle = g; ctx.fillRect(0, 100, W, 260); } });
-      if (S.c) return out_(); if (t < 2.4) band('Nobody had called.', t - .3); else if (t < 11.8) band('That was not quite true. He cannot see you.', t - 3, t > 3.8 ? 'Do not touch the glass' : ''); else if (t < 13) band('He went away.', t - 12.2); out_();
+      if (S.c) return out_(); if (t < 2.4) band('Nobody had called.', t - .3); else if (t < 11.8) band('That was not quite true. He cannot see you.', t - 3, t > 3.8 ? 'Keep quite still' : ''); else if (t < 13) band('He went away.', t - 12.2); out_();
     },
   });
   fixed('caller', 'XVII. Nobody had called', { cut: 'c17a', line: 'c17a_01' }, { tip: 'You will be told what not to do. Then do it' });
@@ -56,7 +56,7 @@
       const B = [[1.3, () => say_('voice', 'c19b_12', { vol: 1, rate: .95, low: 1300, wet: .5, first: 0, last: 12 })], [5.3, () => snd('drawer', { vol: .6, rate: 1.2 })], [5.78, () => { AU.stopVoice(); snd('clink', { vol: 5, rate: .8 }); shake(1.2, .15); }]]; while (S.n < B.length && S.t >= B[S.n][0]) B[S.n++][1](); if (S.t > 7) { HA.hush = 0; return 'done'; } },
     over(S) {
       const t = S.t, o = easeOut(clamp(t / .13, 0, 1)) * (S.o === undefined ? 1 : S.o) * (1 - ease(clamp((t - 5.3) / .5, 0, 1))), out = clamp((t - 6.5) * 3, 0, 1); night(); smooth(() => { const z = 1.05 + .05 * clamp(t / 5, 0, 1) + .1 * (1 - clamp(t / .13, 0, 1)); ctx.translate(W / 2, 220); ctx.scale(z, z); ctx.translate(-W / 2, -220);
-        const y = 217 + lerp(-22, 34, o), jw = IMG.n_in_jaw; pg('n_in_jaw', y); if (jw) ctx.drawImage(jw, 0, jw.height - 6, W, 6, 0, y + jw.height - 1, W, 40); /* her gown goes on below the page */ ctx.save(); ctx.translate(178, 200); ctx.rotate(o * (.085 + Math.sin(t * 2.2) * .006)); ctx.translate(-178, -200 + lerp(0, -4, o)); pg('n_in_lid', 0); ctx.restore(); }); night(out);
+        const y = 217 + lerp(-22, 34, o), jw = IMG.n_in_jaw; pg('n_in_jaw', y); if (jw) ctx.drawImage(jw, 0, jw.height - 6, W, 6, 0, y + jw.height - 1, W, 40); /* her gown goes on below the page */ ctx.save(); ctx.translate(178, 200); ctx.rotate(o * (.085 + Math.sin(t * 2.2) * .006)); ctx.translate(-178, -200 + lerp(0, -4, o)); pg('n_in_lid', 0); ctx.restore(); }); if (t > .05 && t < 5.2) for (let i = 0; i < 17; i++) { const v = t - .05 - (i % 5) * .09, a = i * 2.4, X = 108 + Math.cos(a) * (58 + v * 16), Y = 196 + Math.sin(a) * 62 - 46 * v + 52 * v * v; if (v > 0 && Y < H + 30) featherAt(X, Y, t * .8, .5 + (i % 3) * .1, i); } /* and there go the feathers */ night(out);
       if (t > 1.8 && t < 6.5) band(t < 5.8 ? 'Jane had never been so open with her before.' : 'She shut it again.', t < 5.8 ? t - 1.8 : t - 5.8); out_();
     },
   });

@@ -150,6 +150,8 @@ function Cut(id, onDone, at = {}) {
       n -= panels[i].lines.length;
     }
   };
+  // would a touch now go on to the next line? (js/nacht asks: whatever was to come at the end of this one comes instead)
+  S.wouldLeave = () => { if (!line || !ready || exiting || film || still || ask3 || touch || TOUCH[line[0]] && asked !== line[0]) return false; const ws = line[2].split(' '), n = revealedWords(ws); return n >= ws.length && n >= pageAt(n).to; };
   S.dbgTouch = go => { if (go === undefined) return touch && { id: line[0], t: touch.t, spot: touchSpot() }; if (go) { if (!touch) askTouch(); doTouch(); } else askTouch(); };
   S.dbgFilm = () => film;
   S.dbgAsk = () => ask3 && ask3.dbg();

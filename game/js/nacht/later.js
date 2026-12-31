@@ -186,18 +186,18 @@ FIXED.game.sash = cfg => {
       HA.gT = HA.t;
       if (G.state !== 'play' || G.paused) return false; const lifting = G.dbg().phase === 'lift'; if (lifting) lt += dt;
       if (lifting && inp.tap && inp.y > 40 && inp.y < 300 && !taps.some(q => Math.hypot(q[0] - inp.x, q[1] - inp.y) < 14)) { taps.push([inp.x, inp.y]); if (taps.length > 5) taps.shift(); }
-      if (st === 0 && lifting && lt > 5 && taps.length >= 4) { st = 1; t = 0; HA.held(60); HA.silence(4.4); for (let i = 0; i < taps.length; i++) HA.sfx('nb_scratch', { at: .3 + i * .42, vol: .5, from: .2, to: .75, rate: 1.5 }); if (!HA.soft()) HA.sfx('knock1', { at: 2.75, vol: 1, rate: .6 }); }
-      if (st === 1) { t += dt; inp.tap = false; if (t > 4.2) { st = 2; t = 0; HA.remark('The marks were on the other side of the glass.', 3, 296); } return true; }
+      if (st === 0 && lifting && lt > 5 && taps.length >= 4 && !G.dbg().roots.length) { st = 1; t = 0; HA.held(60); HA.silence(5); HA.sfx('nb_drag', { vol: .6, to: 1.6, from: .8, low: 700 }); for (let i = 0; i < 3; i++) HA.sfx('creakstep', { at: 1.3 + i * .85, vol: 3, rate: .5 - i * .04 }); HA.sfx('nb_breath', { at: 1.6, vol: .5, from: .8, low: 500, rate: .5 }); }
+      if (st === 1) { const w = t; t += dt; inp.tap = false; for (let i = 0; i < 3; i++) if (w < 1.3 + i * .85 && t >= 1.3 + i * .85) shake(HA.soft() ? 1 : 2 + i, .3); if (t > 4.6) { st = 2; t = 0; HA.remark('Something had been leaning upon the window. It got up.', 3.2, 296); } return true; }
       if (st === 2) t += dt; return false;
     },
-    // outside the glass: behind both sashes and the frame, and behind whoever is in the room
+    // outside the glass: behind both sashes and the frame. It has no shape, being too near to have one: the night is there, and then it is not
     outside() {
-      const a = st === 1 ? 1 : clamp(1 - (t - 3) / 4, 0, 1); if (!st || a <= 0) return;
-      taps.forEach(([x, y], i) => { const im = IMG[i % 2 ? 'n_print_r' : 'n_print_l'], k = st > 1 ? 1 : clamp((t - .3 - i * .42) * 3, 0, 1); if (!im || !k) return; ctx.save(); ctx.globalAlpha = .9 * k * a; ctx.filter = 'brightness(1.5)'; ctx.translate(x < 108 ? clamp(x, 72, 92) : clamp(x, 124, 152), y > 150 ? 128 + (y + i * 29) % 74 : y); ctx.scale(-1, 1); ctx.rotate((i % 3 - 1) * .22); ctx.drawImage(im, -im.width / 2, -im.height * .6); ctx.restore(); }); // upon the panes above where they were; and seen from behind: they are on the outside
+      if (!st) return; const k = st === 1 ? ease(clamp(t / 1.4, 0, 1)) : 1 - ease(clamp((t - .2) / 1.5, 0, 1)); if (k <= 0) return;
+      const y = lerp(-180, 0, k), g = ctx.createLinearGradient(0, 336 + y, 0, 372 + y); g.addColorStop(0, 'rgba(4,5,8,.97)'); g.addColorStop(1, 'rgba(4,5,8,0)'); ctx.save(); ctx.fillStyle = g; ctx.fillRect(26, 20, 164, Math.max(0, 352 + y)); ctx.restore();
     },
   }; sashOut = () => { if (window.__G && window.__G.state === 'play') M.outside(); }; return M;
 };
-fixed('prints', 'IV. The Sash: where your fingers have been', { game: 'sash' }, { tip: 'When the window is going up, after four touches' });
+fixed('prints', 'IV. The Sash: something leans upon the window', { game: 'sash' }, { tip: 'When the window is going up, after four touches' });
 
 // ---------- Chapter V ----------
 // a place is laid for him; and a box is opened for him to speak in. It stays open
@@ -253,7 +253,7 @@ FIXED.game.soup = cfg => {
 fixed('sole', 'V. The fish draws breath', { game: 'soup' }, { tip: 'When the skin is off' });
 
 // ---------- Chapter VI ----------
-FIXED.line.c6b_25 = () => { HA.held(40); HA.wait(Math.max(1.8, (DATA.vo.c6b_25 || { d: 2 }).d + .5), () => { if (HA.line === 'c6b_25') { HA.silence(3); HA.sfx('nb_strike', { vol: .7 }); HA.remark(`It was ${theHour()}, where you are sitting.`, 4.2); } }); };
+FIXED.line.c6b_25 = () => { HA.held(40); HA.wait(Math.max(1.8, (DATA.vo.c6b_25 || { d: 2 }).d + .5), () => { if (HA.line === 'c6b_25') { HA.silence(3); HA.sfx('nb_strike', { vol: .7 }); HA.remark('It was later than he thought, where you are sitting.', 4.2); } }); };
 fixed('hour', 'VI. He asked her the time', { cut: 'c6b', line: 'c6b_24' }, { tip: 'The next line' });
 fixed('lean', 'VI. Everybody leans; and the eye minds your finger', { cut: 'c6a', line: 'c6a_08' }, { tip: 'It grows, to the card-party' });
 
@@ -342,6 +342,6 @@ LOOSE.push(
   { id: 'taptoo', name: 'It taps too', level: 1, kind: 'tap', from: 4, where: ['play'], when: () => HA.touch && HA.t - HA.touch.t < 6, run() { const q = HA.touch; ring(W - q.x, q.y, .5); ring(W - q.x + 6, q.y - 3, 1.15); }, at: { game: 'meadow' } },
   { id: 'score', name: 'It has kept its own score', level: 1, kind: 'words', from: 4, where: ['result'], run() { HA.remark(HA.pick(['Somebody else has been playing. They are not far behind you.', 'There were two scores. The other was a little the better.']), 3.6, 44); }, at: { game: 'meadow' } },
   { id: 'mirror', name: 'The room, the wrong way round', level: 2, kind: 'room', from: 4, where: ['cut'], when: () => /^n_(netherfield|longbourn_dining|meryton|phillips|nf_)/.test(slipOf[HA.scene] || ''), run() { HA.slip(HA.scene, slipOf[HA.scene], 1.5, { stare: 'stare' }); }, at: { cut: 'c4b', line: 'c4b_09' } },
-  { id: 'tilt', name: 'The floor is not level', level: 1, kind: 'room', from: 5, where: ['cut'], when: () => HA.cutId[1] !== '6', run() { const s = HA.rand() < .5 ? -1 : 1; HA.act({ dur: 7, quiet: true, update(dt, a) { HA.tiltS = s * .045 * clamp(Math.min(a.t / 2.5, (7 - a.t) / 1.5), 0, 1); }, undo() { HA.tiltS = 0; } }); HA.sfx('nb_drag', { vol: .5, rate: .7 }); }, at: { cut: 'c5b', line: 'c5b_03' } },
+  { id: 'tilt', name: 'The floor is not level', level: 1, kind: 'room', from: 5, where: ['cut'], when: () => HA.cutId[1] !== '6', run() { const s = HA.rand() < .5 ? -1 : 1; HA.act({ dur: 7, quiet: true, update(dt, a) { HA.tiltS = s * .085 * clamp(Math.min(a.t / 2.5, (7 - a.t) / 1.5), 0, 1); }, undo() { HA.tiltS = 0; } }); HA.sfx('nb_drag', { vol: .5, rate: .7 }); }, at: { cut: 'c5b', line: 'c5b_03' } },
   { id: 'allowme', name: '\u201cAllow me.\u201d It takes a turn', level: 2, kind: 'tap', from: 6, where: ['play'], run() { const x = lerp(40, W - 40, HA.rand()), y = lerp(150, 300, HA.rand()); ring(x, y); ring(x, y, .22); HA.wait(.5, () => pop('Allow me.', clamp(x, 50, W - 50), y - 22, '#cfe0d4')); }, at: { game: 'needle' } },
 );

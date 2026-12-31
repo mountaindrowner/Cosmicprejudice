@@ -15,7 +15,7 @@ function shedding(x, n, o = {}) { for (let i = 0; i < n; i++) { const X = x + (H
 
 // ================= XVI. The pail =================
 // He asked whether she had gone in. He is told; and he asks it again
-FIXED.line.c16a_13 = () => { after_('c16a_13', wordTime('c16a_13', 'go') + 1.3, () => { HA.voice('c16a_12', { vol: 1 }); HA.remark('He asked it again. He was not looking at Elizabeth.', 3.4); }); };
+FIXED.line.c16a_13 = () => { after_('c16a_13', wordTime('c16a_13', 'go') + 1.3, () => { HA.voice('c16a_12', { vol: 1 }); HA.remark('He asked it again. He had been told.', 3.4); }); };
 fixed('asked', 'XVI. "Did she go in?"', { cut: 'c16a', line: 'c16a_12' }, { tip: 'Go on from here, and do not hurry' });
 
 { // The landlady put a pail over a little puddle. This is how it was in the puddle
@@ -243,15 +243,15 @@ fixed('twoshadows', 'XX. The Wrong Side of the Sun: her shadow, and the other', 
     over(S) {
       const im = IMG['port/LADYC_rest'] || IMG['port/LADYC'], a = clamp(S.t * 1.4, 0, 1), k = ease(clamp(S.t / 12, 0, 1)); inStage(() => { ctx.globalAlpha = a; rect(0, 0, W, 281, '#0d1410'); if (im) { const s = 1.72 + k * .16 + (S.a ? clamp((S.t - S.at) / 4, 0, 1) * .12 : 0); ctx.save(); ctx.filter = 'brightness(.88)'; ctx.drawImage(im, 108 - 64 * s, 118 - 62 * s, 128 * s, 128 * s); ctx.restore(); } const g = ctx.createRadialGradient(108, 118, 60, 108, 118, 168); g.addColorStop(0, 'rgba(6,8,10,0)'); g.addColorStop(1, 'rgba(6,8,10,1)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 281); const sh = IMG.lc_shadow; if (sh) { ctx.globalAlpha = a * .62; const y = lerp(270, 60, k); ctx.drawImage(sh, 0, y, W, H); } });
       if (!S.a && S.t > 6) { const t = inp.tap; inp.tap = false; button(YES, 'I PROMISE', { size: 12.5, pulse: true }); button(NO, 'I WILL NOT', { size: 12.5, pulse: true }); inp.tap = t; }
-      told(S.a === 'yes' ? 'She was very much obliged to you. She would stay, and see it kept.' : S.a === 'no' ? 'She was in no hurry. She would stay until you did.' : S.a ? 'She did not require it in words. She would stay.' : S.t > 2.6 ? '\u201cAnd will you promise me never to enter into such an engagement?\u201d' : 'She had not quite done. She was not looking at Elizabeth.', !S.a && S.t > 6 ? 'Answer her' : '', S.a ? S.t - S.at : S.t > 2.6 ? S.t - 2.6 : S.t); doors();
+      told(S.a === 'yes' ? 'She was very much obliged to you. She would stay, and see it kept.' : S.a === 'no' ? 'She was in no hurry. She would stay until you did.' : S.a ? 'She did not require it in words. She would stay.' : S.t > 2.6 ? '\u201cAnd will you promise me never to enter into such an engagement?\u201d' : 'She had not quite done.', !S.a && S.t > 6 ? 'Answer her' : '', S.a ? S.t - S.at : S.t > 2.6 ? S.t - 2.6 : S.t); doors();
     },
     then: sayAgain('c20b_03'),
   });
   // she takes no leave: she is seen to have gone, and has not
-  FIXED.line.c20b_04 = () => { HA.act({ dur: 90, quiet: true, behind: 1, update(dt, a) { if (!lineIs('c20b_04')) a.t = 99; }, draw(a) { const k = clamp((a.t - 2.2) / 2.4, 0, 1); if (k) { ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); softly(184, 267, 21, 5, '6,8,10', .55 * k); ctx.globalAlpha = k; Guests.draw('ladyc', 183, 268, { tall: 92, dir: 'S', shadow: false, filter: 'brightness(.72) saturate(.7)' }); } } }); after_('c20b_04', Math.max(4, wordTime('c20b_04', 'London') + .5), () => HA.remark('She had got into it. She had not gone.', 3.4)); };
+  FIXED.line.c20b_04 = () => { HA.act({ dur: 90, quiet: true, behind: 1, update(dt, a) { if (!lineIs('c20b_04')) a.t = 99; }, draw(a) { const k = clamp((a.t - 2.2) / 2.4, 0, 1); if (k) { ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); softly(94, 150, 8, 2, '6,8,10', .6 * k); ctx.globalAlpha = k; Guests.draw('ladyc', 94, 150.5, { tall: 25, dir: 'S', shadow: false, filter: 'brightness(.42) saturate(.5)' }); } } }); after_('c20b_04', Math.max(4, wordTime('c20b_04', 'London') + .5), () => HA.remark('She had got into it. She had not gone.', 3.4)); };
 }
 fixed('promise', 'XX. And will you promise me?', { cut: 'c20b', line: 'c20b_03' }, { tip: 'Answer her, or do not' });
-fixed('noleave', 'XX. She takes no leave', { cut: 'c20b', line: 'c20b_04' }, { tip: 'Wait a little, and look to the right' });
+fixed('noleave', 'XX. She takes no leave', { cut: 'c20b', line: 'c20b_04' }, { tip: 'Wait a little, and look up the drive, behind the carriage' });
 
 // ================= after Chapter XX: they have let themselves in =================
 function Supper(then) {
