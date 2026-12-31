@@ -368,11 +368,20 @@ The jump scares stopped at Chapter XIII. Five faces were bought for the second h
 | Where | Who | The trick |
 |---|---|---|
 | XIV to XVI, loose, while Elizabeth is by | Elizabeth | She looks past you, at what is behind you. It is heard coming. It takes her instead, and takes her down out of the picture. |
-| XVII, "nobody had called" | Mr. Collins, whose eyes have grown over | He cannot see you. You are told not to touch the glass. If you do, he has you; if you do not, he goes away, and says her name in one ear in the dark. |
-| XIX, "before you had shut the door" | Jane | No warning whatever: at the word *door* her head is open like a tea-caddy. She goes on talking. Then she shuts it. |
-| XXI, "Ten thousand a year!" | Mrs. Bennet | Her mouth opens and she is in it, with her mouth open, and she is in that. You go in. |
-| XXII, "find her a chair near the fire" | Miss de Bourgh | The view is lifted from the dancers to the ceiling. She has not waited for a chair. |
+| XVII, "nobody had called" | Mr. Collins, whose eyes have grown over | He cannot see you. You are told not to touch the glass. If you do, he is against it, and stays there, and it clouds with his breath; if you do not, he goes away, and says her name in one ear in the dark. |
+| XIX, "before you had shut the door" | Jane | No warning whatever: at the word *door* her head is open like a tea-caddy. She goes on talking, and her head goes with the words. Then she shuts it. |
+| XXI, "Ten thousand a year!" | Mrs. Bennet | Her mouth opens and she is in it, with her mouth open, and she is in that. You go in. It is dark, and quiet, and she is quite near. |
+| XXII, "find her a chair near the fire" | Miss de Bourgh | The view is lifted from the dancers to the ceiling. She has not waited for a chair. She comes down over the words. |
 
 The one in XIV to XVI is dealt with the other loose shocks and is met in every simulated evening. The other four are fixed upon their lines, and hold the story while they last; MENU and SKIP answer throughout.
 
 **Pictures.** `assets/art33_manifest.json` (six stills), `tools/gen_nin.py` (the movements: it spends without asking, and is not to be run again), `tools/nacht_ins.py` (makes them into `game/assets/nacht/n_in_*`). They cost 114 generations and not the 105 agreed: a movement is charged after it is delivered, and for more than its receipt says. Two are left. Another time, reckon by the balance before and after the first one, and not by the receipt.
+
+**The pass over the five (31 December).** What was found, and is now a rule for whatever comes after them:
+
+- *An ending is a trick too.* Three of the five had ended with the same bang in the dark, and four had begun with the same shriek. None of them uses `HA.bang` now. She is dragged; he stops against the glass; a lid is shut; a voice speaks close by; she lands.
+- *A sound is to be looked at before it is used.* `creakstep` and `clink` are fifteen to twenty decibels below everything of ours; `nb_heart` is six beats and not one; `nb_breath` and `nb_drag` are quiet for their first second; `doorshut` strikes a quarter of a second late. Use `from`, `to` and `vol`.
+- *What is said is seen to be said.* Jane's head is moved by the times of the words in `DATA.vo`.
+- *Whoever is interrupted goes on afterwards from the same word* (`HA.still`), if the words after it say so.
+- *A room keeps its own light when the view is moved.* The ceiling is drawn as part of the room, and not over it.
+- *No straight line across a face:* where a moving sheet lies upon a still page, the join is put where the two agree best (`tools/nacht_ins.py`).

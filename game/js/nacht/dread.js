@@ -19,7 +19,7 @@
   HA.floored = () => !!floor() && small();
   // no face in it: a bang, and it is dark
   const bang = (say, o = {}) => HA.act({ dur: o.dur || 1.5, name: 'bang', freeze: true, any: true, start() { HA.D.shocks[Math.max(1, HA.chapter())] = true; HA.D.bigT = HA.t; HA.D.bigN = HA.D.n; HA.silence(2.2); HA.sfx('nb_shock', { vol: .9 }); HA.sfx('nb_door', { vol: 1, rate: .8 }); shake(6, .5); HA.buzz(120); }, draw(a) { rect(-9, -9, W + 18, H + 18, '#010102', clamp((a.dur - a.t) * 3, 0, 1)); }, after() { HA.hush = 0; HA.remark(say, 3.2); } });
-  HA.bang = bang;
+  HA.still = still;
 
   // ---------- the lights go out. A touch strikes a light. He is at the far end of the room; there is nobody; and he is before you ----------
   const nearer = () => { const F = floor(), q = { on: true, n: -1 };
