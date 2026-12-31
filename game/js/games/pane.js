@@ -38,7 +38,7 @@ GAMES.pane = done => {
     hint: 'Long, slow curves. Turn before you come to the frame.',
     winText: 'The glazier was sent for. He asked which of them had been standing nearest, and Lady Catherine sent the bill to the other.',
     score: { hi: false, marks: [1, 0], how: 'finish what she has to say in one pane.', get: () => { const v = lost + broken; return { v, text: v ? `Everything said, and ${['', 'one pane', 'two panes', 'three panes', 'four panes', 'five panes', 'six panes'][v] || v + ' panes'} lost` : 'Everything said, and not a pane lost' }; } },
-    near: () => `She will go on from \u201c${TALK[saveAt][1].split(' ').slice(0, 3).join(' ').replace(/[.,?!]$/, '')}\u2026\u201d`,
+    near: () => `They will go on from \u201c${TALK[saveAt][1].split(' ').slice(0, 3).join(' ').replace(/[.,?!]$/, '')}\u2026\u201d`,
     init(G) { AU.preload(TALK.map((_, n) => AU.voUrl(ID(n)))); lost = 0; i = saveAt = kept; kept = 0; if (!saveAt) broken = 0; len = Math.min(150, 84 + saveAt * 9); fresh(); G.dbg = () => ({ i, k, t, hx, hy, ang, len, chips: chips.map(c => [c.x, c.y]), glint: glint && [glint.x, glint.y], pts, lost, A, eaten }); },
     start() { speak(saveAt); },
     update(G, dt) {

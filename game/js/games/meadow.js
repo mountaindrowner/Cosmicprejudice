@@ -211,7 +211,7 @@ GAMES.meadow = onWin => {
     else if (over && !flat[e.k] && dx < 40 || (e.k === 'bough' || e.k === 'arch' && dx < 34) && duck >= 0) cleared(e);
     else if (e.k === 'gent') { AU.say('g_sorry'); voiceTill = TIME + ((DATA.vo.g_sorry || {}).d || 2); caption('\u201c' + DATA.script.game_lines.g_sorry[1] + '\u201d', 3); }
     else if (e.k === 'ditch') { AU.sfx('deep', .4); }
-    else if (GRAVE[e.k] && dx < 70 && e.k !== 'dry' && clock - civil > 9) { civil = clock; pop(['Not today, she thanked it.', 'She had not been introduced.', 'Civilly declined.', 'It said that it quite understood.', 'She was expected elsewhere.'][civilN++ % 5], W / 2, 222, '#cfe0dc'); }
+    else if (GRAVE[e.k] && dx < 70 && e.k !== 'dry' && clock - civil > 9) { civil = clock; pop(['Not to-day, she thanked it.', 'She had not been introduced.', 'Civilly declined.', 'It said that it quite understood.', 'She was expected elsewhere.'][civilN++ % 5], W / 2, 222, '#cfe0dc'); }
   }
   // the things that wait until she is close
   function stir(G, e, r, dt) {

@@ -43,6 +43,7 @@ function Cut(id, onDone, at = {}) {
   let pi = -1, li = -1, pt = 0, lt = 0, line = null, voice = null, bg = null, prevBg = null, bgFade = 1, ready = false;
   let got = 0, pages = [], doneT = 0, locT = 0, locText = '', exiting = false;
   let solo = null; // a sound which has the room to itself, and goes with its line
+  const hushSolo = () => { if (solo) { try { solo.stop(); } catch (e) { } solo = null; } };
   let sounds = [], pic = null, dark = 0, bare = false; // on this line: sounds waiting for their words; a close-up in place of the room; how far the daylight has failed; nobody's portrait
   let glimpse = null; // a short eldritch picture, shown on one word of a line: { img, word, dur, y, t }
   let shown = {}; // side -> who
@@ -64,7 +65,7 @@ function Cut(id, onDone, at = {}) {
   }
   function nextLine() {
     const p = panels[pi]; if (line && STILL[line[0]] && !still) { holdStill(); return; }
-    li++; touch = null; if (solo) { try { solo.stop(); } catch (e) { } solo = null; } // what was played for one line is not played over the next
+    li++; touch = null; hushSolo(); // what was played for one line is not played over the next
     if (li >= p.lines.length) { if (pi + 1 < panels.length) startPanel(pi + 1); else finish(); return; }
     if (CHOOSE && CHOICES[p.lines[li][0]] && said !== p.lines[li][0] && !quick) { const q = p.lines[li]; AU.stopVoice(); if (at.onLine) at.onLine(q[0]); const l = li ? Says.line(p.lines[li - 1]) : null; ask3 = choicePanel(q[0], l && l[1] !== 'N' ? [NAMES[l[1]] || l[1], l[2]] : null, q[2]); asked3 = q[0]; if (l && l[1] !== 'N') shown[sideOf(l[1])] = l[1]; shown[sideOf(q[1])] = q[1]; setBg(room); glimpse = null; sounds = []; li--; inp.grace = Math.max(inp.grace, .3); return; }
     if (typeof FILMS !== 'undefined' && FILMS[p.lines[li][0]] && !quick) { line = p.lines[li]; window.CUT_LINE = ownId = line[0]; if (at.onLine) at.onLine(line[0]); AU.stopVoice(); pic = null; bare = false; touch = null; glimpse = null; sounds = []; setBg(room); film = FILMS[line[0]](); return; }
@@ -92,7 +93,7 @@ function Cut(id, onDone, at = {}) {
     }
     pi = -1; return false;
   }
-  function openMenu() { if (film) film.hush(); const h = AU.hold(); AU.sfx('page', .5); over(storyMenu({ step: at.step === undefined ? FLOW.findIndex(s => s.cut === id) : at.step, line: line && ownId, resume: () => AU.release(h) })); }
+  function openMenu() { hushSolo(); if (film) film.hush(); const h = AU.hold(); AU.sfx('page', .5); over(storyMenu({ step: at.step === undefined ? FLOW.findIndex(s => s.cut === id) : at.step, line: line && ownId, resume: () => AU.release(h) })); }
   // when a word is spoken (seconds into the line); without timings, a second in
   function wordAt(id, word) {
     const v = DATA.vo[id], key = (word || '').toLowerCase();
@@ -132,7 +133,7 @@ function Cut(id, onDone, at = {}) {
   function holdStill() { AU.stopVoice(); AU.music('none', .5); AU.ambience('none'); still = { ...STILL[line[0]], t: 0 }; glimpse = null; }
   function finish() {
     if (!still && STILL[panels[panels.length - 1].lines.slice(-1)[0][0]] && line) { line = panels[panels.length - 1].lines.slice(-1)[0]; holdStill(); return; } // skipping leaves out the words, not the last picture
-    if (exiting) return; exiting = true; AU.stopVoice(); onDone && onDone();
+    if (exiting) return; exiting = true; hushSolo(); AU.stopVoice(); onDone && onDone();
   }
   function revealedWords(words) {
     if (got >= words.length || !voice) return words.length;

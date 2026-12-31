@@ -10,7 +10,7 @@
     7: ['The worst of men. I have it from Mr. Wickham.', 'When she laughs, they draw back.'],
     8: ['He smiled once. It proves nothing.', 'What was she going to say?'],
     9: ['Good riddance.', 'Gone to London, to think of something else.'],
-    10: ['Not mentioned.', 'Not mentioned. Twice, today.'],
+    10: ['Not mentioned.', 'Not mentioned. Twice, to-day.'],
     11: ['He will be in Kent. How provoking.', 'I shall be in Kent. By the merest chance.'],
     12: ['He parted Jane and Mr. Bingley.', 'I have struggled since November. November is winning.'],
     13: ['The last man in the world.', 'She came away from the glass when I asked her.'],

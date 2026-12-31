@@ -50,13 +50,14 @@ const AU = (() => {
     const s = AC.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
     const g = AC.createGain(); g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start(); return s;
   }
+  let musicN = 0, ambN = 0; // which request this is: one that has been overtaken does not begin
   function music(n, fade = 1.5) {
-    if (n === curName) { if (cur && cur.low) musicVol(1, .3); return; } curName = n; // the same tune goes on, at its proper loudness
+    if (n === curName) { if (cur && cur.low) musicVol(1, .3); return; } curName = n; const me = ++musicN; // the same tune goes on, at its proper loudness
     const t = AC.currentTime;
     if (cur) { const c = cur; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + fade); setTimeout(() => { try { c.s.stop(); } catch (e) { } }, fade * 1000 + 100); cur = null; }
     if (!n || n === 'none') return;
     load(musUrl(n)).then(b => {
-      if (!b || curName !== n) return;
+      if (!b || me !== musicN) return;
       const s = AC.createBufferSource(); s.buffer = b; s.loop = true;
       const g = AC.createGain(); g.gain.value = 0; s.connect(g); g.connect(duck);
       const t2 = AC.currentTime; g.gain.linearRampToValueAtTime(1, t2 + fade); s.start();
@@ -64,11 +65,11 @@ const AU = (() => {
     });
   }
   function ambience(n, vol = 1) {
-    if (n === ambName) { ambVol(vol); return; } ambName = n; const t = AC.currentTime;
+    if (n === ambName) { ambVol(vol); return; } ambName = n; const me = ++ambN, t = AC.currentTime;
     if (amb) { const a = amb; a.g.gain.cancelScheduledValues(t); a.g.gain.setValueAtTime(a.g.gain.value, t); a.g.gain.linearRampToValueAtTime(0, t + 1); setTimeout(() => { try { a.s.stop(); } catch (e) { } }, 1100); amb = null; }
     if (!n || n === 'none') return;
     load(sfxUrl(n)).then(b => {
-      if (!b || ambName !== n) return;
+      if (!b || me !== ambN) return;
       const s = AC.createBufferSource(); s.buffer = b; s.loop = true;
       const g = AC.createGain(); g.gain.value = 0; s.connect(g); g.connect(ambBus);
       g.gain.linearRampToValueAtTime(vol, AC.currentTime + 1); s.start(); amb = { s, g };

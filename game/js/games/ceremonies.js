@@ -144,7 +144,7 @@ GAMES.ceremonies = onWin => {
     playOn: 'One more: THE LATE DOOR', composureBar: false, pauseAt: [W - 16, 3],
     score: { hi: false, marks: [1.5, .5], how: 'an evening without one mistake.',
       get: G => night ? { v: frozen.v, text: `The late door: ${kept ? 'kept' : 'not kept'}, ${mistakes ? mistakes + (mistakes > 1 ? ' mistakes' : ' mistake') : 'no mistakes'}` } : ({ v: mistakes + G.t / 10000, text: `${LINE.length} guests, ${mistakes ? mistakes + (mistakes > 1 ? ' mistakes' : ' mistake') : 'no mistakes'}, ${Math.round(G.t)} seconds` }) },
-    near: () => `She had seen ${idx + 1} of ${LINE.length} guests.`,
+    near: () => `You had seen ${idx + 1} of ${LINE.length} guests.`,
     init(G) { G0 = G; G.dbg = at => (at === 99 ? (G.extra = true, begin2()) : at !== undefined && (idx = at), { night, masked, came, looks, line: LINE, name: guest().name, idx, phase, ok: guest().ok, mistakes, n: LINE.length, right: verdict && verdict.right }); },
     update(G, dt) {
       if (G.extra && !night) begin2(); peek = Math.max(0, peek - dt);

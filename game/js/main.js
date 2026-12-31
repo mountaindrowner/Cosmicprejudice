@@ -18,6 +18,14 @@
     }
   };
   MODE = loader;
+  // a picture that did not come, though it was asked for three times: asked for again until it does. Whatever cannot be drawn without it waits, and there is a way out
+  const LOST = new Map(), seek = () => { for (const [k, f] of [...LOST]) f().then(im => { if (im) LOST.delete(k); }); };
+  setInterval(() => { if (LOST.size) seek(); }, 5000); addEventListener('online', seek);
+  const lostWait = held => { let t = 0, n = LOST.size; return lostWait.me = {
+    update(dt) { t += dt; n = Math.max(n, LOST.size); if (LOST.size < n) { inp.grace = .4; MODE = held; } },
+    draw() { rect(0, 0, W, H, '#0b0907'); txt('A candle is being lit...', W / 2, H / 2 - 12, { align: 'center', size: 14, italic: true, color: INK });
+      if (t > 4) { txt('It is a long time coming.', W / 2, H / 2 + 8, { align: 'center', size: 12.5, italic: true, color: '#d0c2a4' }); if (button({ x: 38, y: H / 2 + 26, w: W - 76, h: 32 }, 'TO THE TITLE', { size: 12 })) { AU.stopVoice(); go(() => Title()); } } drawPost(); },
+  }; };
   let last = performance.now(), amiss = 0; // how many frames together have gone wrong
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; TIME += dt;
@@ -31,7 +39,9 @@
       ctx.restore();
       amiss = 0;
     } catch (e) { if (window.reportError) reportError(e); else console.error(e); // loudly, so that every test hears of it
-      if (++amiss === 90 && window.__G && __G.state === 'play') try { ctx.restore(); __G.fail('Something had been spilt. Nobody mentioned it.'); } catch (e2) { console.error(e2); } } // and nobody is shut up in a game that has stopped
+      for (let i = 0; i < 30; i++) ctx.restore(); // whatever was half drawn
+      if (++amiss > 20 && LOST.size && MODE !== lostWait.me) { amiss = 0; OVER = null; MODE = lostWait(MODE); }
+      if (amiss === 90 && window.__G && __G.state === 'play') try { ctx.restore(); __G.fail('Something had been spilt. Nobody mentioned it.'); } catch (e2) { console.error(e2); } } // and nobody is shut up in a game that has stopped
     fxUpdate(dt); inputEndFrame(dt);
     requestAnimationFrame(frame);
   }
@@ -48,8 +58,9 @@
   const gamePacks = [...new Set(Object.keys(DATA.script.game_lines || {}).map(k => (DATA.pack[AU.voUrl(k)] || [])[0]).filter(Boolean))]; // what is said in the games: fetched, and unpacked when it is wanted
   const sfx = DATA.sfx.map(AU.sfxUrl);
   const thrice = async f => { for (let i = 0; i < 3; i++) { const im = await f(); if (im) return im; await new Promise(r => setTimeout(r, 400 + i * 1200)); } return null; }; // a phone may lose a picture on the way
-  const pic = ([k, u]) => thrice(() => LIVE[k] ? loadPainting(u) : loadImage(u)).then(im => { if (im) IMG[k] = im; prog++; });
-  const port = ch => thrice(() => loadImage(`assets/port/${ch}.png`)).then(im => { if (im) cut(ch, im); prog++; });
+  const fetchIt = (k, get, put) => { const f = () => get().then(im => { if (im) put(im); return im; }); return thrice(f).then(im => { if (!im) LOST.set(k, f); prog++; }); };
+  const pic = ([k, u]) => fetchIt(k, () => LIVE[k] ? loadPainting(u) : loadImage(u), im => { IMG[k] = im; });
+  const port = ch => fetchIt('port/' + ch, () => loadImage(`assets/port/${ch}.png`), im => cut(ch, im));
   const tune = AU.musUrl(tq.s < 14 ? 'longbourn' : 'title'), q = new URLSearchParams(location.search);
   if (typeof Stock !== 'undefined') { // the title and Chapter I, and the rest behind the player's back: stock.js
     const now = imgs.filter(([k]) => Stock.first(k)), ports = DATA.ports.filter(Stock.firstPort); total = now.length + ports.length;

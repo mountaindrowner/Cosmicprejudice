@@ -29,7 +29,7 @@ GAMES.yesmama = onWin => {
     ['MRSB', 'Kitty\'s door has been breathing again. Tell her to keep it shut, Lizzy; it lets all the warm out.', ['I will tell her', [-.1, 0, 0, -.1], 'The door was shut. It went on breathing through its nose.'], ['It only breathes a little', [.15, 0, 0, .1], 'Mrs. Bennet said that was how it began with her uncle.']],
   ];
   // Mrs. Long's card always comes up third
-  const LONG = ['LONG', 'The old people never called it Netherfield Park, you know. Only the Nether Field. The low one. They never put cows in it.', ['Not at breakfast, Mrs. Long', [0, .05, .05, -.1], 'Mrs. Long took some toast instead.'], ['Whyever not?', [.1, -.05, 0, .2], 'The cows, she said, would not be persuaded.']];
+  const LONG = ['LONG', 'The old people never called it Netherfield Park, you know. Only the Nether Field. The low one. They never put cows in it.', ['Not at breakfast, Mrs. Long', [0, .05, .05, -.1], 'Mrs. Long took some toast instead.'], ['Why ever not?', [.1, -.05, 0, .2], 'The cows, she said, would not be persuaded.']];
   const FINAL = ['MRB', 'I have called on Mr. Bingley. Now we shall have no peace at all.', ['Oh, Papa!', [0, 0, 0, 0]], ['How good you are!', [0, 0, 0, 0]]];
   const NEED = 10;
   let voicedCard = null, g = [.5, .5, .5, .5], deck = [], card = null, n = 0, dx = 0, dragging = false, sx0 = 0, fly = 0, flyDir = 0, flash = [0, 0, 0, 0], ended = false, press = 0, came = '', cameT = 9;

@@ -107,11 +107,12 @@ End = () => Below(TheEnd); // but first somebody has to go down upon his knees, 
 // ---------- the hidden list: every moment, to be looked at by itself ----------
 // in the copy for the public there is no list; only what it has been told, and may be told again
 function keptPanel() {
+  let sure = false; // it is asked once more: everything goes
   return { draw() {
-    rect(0, 0, W, H, '#050403', .96); box(20, 84, W - 40, 210); txt(KNOWN.name || 'Nobody', W / 2, 116, { align: 'center', size: 22, italic: true, color: INK }); txt('It has been written down.', W / 2, 134, { align: 'center', size: 12.5, italic: true, color: '#d0c2a4' });
+    rect(0, 0, W, H, '#050403', .96); box(20, 84, W - 40, 210); txt(KNOWN.name || 'Nobody', W / 2, 116, { align: 'center', size: 22, italic: true, color: INK }); txt(sure ? 'Your name, and your place, and your things.' : 'It has been written down.', W / 2, 134, { align: 'center', size: 12.5, italic: true, color: '#d0c2a4' });
     if (button({ x: 34, y: 148, w: W - 68, h: 30 }, KNOWN.soft ? 'WITHOUT THE SHOCKS' : 'WITH THE SHOCKS', { size: 12 })) { KNOWN.soft = !KNOWN.soft; KNOWN.save(); }
     if (button({ x: 34, y: 183, w: W - 68, h: 30 }, 'ANOTHER NAME', { size: 12 })) { over(null); go(Announce); }
-    if (button({ x: 34, y: 218, w: W - 68, h: 30 }, 'FORGET ME', { size: 12 })) { for (const k of ['known', 'tnso_save', 'tnso_max', 'tnso_best', 'tnso_drawer']) STORE.removeItem(k); KNOWN.save = () => { }; location.reload(); }
+    if (button({ x: 34, y: 218, w: W - 68, h: 30 }, sure ? 'YES. ALL OF IT' : 'FORGET ME', { size: 12, pulse: sure })) { if (!sure) { sure = true; return; } for (const k of ['known', 'tnso_save', 'tnso_max', 'tnso_best', 'tnso_drawer']) STORE.removeItem(k); KNOWN.save = () => { }; location.reload(); }
     if (button({ x: 34, y: 253, w: W - 68, h: 30 }, 'BACK', { size: 12, color: '#d0c2a4' }) || inp.hit.Escape) over(null);
   } };
 }
@@ -122,12 +123,12 @@ function showMoment(m) {
   go(() => { if (at.cut) return stepMode(FLOW.findIndex(s => s.cut === at.cut), at.line); if (at.lawn) return Lawn(() => Title()); if (at.supper) return Supper(() => Title()); if (at.below) return Below(() => Title()); if (at.card !== undefined) return stepMode(cardStep(at.card)); FREE = true; return GAMES[at.game](() => go(() => Title())); });
 }
 function momentsPanel() {
-  const ALL = FIXED.list.concat(LOOSE), N = 9, pages = Math.ceil(ALL.length / N), P = { draw() {
+  const ALL = FIXED.list.concat(LOOSE), N = 9, pages = Math.ceil(ALL.length / N); let sure = false; const P = { draw() {
     rect(0, 0, W, H, '#050403', .96); txt('Every Moment', W / 2, 20, { align: 'center', size: 15, sc: true, color: GOLD }); txt(momentsPage * N < FIXED.list.length ? 'Those with their own place in the story' : 'Those that come when they like', W / 2, 34, { align: 'center', size: 11, italic: true, color: '#d0c2a4' });
     ALL.slice(momentsPage * N, momentsPage * N + N).forEach((m, i) => { const r = { x: 8, y: 41 + i * 28.5, w: W - 16, h: 26 }, f = { size: 12 }, s = m.name, has = KNOWN.ever.includes(m.id), hit = button(r, '', {}), z = Math.min(12, 12 * (W - 48) / measure(s, f)); txt(s, 15, r.y + (m.tip ? 12 : 17), { size: m.tip ? Math.min(11.5, z) : z, color: m.level === 3 ? '#ffb09a' : INK }); if (m.tip) txt(m.tip, 15, r.y + 22.5, { size: 10.5, italic: true, color: '#b8aa8c' }); if (has) txt('\u2713', W - 17, r.y + 17, { align: 'center', size: 11, color: GOLD }); if (hit) { AU.unlock(); showMoment(m); } });
     const b = (x, w, y, s, o) => button({ x, y, w, h: 24 }, s, { size: 10.5, ...o });
     if (b(8, 64, 300, KNOWN.soft ? 'GENTLER' : 'SHOCKS')) { KNOWN.soft = !KNOWN.soft; KNOWN.save(); } if (b(76, 64, 300, 'ALL AGAIN')) { KNOWN.used = []; KNOWN.save(); HA.D.plan = {}; HA.D.prog = {}; } if (b(144, 64, 300, 'NEW NAME', { size: 9.5 })) { over(null); go(Announce); }
-    if (b(8, 200, 327, 'FORGET EVERYTHING ABOUT ME', { color: '#d0c2a4' })) { for (const k of ['known', 'tnso_save', 'tnso_max', 'tnso_best', 'tnso_drawer']) STORE.removeItem(k); KNOWN.save = () => { }; location.reload(); }
+    if (b(8, 200, 327, sure ? 'YES. ALL OF IT' : 'FORGET EVERYTHING ABOUT ME', { color: '#d0c2a4' })) { if (!sure) { sure = true; return; } for (const k of ['known', 'tnso_save', 'tnso_max', 'tnso_best', 'tnso_drawer']) STORE.removeItem(k); KNOWN.save = () => { }; location.reload(); }
     if (b(8, 98, 354, 'BACK') || inp.hit.Escape) over(null); else if (b(110, 98, 354, `MORE (${momentsPage + 1} OF ${pages})`)) momentsPage = (momentsPage + 1) % pages;
   } }; return P;
 }

@@ -52,7 +52,7 @@ GAMES.shadow = done => {
     composureFail: 'She was quite cold, and went in.',
     winText: 'The shadow was back under the eaves before the carriage was out of the paddock. Nobody at Longbourn had missed it.',
     score: { hi: false, marks: [2, 0], how: 'never let the shadow touch her.', get: () => { const v = lost + broken; return { v, text: v ? `Everything heard, and ${['', 'once', 'twice'][v] || (['', '', '', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][v] || v) + ' times'} in the shade` : 'Everything heard, and never once in the shade' }; } },
-    near: () => `She will go on from \u201c${TALK[saveAt].text.split(' ').slice(0, 3).join(' ').replace(/[.,?!]$/, '')}\u2026\u201d`,
+    near: () => `They will go on from \u201c${TALK[saveAt].text.split(' ').slice(0, 3).join(' ').replace(/[.,?!]$/, '')}\u2026\u201d`,
     init(G) { AU.preload(TALK.map(q => AU.voUrl(q.id)).concat(DATA.vo.g_sd_laugh ? [AU.voUrl('g_sd_laugh')] : [])); lost = 0; i = saveAt = Math.min(kept, N - 1); kept = 0; if (!saveAt) broken = 0; E = 84 + saveAt * 2.6;
       G.dbg = () => ({ i, n: N, k, st, dur, ex, tx, E, cols: cols.map(c => c.k), warn: cols.map(c => c.k === 'warn' ? +(c.w - c.t).toFixed(2) : 0), lost, safe, laugh: [108, 340], composure: G.composure }); },
     start() { speak(saveAt); },

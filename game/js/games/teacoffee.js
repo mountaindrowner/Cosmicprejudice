@@ -40,7 +40,7 @@ GAMES.teacoffee = onWin => {
     winText: 'The knocking ceased. Mr. Bennet asked for the marmalade.', composureFail: 'She could not keep her eyes on the table, and the toast went cold.', pauseAt: [W / 2 + 2, 5],
     score: { hi: true, marks: [.7, .92], how: 'serve everybody promptly, and answer every knock at once.',
       get: G => ({ v: G.composure, text: `${served} served. Composure ${Math.round(G.composure * 100)} out of 100` }) },
-    near: G => G.t > LEN * .6 ? G.t > LEN - 2 ? 'Breakfast was all but over.' : `Breakfast was over in ${Math.ceil(LEN - G.t)} seconds.` : '',
+    near: G => G.t > LEN * .6 ? G.t > LEN - 2 ? 'Breakfast was all but over.' : `Breakfast would have been over in ${Math.ceil(LEN - G.t)} seconds.` : '',
     init(G) { G.dbg = () => ({ asks: asks.map(a => a.item), said: asks.map(a => a.vo), knock: knock && !knock.answered, tray: ITEMS.map((it, i) => [it.k, trayRect(i)]), PROMPT, served }); },
     start(G) { AU.music('longbourn'); },
     update(G, dt) {

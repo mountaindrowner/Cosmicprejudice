@@ -31,7 +31,7 @@ GAMES.quarter = onWin => {
   function slap(G) {
     slapT = 0; who = 0; feint = 0; AU.sfx('cardput', 1, .7); shake(.6, .12);
     if (k === 'pair') { mine++; G.learned(); const m = mins(); cheer(m >= 15 ? 'A quarter of an hour!' : 'SNAP! A minute gone.', 108, 214, Math.min(6, mine + n)); AU.sfx('clock', .5); go_('took'); over = 1; }
-    else { slips++; if (n === 0) { oops('Those two are not the same.', 108, 226); go_('shy'); } else { oops(top(0) && top(1) && (top(0).m === 'blank' || top(1).m === 'blank') ? 'She has no face. Not a pair.' : 'Not a pair!', 108, 226); go_('shy'); his++; who = 2; } }
+    else { if (n) slips++; if (n === 0) { oops('Those two are not the same.', 108, 226); go_('shy'); } else { oops(top(0) && top(1) && (top(0).m === 'blank' || top(1).m === 'blank') ? 'She has no face. Not a pair.' : 'Not a pair!', 108, 226); go_('shy'); his++; who = 2; } }
   }
   function lose(G) { // three pairs to the other hand: something of hers goes across the table
     const id = things.shift(); taken = { id, t: 0 }; go_('lost'); AU.sfx('rustle', .7); C.say('LYDIA', things.length ? id === 'fan' ? 'When I am married I shall have a dozen fans.' : 'Oh, very well.' : 'I shall go down and hurry him.', { now: 1 });

@@ -45,10 +45,12 @@ try { STORE = window.localStorage; STORE.setItem('tnso_probe', '1'); } catch (e)
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 3);
   cv.width = Math.round(innerWidth * DPR); cv.height = Math.round(innerHeight * DPR);
+  cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; // not 100vh: that reckons with the room under a phone's address bar, and every touch would land beside its button
   K = Math.min(cv.width / W, cv.height / H);
   OX = (cv.width - W * K) / 2; OY = (cv.height - H * K) / 2;
 }
 addEventListener('resize', resize); resize();
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); // brought back by the browser's own Back button, as it was left: in the dark
 
 function loadFile(src) {
   return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
