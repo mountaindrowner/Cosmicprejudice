@@ -107,7 +107,7 @@ GAMES.shadow = done => {
       said(L.who, L.id, pg[n][1], at - pg[n][0], clamp(st * 6, 0, 1));
       if (cold_) { }
       else if (still) { if (st > 1.2) alarm('It stands still. Only listen.', 32, calm); }
-      else if (G.teach && moved < .25) { alarm('DRAG her. Keep her in the sun.', 32, calm); if (!inp.down) coach('drag', ex + 4, EY - 30, ex + (ex < 108 ? 60 : -60), EY - 30); }
+      else if (G.teach && moved < .25) { alarm('DRAG her. Keep her in the sun.', 32, calm); if (!inp.down) { const L = cols.map((c, i) => [c.k, LX(i)]).filter(q => q[0] === 'none').sort((a, b) => Math.abs(a[1] - ex) - Math.abs(b[1] - ex)), to = (L.find(q => Math.abs(q[1] - ex) > 12) || [0, 108])[1]; coach('drag', ex + 4, EY - 30, to, EY - 30); } }
       else if (cols.some(c => c.k === 'warn' && Math.abs(ex - LX(cols.indexOf(c))) < HALF && c.t > c.w * .45)) alarm(cols.some(c => c.hand) ? 'Out! Where it is light!' : 'The grass darkens. Step out!', 32);
     },
   };

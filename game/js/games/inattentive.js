@@ -73,7 +73,7 @@ GAMES.inattentive = onWin => {
       const list = ents.filter(e => e.at - dist < 2100 && e.at - dist > -F * .8).sort((a, b) => b.at - a.at); let drawn = false;
       for (const e of list) { if (!drawn && e.at - dist < 0) { pair(G, T); drawn = true; } thing(e, T); } if (!drawn) pair(G, T);
       { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,206,130,.2)'); g.addColorStop(1, 'rgba(255,220,150,.04)'); ctx.save(); ctx.globalCompositeOperation = 'soft-light'; rect(0, HY, W, H - HY, '#ff9a3a', .62); ctx.restore(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-      ctx.save(); ctx.globalAlpha = .66; pair(G, T); ctx.restore(); // the evening is upon them as upon everything; but his coat is still blue, and hers green
+      pair(G, T, 'sepia(.2) saturate(1.1)'); // the evening is upon them as upon everything; but his coat is still blue, and hers green
       for (let i = 0; i < 16; i++) { const sp = 9 + i % 5 * 4, y = (i * 53 + T * sp) % (H + 30) - 15, x = ((i * 71 + Math.sin(T * .8 + i) * 16 + T * (4 + i % 3 * 3)) % (W + 30)) - 15, q = Math.sin(T * 3 + i); rect(x, y, 1 + 2 * Math.abs(q), 1.6, ['#e8b04a', '#c9782e', '#f0cf74'][i % 3], .85); } // the leaves are coming down // a fine afternoon, getting on
       if (G.state !== 'play') return;
       count(noticed ? `Noticed: ${noticed} of ${Math.round(LIMIT * G.kind)}` : 'Noticed: nothing', 8); meter(W - 40 - 78, 13, 78, clamp(dist / MID, 0, 1), 'The walk', { back: true, size: 9 });
@@ -129,13 +129,13 @@ GAMES.inattentive = onWin => {
       if (e.j < 4) { const r2 = r + (BL - 6) / 4, z2 = Z(r2), x2 = SX(e.x, r2), y2 = SY(r2); if (z > .25) for (const [h, wd] of [[35, 3.4], [19, 2.4]]) { ctx.lineCap = 'round'; for (const [c, o] of [['#2a2016', 1.3], ['#8c7654', 0]]) { ctx.strokeStyle = c; ctx.lineWidth = (wd + o) / Math.min(z, 4) + .3; ctx.beginPath(); ctx.moveTo(x, y - h / z); ctx.lineTo(x2, y2 - h / z2); ctx.stroke(); } } } }
     ctx.restore();
   }
-  function pair(G, T) {
+  function pair(G, T, filter) {
     const end = k === 'end', turn = end && t > .7, walk = k === 'walk' && G.state !== 'intro' ? step : undefined, look = k === 'stop' && t > .15;
     if (kit && kit.y <= PY) lady();
     softly(W / 2, PY - 1, 30, 5, '20,24,10', .32);
     const near = lerp(14, 9.5, ease(clamp(dist / MID * 1.15, 0, 1))); // they were a yard apart when they set out
-    Guests.draw('elizw', W / 2 - near, PY, { tall: 80, dir: turn ? 'E' : facing > 0 ? 'SW' : look ? 'NE' : 'N', walk: turn || look || facing > 0 ? undefined : walk });
-    Guests.draw('darcyw', W / 2 + near, PY, { tall: 80, dir: turn ? 'W' : look ? 'NW' : 'N', walk: turn || look ? undefined : walk });
+    Guests.draw('elizw', W / 2 - near, PY, { tall: 80, dir: turn ? 'E' : facing > 0 ? 'SW' : look ? 'NE' : 'N', walk: turn || look || facing > 0 ? undefined : walk, filter });
+    Guests.draw('darcyw', W / 2 + near, PY, { tall: 80, dir: turn ? 'W' : look ? 'NW' : 'N', walk: turn || look ? undefined : walk, filter });
     if (kit && kit.y > PY) lady();
     if (look && t < 1.3) txt('!', W / 2, PY - 84, { align: 'center', size: 20, color: '#ffb09a', halo: true });
   }

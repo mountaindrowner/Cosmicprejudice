@@ -87,7 +87,7 @@ GAMES.plan = onWin => {
       if (C.now) C.draw(8, H - 42, W - 16); const say = s => alarm(s, 32, { fill: '#33291a', color: '#ffe6b0' });
       if (k === 'found') { say(n === 3 ? 'TAP the foot-print.' : n ? 'TAP the stair, and go down.' : 'TAP the door, and go in.'); if (t > .7) tapping(n === 3 ? CX + 28 : CX + 4, n === 3 ? 252 : CY + 6, TIME); }
       else if (k === 'look') { if (close > .2) { say(close > .62 ? 'There... hold it there.' : 'Nearly. Slowly, now...'); } else if (!moved) { say('DRAG the paper about.'); coach('drag', CX - 30, 200, CX + 34, 178); } else if (idle < 5 || n === 0) say(['Make the pieces into a DOOR.', 'Make the pieces into a STAIR.', 'Make the pieces into a STAIR.', 'Make the pieces into a FOOT-PRINT.'][n]);
-        if (idle > 16 / G.kind && close < .2 && !inp.down) { const a = Math.atan2(at[1] - d[1], at[0] - d[0]); coach('drag', CX - Math.cos(a) * 26, CY - Math.sin(a) * 26, CX + Math.cos(a) * 34, CY + Math.sin(a) * 34); } }
+        if (moved && idle > 16 / G.kind && close < .2 && !inp.down) { const a = Math.atan2(at[1] - d[1], at[0] - d[0]); coach('drag', CX - Math.cos(a) * 26, CY - Math.sin(a) * 26, CX + Math.cos(a) * 34, CY + Math.sin(a) * 34); } }
     },
   };
   function footmarks(T) { const x = CX + 26, y = 252; if (k === 'other') { const u = clamp((t - .9) * 1.4, 0, 1); if (u > 0) { ctx.save(); ctx.globalAlpha = u * .85; print(ctx, CX - 34, 236, 2.5, Math.PI + .1); ctx.restore(); } } softly(x, y, 16, 24, '190,220,240', .12 + .1 * Math.sin(T * 3)); }

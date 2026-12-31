@@ -67,7 +67,7 @@ GAMES.sea = onWin => {
       count(`In the letter: ${told}`, 8);
       let y = 24; if (note) y = letter(note) + 5; if (C.now) { C.draw(8, y, W - 16); y += 36; }
       const say = (s, bad) => alarm(s, y, bad ? {} : { fill: '#1f3634', color: '#d8f0e6' });
-      if (k === 'walk') { const q = list.find(canTap); if (q && G.teach && !first) { const r = hot(q); if (!C.now) say('TAP the lamp.'); tapping(r.x + r.w / 2, r.y + r.h * .3, TIME); } else if (q && q.sky && !note) say('Something is looking. TAP it.'); }
+      if (k === 'walk') { const q = list.find(canTap); if (q && G.teach && !first) { const r = hot(q); if (!C.now) say(list.indexOf(q) ? 'TAP it. It is odd.' : 'TAP the lamp.'); tapping(r.x + r.w / 2, r.y + r.h * .3, TIME); } else if (q && q.sky && !note) say('Something is looking. TAP it.'); }
       else if (k === 'house' && t > 2.4 && !bell) { if (!C.now && !note) say('TAP the bell.'); tapping(BELL[0] + 3, BELL[1] + 6, TIME); }
       else if (k === 'run') { if (slow > 0) { say('TAP, to jump!', 1); glove(150, 262, 1, .5 + .5 * Math.sin(TIME * 7)); } else if (gap < .32) alarm('It is at your heels!', y); else if (t < 1.6) say('Run for the beach!', 1); if (t > 1.6) meter(W - 118, 13, 78, fallen, 'The beach', { back: true, size: 9 }); }
     },
@@ -118,7 +118,7 @@ GAMES.sea = onWin => {
     if (gap <= 0) { k = 'wet'; t = 0; dry = 0; AU.sfx('splash2', 1, .8); shake(3, .6); return; }
     if (lx <= HOME) ashore();
   }
-  function ashore() { k = 'beach'; t = 0; drops = []; AU.music('assembly'); if (dry) { grand('Home, and dry', '', 118); write('Wickham was there before me, and not at all out of breath.'); C.say('KITTY', 'I should have gone a great deal farther than Lydia.', { now: 1 }); } else { write('My bonnet was wet through. Wickham was there before me, and quite dry.'); C.say('KITTY', 'I should not have minded the bonnet.', { now: 1 }); } }
+  function ashore() { k = 'beach'; t = 0; drops = []; AU.music('assembly'); if (dry) { grand('Home, and dry', '', 156); write('Wickham was there before me, and not at all out of breath.'); C.say('KITTY', 'I should have gone a great deal farther than Lydia.', { now: 1 }); } else { write('My bonnet was wet through. Wickham was there before me, and quite dry.'); C.say('KITTY', 'I should not have minded the bonnet.', { now: 1 }); } }
   function splash(x, y, n) { for (let i = 0; i < n; i++) drops.push({ x: x + rnd(-8, 8), y: y - 2, v: -rnd(40, 90), w: rnd(-30, 50), to: y + 4 }); }
   function finish(G) { if (told < 3) G.fail('Lydia had nothing whatever to say of it. Kitty paid eightpence for a sheet with her own name upon it.'); else G.win(); }
 

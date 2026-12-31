@@ -47,7 +47,7 @@ Object.assign(SCN, {
   pem_library: { img: 'hs_library', candle: true }, pem_small: { img: 'pc_small', candle: true }, pem_gate: { img: 'gt_key', candle: true }, harringtons: { candle: true, push: true }, i_listen: { candle: true }, pem_lady: {}, pem_boy: { candle: true }, i_stairs: { candle: true },
 });
 { const have = n => DATA.scenes.includes(n) || DATA.sprites.includes(n);
-  for (const n of ['pem_ball', 'pem_ball2', 'ld_hand', 'ld_fingers', 'ld_out', 'dn_chair', 'dn_chair2', 'en_jane', 'lc_chaise', 'lc_shade', 'lc_shadow', 'pr_stop', 'pr_yes', 'br_bride', 'wd_two', 'nf_day', 'pc_guard', 'pc_kneel', 'pc_bow', 'pc_small', 'pem_after', 'lt_jane', 'lt_terms', 'lt_gard', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
+  for (const n of ['pem_ball', 'pem_ball2', 'ld_hand', 'ld_fingers', 'ld_out', 'dn_chair', 'dn_chair2', 'en_jane', 'lc_chaise', 'lc_shade', 'lc_shadow', 'pr_stop', 'pr_yes', 'br_bride', 'wd_two', 'nf_day', 'pc_guard', 'pc_kneel', 'pc_bow', 'pc_small', 'pem_after', 'lt_jane', 'lt_terms', 'lt_gard', 'mrsb_room', 'shrubbery', 'lane', 'harringtons', 'lawn_night', 'pem_small', 'bridge', 'linen', 'pem_window', 'k_pails', 'k_below', 'k_quarter', 'k_shoot', 'k_shadow', 'k_inattentive', 'k_room', 'i_letter', 'i_book', 'i_watch', 'i_ribbon', 'i_lamp', 'i_listen', 'pem_lady', 'mrsb_bed', 'pem_boy', 'i_stairs', 'i_yellow', 'g_rooms', ...Object.values(SCN).map(c => c.img).filter(Boolean)]) if (!have(n)) DATA.scenes.push(n); }
 { // what moves in them: as in the rooms they were made from, the other way about
   const X = 215, turn = f => { const g = { ...f }, box = b => b.length === 4 ? [X - b[2], b[1], X - b[0], b[3]] : [X - b[0], ...b.slice(1)]; if (f.poly) g.poly = f.poly.map(([x, y]) => [X - x, y]); if (f.box) g.box = f.fx === 'sparks' ? [X - f.box[1], X - f.box[0], f.box[2], f.box[3]] : box(f.box); if (f.at) g.at = Array.isArray(f.at[0]) ? f.at.map(a => f.fx === 'flame' ? box(a) : [X - a[0], ...a.slice(1)]) : [X - f.at[0], ...f.at.slice(1)]; return g; };
   const still = f => !['fog', 'snow', 'bob', 'birds'].includes(f.fx);
@@ -202,31 +202,59 @@ const Ball = (() => {
   // the paintings made for them
   const show = (ns, pic, ex = {}) => { for (const n of ns) stage(n, { pic, bare: true, ...ex }); }, c = (k, ...n) => n.map(x => `${k}_${String(x).padStart(2, '0')}`);
   show(c('c18a', 7, 8), 'br_bride'); show(c('c19b', 1, 2, 3, 4, 5, 8), 'dn_chair'); show(c('c19b', 6, 7), 'dn_chair2'); stage('c19b_09', { pic: 'dn_chair' }); show(c('c19b', 10, 11, 14), 'en_jane');
-  show(['c20a_01', 'c20b_04'], 'lc_chaise'); for (const n of ['c20a_02', 'c20b_02', 'c20b_03']) stage(n, { bare: true }); show(['c20a_02B', 'c20b_01'], 'lc_shade'); stage('c20a_02B', { linger: .6, fx: [at('deep', 'shadow', .4, .8)] });
+  show(['c20a_01', 'c20b_04'], 'lc_chaise'); stage('c20a_01', { near: [104, 206, 1.75] }); // the carriage first, coming on; the whole of the drive when she goes
+  for (const n of ['c17a_01', 'c17b_02']) stage(n, { pic: 'mrsb_bed', bare: true }); for (const n of ['09', '10', '11', '12']) stage('c23b_' + n, { near: [106, 156, 1.26] }); stage('c23b_14', { linger: 2.8 }); for (const n of ['c20a_02', 'c20b_02', 'c20b_03']) stage(n, { bare: true }); show(['c20a_02B', 'c20b_01'], 'lc_shade'); stage('c20a_02B', { linger: .6, fx: [at('deep', 'shadow', .4, .8)] });
   show(c('c21a', 5, 6, 7, 8, 12, 13, 14), 'pr_stop'); show(c('c21a', 15, 16), 'pr_yes'); stage('c21a_15', { pic: 'pr_word' }); stage('c21a_15', { fx: [at('rustle', 'speak', .4)] });
-  show(c('c22a', 38, 39, 40, 41, 42), 'pc_kneel'); show(c('c22a', 46, 48), 'pc_guard'); stage('c22a_46', { fx: [at('glasswater', 'window', .45)] }); show(['c22a_55'], 'pc_bow', { linger: .5 }); for (const n of [22, 23, 24, 25, 27, 28, 29, 30, 31]) stage('c22a_' + n, { bare: true }); stage('c22a_31', { bg: 'pem_ball' }); for (const n of ['02', '03', '07']) stage('c22b_' + n, { bare: true }); show(c('c22b', 8, 9, 10, 11), 'pem_small');
+  show(c('c22a', 38, 39, 40, 41, 42), 'pc_kneel'); stage('c22a_38', { near: [84, 232, 2.2] }); stage('c22a_42', { near: [140, 168, 1.9] }); // Charlotte upon her knees; all three of them; and then Anne show(c('c22a', 46, 48), 'pc_guard'); stage('c22a_46', { fx: [at('glasswater', 'window', .45)] }); show(['c22a_55'], 'pc_bow', { linger: .5 }); for (const n of [22, 23, 24, 25, 27, 28, 29, 30, 31]) stage('c22a_' + n, { bare: true }); stage('c22a_31', { bg: 'pem_ball' }); for (const n of ['02', '03', '07']) stage('c22b_' + n, { bare: true }); show(c('c22b', 8, 9, 10, 11), 'pem_small');
   show(c('c23a', 1, 2), 'wd_two'); show(['c23a_03'], 'nf_day'); show(c('c23a', 13, 14), 'gt_key'); stage('c23a_13', { fx: [at('glasswater', 'gate', .4)] });
   for (const p of Object.values(DATA3).flat()) for (const l of p.lines) if (l[4].mus === undefined) delete l[4].mus;
 }
 
 // ---------- the small things to be touched ----------
+// a door out of the painted one: the whole leaf of it, or one half. k: how far it is shut (0 to 1), and which side it hangs upon
+function leafShut(x, y, w, h, k, hung, half, tint) {
+  const c = cutout('leaf' + (half ? 'h' : 'w') + tint, 'pem_door', half ? [46, 40, 63, 312] : [46, 40, 124, 312], (r, g, b, px) => { const q = half && px > 106 ? .55 : 1; return tint === 'press' ? [r * .46 * q, g * .29 * q, b * .2 * q] : [r * .8, g * .76, b * .66]; }); if (!c || k <= 0) return;
+  const lw = w * k, lx = hung === 'L' ? x : x + w - lw; ctx.save(); if (hung === 'L') { ctx.translate(lx + lw, y); ctx.scale(-1, 1); } else ctx.translate(lx, y); ctx.drawImage(c, 0, 0, lw, h); rect(0, 0, lw, h, '#000', .5 * (1 - k)); ctx.restore(); rect(hung === 'L' ? lx + lw - 1 : lx, y, 1, h, '#120c08', .8);
+}
+const shutPress = t => { if (t < 0) return; const k = ease(clamp(t / .62, 0, 1)); rect(30, 14, 156, 356, '#0a0604', k * .7); leafShut(30, 14, 78, 356, k, 'L', 1, 'press'); leafShut(108, 14, 78, 356, k, 'R', 1, 'press'); };
+// she goes out, and draws it after her: the door is between us and them
+const shutDoor = t => { if (t < 0) return; const k = ease(clamp(t / .68, 0, 1)); leafShut(-6, -70, 228, 574, k, 'L', 0, 'room'); };
+// the wooden chair by the shelves is brought forward to the table
+function chairRound(t) {
+  if (t < 0) return; const E = [[3, 157], [31, 156], [33, 166], [31, 190], [46, 194], [46, 200], [44, 226], [50, 230], [40, 230], [36, 214], [26, 210], [27, 234], [20, 234], [17, 212], [11, 208], [10, 226], [5, 226], [6, 204], [4, 196], [9, 190], [6, 172]], within = (x, y) => { let c = false; for (let i = 0, j = E.length - 1; i < E.length; j = i++) if ((E[i][1] > y) !== (E[j][1] > y) && x < (E[j][0] - E[i][0]) * (y - E[i][1]) / (E[j][1] - E[i][1]) + E[i][0]) c = !c; return c; };
+  const im = IMG.lib_night, c = cutout('chair', 'lib_night', [0, 150, 54, 90], (r, g, b, x, y) => within(x, y)); if (!c || !im) return; const k = ease(clamp((t - .05) / 1.1, 0, 1));
+  ctx.drawImage(im, 0, 106, 47, 46, 0, 152, 47, 46); ctx.drawImage(im, 0, 238, 47, 34, 0, 198, 47, 34); // the shelves, and the floor, that were behind it
+  const z = 1 + .22 * k, x = lerp(0, 6, k), y = lerp(0, 22, k) - Math.abs(Math.sin(t * 13)) * (k < 1 ? 1 : 0); ctx.save(); ctx.filter = `brightness(${1 + .5 * k})`; ctx.drawImage(c, x, 150 + y - (z - 1) * 60, 54 * z, 90 * z); ctx.restore();
+}
+// the lamp goes up and out of the window; behind it are the bars, the wall over the way, and the sill
+function lampDown(t) {
+  if (t < 0) return; const im = IMG.i_lamp; if (!im) return; const on = (x, y) => y < 154 ? x > 70 && x < 90 && y > 106 : y < 194 ? x > 60 && x < 100 : y < 212 ? x > 62 && x < 94 : y < 242 ? x > 56 && x < 105 : y < 262 ? x > 68 && x < 92 : y < 288 ? x > 53 && x < 104 : 0;
+  if (!CUTOUT.lampGone) { const g0 = document.createElement('canvas'); g0.width = W; g0.height = H; const g = g0.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, W, H), p = d.data, at = (x, y) => { const k = (y * W + x) * 4; return [p[k], p[k + 1], p[k + 2]]; }, q = new Uint8ClampedArray(p);
+    for (let y = 104; y < 292; y++) for (let x = 52; x < 107; x++) if (on(x, y) || on(x - 2, y) || on(x + 2, y) || on(x, y - 2) || on(x, y + 2)) { const s = lerp(.14, .3, clamp((y - 135) / 120, 0, 1)), bar = y > 126 + (x - 60) * .14 && y < 144 + (x - 60) * .14, low = y > 226 + (x - 56) * .3; const c = low || bar ? at(low && y > 262 ? 40 - (x * 3 + y) % 9 : 107 + (x * 5 + y * 3) % 4, Math.min(H - 1, Math.round(y + (low && y > 262 ? -(x - 40) * .28 : (107 - x) * s)))) : at(107 + Math.abs((x * 1 + 200) % 44 - 22), y); const k = (y * W + x) * 4; q[k] = c[0]; q[k + 1] = c[1]; q[k + 2] = c[2]; }
+    g.putImageData(new ImageData(q, W, H), 0, 0); CUTOUT.lampGone = g0; }
+  const l = cutout('lampUp', 'i_lamp', [50, 100, 58, 192], (r, g, b, x, y) => on(x, y) ? true : 0), k = ease(clamp((t - .1) / 1, 0, 1)); ctx.drawImage(CUTOUT.lampGone, 52, 104, 55, 188, 52, 104, 55, 188); if (k < 1 && l) ctx.drawImage(l, 50, 100 - 330 * k);
+}
 Object.assign(TOUCH, {
-  c16a_08: { say: 'Put down the bottle', at: [174, 240], r: 60, dur: 1.2, fx: [['clink', .1, .7, .8]] },
+  c16a_08: { say: 'Put down the bottle', at: [174, 240], r: 60, dur: 1.4, fx: [['clink', .42, .7, .8]], // there is a plate waiting for it
+    draw(t) { const im = IMG.lambton_inn; if (!im) return; const k = t < 0 ? 0 : ease(clamp(t / .45, 0, 1)); if (k >= 1) return; const b = cutout('bottle', 'lambton_inn', [167, 236, 12, 17], (r, g, b, x, y) => y > 236 && (g > r + 4 || r < 60 && x > 168 && x < 178)); if (!b) return;
+      ctx.drawImage(im, 184, 236, 12, 9, 168, 236, 12, 9); rect(169, 244, 10, 6, '#7d8482'); rect(170, 245, 8, 4, '#a9b1ae'); if (t >= 0) { ctx.save(); ctx.globalAlpha = clamp(t * 7, 0, 1); ctx.drawImage(b, 167 + (1 - k) * 12, 236 - (1 - k) * 26); ctx.restore(); } } },
   c16b_01: { say: 'Hold out your hand', face: 'DARCY', vis: 'rest', dur: 1.6, fx: [['rustle', 0, .4]] },
-  c17a_04: { say: 'Take the key', at: [172, 232], r: 55, dur: 1.2, fx: [['clink', 0, .6, 1.6], ['clink', .2, .4, 1.9]] },
-  c17b_01: { say: 'Shut the press', at: [108, 190], r: 80, dur: 1.4, fx: [['doorshut', 0, .7]], dark: .3 },
-  c17b_09: { say: 'Touch the ink', pic: 'i_book', at: [80, 100], r: 70, dur: 1.3, fx: [['plop', 0, .4, 1.6]] },
-  c17b_18: { say: 'Bring Mary\u2019s chair round', at: [26, 186], r: 60, dur: 1.5, fx: [['chairscrape', 0, .7], ['chairscrape', .5, .5, 1.1]] },
+  c17a_04: { say: 'Take the key', at: [178, 222], r: 55, dur: 1.9, fx: [['clink', 0, .6, 1.6], ['clink', .2, .4, 1.9]], // it lies upon the letters; it is taken up, and looked at
+    draw(t) { const c = cutout('key', 'qs_key', [12, 8, 37, 82], (r, g, b) => r + g + b < 470); if (!c) return; const k = t < 0 ? 0 : ease(clamp(t / .6, 0, 1)), z = lerp(.17, 1.15, k); ctx.save(); ctx.translate(lerp(177, 108, k), lerp(221, 150, k)); ctx.rotate(lerp(1.25, .12, k)); ctx.globalAlpha = t < 0 ? 1 : clamp((1.85 - t) * 4, 0, 1); if (k > 0) glowAt(0, 0, 70 * k, .16 * k, '255,220,150'); ctx.drawImage(c, -18.5 * z, -41 * z, 37 * z, 82 * z); ctx.restore(); } },
+  c17b_01: { say: 'Shut the press', at: [108, 190], r: 80, dur: 1.7, fx: [['creakstep', 0, .4, 1.3], ['doorshut', .62, .7]], draw(t) { shutPress(t); } },
+  c17b_09: { say: 'Touch the ink', pic: 'i_book', at: [80, 100], r: 70, dur: 2, push: 1.7, fx: [['plop', 0, .4, 1.6], ['rustle', .3, .3]], // it comes away upon the finger
+    draw(t) { if (t < 0) return; const n = Math.round(26 * ease(clamp((t - .25) / .7, 0, 1))); for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) if ((i * 7 + j * 5) % 11 > i / 4) rect(82 + i, 98 + j - i * .34 + Math.sin(i * .5) * .5, 1.05, 1.05, '#17130f', .9 - i * .022); } },
+  c17b_18: { say: 'Bring Mary\u2019s chair round', at: [26, 186], r: 60, dur: 1.9, stays: true, draw(t) { chairRound(t); }, fx: [['chairscrape', 0, .7], ['chairscrape', .5, .5, 1.1]] },
   c17b_21: { say: 'Look up', at: [108, 70], r: 80, dur: 2.2, push: 1.5, fx: [['wind', 0, .4]], dark: .2 },
   c18b_06: { say: 'Listen to his watch', face: 'WICK', vis: 'rest', dur: 2.6, fx: [0, .5, 1, 1.5, 2].map(t => ['clock', t, .5]) },
   c19b_05: { say: 'Look at the vacant place', at: [90, 236], r: 50, dur: 1.8, push: 1.4, fx: [['chairscrape', .3, .6]] },
   c19b_09: { say: 'Smile at him', face: 'DARCY', vis: 'smile', dur: 1.8, fx: [['clink', .3, .3, 1.2]] },
-  c19b_11: { say: 'Shut the door on them', pic: 'en_jane', at: [116, 87], r: 40, dur: 1.2, fx: [['doorshut', 0, .7]] },
-  c21b_14: { say: 'Put your hand on the rail', at: [158, 146], r: 60, dur: 1.6, fx: [['land', 0, .3, 1.4]] },
+  c19b_11: { say: 'Shut the door on them', pic: 'en_jane', at: [116, 87], r: 40, dur: 1.9, fx: [['creakstep', 0, .35, 1.2], ['doorshut', .66, .8]], draw(t) { shutDoor(t); } },
+  c21b_14: { say: 'Lean upon the rail', at: [150, 150], r: 60, dur: 2, push: 1.6, fx: [['land', 0, .3, 1.4]] },
   c22a_12: { say: 'Look at the bow', pic: 'i_ribbon', at: [108, 110], r: 70, dur: 1.5, push: 1.6, fx: [['rustle', 0, .5]] },
   c22a_49: { say: 'Turn your back upon the window', at: [131, 188], r: 90, dur: 2, dark: .4, fx: [['rustle', 0, .5], ['splash1', .6, .4, .5]] },
   c22a_54: { say: 'Give him your hand', face: 'DARCY', vis: 'rest', dur: 1.8, fx: [['curtsey', 0, .7]] },
-  c23a_11: { say: 'Take down the lamp', pic: 'i_lamp', at: [79, 184], r: 70, dur: 1.6, hold: 1, fx: [['clink', .1, .5, .7], ['rustle', .3, .4]] },
+  c23a_11: { say: 'Take down the lamp', pic: 'i_lamp', near: [108, 384, 1.1], at: [79, 184], r: 70, dur: 2, draw(t) { lampDown(t); }, fx: [['clink', .1, .5, .7], ['rustle', .3, .4]] },
   c23b_12: { say: 'Sit quite still', wait: 5, at: [108, 190], r: 0, dur: 1.2, fx: [['creakstep', .1, .5], ['creakstep', .6, .4, .9]] },
 });
 

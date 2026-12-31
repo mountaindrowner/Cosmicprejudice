@@ -54,9 +54,11 @@ function Cut(id, onDone, at = {}) {
   AU.preload(cutAudioUrls(id)).then(() => { ready = true; });
   setTimeout(() => { ready = true; }, 5000);
 
+  // a line may be looked at from nearer (near: [x, y, how many times as near]): that place in the picture comes to the middle of the space above the words
+  let near = null, prevNear = null; const view = n => n ? { at: [n[0], n[1]], z: n[2], u: 1 } : undefined;
   let room = null; // where we are, whatever picture is held up in front of it
   // a close picture may say that it is nowhere in particular ('' in LOC): then no place is named over it
-  function setBg(b) { if (b === bg) return; prevBg = bg; bg = b; bgFade = prevBg ? 0 : 1; const l = b in LOC ? LOC[b] : LOC[room]; if (l === '') locT = 9; else if (l && l !== locText) { locText = l; locT = 0; } }
+  function setBg(b, n = null) { if (b === bg && String(n) === String(near)) return; prevBg = bg; prevNear = near; bg = b; near = n; bgFade = prevBg ? 0 : 1; const l = b in LOC ? LOC[b] : LOC[room]; if (l === '') locT = 9; else if (l && l !== locText) { locText = l; locT = 0; } }
   function startPanel(i) {
     pi = i; li = -1; pt = 0; const p = panels[pi]; shown = {}; props = [];
     room = p.bg; // the first line puts it up, or the close-up it opens on
@@ -71,7 +73,7 @@ function Cut(id, onDone, at = {}) {
     if (typeof FILMS !== 'undefined' && FILMS[p.lines[li][0]] && !quick) { line = p.lines[li]; window.CUT_LINE = ownId = line[0]; if (at.onLine) at.onLine(line[0]); AU.stopVoice(); pic = null; bare = false; touch = null; glimpse = null; sounds = []; setBg(room); film = FILMS[line[0]](); return; }
     const L0 = p.lines[li]; line = CHOOSE && !quick ? Says.line(L0) : L0; window.CUT_LINE = ownId = L0[0]; if (at.onLine) at.onLine(L0[0]); lt = 0; got = 0; pages = subPages(line[2], line[1] === 'N' || line[1] === 'VOICE' ? SUB.N : SUB.say); doneT = 0;
     const ex = line[4] || {};
-    pic = ex.pic || null; bare = !!ex.bare; if (ex.bg) room = ex.bg; setBg(pic || room);
+    pic = ex.pic || null; bare = !!ex.bare; if (ex.bg) room = ex.bg; setBg(pic || room, ex.near);
     if (ex.mus) AU.music(ex.mus);
     sounds = Array.isArray(ex.fx) ? ex.fx.map(f => ({ ...f, t: (f.at ? wordAt(line[0], f.at) : 0) + (f.wait || 0) })) : [];
     if (ex.fx && !Array.isArray(ex.fx)) { if (ex.fx === 'knock3') { AU.sfx('knock3', 1); setTimeout(() => shake(1, .3), 900); } else { AU.sfx(ex.fx, 1); if (ex.fx === 'crack') shake(2.5, .4); } }
@@ -109,7 +111,7 @@ function Cut(id, onDone, at = {}) {
   // the scene waits for one touch
   function askTouch() {
     const d = TOUCH[line[0]]; AU.stopVoice(); asked = line[0]; got = 1e9; touch = { d, t: -1, w: 0, miss: 0, done: 0 }; inp.grace = Math.max(inp.grace, .25);
-    if (d.face) shown[sideOf(d.face)] = d.face; if (d.pic) setBg(d.pic);
+    if (d.face) shown[sideOf(d.face)] = d.face; if (d.pic) setBg(d.pic, d.near || (d.pic === bg ? near : null));
   }
   function touchSpot() {
     const d = touch.d; if (d.face) return { x: sideOf(d.face) === 'L' ? 42 : W - 42, y: 228, r: 52 };
@@ -200,8 +202,8 @@ function Cut(id, onDone, at = {}) {
   S.draw = () => {
     if (still) { drawStill(); return; }
     if (film) { film.draw(); const a = film.buttons(); if (a > .02) { ctx.save(); ctx.globalAlpha = a; const go = smallButton(BTN_SKIP, 'SKIP', 10.5), menu = smallButton(BTN_MENU, 'MENU', 10.5); ctx.restore(); if (a > .5 && go) film.skip(); else if (a > .5 && menu || inp.hit.Escape) openMenu(); } else if (inp.hit.Escape) openMenu(); return; }
-    const t = S.t, push = cam;
-    if (prevBg && bgFade < 1) { drawScene(prevBg, t, { at: TIME }); ctx.save(); ctx.globalAlpha = ease(bgFade); drawScene(bg, t, { at: TIME, push }); drawTouched(); ctx.restore(); }
+    const t = S.t, push = near && cam.u < .001 ? view(near) : cam;
+    if (prevBg && bgFade < 1) { drawScene(prevBg, t, { at: TIME, push: view(prevNear) }); ctx.save(); ctx.globalAlpha = ease(bgFade); drawScene(bg, t, { at: TIME, push }); drawTouched(); ctx.restore(); }
     else if (bg) { drawScene(bg, t, { lt, at: TIME, push }); drawTouched(); }
     if (dark > .01) rect(0, 0, W, H, '#070b16', dark);
     drawPost();

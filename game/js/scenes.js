@@ -11,7 +11,7 @@ const SCN = {
   gracechurch: { motes: true }, grosvenor: { motes: true, push: true }, hunsford: { motes: true }, phaeton: { mist: true },
   moon_window: { special: 'moon' }, moon_window_low: { special: 'moon', low: true },
   // close-ups whose people would sit behind the words: up they go
-  i_anne: { up: 84 }, i_shop: { up: 62 }, i_riders: { up: 44 }, i_lamp: { up: 34 }, i_fire: { up: 30 },
+  i_anne: { up: 84 }, i_shop: { up: 62 }, i_riders: { up: 44 }, i_fire: { up: 30 },
 };
 const MOTES = Array.from({ length: 34 }, () => ({ x: rnd(W), y: rnd(H), s: rnd(.15, .5), p: rnd(6.28), z: rnd(.4, 1) }));
 const MIST = Array.from({ length: 7 }, (_, i) => ({ x: rnd(W), y: rnd(250, 360), r: rnd(50, 110), s: rnd(2, 6) * (i % 2 ? 1 : -1) }));
