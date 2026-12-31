@@ -110,15 +110,7 @@ let inky = false; const PRINTS = [];
 }
 fixed('ink', 'XVII. The ink was still wet', { cut: 'c17b', line: 'c17b_09' }, { tip: 'Let him finish; rub it out; then touch the picture' });
 
-{ // The sky was at no great distance from her face. Two of the stars are farther apart than stars should be; and they shut
-  const OF = ['c17b_22', 'c17b_23', 'c17b_24'];
-  FIXED.line.c17b_22 = () => HA.act({ dur: 60, quiet: true, behind: 1, start(a) { a.k = 0; HA.sfx('deep', { vol: .5, rate: .6, at: 2 }); }, update(dt, a) { if (!OF.includes(HA.line) || HA.scene !== 'lawn_night') { a.t = 99; return; } a.k = Math.min(1, a.k + dt / 7); a.b = (a.b || 5.5) - dt; if (a.b < -.16) a.b = 3.4 + HA.rand() * 2; if (a.b < 0 && !a.said) { a.said = 1; HA.sfx('nb_breath', { vol: .7 }); } }, draw(a) {
-    const k = a.k, s = 1.5 + k * .3, X = 112, Y = 84 + k * 4, shut = a.b < 0; if (k <= 0) return; ctx.save(); ctx.globalAlpha = .55 * ease(k); softly(X, Y + 4, 34 * s, 46 * s, '6,8,18', .9); ctx.restore();
-    if (!shut) for (const e of [-1, 1]) { const x = X + e * 11.4 * s, y = Y - 5 * s, q = clamp(k * 2, 0, 1); softly(x, y, 9, 9, '190,206,236', .35 * q); rect(x - 1.5, y - 1.5, 3, 3, '#eef4ff', q); rect(x - 4, y - .5, 8, 1, '#cfdcf4', .55 * q); rect(x - .5, y - 4, 1, 8, '#cfdcf4', .55 * q); }
-  } });
-  FIXED.line.c17b_24 = () => after_('c17b_24', said('c17b_24') + .2, () => HA.remark('She did not say in which direction.', 3));
-}
-fixed('sky', 'XVII. The sky was not at any great distance', { cut: 'c17b', line: 'c17b_21' }, { tip: 'Look up; then wait, and look at the last two' });
+// (The sky, which was not at any great distance: quiet.js)
 
 // ================= XVIII. Above a quarter of an hour =================
 { // She was asked to wait. There is a good deal of dust; and a finger is all there is to wipe it with

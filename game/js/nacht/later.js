@@ -44,7 +44,7 @@ const theHour = () => { const d = new Date(), h = d.getHours(), m = d.getMinutes
   const night = n => { if (/^(title|n_)/.test(n) || /^n_/.test(HA.swap[n] || HA.base[n] || '')) return; const w = HA.slow[n], L = w && IMG[w.img] ? (/^n_(ext1|drawing1)$/.test(w.img) ? .15 : .55) * clamp(w.k, 0, 1) : 0; /* where the picture is no longer what it was there is more light, or nobody would see it */ ctx.save(); ctx.globalAlpha *= 1 - L; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#969cb8'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; const g = ctx.createRadialGradient(W / 2, H * .42, 60, W / 2, H * .42, 250); g.addColorStop(0, 'rgba(4,5,12,0)'); g.addColorStop(1, 'rgba(4,5,12,.54)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); };
   const ds1 = drawScene; drawScene = (n, t, o) => {
     const a = inStory('leanS') + HA.tiltS; if (HA.sunk && n !== 'title') { const z = 1 + HA.sunk * .0045; ctx.save(); ctx.translate(W / 2 * (1 - z), -HA.sunk); ctx.scale(z, z); ds1(n, t, o); ctx.restore(); } else if (a && n !== 'title') { const z = Math.cos(a) + H / W * Math.sin(Math.abs(a)); ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(a); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2); ds1(n, t, o); ctx.restore(); } else ds1(n, t, o);
-    if (HA.mode === 'cut' && HA.drawing) { HA.due = n; return; } night(n); sky(n);
+    if (HA.quiet) HA.quiet(n); if (HA.mode === 'cut' && HA.drawing) { HA.due = n; return; } night(n); sky(n);
   };
   // in a scene the night falls after the things that have been touched are put down, so that they are in the same light as the table
   const post1 = drawPost; drawPost = (...a) => { if (HA.due) { const n = HA.due; HA.due = null; night(n); sky(n); } return post1(...a); };

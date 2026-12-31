@@ -385,3 +385,20 @@ The one in XIV to XVI is dealt with the other loose shocks and is met in every s
 - *Whoever is interrupted goes on afterwards from the same word* (`HA.still`), if the words after it say so.
 - *A room keeps its own light when the view is moved.* The ceiling is drawn as part of the room, and not over it.
 - *No straight line across a face:* where a moving sheet lies upon a still page, the join is put where the two agree best (`tools/nacht_ins.py`).
+
+## At the corner of the eye
+
+Asked for after the page of frights had been gone through: "Little things at the corner of your eyes are the best", and "a few instances where there's not much of body horror". They are in `js/nacht/quiet.js`, their pictures are made by `tools/nacht_quiet.py` out of the rooms themselves, and nothing was bought.
+
+Rules for them: nobody is hurt or the wrong shape; the thing is really in the picture, in its light and behind what is before it; nobody mentions it; it may be missed; if it is touched it answers, civilly, once.
+
+| Where | What | If touched |
+|---|---|---|
+| V. Mary puts the copy away | Her candle is reflected in the black window. Then the reflection goes for a walk, and is seen once more, higher up and nearer. | It is put out. |
+| XI. "You do not walk any faster, when the wood goes quiet." | A hat goes along behind the hedge while they talk, and stops when they stop. Where the hedge leaves off there is nobody under it. | It is raised to them. |
+| XV. "He has never been able to leave it altogether." | The marble heads go out of their niches upon the stairs. | He is there again directly. |
+| XVII. Mrs. Bennet sat up | Somebody sits down upon her sofa. | Whoever it was gets up, and goes. |
+| XVII. The sky was not at any great distance | There are stars in the tree, where the leaves are thin. They go out as the others do. Two of them do not; and, for whoever goes on looking, there is a face to them. | They shut, and are opened lower down. |
+| XXIII. At the Harringtons' | The two candles lean to the dark door between them, and away from it, as with breath. | It is held. |
+
+**The door at Pemberley (XV)** was altered at the same time. The face in the opening had been larger than belonged to its hands, and looked straight out, like a picture put behind a hole. He leans round the door now with his head upon its side, over his own hands, and goes back as it is pushed to.
