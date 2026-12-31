@@ -125,7 +125,7 @@ function bubble(ch, text, x, y, o = {}) {
 const POPS = [], SPARKS = [];
 function pop(text, x, y, color, big = 1) {
   const same = POPS.findIndex(p => p.text === text && p.t < 1 && Math.abs(p.y - y) < 60); if (text && same >= 0) POPS.splice(same, 1); // said twice running is said once
-  for (const p of POPS) if (Math.abs(p.y - y) < 40) p.y -= 13; // older words make room
+  for (const p of POPS) if (Math.abs(p.y - y) < 40) p.y -= 9 + 9 * big; // older words make room
   POPS.push({ text, x, y, t: 0, color: color || INK, big });
 }
 // a line of small italic on its own dark slip, readable over anything

@@ -162,6 +162,24 @@ const Ball = (() => {
     if (name !== 'pem_ball' || typeof Guests === 'undefined') return scene(name, t, o);
     const at = o.at === undefined ? t : o.at; Ball.step(at); scene(name, t, { ...o, z: (o.z || 0) + Ball.zoom }); Ball.draw(at); }; }
 
+// ---------- who is to be seen in three rooms of the first volume ----------
+{ const scene = drawScene; let company = null, walk = 0, was = 0;
+  const MARKET = [['lady1', 'gent1', 126, 210, 9], ['mrslong', 'lady3', 142, 258, -7], ['gent2', null, 118, 288, -10], ['officer', 'kitty', 128, 184, 5]]; // who, with whom, where, how fast
+  drawScene = (name, t, o = {}) => { scene(name, t, o); const L = window.CUT_LINE || ''; if (typeof Guests === 'undefined' || o.plain) return;
+    if (name === 'north_parlour' && /^c3a_1[78]|^c3b_01/.test(L)) { const alone = L === 'c3b_01'; ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      const sit = (im, x, y, s, edge, b) => { if (!im) return; ctx.save(); ctx.beginPath(); edge.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...p)); ctx.clip(); ctx.filter = `brightness(${b})`; ctx.drawImage(im, x, y, im.width * s, im.height * s); ctx.restore(); };
+      // each of them behind her own table: whatever is below the edge of it is hidden by it
+      const near = [[60, 100], [216, 100], [216, 330], [207, 330], [207, 238], [150, 213], [60, 174]], mid = [[72, 90], [144, 90], [144, 155], [121, 155], [72, 155]], far = [[91, 100], [126, 100], [126, 149], [91, 149]], who = IMG[alone ? 'charlotte_seated' : 'lady_lucas'];
+      sit(who, alone ? 158 : 152, 156 + Math.sin(t * .9) * .4, 1.22, near, .84);
+      if (alone) { sit(IMG.chair_empty, 104, 157, .3, [[72, 90], [144, 90], [144, 190], [72, 190]], .62); sit(IMG.chair_over, 97, 140, .24, [[91, 100], [126, 100], [126, 154], [91, 156]], .95); }
+      else { sit(who, 112, 122 + Math.sin(t * .9) * .25, .56, mid, .62); if (L === 'c3a_18' || L === 'c3a_17') sit(who, 101, 125, .3, far, .42); }
+      ctx.restore(); }
+    if (name === 'netherfield_window' && L === 'c4b_16') { ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z); ctx.beginPath(); ctx.rect(60, 60, 100, 138); ctx.clip(); Guests.draw('darcy', 111, 208, { tall: 76, dir: 'N', filter: 'brightness(.4) saturate(.6)', halo: 'rgba(150,190,240,.7)', shadow: false }); ctx.restore(); }
+    if (name === 'meryton' && /^c6a_0[1-3]/.test(L)) { const at = o.at === undefined ? t : o.at, dt = at - was; was = at; if (dt > 0 && dt < .5) walk += dt; ctx.save(); ctx.translate(CAM.x, CAM.y); ctx.scale(CAM.z, CAM.z);
+      for (const [a, b, x, y, v] of MARKET.slice().sort((p, q) => p[3] - q[3])) { const n = 52, d = (walk * Math.abs(v) * .5 + y) % (n * 2), down = d < n, yy = y - 20 + (down ? d : n * 2 - d) * .7, k = clamp((yy - 150) / 150, 0, 1), tall = 22 + k * 44, xx = x; // down the street, and up it again
+        for (const [id, dx] of [[a, -.19], [b, .21]]) if (id) Guests.draw(id, xx + dx * tall, yy, { tall, dir: down ? 'S' : 'N', walk: walk * .9 + (dx > 0 ? .4 : 0), filter: 'brightness(.72) saturate(.7)' }); }
+      ctx.restore(); } }; }
+
 // ---------- how each line is staged ----------
 {
   for (const p of DATA3.c22b) if (p.bg === 'pem_breakfast') p.bg = 'pem_small'; // the room itself, not the look into it
@@ -229,10 +247,12 @@ function chairRound(t) {
 // the lamp goes up and out of the window; behind it are the bars, the wall over the way, and the sill
 function lampDown(t) {
   if (t < 0) return; const im = IMG.i_lamp; if (!im) return; const on = (x, y) => y < 154 ? x > 70 && x < 90 && y > 106 : y < 194 ? x > 60 && x < 100 : y < 212 ? x > 62 && x < 94 : y < 242 ? x > 56 && x < 105 : y < 262 ? x > 68 && x < 92 : y < 288 ? x > 53 && x < 104 : 0;
-  if (!CUTOUT.lampGone) { const g0 = document.createElement('canvas'); g0.width = W; g0.height = H; const g = g0.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, W, H), p = d.data, at = (x, y) => { const k = (y * W + x) * 4; return [p[k], p[k + 1], p[k + 2]]; }, q = new Uint8ClampedArray(p);
-    for (let y = 104; y < 292; y++) for (let x = 52; x < 107; x++) if (on(x, y) || on(x - 2, y) || on(x + 2, y) || on(x, y - 2) || on(x, y + 2)) { const s = lerp(.14, .3, clamp((y - 135) / 120, 0, 1)), bar = y > 126 + (x - 60) * .14 && y < 144 + (x - 60) * .14, low = y > 226 + (x - 56) * .3; const c = low || bar ? at(low && y > 262 ? 40 - (x * 3 + y) % 9 : 107 + (x * 5 + y * 3) % 4, Math.min(H - 1, Math.round(y + (low && y > 262 ? -(x - 40) * .28 : (107 - x) * s)))) : at(107 + Math.abs((x * 1 + 200) % 44 - 22), y); const k = (y * W + x) * 4; q[k] = c[0]; q[k + 1] = c[1]; q[k + 2] = c[2]; }
+  if (!CUTOUT.lampGone) { const g0 = document.createElement('canvas'); g0.width = W; g0.height = H; const g = g0.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, W, H), p = d.data, q = new Uint8ClampedArray(p);
+    for (let y = 104; y < 292; y++) for (let x = 50; x < 107; x++) { const n = (y * W + x) * 4; if (!(on(x, y) || on(x - 2, y) || on(x + 2, y) || on(x, y - 2) || on(x, y + 2)) || x > 88 && p[n] > p[n + 1] * 1.75 && p[n] > 60) continue;
+      const b = y - (x - 60) * .14, low = y > 226 + (x - 56) * .3; let sx, sy = y; if (low) { sx = 161 + (x * 5 + y * 3) % 4; sy = Math.round(y + (sx - x) * .3); } else if (b > 126 && b < 144) { sx = 107 + (x * 5 + y * 3) % 4; sy = Math.round(y + (sx - x) * .14); } else if (x > 80) sx = x + 25; else sx = x + 123; // the sill and the frame; the bar across; and the stones of the wall over the way
+      const k = (Math.min(H - 1, sy) * W + sx) * 4; q[n] = p[k]; q[n + 1] = p[k + 1]; q[n + 2] = p[k + 2]; }
     g.putImageData(new ImageData(q, W, H), 0, 0); CUTOUT.lampGone = g0; }
-  const l = cutout('lampUp', 'i_lamp', [50, 100, 58, 192], (r, g, b, x, y) => on(x, y) ? true : 0), k = ease(clamp((t - .1) / 1, 0, 1)); ctx.drawImage(CUTOUT.lampGone, 52, 104, 55, 188, 52, 104, 55, 188); if (k < 1 && l) ctx.drawImage(l, 50, 100 - 330 * k);
+  const l = cutout('lampUp', 'i_lamp', [50, 100, 58, 192], (r, g, b, x, y) => on(x, y) && !(x > 88 && r > g * 1.75 && r > 60) && !(y > 236 && b > 150 && (x < 60 || x > 96 || y > 282 || y < 262)) ? true : 0), k = ease(clamp((t - .1) / 1, 0, 1)); ctx.drawImage(CUTOUT.lampGone, 50, 104, 57, 188, 50, 104, 57, 188); if (k < 1 && l) ctx.drawImage(l, 50, 100 - 330 * k);
 }
 Object.assign(TOUCH, {
   c16a_08: { say: 'Put down the bottle', at: [174, 240], r: 60, dur: 1.4, fx: [['clink', .42, .7, .8]], // there is a plate waiting for it
@@ -240,7 +260,7 @@ Object.assign(TOUCH, {
       ctx.drawImage(im, 184, 236, 12, 9, 168, 236, 12, 9); rect(169, 244, 10, 6, '#7d8482'); rect(170, 245, 8, 4, '#a9b1ae'); if (t >= 0) { ctx.save(); ctx.globalAlpha = clamp(t * 7, 0, 1); ctx.drawImage(b, 167 + (1 - k) * 12, 236 - (1 - k) * 26); ctx.restore(); } } },
   c16b_01: { say: 'Hold out your hand', face: 'DARCY', vis: 'rest', dur: 1.6, fx: [['rustle', 0, .4]] },
   c17a_04: { say: 'Take the key', at: [178, 222], r: 55, dur: 1.9, fx: [['clink', 0, .6, 1.6], ['clink', .2, .4, 1.9]], // it lies upon the letters; it is taken up, and looked at
-    draw(t) { const c = cutout('key', 'qs_key', [12, 8, 37, 82], (r, g, b) => r + g + b < 470); if (!c) return; const k = t < 0 ? 0 : ease(clamp(t / .6, 0, 1)), z = lerp(.17, 1.15, k); ctx.save(); ctx.translate(lerp(177, 108, k), lerp(221, 150, k)); ctx.rotate(lerp(1.25, .12, k)); ctx.globalAlpha = t < 0 ? 1 : clamp((1.85 - t) * 4, 0, 1); if (k > 0) glowAt(0, 0, 70 * k, .16 * k, '255,220,150'); ctx.drawImage(c, -18.5 * z, -41 * z, 37 * z, 82 * z); ctx.restore(); } },
+    draw(t) { const c = cutout('key', 'qs_key', [12, 8, 37, 82], (r, g, b) => r + g + b < 470); if (!c) return; const k = t < 0 ? 0 : ease(clamp(t / .6, 0, 1)), z = lerp(.17, 1.15, k); ctx.save(); ctx.translate(lerp(177, 108, k), lerp(221, 150, k)); ctx.rotate(lerp(1.25, .12, k)); ctx.globalAlpha = t < 0 ? 1 : clamp((1.85 - t) * 4, 0, 1); if (k > 0) glowAt(0, 0, 70 * k, .16 * k, '255,220,150'); ctx.filter = 'brightness(1.45)'; ctx.drawImage(c, -18.5 * z, -41 * z, 37 * z, 82 * z); ctx.restore(); } },
   c17b_01: { say: 'Shut the press', at: [108, 190], r: 80, dur: 1.7, fx: [['creakstep', 0, .4, 1.3], ['doorshut', .62, .7]], draw(t) { shutPress(t); } },
   c17b_09: { say: 'Touch the ink', pic: 'i_book', at: [80, 100], r: 70, dur: 2, push: 1.7, fx: [['plop', 0, .4, 1.6], ['rustle', .3, .3]], // it comes away upon the finger
     draw(t) { if (t < 0) return; const n = Math.round(26 * ease(clamp((t - .25) / .7, 0, 1))); for (let i = 0; i < n; i++) for (let j = 0; j < 5; j++) if ((i * 7 + j * 5) % 11 > i / 4) rect(82 + i, 98 + j - i * .34 + Math.sin(i * .5) * .5, 1.05, 1.05, '#17130f', .9 - i * .022); } },

@@ -25,7 +25,7 @@ const TOUCH = {
       if (c) img(c, x, 181, { a: a * .9 }); glowAt(x + w / 2, 190, 13, .22 * a); }); },
   },
   c1a_09: { say: 'Put a log on the fire', at: [198, 190], tip: [-1, 3], r: 40, dur: 1.8, fx: [['fire', 0, 1], ['fire', .1, .8, .7]], draw(t) { flare('longbourn_drawing', [196, 176, 18, 24], t); } },
-  c2a_07: { say: 'Look under the carpet', at: [126, 252], r: 52, dur: 1.5, push: 1.9, hold: ['c2a_08'], fx: [['rustle', 0, .9, .8]] },
+  c2a_07: { say: 'Look under the carpet', at: [134, 274], r: 52, dur: 1.5, push: 1.9, hold: ['c2a_08'], fx: [['rustle', 0, .9, .8]] },
   c3a_05r: { // the silk spots with the least drop of water
     say: 'Let fall one drop of water', pic: 'i_silk', at: [126, 152], r: 46, dur: 2, fx: [['plop', 0, .9, 1.3]],
     draw(t) { if (t < 0) return; const c = SPOT(); if (!c) return; const R = 3 + 10 * easeOut(clamp(t / 1.3, 0, 1)), [cx, cy] = TOUCH.c3a_05r.at;
@@ -41,7 +41,7 @@ const TOUCH = {
   c4b_16: { say: 'Go to the window', at: [110, 120], r: 54, dur: 1.6, push: 2.1, fx: [['creakstep', 0, .6], ['creakstep', .6, .5, 1.1]] },
   c5a_06: { // where there is no chair, and nobody
     say: 'Lay one more place', at: [113, 257], r: 40, dur: 1.4, stays: true, fx: [['clink', .1, .7, .8], ['clink', .32, .4, 1.4]],
-    draw(t) { if (t < 0) return; const c = cutout('plate', 'longbourn_dining', [95, 235, 20, 12], (r, g, b, x, y) => ((x - 104.5) / 9.6) ** 2 + ((y - 240.6) / 5.7) ** 2 <= 1); if (!c) return; const y = 252 - 5 * (1 - clamp(t / .1, 0, 1)); rect(105, 262, 17, 1, '#000', .35); img(c, 103, y); },
+    draw(t) { if (t < 0) return; const c = cutout('plate', 'longbourn_dining', [95, 235, 20, 12], (r, g, b, x, y) => ((x - 104.5) / 9.6) ** 2 + ((y - 240.6) / 5.7) ** 2 <= 1); if (!c) return; const y = 252 - 5 * (1 - clamp(t / .1, 0, 1)); rect(98, 262, 17, 1, '#000', .35); img(c, 96, y); },
   },
   c6a_05: { say: 'Look up', at: [138, 62], r: 60, dur: 1.5, push: 1.7, dark: .45, hold: ['c6a_06'], fx: [['rumble', 0, .6]] },
   c6b_09: { say: 'Ask Mr. Wickham about Mr. Darcy', face: 'WICK', vis: 'smile', dur: 1.4, fx: [['clink', 0, .5, 1.2]] },

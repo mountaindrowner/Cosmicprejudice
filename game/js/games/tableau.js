@@ -105,7 +105,7 @@ GAMES.tableau = onWin => {
       }
       // the account, on paper over the dimmed picture
       rect(0, 0, W, H, '#0b0907', .6); const n = toks[toks.length - 1].line + 1; paper(8, TY - 34, W - 16, n * LH + 40);
-      txt("Elizabeth's Account", W / 2 - 6, TY - 17, { align: 'center', size: 12, sc: true, color: '#5a3a1a', shadow: false });
+      txt("Elizabeth's Account", W / 2, TY - 17, { align: 'center', size: 12, sc: true, color: '#5a3a1a', shadow: false });
       for (const k of toks) {
         const y = TY + k.line * LH; if (!k.blank) { txt(k.word, k.x, y, { size: 11, italic: true, color: '#24160a', shadow: false }); continue; }
         const now = blanks[cur] === k; rect(k.x, y + 2.5, k.w, 1, now ? '#a0602a' : '#5a3a1a');
