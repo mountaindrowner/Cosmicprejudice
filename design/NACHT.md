@@ -313,9 +313,11 @@ Asked for after Chapter XXIII: tricks upon the player's own telephone, so that f
 | Turned on its side | IV | The picture turns as if the telephone had been | He was standing behind it, and has not been turned |
 | Very little left | III | "Battery low", 2, 1, 0, and black | In the black glass, somebody is looking over your shoulder |
 | Your finger is not lifted | IV | The mark of your last touch stays, and wanders, and presses MENU | It stands over TO THE TITLE, and does not press it. Your own finger puts it off at once |
-| Somebody is calling | IV | He rings. One may decline it | It is answered for you |
+| Somebody is calling | IV | He rings. Answered, there is a breath, and then a quiet whispering that cannot quite be made out. While it whispers the call turns to video: squares first, as on a bad line, and then a man with nothing but his own telephone to light him, who looks at you and comes a little nearer. The whispering stops. "There you are." He goes on looking; then it is he who rings off | Declined, it is answered for you. Press END while he is only whispering, and it says "One moment", and there he is; press it again and he is gone. Left to ring: "Missed call (23)" |
 
-Whoever is speaking stops for the long ones and goes on from the same word. In the gentler setting there is no face at the end of the message, no flash, and he is dimmer. The story goes on by itself unless AUTO is off, so nothing here may depend upon a touch coming.
+**The man on the telephone** (the user's own idea) is in the call and nowhere else: he was painted early on and never used. His lips do not move, and he does not blink. The corner where one's own picture would be is black and says "Your camera is off", because it is, and nothing has asked for it; and he says "There you are" all the same. It is nobody's product and has nobody's name. The whispering is made from recordings we had, with the voice taken out and breath put in its place, several at once (`tools/nacht_caller.py`).
+
+Whoever is speaking stops for the long ones and goes on from the same word. In the gentler setting he is dimmer and comes no nearer. In the gentler setting there is no face at the end of the message, no flash, and he is dimmer. The story goes on by itself unless AUTO is off, so nothing here may depend upon a touch coming.
 
 ## As built (the house shut up)
 

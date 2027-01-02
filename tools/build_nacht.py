@@ -229,6 +229,7 @@ _p.putalpha(_m); save(_p, "n_supper")
 import nacht_poses; nacht_poses.make(); nacht_poses.sitter(); nacht_poses.landlady()   # the tall gentleman, in three more attitudes; and two people out of the pictures they are in
 import nacht_flesh; nacht_flesh.make()   # the faces that have healed over, Mr. Collins's neck, the visiting card
 import nacht_below; nacht_below.make()   # Chapters XXI to XXIII: Mr. Darcy's smile, a floor from underneath, and who has come with the lady
+subprocess.run([sys.executable, os.path.join(R, "tools/nacht_caller.py")], check=True)   # who is calling, and what is whispered
 # the page
 p = open(os.path.join(R, "game/index.html")).read().replace('<script src="js/opinions.js"></script>\n', "").replace('<script src="js/after.js"></script>\n', "").replace('<script src="js/games/carriage.js"></script>\n', "").replace('<script src="js/drawer.js"></script>\n', "").replace('<script src="js/choices.js"></script>\n', "").replace('<script src="js/dev.js"></script>\n', "").replace('<script src="js/film.js"></script>\n', "").replace('<script src="js/door.js"></script>\n', "")  # these belong to the present game only
 p = p.replace("<title>Things Not Spoken Of</title>", "<title>Nacht</title>"); p = re.sub(r'<meta name="claude:search"[^>]*>', '<meta name="claude:search" content="Nacht: a voiced pixel-art gothic adventure, haunted. A horror version, with frightening pictures and sounds.">', p)
